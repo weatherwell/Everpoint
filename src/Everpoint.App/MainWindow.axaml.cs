@@ -11,12 +11,13 @@ namespace Everpoint.App;
 public partial class MainWindow : Window
 {
     private readonly SoundService _sound = new();
+    private readonly MetronomeService _metronome = new();
 
     public MainWindow()
     {
         InitializeComponent();
         var repository = new JsonElementRepository(JsonElementRepository.DefaultPath);
-        var vm = new MainViewModel(_sound, repository);
+        var vm = new MainViewModel(_sound, repository, _metronome);
         vm.AttachDialogs(new DialogService(this, repository));
         DataContext = vm;
 
@@ -33,7 +34,11 @@ public partial class MainWindow : Window
         }
 
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
-        Closed += (_, _) => _sound.Dispose();
+        Closed += (_, _) =>
+        {
+            _sound.Dispose();
+            _metronome.Dispose();
+        };
     }
 
     /// <summary>Right-click menu on the neck: build an interval, chord or scale from the clicked note.</summary>

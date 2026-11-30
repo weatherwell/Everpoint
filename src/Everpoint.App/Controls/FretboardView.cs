@@ -45,6 +45,10 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<int> VisibleFretsProperty =
         AvaloniaProperty.Register<FretboardView, int>(nameof(VisibleFrets), 24);
 
+    /// <summary>Dot colours by role: root, third, fifth, seventh, other.</summary>
+    public static readonly StyledProperty<IReadOnlyList<Color>?> DotColorsProperty =
+        AvaloniaProperty.Register<FretboardView, IReadOnlyList<Color>?>(nameof(DotColors));
+
     public static readonly StyledProperty<SoundingString?> SoundingProperty =
         AvaloniaProperty.Register<FretboardView, SoundingString?>(nameof(Sounding));
 
@@ -56,8 +60,8 @@ public sealed class FretboardView : Control
     private const double RingSeconds = 1.8;
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
-    private static readonly Color RootColor = Color.Parse("#FFB37A");
-    private static readonly Color NoteColor = Color.Parse("#7FA2FF");
+    private static readonly Color[] DefaultDotColors =
+        new[] { "#E0753A", "#4C63E8", "#2E8FC4", "#8A55D9", "#4E5B85" }.Select(Color.Parse).ToArray();
     private static readonly Color GlowColor = Color.Parse("#9DB4FF");
 
     private static readonly IBrush NeckBrush = new LinearGradientBrush
@@ -82,7 +86,7 @@ public sealed class FretboardView : Control
 
     static FretboardView()
     {
-        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty);
+        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty);
         AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty);
     }
 
@@ -104,6 +108,13 @@ public sealed class FretboardView : Control
     public double VerticalStretch { get => GetValue(VerticalStretchProperty); set => SetValue(VerticalStretchProperty, value); }
     public SoundingString? Sounding { get => GetValue(SoundingProperty); set => SetValue(SoundingProperty, value); }
     public int VisibleFrets { get => GetValue(VisibleFretsProperty); set => SetValue(VisibleFretsProperty, value); }
+    public IReadOnlyList<Color>? DotColors { get => GetValue(DotColorsProperty); set => SetValue(DotColorsProperty, value); }
+
+    private Color ColorFor(Everpoint.Core.Model.DegreeRole role)
+    {
+        var colors = DotColors is { Count: 5 } c ? c : DefaultDotColors;
+        return colors[(int)role];
+    }
 
     /// <summary>Frets actually on screen.</summary>
     private int FretCount => Math.Clamp(VisibleFrets, 1, Geometry.FretCount);
@@ -306,29 +317,26 @@ public sealed class FretboardView : Control
             var x = CellX(dot.Fret);
             var c = new Point(x, StringY(dot.StringIndex, x));
             var radius = DotRadius(dot.Fret, x);
-            var color = dot.IsRoot ? RootColor : NoteColor;
+            var color = ColorFor(dot.Role);
+            Color A(byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 
+            // Soft frosted glass: a faint halo, a translucent body that is a little denser at the edge,
+            // no specular highlight and no hard outline.
             ctx.DrawEllipse(new RadialGradientBrush
             {
-                GradientStops = { new GradientStop(Color.FromArgb(70, color.R, color.G, color.B), 0.45), new GradientStop(Colors.Transparent, 1) },
-            }, null, c, radius * 1.9, radius * 1.9);
+                GradientStops = { new GradientStop(A(55), 0.5), new GradientStop(A(0), 1) },
+            }, null, c, radius * 1.7, radius * 1.7);
 
             ctx.DrawEllipse(new RadialGradientBrush
             {
                 GradientStops =
                 {
-                    new GradientStop(Color.FromArgb(70, color.R, color.G, color.B), 0),
-                    new GradientStop(Color.FromArgb(130, color.R, color.G, color.B), 0.85),
-                    new GradientStop(Color.FromArgb(180, color.R, color.G, color.B), 1),
+                    new GradientStop(A(150), 0),
+                    new GradientStop(A(175), 0.7),
+                    new GradientStop(A(215), 0.93),
+                    new GradientStop(A(120), 1),
                 },
-            }, new Pen(new SolidColorBrush(color, 0.95), 1.3), c, radius, radius);
-
-            ctx.DrawEllipse(new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.FromArgb(110, 255, 255, 255), 0), new GradientStop(Colors.Transparent, 1) },
-            }, null, new Point(c.X, c.Y - radius * 0.45), radius * 0.62, radius * 0.38);
+            }, null, c, radius, radius);
 
             DrawText(ctx, dot.Label, c, radius * 0.8, Brushes.White, FontWeight.SemiBold);
         }

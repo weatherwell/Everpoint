@@ -89,6 +89,30 @@
       <Setter Property="Padding" Value="12" />
     </Style>
 
+    <!-- Colour swatches in the settings menu -->
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.swatch.selected">
+      <Setter Property="BorderBrush" Value="#E8ECF5" />
+    </Style>
+    <Style Selector="Button.swatch:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="#80FFFFFF" />
+    </Style>
+    <Style Selector="Button.paint">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
     <!-- Pill lists (types, scales, intervals) wrap horizontally -->
     <Style Selector="ListBox.pills">
       <Setter Property="ItemsPanel">

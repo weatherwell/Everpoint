@@ -1,0 +1,45 @@
+using Everpoint.Core.Model;
+using Everpoint.Core.Services;
+
+namespace Everpoint.Tests;
+
+public class MetronomeAndColourTests
+{
+    [Theory]
+    [InlineData(39)]
+    [InlineData(221)]
+    public void Tempo_outside_40_220_is_rejected(int bpm) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => ClickTrackRenderer.Render(bpm));
+
+    [Theory]
+    [InlineData(60, 4)]
+    [InlineData(120, 8)]
+    [InlineData(40, 3)]   // clicks at 0, 1.5 and 3 s
+    public void Clicks_land_on_the_beat(int bpm, int expectedClicks)
+    {
+        var wav = ClickTrackRenderer.Render(bpm, seconds: 4);
+        var samples = Enumerable.Range(0, (wav.Length - 44) / 2).Select(i => BitConverter.ToInt16(wav, 44 + i * 2)).ToArray();
+
+        // a click = a sample that is loud while the previous 10 ms were silent
+        var onsets = 0;
+        var quietFor = 1_000_000;
+        foreach (var s in samples)
+        {
+            if (Math.Abs((int)s) > 1000) { if (quietFor > 441) onsets++; quietFor = 0; }
+            else quietFor++;
+        }
+        Assert.Equal(expectedClicks, onsets);
+    }
+
+    [Theory]
+    [InlineData(0, DegreeRole.Root)]
+    [InlineData(3, DegreeRole.Third)]
+    [InlineData(4, DegreeRole.Third)]
+    [InlineData(6, DegreeRole.Fifth)]
+    [InlineData(7, DegreeRole.Fifth)]
+    [InlineData(10, DegreeRole.Seventh)]
+    [InlineData(11, DegreeRole.Seventh)]
+    [InlineData(2, DegreeRole.Other)]
+    [InlineData(14, DegreeRole.Other)]   // 9th
+    public void Degree_roles(int semitones, DegreeRole expected) => Assert.Equal(expected, Degrees.Role(semitones));
+}

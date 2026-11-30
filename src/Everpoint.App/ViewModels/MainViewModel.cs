@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using Avalonia.Media;
 using Everpoint.App.Controls;
 using Everpoint.App.Services;
 using Everpoint.App.Localization;
@@ -30,15 +31,21 @@ public sealed class MainViewModel : ViewModelBase
     private int _pluckSerial;
 
     private readonly SoundService? _sound;
+    private readonly MetronomeService? _metronome;
+    private double _bpm = 100;
+    private bool _isMetronomeRunning;
+    private ColorSlotViewModel _selectedSlot = null!;
+    private IReadOnlyList<Color> _dotColors = [];
     private readonly IElementRepository? _repository;
     private IDialogService? _dialogs;
     private bool _applying; // true while a loaded element is being put into the UI
 
     /// <param name="sound">Null = silent (design time, tests).</param>
     /// <param name="repository">Null = no library.</param>
-    public MainViewModel(SoundService? sound = null, IElementRepository? repository = null)
+    public MainViewModel(SoundService? sound = null, IElementRepository? repository = null, MetronomeService? metronome = null)
     {
         _sound = sound;
+        _metronome = metronome;
         _repository = repository;
         Board = new Fretboard(fretCount: 24); // the neck picture has 24 frets
         Notes = new(Enumerable.Range(0, 12).Select(pc => new NoteButtonViewModel(pc)));
@@ -62,6 +69,32 @@ public sealed class MainViewModel : ViewModelBase
         _selectedQuality = ChordQualities[(int)ChordQuality.Minor];
         _selectedScale = ScaleTypes[(int)ScaleType.MinorPentatonic];
         _selectedInterval = IntervalSizes[6]; // perfect fifth
+
+        // Dot colours: darker, saturated tones that sit well on the blue neck.
+        ColorSlots = new(new (DegreeRole role, string label, string hex)[]
+        {
+            (DegreeRole.Root, Strings.Color_Root, "#E0753A"),
+            (DegreeRole.Third, Strings.Color_Third, "#4C63E8"),
+            (DegreeRole.Fifth, Strings.Color_Fifth, "#2E8FC4"),
+            (DegreeRole.Seventh, Strings.Color_Seventh, "#8A55D9"),
+            (DegreeRole.Other, Strings.Color_Other, "#4E5B85"),
+        }.Select(x => new ColorSlotViewModel(x.role, x.label, Color.Parse(x.hex))));
+        Palette = new[]
+        {
+            "#E0753A", "#D9A23A", "#C94F5B", "#D45A99", "#8A55D9", "#6B5CE8",
+            "#4C63E8", "#2E8FC4", "#2FA39A", "#3E9E5F", "#4E5B85", "#8A8F9C",
+        }.Select(h => new PaletteColor(Color.Parse(h))).ToList();
+        SelectColorSlotCommand = new RelayCommand(p => { if (p is ColorSlotViewModel slot) SelectedSlot = slot; });
+        ApplyColorCommand = new RelayCommand(p =>
+        {
+            if (p is not PaletteColor c) return;
+            SelectedSlot.Color = c.Color;
+            UpdateDotColors();
+        });
+        SelectedSlot = ColorSlots[0];
+        UpdateDotColors();
+
+        ToggleMetronomeCommand = new RelayCommand(ToggleMetronome);
 
         SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
         FretClickedCommand = new RelayCommand(OnFretClicked);
@@ -118,6 +151,73 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsChordMode => _mode == BuildMode.Chord;
     public bool IsScaleMode => _mode == BuildMode.Scale;
     public bool IsIntervalMode => _mode == BuildMode.Interval;
+
+    // ---- Dot colours ----
+
+    public ObservableCollection<ColorSlotViewModel> ColorSlots { get; }
+    public IReadOnlyList<PaletteColor> Palette { get; }
+    public ICommand SelectColorSlotCommand { get; }
+    public ICommand ApplyColorCommand { get; }
+
+    public ColorSlotViewModel SelectedSlot
+    {
+        get => _selectedSlot;
+        set
+        {
+            if (value is null || !SetField(ref _selectedSlot, value)) return;
+            foreach (var s in ColorSlots) s.IsSelected = ReferenceEquals(s, value);
+        }
+    }
+
+    /// <summary>Colours by <see cref="DegreeRole"/> (index = role), for the fretboard.</summary>
+    public IReadOnlyList<Color> DotColors
+    {
+        get => _dotColors;
+        private set => SetField(ref _dotColors, value);
+    }
+
+    private void UpdateDotColors() => DotColors = ColorSlots.OrderBy(s => s.Role).Select(s => s.Color).ToList();
+
+    // ---- Metronome ----
+
+    public ICommand ToggleMetronomeCommand { get; }
+
+    public double Bpm
+    {
+        get => _bpm;
+        set
+        {
+            var bpm = Math.Clamp(Math.Round(value), ClickTrackRenderer.MinBpm, ClickTrackRenderer.MaxBpm);
+            if (!SetField(ref _bpm, bpm)) return;
+            OnPropertyChanged(nameof(BpmText));
+            if (IsMetronomeRunning) _metronome?.Start((int)bpm); // change tempo on the fly
+        }
+    }
+
+    public string BpmText => string.Format(Strings.Metronome_Bpm, (int)_bpm);
+
+    public bool IsMetronomeRunning
+    {
+        get => _isMetronomeRunning;
+        private set { if (SetField(ref _isMetronomeRunning, value)) OnPropertyChanged(nameof(MetronomeButtonText)); }
+    }
+
+    public string MetronomeButtonText => IsMetronomeRunning ? "❚❚" : "▶";
+
+    private void ToggleMetronome()
+    {
+        try
+        {
+            if (IsMetronomeRunning) _metronome?.Stop();
+            else _metronome?.Start((int)Bpm);
+            IsMetronomeRunning = !IsMetronomeRunning;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Logger.Error("Metronome failed", ex);
+            Status = Strings.Error_Sound;
+        }
+    }
 
     public const int MinVisibleFrets = 15;
 
@@ -222,7 +322,7 @@ public sealed class MainViewModel : ViewModelBase
         Dots = Current.GetPositions(Board)
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
-                p.PitchClass == Current.Root))
+                Degrees.Role(p.PitchClass - Current.Root)))
             .ToList();
 
         OnPropertyChanged(nameof(Title));

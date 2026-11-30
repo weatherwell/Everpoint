@@ -132,4 +132,36 @@ public class MainViewModelTests
         Assert.Equal(ScaleType.Blues, vm.SelectedScale.Value);
         Assert.Equal("E blues", vm.Title);
     }
+
+    [Fact]
+    public void Picking_a_palette_colour_recolours_that_role()
+    {
+        var vm = new MainViewModel();
+        vm.SelectColorSlotCommand.Execute(vm.ColorSlots[1]); // third
+        var green = vm.Palette.First(c => c.Color.ToString().Contains("3e9e5f", StringComparison.OrdinalIgnoreCase));
+
+        vm.ApplyColorCommand.Execute(green);
+
+        Assert.Equal(green.Color, vm.DotColors[(int)DegreeRole.Third]);
+        Assert.True(vm.ColorSlots[1].IsSelected);
+        Assert.False(vm.ColorSlots[0].IsSelected);
+    }
+
+    [Fact]
+    public void Dots_know_their_role()
+    {
+        var vm = new MainViewModel(); // Am: A root, C third, E fifth
+        Assert.Contains(vm.Dots, d => d.Label == "C" && d.Role == DegreeRole.Third);
+        Assert.Contains(vm.Dots, d => d.Label == "E" && d.Role == DegreeRole.Fifth);
+    }
+
+    [Fact]
+    public void Tempo_is_kept_between_40_and_220()
+    {
+        var vm = new MainViewModel { Bpm = 500 };
+        Assert.Equal(220, vm.Bpm);
+        vm.Bpm = 10;
+        Assert.Equal(40, vm.Bpm);
+        Assert.Equal("40 BPM", vm.BpmText);
+    }
 }

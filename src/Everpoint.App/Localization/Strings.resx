@@ -56,4 +56,12 @@ Build something and press Save.</value></data>
   <data name="Menu_Interval" xml:space="preserve"><value>Interval</value></data>
   <data name="Menu_Chord" xml:space="preserve"><value>Chord</value></data>
   <data name="Menu_Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="Color_Root" xml:space="preserve"><value>Root</value></data>
+  <data name="Color_Third" xml:space="preserve"><value>Third</value></data>
+  <data name="Color_Fifth" xml:space="preserve"><value>Fifth</value></data>
+  <data name="Color_Seventh" xml:space="preserve"><value>Seventh</value></data>
+  <data name="Color_Other" xml:space="preserve"><value>Other notes</value></data>
+  <data name="Settings_Colors" xml:space="preserve"><value>Note colours</value></data>
+  <data name="Settings_Metronome" xml:space="preserve"><value>Metronome</value></data>
+  <data name="Metronome_Bpm" xml:space="preserve"><value>{0} BPM</value></data>
 </root>
