@@ -26,6 +26,7 @@ public sealed class MainViewModel : ViewModelBase
     private MusicElement _current;
     private IReadOnlyList<FretDot> _dots = [];
     private SoundingString? _sounding;
+    private double _visibleFrets = 24;
     private int _pluckSerial;
 
     private readonly SoundService? _sound;
@@ -112,6 +113,21 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsChordMode => _mode == BuildMode.Chord;
     public bool IsScaleMode => _mode == BuildMode.Scale;
     public bool IsIntervalMode => _mode == BuildMode.Interval;
+
+    public const int MinVisibleFrets = 15;
+
+    /// <summary>How many frets the neck shows (15–24). A double because it is bound to a slider.</summary>
+    public double VisibleFrets
+    {
+        get => _visibleFrets;
+        set
+        {
+            var frets = Math.Clamp(Math.Round(value), MinVisibleFrets, Board.FretCount);
+            if (SetField(ref _visibleFrets, frets)) OnPropertyChanged(nameof(VisibleFretsText));
+        }
+    }
+
+    public string VisibleFretsText => string.Format(Strings.Settings_FretsValue, (int)_visibleFrets);
 
     /// <summary>The string that was just plucked; the fretboard lights up its sounding length.</summary>
     public SoundingString? Sounding

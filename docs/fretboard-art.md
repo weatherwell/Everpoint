@@ -15,6 +15,11 @@ by one set of numbers — `NeckGeometry` — measured on the picture, so they al
 - `VerticalStretch = 1.3` — the photo is very flat, so it is stretched a little to give the strings room
   (inlays become slightly oval; 1.0 keeps the original proportions).
 
+## Showing fewer frets
+
+The ⚙ menu (top right) has a slider from 15 to 24 frets. The same picture is cropped a little after the last
+visible fret and enlarged to the full width (`FretboardView.VisibleFrets`), so no extra pictures are needed.
+
 ## Replacing the picture
 
 1. Crop the new neck tightly (left edge just before the nut, right edge right after the last fret, low E at the bottom),

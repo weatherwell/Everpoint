@@ -41,6 +41,10 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<double> VerticalStretchProperty =
         AvaloniaProperty.Register<FretboardView, double>(nameof(VerticalStretch), 1.0);
 
+    /// <summary>How many frets to show (the rest of the picture is cropped off and the neck is enlarged to fill the width).</summary>
+    public static readonly StyledProperty<int> VisibleFretsProperty =
+        AvaloniaProperty.Register<FretboardView, int>(nameof(VisibleFrets), 24);
+
     public static readonly StyledProperty<SoundingString?> SoundingProperty =
         AvaloniaProperty.Register<FretboardView, SoundingString?>(nameof(Sounding));
 
@@ -78,8 +82,8 @@ public sealed class FretboardView : Control
 
     static FretboardView()
     {
-        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty);
-        AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty);
+        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty);
+        AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty);
     }
 
     public FretboardView()
@@ -99,8 +103,24 @@ public sealed class FretboardView : Control
     public NeckGeometry Geometry { get => GetValue(GeometryProperty); set => SetValue(GeometryProperty, value); }
     public double VerticalStretch { get => GetValue(VerticalStretchProperty); set => SetValue(VerticalStretchProperty, value); }
     public SoundingString? Sounding { get => GetValue(SoundingProperty); set => SetValue(SoundingProperty, value); }
+    public int VisibleFrets { get => GetValue(VisibleFretsProperty); set => SetValue(VisibleFretsProperty, value); }
 
-    private int FretCount => Geometry.FretCount;
+    /// <summary>Frets actually on screen.</summary>
+    private int FretCount => Math.Clamp(VisibleFrets, 1, Geometry.FretCount);
+
+    /// <summary>
+    /// Part of the picture that is shown, as a fraction of its width: everything for all frets,
+    /// otherwise up to a little after the last visible fret.
+    /// </summary>
+    private double CropEnd
+    {
+        get
+        {
+            var lines = Geometry.FretLines;
+            if (FretCount >= Geometry.FretCount) return 1;
+            return lines[FretCount] + (lines[FretCount + 1] - lines[FretCount]) * 0.35;
+        }
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -117,7 +137,7 @@ public sealed class FretboardView : Control
         var width = double.IsInfinity(availableSize.Width) ? 1200 : availableSize.Width;
         var neckWidth = width - OpenZone - PadRight;
         var neckHeight = NeckImage is { } img
-            ? neckWidth * img.Size.Height / img.Size.Width * VerticalStretch   // follow the picture
+            ? neckWidth * img.Size.Height / (img.Size.Width * CropEnd) * VerticalStretch   // follow the (cropped) picture
             : StringCount * Math.Clamp(width / 22, 32, 52);
         var height = PadTop + neckHeight + PadBottom;
         return new Size(width, double.IsInfinity(availableSize.Height) ? height : Math.Min(height, availableSize.Height));
@@ -128,16 +148,34 @@ public sealed class FretboardView : Control
     private Rect Neck => new(OpenZone, PadTop, Math.Max(1, Bounds.Width - OpenZone - PadRight), Math.Max(1, Bounds.Height - PadTop - PadBottom));
 
     /// <summary>X of fret wire n (0 = nut).</summary>
-    private double FretX(int n) => Neck.X + Neck.Width * Geometry.FretLines[Math.Clamp(n, 0, FretCount)];
+    private double FretX(int n) => Neck.X + Neck.Width * Geometry.FretLines[Math.Clamp(n, 0, FretCount)] / CropEnd;
 
-    /// <summary>Where a finger goes: a bit behind the fret wire. Fret 0 = left of the nut.</summary>
-    private double CellX(int fret) => fret == 0 ? OpenZone / 2 : FretX(fret) - (FretX(fret) - FretX(fret - 1)) * 0.42;
+    /// <summary>Dot radius for a cell: as big as the string gap and the fret width allow.</summary>
+    private double DotRadius(int fret, double x)
+    {
+        var cellWidth = fret == 0 ? OpenZone : FretX(fret) - FretX(fret - 1);
+        return Math.Clamp(Math.Min(StringGapAt(x) * 0.42, cellWidth * 0.40), 7, 15);
+    }
+
+    /// <summary>
+    /// Where the finger goes: right behind the fret wire, like on a fingering chart
+    /// (the dot almost touches the wire). Fret 0 = left of the nut.
+    /// </summary>
+    private double CellX(int fret)
+    {
+        if (fret == 0) return OpenZone / 2;
+        var wire = FretX(fret);
+        var radius = DotRadius(fret, wire);
+        var behindWire = wire - radius - 3;
+        var cellMiddle = (FretX(fret - 1) + wire) / 2;
+        return Math.Max(behindWire, cellMiddle); // never past the middle on very narrow frets
+    }
 
     private static double Lerp(double a, double b, double t) => a + (b - a) * t;
 
     private (double top, double bottom) EdgesAt(double x)
     {
-        var u = Math.Clamp((x - Neck.X) / Neck.Width, 0, 1);
+        var u = Math.Clamp((x - Neck.X) / Neck.Width, 0, 1) * CropEnd; // position along the whole picture
         return (Neck.Y + Neck.Height * Lerp(Geometry.TopAtNut, Geometry.TopAtEnd, u),
                 Neck.Y + Neck.Height * Lerp(Geometry.BottomAtNut, Geometry.BottomAtEnd, u));
     }
@@ -178,7 +216,8 @@ public sealed class FretboardView : Control
         var neck = Neck;
         if (NeckImage is { } image)
         {
-            ctx.DrawImage(image, new Rect(image.Size), neck);
+            var source = new Rect(0, 0, image.Size.Width * CropEnd, image.Size.Height);
+            ctx.DrawImage(image, source, neck);
         }
         else
         {
@@ -266,9 +305,7 @@ public sealed class FretboardView : Control
             if (dot.StringIndex >= StringCount || dot.Fret > FretCount) continue;
             var x = CellX(dot.Fret);
             var c = new Point(x, StringY(dot.StringIndex, x));
-            // as big as the space allows: limited by string gap and fret width
-            var cellWidth = dot.Fret == 0 ? OpenZone : FretX(dot.Fret) - FretX(dot.Fret - 1);
-            var radius = Math.Clamp(Math.Min(StringGapAt(x) * 0.42, cellWidth * 0.40), 7, 15);
+            var radius = DotRadius(dot.Fret, x);
             var color = dot.IsRoot ? RootColor : NoteColor;
 
             ctx.DrawEllipse(new RadialGradientBrush

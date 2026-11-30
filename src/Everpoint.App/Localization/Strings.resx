@@ -46,4 +46,7 @@ Build something and press Save.</value></data>
   <data name="Tray_Open" xml:space="preserve"><value>Open Everpoint</value></data>
   <data name="Tray_Play" xml:space="preserve"><value>Play current</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Settings_Tip" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Frets" xml:space="preserve"><value>Frets on the neck</value></data>
+  <data name="Settings_FretsValue" xml:space="preserve"><value>{0} frets</value></data>
 </root>

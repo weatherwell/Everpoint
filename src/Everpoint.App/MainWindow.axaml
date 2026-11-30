@@ -59,9 +59,26 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </Border>
-        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
-                      OffContent="{x:Static loc:Strings.Labels_Notes}"
-                      OnContent="{x:Static loc:Strings.Labels_Degrees}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
+                        OffContent="{x:Static loc:Strings.Labels_Notes}"
+                        OnContent="{x:Static loc:Strings.Labels_Degrees}" />
+          <!-- Settings menu: more options will go here -->
+          <Button Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="260" Spacing="6" Margin="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{x:Static loc:Strings.Settings_Frets}" />
+                    <TextBlock Grid.Column="1" Text="{Binding VisibleFretsText}" Classes="muted" />
+                  </Grid>
+                  <Slider Minimum="15" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
+                          TickPlacement="BottomRight" Value="{Binding VisibleFrets}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
       </Grid>
 
       <!-- ===== Fretboard: the whole width ===== -->
@@ -69,6 +86,7 @@
                          StringCount="{Binding Board.StringCount}"
                          Dots="{Binding Dots}"
                          Sounding="{Binding Sounding}"
+                         VisibleFrets="{Binding VisibleFrets}"
                          FretClickedCommand="{Binding FretClickedCommand}" />
 
       <!-- ===== Bottom: builder (left) + current construction (right) ===== -->
