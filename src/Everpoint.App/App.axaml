@@ -1,8 +1,88 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Everpoint.App.App"
-             RequestedThemeVariant="Default">
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="GlassBrush" Color="#16FFFFFF" />
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#2BFFFFFF" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF8A3D" />
+    <SolidColorBrush x:Key="TealBrush" Color="#2EC4B6" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#A0FFFFFF" />
+  </Application.Resources>
+
   <Application.Styles>
     <FluentTheme />
+
+    <!-- Frosted "glass" panel -->
+    <Style Selector="Border.glass">
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="BoxShadow" Value="0 8 32 0 #40000000" />
+    </Style>
+
+    <Style Selector="TextBlock.header">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <!-- Root note buttons -->
+    <Style Selector="Button.note">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.note.selected">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="#14161C" />
+    </Style>
+    <Style Selector="Button.note.selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="#14161C" />
+    </Style>
+
+    <!-- Extension chips -->
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource TealBrush}" />
+      <Setter Property="Foreground" Value="#14161C" />
+    </Style>
+
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
   </Application.Styles>
 </Application>

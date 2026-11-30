@@ -1,0 +1,193 @@
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+using Everpoint.App.Controls;
+using Everpoint.App.Localization;
+using Everpoint.Core.Exceptions;
+using Everpoint.Core.Model;
+using Everpoint.Core.Services;
+using Interval = Everpoint.Core.Model.Interval;
+
+namespace Everpoint.App.ViewModels;
+
+public enum BuildMode { Note, Chord, Scale, Interval }
+
+public sealed class MainViewModel : ViewModelBase
+{
+    private int _root = 9; // A
+    private BuildMode _mode = BuildMode.Chord;
+    private Choice _selectedQuality;
+    private Choice _selectedScale;
+    private Choice _selectedInterval;
+    private bool _showDegrees;
+    private string _status = Strings.Status_Ready;
+    private MusicElement _current;
+    private IReadOnlyList<FretDot> _dots = [];
+
+    public MainViewModel()
+    {
+        Board = new Fretboard();
+        Notes = new(Enumerable.Range(0, 12).Select(pc => new NoteButtonViewModel(pc)));
+        ChordQualities = Enum.GetValues<ChordQuality>()
+            .Select(q => new Choice(q, q.DisplayName(), q.Mood())).ToList();
+        ScaleTypes = Enum.GetValues<ScaleType>()
+            .Select(t => new Choice(t, t.DisplayName(), t.Mood())).ToList();
+        IntervalSizes = Enumerable.Range(1, 12)
+            .Select(n => new Interval(0, n))
+            .Select(i => new Choice(i.Semitones, i.IntervalName, string.Format(Strings.Hint_Semitones, i.Semitones))).ToList();
+        Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
+
+        _selectedQuality = ChordQualities[(int)ChordQuality.Minor];
+        _selectedScale = ScaleTypes[(int)ScaleType.MinorPentatonic];
+        _selectedInterval = IntervalSizes[6]; // perfect fifth
+
+        SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
+        FretClickedCommand = new RelayCommand(OnFretClicked);
+
+        _current = Build();
+        Refresh();
+    }
+
+    public Fretboard Board { get; }
+    public ObservableCollection<NoteButtonViewModel> Notes { get; }
+    public IReadOnlyList<Choice> ChordQualities { get; }
+    public IReadOnlyList<Choice> ScaleTypes { get; }
+    public IReadOnlyList<Choice> IntervalSizes { get; }
+    public ObservableCollection<ExtensionChipViewModel> Extensions { get; }
+
+    public ICommand SelectRootCommand { get; }
+    public ICommand FretClickedCommand { get; }
+
+    public int Root
+    {
+        get => _root;
+        set { if (SetField(ref _root, value)) Rebuild(); }
+    }
+
+    public int ModeIndex
+    {
+        get => (int)_mode;
+        set
+        {
+            if (value >= 0 && SetField(ref _mode, (BuildMode)value)) Rebuild();
+        }
+    }
+
+    public Choice SelectedQuality
+    {
+        get => _selectedQuality;
+        set { if (value is not null && SetField(ref _selectedQuality, value)) Rebuild(); }
+    }
+
+    public Choice SelectedScale
+    {
+        get => _selectedScale;
+        set { if (value is not null && SetField(ref _selectedScale, value)) Rebuild(); }
+    }
+
+    public Choice SelectedInterval
+    {
+        get => _selectedInterval;
+        set { if (value is not null && SetField(ref _selectedInterval, value)) Rebuild(); }
+    }
+
+    public bool ShowDegrees
+    {
+        get => _showDegrees;
+        set { if (SetField(ref _showDegrees, value)) Refresh(); }
+    }
+
+    /// <summary>The current construction, stored as the base type: the view model never checks what it is.</summary>
+    public MusicElement Current
+    {
+        get => _current;
+        private set { _current = value; OnPropertyChanged(); Refresh(); }
+    }
+
+    public string Title => Current.Name;
+    public string Description => Current.Describe();
+
+    public string NotesText => string.Join("   ",
+        Current.GetPitchClasses().Select(pc => $"{NoteNames.ToName(pc)} ({Current.GetDegreeLabel(pc)})"));
+
+    public IReadOnlyList<FretDot> Dots
+    {
+        get => _dots;
+        private set => SetField(ref _dots, value);
+    }
+
+    public string Status
+    {
+        get => _status;
+        private set => SetField(ref _status, value);
+    }
+
+    private void Rebuild()
+    {
+        try
+        {
+            Current = Build();
+            Status = Strings.Status_Ready;
+        }
+        catch (EverpointException ex)
+        {
+            Logger.Warn($"Build failed: {ex.Message}");
+            Status = ex.Message;
+        }
+    }
+
+    private MusicElement Build() => _mode switch
+    {
+        BuildMode.Note => new Note(Root),
+        BuildMode.Chord => new Chord(Root, (ChordQuality)SelectedQuality.Value,
+            Extensions.Where(c => c.IsChecked).Select(c => c.Extension)),
+        BuildMode.Scale => new Scale(Root, (ScaleType)SelectedScale.Value),
+        BuildMode.Interval => new Interval(Root, (int)SelectedInterval.Value),
+        _ => throw new InvalidOperationException(),
+    };
+
+    private void Refresh()
+    {
+        foreach (var n in Notes) n.IsSelected = n.PitchClass == Root;
+
+        Dots = Current.GetPositions(Board)
+            .Select(p => new FretDot(p.StringIndex, p.Fret,
+                ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
+                p.PitchClass == Current.Root))
+            .ToList();
+
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(NotesText));
+        Logger.Info($"Built {Current.GetType().Name}: {Current.Name}");
+    }
+
+    private void OnExtensionToggled(ExtensionChipViewModel chip)
+    {
+        if (_mode != BuildMode.Chord) return;
+        try
+        {
+            Current = Build();
+            Status = Strings.Status_Ready;
+        }
+        catch (IncompatibleExtensionException ex)
+        {
+            chip.Reset(!chip.IsChecked); // undo the click, the chord stays as it was
+            Status = ex.Message;
+            Logger.Warn($"Extension rejected: {ex.Message}");
+        }
+    }
+
+    private void OnFretClicked(object? parameter)
+    {
+        if (parameter is not (int stringIndex, int fret)) return;
+        try
+        {
+            Root = Board.GetNoteAt(stringIndex, fret);
+            Status = string.Format(Strings.Status_FretClicked, NoteNames.ToName(Root), Board.StringCount - stringIndex, fret); // guitarists count strings from the thinnest
+        }
+        catch (FretOutOfRangeException ex)
+        {
+            Logger.Error("Fret click outside the board", ex);
+        }
+    }
+}
