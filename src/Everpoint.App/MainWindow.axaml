@@ -7,6 +7,7 @@
         x:DataType="vm:MainViewModel"
         Width="1280" Height="800" MinWidth="980" MinHeight="640"
         WindowStartupLocation="CenterScreen"
+        Icon="avares://Everpoint.App/Assets/everpoint.png"
         Title="{x:Static loc:Strings.AppTitle}">
 
   <Window.KeyBindings>

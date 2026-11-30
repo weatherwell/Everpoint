@@ -7,12 +7,13 @@ namespace Everpoint.Core.Tests;
 public class LoggerTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "everpoint-tests-" + Guid.NewGuid());
+    private readonly string _previous = Logger.FilePath;
 
     public LoggerTests() => Logger.FilePath = Path.Combine(_dir, "Logger.txt");
 
     public void Dispose()
     {
-        Logger.FilePath = Logger.DefaultPath;
+        Logger.FilePath = _previous;
         if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
     }
 

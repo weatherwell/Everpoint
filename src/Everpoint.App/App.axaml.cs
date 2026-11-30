@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using Everpoint.App.Services;
 using Everpoint.Core.Services;
 
 namespace Everpoint.App;
@@ -21,8 +22,14 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
-            desktop.Exit += (_, _) => Logger.Info("Application closed");
+            var window = new MainWindow();
+            desktop.MainWindow = window;
+            var tray = new TrayService(this, desktop, window);
+            desktop.Exit += (_, _) =>
+            {
+                tray.Dispose();
+                Logger.Info("Application closed");
+            };
         }
 
         Logger.Info("Application started");

@@ -42,4 +42,8 @@
 Build something and press Save.</value></data>
   <data name="Status_Saved" xml:space="preserve"><value>Saved "{0}" to the library</value></data>
   <data name="Status_Opened" xml:space="preserve"><value>Opened "{0}"</value></data>
+  <data name="Tray_Tooltip" xml:space="preserve"><value>Everpoint is running in the tray</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Open Everpoint</value></data>
+  <data name="Tray_Play" xml:space="preserve"><value>Play current</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
 </root>
