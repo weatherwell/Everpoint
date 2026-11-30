@@ -3,74 +3,105 @@
              x:Class="Everpoint.App.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="GlassBrush" Color="#16FFFFFF" />
-    <SolidColorBrush x:Key="GlassBorderBrush" Color="#2BFFFFFF" />
-    <SolidColorBrush x:Key="AccentBrush" Color="#FF8A3D" />
-    <SolidColorBrush x:Key="TealBrush" Color="#2EC4B6" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#A0FFFFFF" />
+    <!-- Palette: near-black, soft blue glow, glass surfaces -->
+    <Color x:Key="SystemAccentColor">#5B7CFF</Color>
+    <SolidColorBrush x:Key="TextBrush" Color="#ECEEF3" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#8C919D" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#5B7CFF" />
+    <SolidColorBrush x:Key="RootBrush" Color="#FFB37A" />
+    <SolidColorBrush x:Key="SelectedPillBrush" Color="#E60A0B0D" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#12FFFFFF" />
+
+    <!-- Glass: translucent dark grey with a faint top highlight and a thin light edge -->
+    <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Color="#A6222327" Offset="0" />
+      <GradientStop Color="#8C18191C" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#1FFFFFFF" />
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme />
 
-    <!-- Frosted "glass" panel -->
+    <Style Selector="Window">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
     <Style Selector="Border.glass">
       <Setter Property="Background" Value="{StaticResource GlassBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="18" />
-      <Setter Property="Padding" Value="16" />
-      <Setter Property="BoxShadow" Value="0 8 32 0 #40000000" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="14" />
+      <Setter Property="BoxShadow" Value="0 18 48 0 #66000000" />
     </Style>
 
-    <Style Selector="TextBlock.header">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="13" />
       <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
-      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Margin" Value="10,18,0,6" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
     </Style>
 
-    <!-- Root note buttons -->
-    <Style Selector="Button.note">
-      <Setter Property="Width" Value="52" />
-      <Setter Property="Height" Value="40" />
-      <Setter Property="Margin" Value="3" />
+    <!-- Sidebar lists: pill selection like the reference -->
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBoxItem">
       <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedPillBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedPillBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- Flat sidebar buttons (Library / Save) -->
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+
+    <!-- Root-note buttons: round, quiet; the selected one is a solid soft-white pill -->
+    <Style Selector="Button.note">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Margin" Value="2" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#22FFFFFF" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
-    <Style Selector="Button.note.selected">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#14161C" />
+    <Style Selector="Button.note:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
     </Style>
     <Style Selector="Button.note.selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#14161C" />
-    </Style>
-
-    <!-- Play button -->
-    <Style Selector="Button.play">
-      <Setter Property="Padding" Value="22,8" />
-      <Setter Property="CornerRadius" Value="16" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#14161C" />
-    </Style>
-    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#FFA061" />
-      <Setter Property="Foreground" Value="#14161C" />
-    </Style>
-
-    <Style Selector="Button.ghost">
-      <Setter Property="Padding" Value="16,8" />
-      <Setter Property="CornerRadius" Value="16" />
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#30FFFFFF" />
-      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="#E8ECF5" />
+      <Setter Property="Foreground" Value="#0B0C10" />
     </Style>
 
     <!-- Extension chips -->
@@ -78,27 +109,50 @@
       <Setter Property="Margin" Value="0,0,6,6" />
       <Setter Property="Padding" Value="14,6" />
       <Setter Property="CornerRadius" Value="14" />
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource TealBrush}" />
-      <Setter Property="Foreground" Value="#14161C" />
+      <Setter Property="Background" Value="#335B7CFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
 
-    <Style Selector="TabItem">
-      <Setter Property="FontSize" Value="16" />
-      <Setter Property="Padding" Value="10,4" />
-      <Setter Property="MinHeight" Value="40" />
+    <!-- Round accent play button, like the reference's send button -->
+    <Style Selector="Button.play">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#7391FF" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
 
-    <Style Selector="ListBox">
-      <Setter Property="Background" Value="Transparent" />
+    <!-- Text accent buttons in dialogs -->
+    <Style Selector="Button.primary">
+      <Setter Property="Padding" Value="18,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
-    <Style Selector="ListBoxItem">
-      <Setter Property="CornerRadius" Value="10" />
-      <Setter Property="Padding" Value="10,6" />
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#7391FF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
   </Application.Styles>
 </Application>

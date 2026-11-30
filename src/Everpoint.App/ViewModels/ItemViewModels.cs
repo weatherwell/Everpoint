@@ -45,3 +45,6 @@ public sealed class ExtensionChipViewModel(ChordExtension extension, Action<Exte
         OnPropertyChanged(nameof(IsChecked));
     }
 }
+
+/// <summary>An entry in the sidebar's mode list.</summary>
+public sealed record ModeItem(string Label, string Glyph);

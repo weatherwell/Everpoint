@@ -25,6 +25,8 @@ public sealed class MainViewModel : ViewModelBase
     private string _status = Strings.Status_Ready;
     private MusicElement _current;
     private IReadOnlyList<FretDot> _dots = [];
+    private SoundingString? _sounding;
+    private int _pluckSerial;
 
     private readonly SoundService? _sound;
     private readonly IElementRepository? _repository;
@@ -46,6 +48,13 @@ public sealed class MainViewModel : ViewModelBase
         IntervalSizes = Enumerable.Range(1, 12)
             .Select(n => new Interval(0, n))
             .Select(i => new Choice(i.Semitones, i.IntervalName, string.Format(Strings.Hint_Semitones, i.Semitones))).ToList();
+        Modes =
+        [
+            new ModeItem(Strings.Tab_Note, "●"),
+            new ModeItem(Strings.Tab_Chord, "♫"),
+            new ModeItem(Strings.Tab_Scale, "≋"),
+            new ModeItem(Strings.Tab_Interval, "↔"),
+        ];
         Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
 
         _selectedQuality = ChordQualities[(int)ChordQuality.Minor];
@@ -64,6 +73,7 @@ public sealed class MainViewModel : ViewModelBase
 
     public Fretboard Board { get; }
     public ObservableCollection<NoteButtonViewModel> Notes { get; }
+    public IReadOnlyList<ModeItem> Modes { get; }
     public IReadOnlyList<Choice> ChordQualities { get; }
     public IReadOnlyList<Choice> ScaleTypes { get; }
     public IReadOnlyList<Choice> IntervalSizes { get; }
@@ -89,8 +99,25 @@ public sealed class MainViewModel : ViewModelBase
         get => (int)_mode;
         set
         {
-            if (value >= 0 && SetField(ref _mode, (BuildMode)value)) Rebuild();
+            if (value < 0 || !SetField(ref _mode, (BuildMode)value)) return;
+            OnPropertyChanged(nameof(IsNoteMode));
+            OnPropertyChanged(nameof(IsChordMode));
+            OnPropertyChanged(nameof(IsScaleMode));
+            OnPropertyChanged(nameof(IsIntervalMode));
+            Rebuild();
         }
+    }
+
+    public bool IsNoteMode => _mode == BuildMode.Note;
+    public bool IsChordMode => _mode == BuildMode.Chord;
+    public bool IsScaleMode => _mode == BuildMode.Scale;
+    public bool IsIntervalMode => _mode == BuildMode.Interval;
+
+    /// <summary>The string that was just plucked; the fretboard lights up its sounding length.</summary>
+    public SoundingString? Sounding
+    {
+        get => _sounding;
+        private set => SetField(ref _sounding, value);
     }
 
     public Choice SelectedQuality
@@ -207,6 +234,7 @@ public sealed class MainViewModel : ViewModelBase
             Root = Board.GetNoteAt(stringIndex, fret);
             // Play the exact pitch under the finger, not just "some A".
             var midi = Board.GetMidiAt(stringIndex, fret);
+            Sounding = new SoundingString(stringIndex, fret, ++_pluckSerial);
             Play(new Note(midi % 12, midi / 12 - 1));
             Status = string.Format(Strings.Status_FretClicked, NoteNames.ToName(Root), Board.StringCount - stringIndex, fret); // guitarists count strings from the thinnest
         }

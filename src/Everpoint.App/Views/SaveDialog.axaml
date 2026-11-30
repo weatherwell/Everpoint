@@ -6,14 +6,14 @@
         x:DataType="vm:SaveDialogViewModel"
         Width="420" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#141A33"
+        Background="#111216"
         Title="{x:Static loc:Strings.Save_Title}">
   <StackPanel Margin="20" Spacing="12">
     <TextBlock Text="{x:Static loc:Strings.Save_Prompt}" />
     <TextBox x:Name="TitleBox" Text="{Binding Title}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button Content="{x:Static loc:Strings.Button_Cancel}" IsCancel="True" Click="OnCancel" />
-      <Button Classes="play" Content="{x:Static loc:Strings.Button_Save}" IsDefault="True"
+      <Button Classes="primary" Content="{x:Static loc:Strings.Button_Save}" IsDefault="True"
               IsEnabled="{Binding CanSave}" Click="OnSave" />
     </StackPanel>
   </StackPanel>

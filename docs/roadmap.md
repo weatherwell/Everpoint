@@ -1,0 +1,34 @@
+# Roadmap after the MVP
+
+Ordered so that each step builds on the previous one.
+
+## 1. Preparatory redesign — done
+- Near-black background with a soft blue glow, translucent "glass" panels, sidebar like the reference.
+- Fretboard split into layers: neck (ready for a real dark neck picture, see `fretboard-art.md`) → strings → glass dots.
+- Strings are lines that can light up: clicking a fret lights the sounding length (from the fret to the bridge) and makes it vibrate.
+
+## 2. Real neck picture
+- Find or shoot a dark neck photo without strings, crop it to the rules in `fretboard-art.md`, measure fret positions if needed.
+
+## 3. Note pop-up on the fretboard
+- Clicking a dot opens a small glass pop-up: **Build interval / chord / scale** from this note.
+- "Interval" shows the 11 intervals; hovering one shows its mood (Stanislav's own descriptions go into `Strings.resx`).
+- Same idea for chords (types + extensions with moods) and scales.
+
+## 4. Several notes at once (free constructions)
+- Pick any notes on the neck (one per string), play them together or one after another.
+- Light up all their sounding lengths while they ring.
+- New `MusicElement` descendant (e.g. `Voicing` / `Construction`) that stores exact positions (string + fret),
+  so the library saves real shapes, not only "root + type". Polymorphism keeps the rest of the app unchanged.
+
+## 5. Playback effects
+- Bends and vibrato drawn on the string lines (the string layer is already separate) and heard in the synth.
+- Metronome.
+
+## 6. Customisation
+- Background gradient and dot colours editable, saved to JSON (settings file next to the library).
+
+## Later (course project / website)
+- Harmony helper: choose a key first, get chord suggestions with mood hints.
+- Scale on one string with a chosen number of notes for fingering practice.
+- Web version reusing `Everpoint.Core`.

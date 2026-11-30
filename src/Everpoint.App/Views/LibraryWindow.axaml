@@ -6,7 +6,7 @@
         x:DataType="vm:LibraryViewModel"
         Width="560" Height="480" MinWidth="420" MinHeight="320"
         WindowStartupLocation="CenterOwner"
-        Background="#141A33"
+        Background="#111216"
         Title="{x:Static loc:Strings.Library_Title}">
   <Grid RowDefinitions="*,Auto,Auto" Margin="20">
     <Grid>
@@ -34,7 +34,7 @@
       <Button Content="{x:Static loc:Strings.Button_Delete}" Command="{Binding DeleteCommand}"
               IsEnabled="{Binding HasSelection}" />
       <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" />
-      <Button Classes="play" Content="{x:Static loc:Strings.Button_Open}" IsDefault="True"
+      <Button Classes="primary" Content="{x:Static loc:Strings.Button_Open}" IsDefault="True"
               IsEnabled="{Binding HasSelection}" Click="OnOpen" />
     </StackPanel>
   </Grid>
