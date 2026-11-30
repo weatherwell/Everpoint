@@ -1,6 +1,6 @@
 using Everpoint.Core.Contracts;
 
-namespace Everpoint.Core.Tests;
+namespace Everpoint.Tests;
 
 /// <summary>Silent player that records what it was asked to play.</summary>
 public sealed class RecordingAudioPlayer : IAudioPlayer

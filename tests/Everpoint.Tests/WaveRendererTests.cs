@@ -1,7 +1,7 @@
 using Everpoint.Core.Model;
 using Everpoint.Core.Services;
 
-namespace Everpoint.Core.Tests;
+namespace Everpoint.Tests;
 
 public class WaveRendererTests
 {

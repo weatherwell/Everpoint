@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Everpoint.Core\Everpoint.Core.csproj" />
+    <ProjectReference Include="..\..\src\Everpoint.App\Everpoint.App.csproj" />
   </ItemGroup>
 
 </Project>

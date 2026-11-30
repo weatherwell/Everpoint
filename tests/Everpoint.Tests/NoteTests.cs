@@ -1,7 +1,7 @@
 using Everpoint.Core.Exceptions;
 using Everpoint.Core.Model;
 
-namespace Everpoint.Core.Tests;
+namespace Everpoint.Tests;
 
 public class NoteTests
 {
@@ -46,6 +46,21 @@ public class NoteTests
         var n = new Note("A");
         Assert.Equal("A", n.Name);
         Assert.Equal("Note A4, 440 Hz", n.Describe());
+    }
+
+    [Fact]
+    public void Description_uses_a_dot_whatever_the_system_language()
+    {
+        var saved = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new("ru-RU");
+            Assert.Equal("Note C4, 261.63 Hz", new Note("C4").Describe());
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = saved;
+        }
     }
 
     [Fact]

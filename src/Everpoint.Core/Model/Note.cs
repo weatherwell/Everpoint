@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
@@ -32,7 +33,8 @@ public class Note : MusicElement
 
     public override void Play(IAudioPlayer player) => player.PlayTone(Frequency, DurationMs);
 
-    public override string Describe() => $"Note {Name}{Octave}, {Frequency:0.##} Hz";
+    public override string Describe() =>
+        string.Create(CultureInfo.InvariantCulture, $"Note {Name}{Octave}, {Frequency:0.##} Hz");
 
     public override void Validate()
     {

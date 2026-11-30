@@ -4,6 +4,6 @@
     <Project Path="src/Everpoint.Core/Everpoint.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Everpoint.Core.Tests/Everpoint.Core.Tests.csproj" />
+    <Project Path="tests/Everpoint.Tests/Everpoint.Tests.csproj" />
   </Folder>
 </Solution>

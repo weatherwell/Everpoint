@@ -42,11 +42,6 @@
       <Setter Property="BorderBrush" Value="#22FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.15" />
-        </Transitions>
-      </Setter>
     </Style>
     <Style Selector="Button.note.selected">
       <Setter Property="Background" Value="{StaticResource AccentBrush}" />

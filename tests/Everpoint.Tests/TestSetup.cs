@@ -1,7 +1,11 @@
 using System.Runtime.CompilerServices;
 using Everpoint.Core.Services;
 
-namespace Everpoint.Core.Tests;
+// Logger is static and some tests point it at their own file, so test classes run one at a time.
+// The whole suite still takes well under a second.
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
+namespace Everpoint.Tests;
 
 internal static class TestSetup
 {

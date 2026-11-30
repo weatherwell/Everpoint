@@ -2,7 +2,7 @@ using Everpoint.Core.Exceptions;
 using Everpoint.Core.Model;
 using Everpoint.Core.Storage;
 
-namespace Everpoint.Core.Tests;
+namespace Everpoint.Tests;
 
 public class JsonElementRepositoryTests : IDisposable
 {

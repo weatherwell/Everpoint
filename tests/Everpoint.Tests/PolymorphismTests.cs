@@ -1,7 +1,7 @@
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Model;
 
-namespace Everpoint.Core.Tests;
+namespace Everpoint.Tests;
 
 public class PolymorphismTests
 {

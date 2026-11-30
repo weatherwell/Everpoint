@@ -1,9 +1,8 @@
 using Everpoint.Core.Exceptions;
 using Everpoint.Core.Services;
 
-namespace Everpoint.Core.Tests;
+namespace Everpoint.Tests;
 
-[Collection(nameof(LoggerTests))] // Logger is static: don't run these in parallel with each other
 public class LoggerTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "everpoint-tests-" + Guid.NewGuid());
