@@ -11,21 +11,19 @@ namespace Everpoint.App.Controls;
 /// <summary>
 /// Guitar neck drawn in three layers:
 /// <list type="number">
-/// <item><b>Neck</b> – <see cref="NeckImage"/> if set (a photo of a dark fretboard <i>without strings</i>),
-///   otherwise a procedural dark neck with frets and inlays.</item>
-/// <item><b>Strings</b> – always drawn as lines so they can light up (sounding length, later bends/vibrato).</item>
+/// <item><b>Neck</b> – <see cref="NeckImage"/> (a photo without strings) or, without one, a drawn dark neck.</item>
+/// <item><b>Strings</b> – always lines, so they can light up (sounding length; later bends/vibrato).</item>
 /// <item><b>Dots</b> – translucent "glass" circles for the highlighted notes.</item>
 /// </list>
-/// String index 0 is the lowest string and is drawn at the bottom, like in tabs.
-/// Clicking a cell executes <see cref="FretClickedCommand"/> with a (stringIndex, fret) tuple.
+/// All positions come from <see cref="Geometry"/>, which is measured on the picture, so the clickable
+/// layer matches it exactly, including the taper (strings fan out towards the body).
+/// String index 0 is the lowest string, drawn at the bottom like in tabs.
+/// Clicking executes <see cref="FretClickedCommand"/> with a (stringIndex, fret) tuple.
 /// </summary>
 public sealed class FretboardView : Control
 {
     public static readonly StyledProperty<int> StringCountProperty =
         AvaloniaProperty.Register<FretboardView, int>(nameof(StringCount), 6);
-
-    public static readonly StyledProperty<int> FretCountProperty =
-        AvaloniaProperty.Register<FretboardView, int>(nameof(FretCount), 15);
 
     public static readonly StyledProperty<IReadOnlyList<FretDot>?> DotsProperty =
         AvaloniaProperty.Register<FretboardView, IReadOnlyList<FretDot>?>(nameof(Dots));
@@ -33,25 +31,24 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<ICommand?> FretClickedCommandProperty =
         AvaloniaProperty.Register<FretboardView, ICommand?>(nameof(FretClickedCommand));
 
-    /// <summary>Optional neck artwork. Left edge = nut, right edge = end of the last fret's cell.</summary>
     public static readonly StyledProperty<IImage?> NeckImageProperty =
         AvaloniaProperty.Register<FretboardView, IImage?>(nameof(NeckImage));
 
-    /// <summary>
-    /// Optional fret-wire positions measured on <see cref="NeckImage"/>, as fractions of its width
-    /// (FretCount values, fret 1 … last). Null = real-guitar spacing (each fret 2^(1/12) narrower).
-    /// </summary>
-    public static readonly StyledProperty<IReadOnlyList<double>?> FretPositionsProperty =
-        AvaloniaProperty.Register<FretboardView, IReadOnlyList<double>?>(nameof(FretPositions));
+    public static readonly StyledProperty<NeckGeometry> GeometryProperty =
+        AvaloniaProperty.Register<FretboardView, NeckGeometry>(nameof(Geometry), NeckGeometry.Procedural(15));
+
+    /// <summary>How much to stretch the picture vertically (1 = keep its proportions).</summary>
+    public static readonly StyledProperty<double> VerticalStretchProperty =
+        AvaloniaProperty.Register<FretboardView, double>(nameof(VerticalStretch), 1.0);
 
     public static readonly StyledProperty<SoundingString?> SoundingProperty =
         AvaloniaProperty.Register<FretboardView, SoundingString?>(nameof(Sounding));
 
     // ---- Look ----
-    private const double NutZone = 52;   // room left of the nut for open-string dots
-    private const double PadRight = 8;
-    private const double PadTop = 10;
-    private const double PadBottom = 30; // fret numbers
+    private const double OpenZone = 46;   // room left of the neck for open-string dots
+    private const double PadRight = 4;
+    private const double PadTop = 6;
+    private const double PadBottom = 26;  // fret numbers
     private const double RingSeconds = 1.8;
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
@@ -70,7 +67,6 @@ public sealed class FretboardView : Control
             new GradientStop(Color.Parse("#151418"), 1),
         },
     };
-    private static readonly IPen NeckEdgePen = new Pen(new SolidColorBrush(Color.Parse("#22FFFFFF")), 1);
     private static readonly IPen FretPen = new Pen(new SolidColorBrush(Color.Parse("#55C9CED6")), 1.6);
     private static readonly IPen NutPen = new Pen(new SolidColorBrush(Color.Parse("#B0E9E4DA")), 4);
     private static readonly IBrush InlayBrush = new SolidColorBrush(Color.Parse("#1EFFFFFF"));
@@ -82,8 +78,8 @@ public sealed class FretboardView : Control
 
     static FretboardView()
     {
-        AffectsRender<FretboardView>(StringCountProperty, FretCountProperty, DotsProperty, NeckImageProperty, FretPositionsProperty);
-        AffectsMeasure<FretboardView>(StringCountProperty);
+        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty);
+        AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty);
     }
 
     public FretboardView()
@@ -97,12 +93,14 @@ public sealed class FretboardView : Control
     }
 
     public int StringCount { get => GetValue(StringCountProperty); set => SetValue(StringCountProperty, value); }
-    public int FretCount { get => GetValue(FretCountProperty); set => SetValue(FretCountProperty, value); }
     public IReadOnlyList<FretDot>? Dots { get => GetValue(DotsProperty); set => SetValue(DotsProperty, value); }
     public ICommand? FretClickedCommand { get => GetValue(FretClickedCommandProperty); set => SetValue(FretClickedCommandProperty, value); }
     public IImage? NeckImage { get => GetValue(NeckImageProperty); set => SetValue(NeckImageProperty, value); }
-    public IReadOnlyList<double>? FretPositions { get => GetValue(FretPositionsProperty); set => SetValue(FretPositionsProperty, value); }
+    public NeckGeometry Geometry { get => GetValue(GeometryProperty); set => SetValue(GeometryProperty, value); }
+    public double VerticalStretch { get => GetValue(VerticalStretchProperty); set => SetValue(VerticalStretchProperty, value); }
     public SoundingString? Sounding { get => GetValue(SoundingProperty); set => SetValue(SoundingProperty, value); }
+
+    private int FretCount => Geometry.FretCount;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -116,44 +114,45 @@ public sealed class FretboardView : Control
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var width = double.IsInfinity(availableSize.Width) ? 900 : availableSize.Width;
-        var wanted = PadTop + PadBottom + StringCount * Math.Clamp(width / 18, 36, 58);
-        return new Size(width, double.IsInfinity(availableSize.Height) ? wanted : Math.Min(wanted, availableSize.Height));
+        var width = double.IsInfinity(availableSize.Width) ? 1200 : availableSize.Width;
+        var neckWidth = width - OpenZone - PadRight;
+        var neckHeight = NeckImage is { } img
+            ? neckWidth * img.Size.Height / img.Size.Width * VerticalStretch   // follow the picture
+            : StringCount * Math.Clamp(width / 22, 32, 52);
+        var height = PadTop + neckHeight + PadBottom;
+        return new Size(width, double.IsInfinity(availableSize.Height) ? height : Math.Min(height, availableSize.Height));
     }
 
     // ---- Geometry (shared by drawing and hit-testing) ----
 
-    private double Left => NutZone;
-    private double Right => Bounds.Width - PadRight;
-    private double Top => PadTop + StringGap / 2;
-    private double Bottom => Bounds.Height - PadBottom - StringGap / 2;
-    private double StringGap => (Bounds.Height - PadTop - PadBottom) / Math.Max(1, StringCount);
-
-    private Rect NeckRect => new(Left, PadTop, Right - Left, Bounds.Height - PadTop - PadBottom);
+    private Rect Neck => new(OpenZone, PadTop, Math.Max(1, Bounds.Width - OpenZone - PadRight), Math.Max(1, Bounds.Height - PadTop - PadBottom));
 
     /// <summary>X of fret wire n (0 = nut).</summary>
-    private double FretX(int n)
+    private double FretX(int n) => Neck.X + Neck.Width * Geometry.FretLines[Math.Clamp(n, 0, FretCount)];
+
+    /// <summary>Where a finger goes: a bit behind the fret wire. Fret 0 = left of the nut.</summary>
+    private double CellX(int fret) => fret == 0 ? OpenZone / 2 : FretX(fret) - (FretX(fret) - FretX(fret - 1)) * 0.42;
+
+    private static double Lerp(double a, double b, double t) => a + (b - a) * t;
+
+    private (double top, double bottom) EdgesAt(double x)
     {
-        if (n <= 0) return Left;
-        double fraction;
-        if (FretPositions is { } custom && custom.Count >= FretCount)
-        {
-            fraction = custom[Math.Min(n, FretCount) - 1];
-        }
-        else
-        {
-            var total = 1 - Math.Pow(2, -(FretCount + 0.5) / 12.0); // a little room after the last fret
-            fraction = (1 - Math.Pow(2, -n / 12.0)) / total;
-        }
-        return Left + (Right - Left) * fraction;
+        var u = Math.Clamp((x - Neck.X) / Neck.Width, 0, 1);
+        return (Neck.Y + Neck.Height * Lerp(Geometry.TopAtNut, Geometry.TopAtEnd, u),
+                Neck.Y + Neck.Height * Lerp(Geometry.BottomAtNut, Geometry.BottomAtEnd, u));
     }
 
-    /// <summary>Where a finger goes: just behind the fret wire (fret 0 = left of the nut).</summary>
-    private double CellX(int fret) => fret == 0 ? Left / 2 : FretX(fret) - (FretX(fret) - FretX(fret - 1)) * 0.42;
+    /// <summary>Y of a string at a given x (strings fan out with the neck).</summary>
+    private double StringY(int stringIndex, double x)
+    {
+        var (top, bottom) = EdgesAt(x);
+        var inset = (bottom - top) * Geometry.StringInset;
+        var gap = (bottom - top - 2 * inset) / Math.Max(1, StringCount - 1);
+        return bottom - inset - stringIndex * gap;
+    }
 
-    private double StringY(int stringIndex) => Bottom - stringIndex * StringGap;
+    private double StringGapAt(double x) => Math.Abs(StringY(0, x) - StringY(1, x));
 
-    /// <summary>1 right after a pluck, fading to 0.</summary>
     private double RingLevel
     {
         get
@@ -176,62 +175,68 @@ public sealed class FretboardView : Control
 
     private void DrawNeck(DrawingContext ctx)
     {
-        var neck = NeckRect;
+        var neck = Neck;
         if (NeckImage is { } image)
         {
             ctx.DrawImage(image, new Rect(image.Size), neck);
         }
         else
         {
-            ctx.DrawRectangle(NeckBrush, NeckEdgePen, neck, 6, 6);
-
-            var midY = (Top + Bottom) / 2;
+            ctx.DrawRectangle(NeckBrush, null, neck, 6, 6);
             for (var f = 1; f <= FretCount; f++)
             {
                 var x = (FretX(f - 1) + FretX(f)) / 2;
+                var (top, bottom) = EdgesAt(x);
+                var mid = (top + bottom) / 2;
+                var gap = StringGapAt(x);
                 if (f % 12 == 0)
                 {
-                    ctx.DrawEllipse(InlayBrush, null, new Point(x, midY - StringGap), 5, 5);
-                    ctx.DrawEllipse(InlayBrush, null, new Point(x, midY + StringGap), 5, 5);
+                    ctx.DrawEllipse(InlayBrush, null, new Point(x, mid - gap), 5, 5);
+                    ctx.DrawEllipse(InlayBrush, null, new Point(x, mid + gap), 5, 5);
                 }
                 else if (SingleInlays.Contains(f))
                 {
-                    ctx.DrawEllipse(InlayBrush, null, new Point(x, midY), 5, 5);
+                    ctx.DrawEllipse(InlayBrush, null, new Point(x, mid), 5, 5);
                 }
-                ctx.DrawLine(FretPen, new Point(FretX(f), neck.Top + 1), new Point(FretX(f), neck.Bottom - 1));
+                ctx.DrawLine(FretPen, new Point(FretX(f), top), new Point(FretX(f), bottom));
             }
-            ctx.DrawLine(NutPen, new Point(Left, neck.Top), new Point(Left, neck.Bottom));
+            var (t0, b0) = EdgesAt(FretX(0));
+            ctx.DrawLine(NutPen, new Point(FretX(0), t0), new Point(FretX(0), b0));
         }
 
         for (var f = 1; f <= FretCount; f++)
             DrawText(ctx, f.ToString(CultureInfo.InvariantCulture),
-                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 15), 11, NumberBrush, FontWeight.Normal);
+                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 13), 11, NumberBrush, FontWeight.Normal);
     }
 
     private void DrawStrings(DrawingContext ctx)
     {
         var ring = RingLevel;
+        var nutX = FretX(0);
+        var endX = Neck.Right;
         for (var s = 0; s < StringCount; s++)
         {
-            var y = StringY(s);
             var gauge = 0.9 + (StringCount - 1 - s) * 0.38;    // low strings are thicker
             var wound = s < StringCount / 2;
-            var color = wound ? Color.Parse("#B5A99A") : Color.Parse("#C9CDD4");
-            ctx.DrawLine(new Pen(new SolidColorBrush(color, 0.55), gauge), new Point(Left / 2 + 6, y), new Point(Right, y));
+            var pen = new Pen(new SolidColorBrush(wound ? Color.Parse("#C9BBA8") : Color.Parse("#D6DAE0"), 0.6), gauge);
+            var yNut = StringY(s, nutX);
+            ctx.DrawLine(pen, new Point(OpenZone / 2 + 8, yNut), new Point(nutX, yNut));      // open part, left of the nut
+            ctx.DrawLine(pen, new Point(nutX, yNut), new Point(endX, StringY(s, endX)));       // over the frets
 
             if (ring > 0 && Sounding is { } snd && snd.StringIndex == s)
                 DrawSoundingLength(ctx, s, snd.Fret, gauge, ring);
         }
     }
 
-    /// <summary>Lights up the part of the string that vibrates: from the pressed fret to the bridge.</summary>
+    /// <summary>Lights up the part of the string that vibrates: from the pressed fret to the bridge side.</summary>
     private void DrawSoundingLength(DrawingContext ctx, int stringIndex, int fret, double gauge, double level)
     {
-        var x0 = fret == 0 ? Left : FretX(fret);
-        var x1 = Right;
-        var y = StringY(stringIndex);
+        var x0 = FretX(fret);
+        var x1 = Neck.Right;
+        var y0 = StringY(stringIndex, x0);
+        var y1 = StringY(stringIndex, x1);
         var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
-        var amplitude = Math.Min(StringGap * 0.12, 5) * level;
+        var amplitude = Math.Min(StringGapAt(x0) * 0.14, 5) * level;
 
         // Standing wave: sin(πu) envelope, oscillating over time.
         var geometry = new StreamGeometry();
@@ -239,11 +244,11 @@ public sealed class FretboardView : Control
         {
             const int segments = 60;
             var phase = Math.Sin(t * 55);
-            g.BeginFigure(new Point(x0, y), false);
+            g.BeginFigure(new Point(x0, y0), false);
             for (var i = 1; i <= segments; i++)
             {
                 var u = i / (double)segments;
-                g.LineTo(new Point(x0 + (x1 - x0) * u, y + Math.Sin(Math.PI * u) * amplitude * phase));
+                g.LineTo(new Point(Lerp(x0, x1, u), Lerp(y0, y1, u) + Math.Sin(Math.PI * u) * amplitude * phase));
             }
             g.EndFigure(false);
         }
@@ -256,31 +261,31 @@ public sealed class FretboardView : Control
     private void DrawDots(DrawingContext ctx)
     {
         if (Dots is null) return;
-        var radius = Math.Min(15, StringGap * 0.38);
         foreach (var dot in Dots)
         {
             if (dot.StringIndex >= StringCount || dot.Fret > FretCount) continue;
-            var c = new Point(CellX(dot.Fret), StringY(dot.StringIndex));
+            var x = CellX(dot.Fret);
+            var c = new Point(x, StringY(dot.StringIndex, x));
+            // as big as the space allows: limited by string gap and fret width
+            var cellWidth = dot.Fret == 0 ? OpenZone : FretX(dot.Fret) - FretX(dot.Fret - 1);
+            var radius = Math.Clamp(Math.Min(StringGapAt(x) * 0.42, cellWidth * 0.40), 7, 15);
             var color = dot.IsRoot ? RootColor : NoteColor;
 
-            // soft outer glow
             ctx.DrawEllipse(new RadialGradientBrush
             {
                 GradientStops = { new GradientStop(Color.FromArgb(70, color.R, color.G, color.B), 0.45), new GradientStop(Colors.Transparent, 1) },
-            }, null, c, radius * 2, radius * 2);
+            }, null, c, radius * 1.9, radius * 1.9);
 
-            // glass body: tinted, see-through, brighter rim
             ctx.DrawEllipse(new RadialGradientBrush
             {
                 GradientStops =
                 {
-                    new GradientStop(Color.FromArgb(60, color.R, color.G, color.B), 0),
-                    new GradientStop(Color.FromArgb(120, color.R, color.G, color.B), 0.85),
-                    new GradientStop(Color.FromArgb(170, color.R, color.G, color.B), 1),
+                    new GradientStop(Color.FromArgb(70, color.R, color.G, color.B), 0),
+                    new GradientStop(Color.FromArgb(130, color.R, color.G, color.B), 0.85),
+                    new GradientStop(Color.FromArgb(180, color.R, color.G, color.B), 1),
                 },
             }, new Pen(new SolidColorBrush(color, 0.95), 1.3), c, radius, radius);
 
-            // specular highlight
             ctx.DrawEllipse(new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
@@ -288,7 +293,7 @@ public sealed class FretboardView : Control
                 GradientStops = { new GradientStop(Color.FromArgb(110, 255, 255, 255), 0), new GradientStop(Colors.Transparent, 1) },
             }, null, new Point(c.X, c.Y - radius * 0.45), radius * 0.62, radius * 0.38);
 
-            DrawText(ctx, dot.Label, c, radius * 0.78, Brushes.White, FontWeight.SemiBold);
+            DrawText(ctx, dot.Label, c, radius * 0.8, Brushes.White, FontWeight.SemiBold);
         }
     }
 
@@ -299,26 +304,36 @@ public sealed class FretboardView : Control
         ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
     }
 
-    // ---- Input ----
+    // ---- Input: the inverse of the drawing maths ----
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    /// <summary>String and fret under a point, or null if it's off the neck.</summary>
+    public (int stringIndex, int fret)? HitTest(Point p)
     {
-        base.OnPointerPressed(e);
-        var p = e.GetPosition(this);
-
-        var stringIndex = (int)Math.Round((Bottom - p.Y) / StringGap);
-        if (stringIndex < 0 || stringIndex >= StringCount || p.X > Right) return;
+        if (p.X < 0 || p.X > Neck.Right) return null;
 
         var fret = 0;
-        if (p.X > Left)
+        if (p.X > FretX(0))
         {
             fret = 1;
             while (fret < FretCount && p.X > FretX(fret)) fret++;
         }
 
-        var arg = (stringIndex, fret);
-        if (FretClickedCommand?.CanExecute(arg) == true)
-            FretClickedCommand.Execute(arg);
+        var best = -1;
+        var bestDistance = double.MaxValue;
+        for (var s = 0; s < StringCount; s++)
+        {
+            var d = Math.Abs(p.Y - StringY(s, p.X));
+            if (d < bestDistance) (best, bestDistance) = (s, d);
+        }
+        return bestDistance <= StringGapAt(p.X) * 0.75 ? (best, fret) : null;
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (HitTest(e.GetPosition(this)) is not { } hit) return;
+        if (FretClickedCommand?.CanExecute(hit) == true)
+            FretClickedCommand.Execute(hit);
         e.Handled = true;
     }
 }

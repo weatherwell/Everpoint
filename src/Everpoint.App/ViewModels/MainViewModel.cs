@@ -39,7 +39,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         _sound = sound;
         _repository = repository;
-        Board = new Fretboard();
+        Board = new Fretboard(fretCount: 24); // the neck picture has 24 frets
         Notes = new(Enumerable.Range(0, 12).Select(pc => new NoteButtonViewModel(pc)));
         ChordQualities = Enum.GetValues<ChordQuality>()
             .Select(q => new Choice(q, q.DisplayName(), q.Mood())).ToList();

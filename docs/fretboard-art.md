@@ -1,27 +1,32 @@
 # Neck artwork (fretboard.png)
 
-The fretboard is drawn in three layers: **neck → strings → dots**. The neck layer can be replaced by a picture.
+The fretboard is drawn in three layers: **neck picture → strings → dots**. Strings, dots and clicks are placed
+by one set of numbers — `NeckGeometry` — measured on the picture, so they always line up with it.
 
-## How to plug in a picture
+## Current picture
 
-1. Save a dark fretboard image **without strings** as `src/Everpoint.App/Assets/fretboard.png`.
-2. Rebuild. If the file exists, it is drawn instead of the procedural neck (`MainWindow.axaml.cs`, `NeckArt`).
-   Frets and inlays are then *not* drawn — they come from the picture. Strings and dots are still drawn on top.
+`src/Everpoint.App/Assets/fretboard.png` — 2171 × 248 px, 24 frets, no strings, cropped to the neck
+(transparent around it). Its measurements are in `src/Everpoint.App/Controls/NeckArtwork.cs`:
 
-## What the picture must look like
+- `FretLines` — x of the nut and each of the 24 fret wires, as a fraction of the picture width;
+- `TopAtNut / TopAtEnd / BottomAtNut / BottomAtEnd` — the neck's edges at both ends (it widens towards the body),
+  strings are spread between them, so they fan out exactly like on the photo;
+- `StringInset` — gap from the outer strings to the edge;
+- `VerticalStretch = 1.3` — the photo is very flat, so it is stretched a little to give the strings room
+  (inlays become slightly oval; 1.0 keeps the original proportions).
 
-- **Left edge = the nut**, **right edge = a little after the 15th fret** (about half a fret).
-- Only the neck: crop off the headstock and body, no background around it.
-- Horizontal, low E string side at the **bottom**.
-- Height ≈ 6 strings × spacing; it is stretched to the neck area, so aim for a width : height of about **4.5 : 1**
-  (e.g. 2700 × 600 px for a sharp image on Retina screens).
+## Replacing the picture
 
-## Lining up the frets
+1. Crop the new neck tightly (left edge just before the nut, right edge right after the last fret, low E at the bottom),
+   transparent or dark background, **no strings**. Save it as `src/Everpoint.App/Assets/fretboard.png`.
+2. Measure it:
 
-By default fret wires are placed like on a real guitar (each fret 2^(1/12) narrower, room for half a fret after the 15th).
-If the picture's frets don't match, measure each fret wire on the image as a fraction of its width and pass them to
-`FretboardView.FretPositions` (15 numbers, fret 1 … 15), e.g.
+   ```bash
+   python3 tools/measure_neck.py src/Everpoint.App/Assets/fretboard.png /tmp/neck.json
+   ```
 
-```csharp
-Board.FretPositions = [0.066, 0.128, 0.187, /* … */ 0.97];
-```
+   The script (pure Python) finds the neck edges and the bright fret wires and prints the numbers.
+3. Paste them into `NeckArtwork.cs`. If the number of frets changes, also change `new Fretboard(fretCount: …)`
+   in `MainViewModel`.
+
+Without the picture the app draws a dark neck with real-guitar fret spacing (`NeckGeometry.Procedural`).

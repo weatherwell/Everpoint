@@ -5,7 +5,7 @@
         xmlns:ctl="using:Everpoint.App.Controls"
         x:Class="Everpoint.App.MainWindow"
         x:DataType="vm:MainViewModel"
-        Width="1320" Height="820" MinWidth="1040" MinHeight="660"
+        Width="1440" Height="860" MinWidth="1100" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Icon="avares://Everpoint.App/Assets/everpoint.png"
         Background="#050507"
@@ -19,7 +19,7 @@
     <!-- Background: near-black with a soft blue glow rising from the bottom -->
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="58%,108%" GradientOrigin="58%,108%" RadiusX="62%" RadiusY="78%">
+        <RadialGradientBrush Center="55%,110%" GradientOrigin="55%,110%" RadiusX="65%" RadiusY="75%">
           <GradientStop Color="#7A20338F" Offset="0" />
           <GradientStop Color="#40182A78" Offset="0.45" />
           <GradientStop Color="#00050507" Offset="1" />
@@ -28,41 +28,70 @@
     </Border>
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="70%,62%" GradientOrigin="70%,62%" RadiusX="45%" RadiusY="40%">
-          <GradientStop Color="#30304AC0" Offset="0" />
+        <RadialGradientBrush Center="50%,30%" GradientOrigin="50%,30%" RadiusX="55%" RadiusY="35%">
+          <GradientStop Color="#1E304AC0" Offset="0" />
           <GradientStop Color="#00050507" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
 
-    <Grid ColumnDefinitions="290,*" Margin="12">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
 
-      <!-- ===== Sidebar ===== -->
-      <Border Classes="glass" Padding="12,16">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,14">
-            <Image Source="avares://Everpoint.App/Assets/everpoint.png" Width="26" Height="26" />
-            <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
-          </StackPanel>
+      <!-- ===== Top bar: logo, root notes, label switch ===== -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="4,0,24,0">
+          <Image Source="avares://Everpoint.App/Assets/everpoint.png" Width="26" Height="26" />
+          <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Center">
+          <ItemsControl ItemsSource="{Binding Notes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NoteButtonViewModel">
+                <Button Classes="note" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
+                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectRootCommand}"
+                        CommandParameter="{Binding PitchClass}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
+                      OffContent="{x:Static loc:Strings.Labels_Notes}"
+                      OnContent="{x:Static loc:Strings.Labels_Degrees}" />
+      </Grid>
 
-          <!-- Library / Save at the bottom, like the profile row in the reference -->
-          <StackPanel DockPanel.Dock="Bottom" Spacing="2">
-            <Button Classes="nav" Command="{Binding LibraryCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="▤" Width="16" TextAlignment="Center" />
-                <TextBlock Text="{x:Static loc:Strings.Button_Library}" />
+      <!-- ===== Fretboard: the whole width ===== -->
+      <ctl:FretboardView Grid.Row="1" x:Name="Board" Margin="0,6,0,8"
+                         StringCount="{Binding Board.StringCount}"
+                         Dots="{Binding Dots}"
+                         Sounding="{Binding Sounding}"
+                         FretClickedCommand="{Binding FretClickedCommand}" />
+
+      <!-- ===== Bottom: builder (left) + current construction (right) ===== -->
+      <Grid Grid.Row="2" ColumnDefinitions="3*,2*" Margin="0,6,0,0">
+
+        <!-- Builder -->
+        <Border Classes="glass" Padding="12" Margin="0,0,12,0">
+          <Grid ColumnDefinitions="170,*">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Bottom" Spacing="2">
+                <Button Classes="nav" Command="{Binding LibraryCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="▤" Width="16" TextAlignment="Center" />
+                    <TextBlock Text="{x:Static loc:Strings.Button_Library}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="nav" Command="{Binding SaveCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="＋" Width="16" TextAlignment="Center" />
+                    <TextBlock Text="{x:Static loc:Strings.Button_Save}" />
+                  </StackPanel>
+                </Button>
               </StackPanel>
-            </Button>
-            <Button Classes="nav" Command="{Binding SaveCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="＋" Width="16" TextAlignment="Center" />
-                <TextBlock Text="{x:Static loc:Strings.Button_Save}" />
-              </StackPanel>
-            </Button>
-          </StackPanel>
-
-          <ScrollViewer>
-            <StackPanel>
               <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModeItem">
@@ -73,122 +102,83 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
+            </DockPanel>
 
-              <!-- Note -->
-              <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
-                         Classes="muted" TextWrapping="Wrap" Margin="10,18,10,0" />
+            <Border Grid.Column="1" BorderBrush="#14FFFFFF" BorderThickness="1,0,0,0" Padding="16,0,4,0" Margin="8,0,0,0">
+              <ScrollViewer>
+                <StackPanel>
+                  <!-- Note -->
+                  <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
+                             Classes="muted" TextWrapping="Wrap" Margin="2,8,0,0" />
 
-              <!-- Chord -->
-              <StackPanel IsVisible="{Binding IsChordMode}">
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Type}" />
-                <ListBox ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Extensions}" />
-                <ItemsControl ItemsSource="{Binding Extensions}" Margin="8,0,0,0">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ExtensionChipViewModel">
-                      <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                    ToolTip.Tip="{Binding Hint}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
+                  <!-- Chord -->
+                  <StackPanel IsVisible="{Binding IsChordMode}">
+                    <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Type}" />
+                    <ListBox Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Extensions}" />
+                    <ItemsControl ItemsSource="{Binding Extensions}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ExtensionChipViewModel">
+                          <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsChecked}"
+                                        ToolTip.Tip="{Binding Hint}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
 
-              <!-- Scale -->
-              <StackPanel IsVisible="{Binding IsScaleMode}">
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Type}" />
-                <ListBox ItemsSource="{Binding ScaleTypes}" SelectedItem="{Binding SelectedScale}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <StackPanel>
-                        <TextBlock Text="{Binding Label}" />
-                        <TextBlock Text="{Binding Hint}" FontSize="11" Classes="muted" />
-                      </StackPanel>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </StackPanel>
+                  <!-- Scale -->
+                  <StackPanel IsVisible="{Binding IsScaleMode}">
+                    <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Type}" />
+                    <ListBox Classes="pills" ItemsSource="{Binding ScaleTypes}" SelectedItem="{Binding SelectedScale}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
 
-              <!-- Interval -->
-              <StackPanel IsVisible="{Binding IsIntervalMode}">
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Size}" />
-                <ListBox ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{Binding Label}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Hint}" FontSize="11" Classes="muted"
-                                   VerticalAlignment="Center" />
-                      </Grid>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </StackPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </DockPanel>
-      </Border>
-
-      <!-- ===== Main area ===== -->
-      <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto" Margin="18,4,6,0">
-
-        <!-- Root notes + label switch -->
-        <Grid ColumnDefinitions="*,Auto">
-          <Border Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Left">
-            <ItemsControl ItemsSource="{Binding Notes}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <StackPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:NoteButtonViewModel">
-                  <Button Classes="note" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
-                          Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectRootCommand}"
-                          CommandParameter="{Binding PitchClass}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </Border>
-          <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
-                        OffContent="{x:Static loc:Strings.Labels_Notes}"
-                        OnContent="{x:Static loc:Strings.Labels_Degrees}" />
-        </Grid>
-
-        <!-- Title floats above the neck, like the greeting in the reference -->
-        <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="26">
-          <StackPanel HorizontalAlignment="Center" Spacing="4">
-            <TextBlock Text="{Binding Title}" FontSize="38" FontWeight="Medium" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding NotesText}" FontSize="15" Classes="muted" HorizontalAlignment="Center" />
-          </StackPanel>
-          <ctl:FretboardView x:Name="Board"
-                             StringCount="{Binding Board.StringCount}"
-                             FretCount="{Binding Board.FretCount}"
-                             Dots="{Binding Dots}"
-                             Sounding="{Binding Sounding}"
-                             FretClickedCommand="{Binding FretClickedCommand}" />
-        </StackPanel>
-
-        <!-- Bottom bar: description + play, styled like the reference's input bar -->
-        <Border Grid.Row="2" Classes="glass" CornerRadius="28" Padding="22,10,10,10" Margin="0,0,0,8">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="play" Content="▶" Command="{Binding PlayCommand}"
-                    ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+                  <!-- Interval -->
+                  <StackPanel IsVisible="{Binding IsIntervalMode}">
+                    <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Size}" />
+                    <ListBox Classes="pills" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
           </Grid>
         </Border>
 
-        <TextBlock Grid.Row="3" Text="{Binding Status}" Classes="muted" FontSize="12" Margin="22,0,0,4" />
+        <!-- Current construction ("tonic" panel) -->
+        <Border Grid.Column="1" Classes="glass" Padding="24,20,16,16">
+          <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Text="{Binding Title}" FontSize="40" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Row="1" Text="{Binding NotesText}" FontSize="15" Classes="muted" Margin="0,4,0,0" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="2" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,14,0,0" />
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Grid.Column="1" Classes="play" Content="▶" Command="{Binding PlayCommand}"
+                      ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+            </Grid>
+          </Grid>
+        </Border>
       </Grid>
     </Grid>
   </Panel>
