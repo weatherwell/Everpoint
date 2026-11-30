@@ -41,11 +41,46 @@ public class MainViewModelTests
     }
 
     [Fact]
-    public void Clicking_a_fret_selects_that_note()
+    public void In_note_mode_a_fret_click_changes_the_root()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Note };
+        vm.FretClickedCommand.Execute((0, 3)); // low E string, 3rd fret = G
+        Assert.Equal("G", vm.Title);
+    }
+
+    [Fact]
+    public void In_other_modes_a_fret_click_keeps_the_construction_and_explains_the_note()
+    {
+        var vm = new MainViewModel(); // Am
+        vm.FretClickedCommand.Execute((0, 3)); // G
+        Assert.Equal("Am", vm.Title);
+        Assert.StartsWith("G – not in Am", vm.Status);
+
+        vm.FretClickedCommand.Execute((0, 8)); // C
+        Assert.StartsWith("C – degree ♭3 of Am", vm.Status);
+        Assert.Equal(0, vm.Sounding!.StringIndex);
+        Assert.Equal(8, vm.Sounding.Fret);
+    }
+
+    [Fact]
+    public void Build_from_note_switches_mode_root_and_type()
     {
         var vm = new MainViewModel();
-        vm.FretClickedCommand.Execute((0, 3)); // low E string, 3rd fret = G
-        Assert.Equal("Gm", vm.Title);
+        vm.BuildFrom(7, BuildMode.Interval, 4);
+        Assert.Equal("G – major third", vm.Title);
+        Assert.True(vm.IsIntervalMode);
+
+        vm.BuildFrom(2, BuildMode.Scale, ScaleType.Dorian);
+        Assert.Equal("D dorian", vm.Title);
+    }
+
+    [Fact]
+    public void Type_lists_are_title_case()
+    {
+        var vm = new MainViewModel();
+        Assert.Contains(vm.ScaleTypes, c => c.Label == "Natural Minor");
+        Assert.Contains(vm.ChordQualities, c => c.Label == "Suspended 4th");
+        Assert.Contains(vm.IntervalSizes, c => c.Label == "Perfect Fifth" && c.Hint.Contains("backbone of heavy music"));
     }
 
     [Fact]

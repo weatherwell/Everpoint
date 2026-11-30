@@ -47,4 +47,4 @@ public sealed class ExtensionChipViewModel(ChordExtension extension, Action<Exte
 }
 
 /// <summary>An entry in the sidebar's mode list.</summary>
-public sealed record ModeItem(string Label, string Glyph);
+public sealed record ModeItem(string Label);

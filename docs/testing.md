@@ -7,7 +7,7 @@ app's view models (no window needed). Run them with:
 dotnet test Everpoint.slnx
 ```
 
-Latest run: **110 tests, 110 passed** — full log in [`test-run.txt`](test-run.txt).
+Latest run: **113 tests, 113 passed** — full log in [`test-run.txt`](test-run.txt).
 
 | Test class | What it checks | Tests |
 |---|---|---|
@@ -18,7 +18,7 @@ Latest run: **110 tests, 110 passed** — full log in [`test-run.txt`](test-run.
 | `JsonElementRepositoryTests` | save / load / delete, `$type` tag, corrupted file | 8 |
 | `WaveRendererTests` | WAV header, timing of chord vs scale, no clipping | 5 |
 | `LoggerTests` | line format, levels, never throws | 2 |
-| `MainViewModelTests` | UI logic: root buttons, fret click, chips, save, open from library | 7 |
+| `MainViewModelTests` | UI logic: root buttons, fret click per mode, build-from-note menu, chips, save, open from library | 10 |
 
 ## Test table (for section 2.2 of the explanatory note)
 

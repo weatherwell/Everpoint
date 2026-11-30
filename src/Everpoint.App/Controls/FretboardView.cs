@@ -365,10 +365,22 @@ public sealed class FretboardView : Control
         return bestDistance <= StringGapAt(p.X) * 0.75 ? (best, fret) : null;
     }
 
+    /// <summary>Right-click on the neck: the window shows the "build from this note" menu.</summary>
+    public event EventHandler<FretMenuRequestedEventArgs>? FretMenuRequested;
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         if (HitTest(e.GetPosition(this)) is not { } hit) return;
+
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsRightButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Control)) // ctrl-click = right-click on a Mac
+        {
+            FretMenuRequested?.Invoke(this, new FretMenuRequestedEventArgs(hit.stringIndex, hit.fret));
+            e.Handled = true;
+            return;
+        }
+
         if (FretClickedCommand?.CanExecute(hit) == true)
             FretClickedCommand.Execute(hit);
         e.Handled = true;

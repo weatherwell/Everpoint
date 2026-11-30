@@ -98,10 +98,7 @@
             <DockPanel>
               <StackPanel DockPanel.Dock="Bottom" Spacing="2">
                 <Button Classes="nav" Command="{Binding LibraryCommand}">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock Text="▤" Width="16" TextAlignment="Center" />
-                    <TextBlock Text="{x:Static loc:Strings.Button_Library}" />
-                  </StackPanel>
+                  <TextBlock Text="{x:Static loc:Strings.Button_Library}" />
                 </Button>
                 <Button Classes="nav" Command="{Binding SaveCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="12">
@@ -113,10 +110,7 @@
               <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModeItem">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                      <TextBlock Text="{Binding Glyph}" Width="16" TextAlignment="Center" />
-                      <TextBlock Text="{Binding Label}" />
-                    </StackPanel>
+                    <TextBlock Text="{Binding Label}" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>

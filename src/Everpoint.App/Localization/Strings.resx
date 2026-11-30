@@ -19,7 +19,7 @@
   <data name="Header_Type" xml:space="preserve"><value>Type</value></data>
   <data name="Header_Extensions" xml:space="preserve"><value>Add extensions</value></data>
   <data name="Header_Size" xml:space="preserve"><value>Size</value></data>
-  <data name="Hint_NoteMode" xml:space="preserve"><value>Pick a note above or click anywhere on the fretboard.</value></data>
+  <data name="Hint_NoteMode" xml:space="preserve"><value>Pick a note above or click anywhere on the fretboard. Right-click a note to build an interval, chord or scale from it.</value></data>
   <data name="Hint_Semitones" xml:space="preserve"><value>{0} semitones</value></data>
   <data name="Labels_Notes" xml:space="preserve"><value>Note names</value></data>
   <data name="Labels_Degrees" xml:space="preserve"><value>Degrees</value></data>
@@ -49,4 +49,11 @@ Build something and press Save.</value></data>
   <data name="Settings_Tip" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_Frets" xml:space="preserve"><value>Frets on the neck</value></data>
   <data name="Settings_FretsValue" xml:space="preserve"><value>{0} frets</value></data>
+  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} – degree {1} of {2} · string {3}, fret {4}</value></data>
+  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} – not in {1} · string {2}, fret {3}</value></data>
+  <data name="Menu_From" xml:space="preserve"><value>Build from {0}</value></data>
+  <data name="Menu_JustNote" xml:space="preserve"><value>Just this note</value></data>
+  <data name="Menu_Interval" xml:space="preserve"><value>Interval</value></data>
+  <data name="Menu_Chord" xml:space="preserve"><value>Chord</value></data>
+  <data name="Menu_Scale" xml:space="preserve"><value>Scale</value></data>
 </root>

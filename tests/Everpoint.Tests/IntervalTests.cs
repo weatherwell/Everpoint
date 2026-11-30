@@ -10,7 +10,7 @@ public class IntervalTests
         var i = new Interval(9, 7);
         Assert.Equal("A – perfect fifth", i.Name);
         Assert.Equal([9, 4], i.GetPitchClasses());
-        Assert.Equal("A – perfect fifth: A, E", i.Describe());
+        Assert.Equal("A – perfect fifth: A, E. Mood: fundamental and powerful, the backbone of heavy music", i.Describe());
     }
 
     [Theory]

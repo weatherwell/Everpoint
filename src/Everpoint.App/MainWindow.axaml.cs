@@ -32,6 +32,42 @@ public partial class MainWindow : Window
             Board.Geometry = NeckGeometry.Procedural(vm.Board.FretCount);
         }
 
+        Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
         Closed += (_, _) => _sound.Dispose();
+    }
+
+    /// <summary>Right-click menu on the neck: build an interval, chord or scale from the clicked note.</summary>
+    private void ShowBuildMenu(MainViewModel vm, FretMenuRequestedEventArgs e)
+    {
+        var pitchClass = vm.Board.GetNoteAt(e.StringIndex, e.Fret);
+        var note = Core.Model.NoteNames.ToName(pitchClass);
+
+        MenuItem Item(Choice choice, BuildMode mode)
+        {
+            var item = new MenuItem { Header = choice.Label };
+            ToolTip.SetTip(item, choice.Hint);
+            item.Click += (_, _) => vm.BuildFrom(pitchClass, mode, choice.Value);
+            return item;
+        }
+
+        MenuItem Group(string header, IEnumerable<Choice> choices, BuildMode mode) =>
+            new() { Header = header, ItemsSource = choices.Select(c => Item(c, mode)).ToList() };
+
+        var justNote = new MenuItem { Header = Localization.Strings.Menu_JustNote };
+        justNote.Click += (_, _) => vm.BuildFrom(pitchClass, BuildMode.Note);
+
+        var menu = new ContextMenu
+        {
+            ItemsSource = new Control[]
+            {
+                new MenuItem { Header = string.Format(Localization.Strings.Menu_From, note), IsEnabled = false },
+                new Separator(),
+                justNote,
+                Group(Localization.Strings.Menu_Interval, vm.IntervalSizes, BuildMode.Interval),
+                Group(Localization.Strings.Menu_Chord, vm.ChordQualities, BuildMode.Chord),
+                Group(Localization.Strings.Menu_Scale, vm.ScaleTypes, BuildMode.Scale),
+            },
+        };
+        menu.Open(Board);
     }
 }

@@ -43,18 +43,19 @@ public sealed class MainViewModel : ViewModelBase
         Board = new Fretboard(fretCount: 24); // the neck picture has 24 frets
         Notes = new(Enumerable.Range(0, 12).Select(pc => new NoteButtonViewModel(pc)));
         ChordQualities = Enum.GetValues<ChordQuality>()
-            .Select(q => new Choice(q, q.DisplayName(), q.Mood())).ToList();
+            .Select(q => new Choice(q, TitleCase(q.DisplayName()), q.Mood())).ToList();
         ScaleTypes = Enum.GetValues<ScaleType>()
-            .Select(t => new Choice(t, t.DisplayName(), t.Mood())).ToList();
+            .Select(t => new Choice(t, TitleCase(t.DisplayName()), t.Mood())).ToList();
         IntervalSizes = Enumerable.Range(1, 12)
             .Select(n => new Interval(0, n))
-            .Select(i => new Choice(i.Semitones, i.IntervalName, string.Format(Strings.Hint_Semitones, i.Semitones))).ToList();
+            .Select(i => new Choice(i.Semitones, TitleCase(i.IntervalName),
+                $"{string.Format(Strings.Hint_Semitones, i.Semitones)}. {i.Mood}")).ToList();
         Modes =
         [
-            new ModeItem(Strings.Tab_Note, "●"),
-            new ModeItem(Strings.Tab_Chord, "♫"),
-            new ModeItem(Strings.Tab_Scale, "≋"),
-            new ModeItem(Strings.Tab_Interval, "↔"),
+            new ModeItem(Strings.Tab_Note),
+            new ModeItem(Strings.Tab_Chord),
+            new ModeItem(Strings.Tab_Scale),
+            new ModeItem(Strings.Tab_Interval),
         ];
         Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
 
@@ -71,6 +72,10 @@ public sealed class MainViewModel : ViewModelBase
         _current = Build();
         Refresh();
     }
+
+    /// <summary>"natural minor" → "Natural Minor" (list labels only; names like "E minor pentatonic" stay as they are).</summary>
+    private static string TitleCase(string text) =>
+        string.Join(' ', text.Split(' ').Select(w => w.Length > 0 && char.IsLetter(w[0]) ? char.ToUpperInvariant(w[0]) + w[1..] : w)); // "4th" stays "4th"
 
     public Fretboard Board { get; }
     public ObservableCollection<NoteButtonViewModel> Notes { get; }
@@ -247,17 +252,65 @@ public sealed class MainViewModel : ViewModelBase
         if (parameter is not (int stringIndex, int fret)) return;
         try
         {
-            Root = Board.GetNoteAt(stringIndex, fret);
+            var pitchClass = Board.GetNoteAt(stringIndex, fret);
+            var stringNumber = Board.StringCount - stringIndex; // guitarists count strings from the thinnest
+            var name = NoteNames.ToName(pitchClass);
+
+            // Note mode: the clicked note becomes the root. Other modes: the construction stays,
+            // so you can walk around it and listen.
+            if (_mode == BuildMode.Note)
+            {
+                Root = pitchClass;
+                Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
+            }
+            else
+            {
+                Status = Current.GetPitchClasses().Contains(pitchClass)
+                    ? string.Format(Strings.Status_NoteInConstruction, name, Current.GetDegreeLabel(pitchClass), Current.Name, stringNumber, fret)
+                    : string.Format(Strings.Status_NoteOutside, name, Current.Name, stringNumber, fret);
+            }
+
             // Play the exact pitch under the finger, not just "some A".
             var midi = Board.GetMidiAt(stringIndex, fret);
             Sounding = new SoundingString(stringIndex, fret, ++_pluckSerial);
             Play(new Note(midi % 12, midi / 12 - 1));
-            Status = string.Format(Strings.Status_FretClicked, NoteNames.ToName(Root), Board.StringCount - stringIndex, fret); // guitarists count strings from the thinnest
         }
         catch (FretOutOfRangeException ex)
         {
             Logger.Error("Fret click outside the board", ex);
         }
+    }
+
+    /// <summary>
+    /// Builds something from a note (the fretboard's right-click menu): switches the mode, root and type at once.
+    /// </summary>
+    /// <param name="choice">Chord quality, scale type or interval size; null keeps the current one.</param>
+    public void BuildFrom(int pitchClass, BuildMode mode, object? choice = null)
+    {
+        _applying = true;
+        try
+        {
+            Root = pitchClass;
+            ModeIndex = (int)mode;
+            switch (mode)
+            {
+                case BuildMode.Chord when choice is ChordQuality q:
+                    SelectedQuality = ChordQualities.First(c => (ChordQuality)c.Value == q);
+                    break;
+                case BuildMode.Scale when choice is ScaleType t:
+                    SelectedScale = ScaleTypes.First(c => (ScaleType)c.Value == t);
+                    break;
+                case BuildMode.Interval when choice is int semitones:
+                    SelectedInterval = IntervalSizes.First(c => (int)c.Value == semitones);
+                    break;
+            }
+        }
+        finally
+        {
+            _applying = false;
+        }
+        Rebuild();
+        Logger.Info($"Built from note menu: {Current.Name}");
     }
 
     /// <summary>Plays the current construction. Which Play() runs depends on its real type.</summary>

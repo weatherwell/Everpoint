@@ -18,7 +18,7 @@ public class PolymorphismTests
     {
         var descriptions = Elements().Select(e => e.Describe()).ToList();
         Assert.Equal("Note A4, 440 Hz", descriptions[0]);
-        Assert.Equal("A – perfect fifth: A, E", descriptions[1]);
+        Assert.StartsWith("A – perfect fifth: A, E. Mood: fundamental", descriptions[1]);
         Assert.StartsWith("Am: A, C, E", descriptions[2]);
         Assert.StartsWith("E minor pentatonic: E, G, A, B, D", descriptions[3]);
     }
