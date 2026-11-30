@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 
 namespace Everpoint.Core.Model;
@@ -22,10 +23,13 @@ public class Interval : MusicElement
     /// <summary>Distance in semitones, 1–12.</summary>
     public int Semitones { get; }
 
+    [JsonIgnore]
     public int Top => NoteNames.Mod12(Root + Semitones);
 
+    [JsonIgnore]
     public string IntervalName => Names[Semitones];
 
+    [JsonIgnore]
     public override string Name => $"{NoteNames.ToName(Root)} – {IntervalName}";
 
     public override IReadOnlyList<int> GetPitchClasses() => Semitones == 12 ? [Root] : [Root, Top];

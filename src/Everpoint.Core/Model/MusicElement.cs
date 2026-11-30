@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
 
@@ -8,6 +9,12 @@ namespace Everpoint.Core.Model;
 /// All of them answer the same question, "which notes do I have?",
 /// but each one computes the answer in its own way.
 /// </summary>
+// Polymorphic JSON: a "$type" field tells the reader which descendant to create.
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(Note), "note")]
+[JsonDerivedType(typeof(Interval), "interval")]
+[JsonDerivedType(typeof(Chord), "chord")]
+[JsonDerivedType(typeof(Scale), "scale")]
 public abstract class MusicElement : IPlayable, IFretboardRenderable
 {
     /// <summary>Octave used for playback (A4 = 440 Hz).</summary>
@@ -27,6 +34,7 @@ public abstract class MusicElement : IPlayable, IFretboardRenderable
 
     // ---- Abstract members: every descendant must implement them ----
 
+    [JsonIgnore]
     public abstract string Name { get; }
 
     public abstract IReadOnlyList<int> GetPitchClasses();

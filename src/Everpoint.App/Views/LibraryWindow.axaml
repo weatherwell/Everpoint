@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:vm="using:Everpoint.App.ViewModels"
+        x:Class="Everpoint.App.Views.LibraryWindow"
+        x:DataType="vm:LibraryViewModel"
+        Width="560" Height="480" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        Background="#141A33"
+        Title="{x:Static loc:Strings.Library_Title}">
+  <Grid RowDefinitions="*,Auto,Auto" Margin="20">
+    <Grid>
+      <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" DoubleTapped="OnOpen">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LibraryItemViewModel">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Kind}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="12" VerticalAlignment="Center"
+                         Foreground="{StaticResource MutedTextBrush}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Text="{x:Static loc:Strings.Library_Empty}" IsVisible="{Binding IsEmpty}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                 Foreground="{StaticResource MutedTextBrush}" />
+    </Grid>
+    <TextBlock Grid.Row="1" Text="{Binding Status}" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
+               TextWrapping="Wrap" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="{x:Static loc:Strings.Button_Delete}" Command="{Binding DeleteCommand}"
+              IsEnabled="{Binding HasSelection}" />
+      <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" />
+      <Button Classes="play" Content="{x:Static loc:Strings.Button_Open}" IsDefault="True"
+              IsEnabled="{Binding HasSelection}" Click="OnOpen" />
+    </StackPanel>
+  </Grid>
+</Window>

@@ -5,7 +5,9 @@ using Everpoint.App.Services;
 using Everpoint.App.Localization;
 using Everpoint.Core.Exceptions;
 using Everpoint.Core.Model;
+using Everpoint.Core.Contracts;
 using Everpoint.Core.Services;
+using Everpoint.Core.Storage;
 using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
@@ -25,11 +27,16 @@ public sealed class MainViewModel : ViewModelBase
     private IReadOnlyList<FretDot> _dots = [];
 
     private readonly SoundService? _sound;
+    private readonly IElementRepository? _repository;
+    private IDialogService? _dialogs;
+    private bool _applying; // true while a loaded element is being put into the UI
 
     /// <param name="sound">Null = silent (design time, tests).</param>
-    public MainViewModel(SoundService? sound = null)
+    /// <param name="repository">Null = no library.</param>
+    public MainViewModel(SoundService? sound = null, IElementRepository? repository = null)
     {
         _sound = sound;
+        _repository = repository;
         Board = new Fretboard();
         Notes = new(Enumerable.Range(0, 12).Select(pc => new NoteButtonViewModel(pc)));
         ChordQualities = Enum.GetValues<ChordQuality>()
@@ -48,6 +55,8 @@ public sealed class MainViewModel : ViewModelBase
         SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
         FretClickedCommand = new RelayCommand(OnFretClicked);
         PlayCommand = new RelayCommand(PlayCurrent);
+        SaveCommand = new RelayCommand(async () => await SaveAsync());
+        LibraryCommand = new RelayCommand(async () => await OpenLibraryAsync());
 
         _current = Build();
         Refresh();
@@ -63,6 +72,11 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand SelectRootCommand { get; }
     public ICommand FretClickedCommand { get; }
     public ICommand PlayCommand { get; }
+    public ICommand SaveCommand { get; }
+    public ICommand LibraryCommand { get; }
+
+    /// <summary>Set by the window once it exists (dialogs need an owner window).</summary>
+    public void AttachDialogs(IDialogService dialogs) => _dialogs = dialogs;
 
     public int Root
     {
@@ -130,6 +144,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void Rebuild()
     {
+        if (_applying) return;
         try
         {
             Current = Build();
@@ -146,7 +161,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         BuildMode.Note => new Note(Root),
         BuildMode.Chord => new Chord(Root, (ChordQuality)SelectedQuality.Value,
-            Extensions.Where(c => c.IsChecked).Select(c => c.Extension)),
+            Extensions.Where(c => c.IsChecked).Select(c => c.Extension).ToList()),
         BuildMode.Scale => new Scale(Root, (ScaleType)SelectedScale.Value),
         BuildMode.Interval => new Interval(Root, (int)SelectedInterval.Value),
         _ => throw new InvalidOperationException(),
@@ -170,7 +185,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void OnExtensionToggled(ExtensionChipViewModel chip)
     {
-        if (_mode != BuildMode.Chord) return;
+        if (_mode != BuildMode.Chord || _applying) return;
         try
         {
             Current = Build();
@@ -217,5 +232,66 @@ public sealed class MainViewModel : ViewModelBase
             Logger.Error("Sound playback failed", ex);
             Status = Strings.Error_Sound;
         }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_dialogs is null || _repository is null) return;
+        var title = await _dialogs.AskTitleAsync(Current.Name);
+        if (title is null) return;
+        try
+        {
+            _repository.Save(new SavedConstruction(title, Current));
+            Status = string.Format(Strings.Status_Saved, title);
+        }
+        catch (EverpointException ex)
+        {
+            Logger.Error("Save failed", ex);
+            Status = ex.Message;
+        }
+    }
+
+    private async Task OpenLibraryAsync()
+    {
+        if (_dialogs is null) return;
+        var chosen = await _dialogs.ShowLibraryAsync();
+        if (chosen is null) return;
+        Apply(chosen.Element);
+        Status = string.Format(Strings.Status_Opened, chosen.Title);
+        Logger.Info($"Opened from library: {chosen.Title}");
+    }
+
+    /// <summary>Puts a loaded element into the pickers (tab, root, type, chips) and shows it.</summary>
+    private void Apply(MusicElement element)
+    {
+        _applying = true;
+        try
+        {
+            Root = element.Root;
+            switch (element)
+            {
+                case Chord chord:
+                    ModeIndex = (int)BuildMode.Chord;
+                    SelectedQuality = ChordQualities.First(c => (ChordQuality)c.Value == chord.Quality);
+                    foreach (var chip in Extensions) chip.Reset(chord.Extensions.Contains(chip.Extension));
+                    break;
+                case Scale scale:
+                    ModeIndex = (int)BuildMode.Scale;
+                    SelectedScale = ScaleTypes.First(c => (ScaleType)c.Value == scale.Type);
+                    break;
+                case Interval interval:
+                    ModeIndex = (int)BuildMode.Interval;
+                    SelectedInterval = IntervalSizes.First(c => (int)c.Value == interval.Semitones);
+                    break;
+                default:
+                    ModeIndex = (int)BuildMode.Note;
+                    break;
+            }
+        }
+        finally
+        {
+            _applying = false;
+        }
+        Current = element;
     }
 }

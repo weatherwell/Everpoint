@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:vm="using:Everpoint.App.ViewModels"
+        x:Class="Everpoint.App.Views.SaveDialog"
+        x:DataType="vm:SaveDialogViewModel"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#141A33"
+        Title="{x:Static loc:Strings.Save_Title}">
+  <StackPanel Margin="20" Spacing="12">
+    <TextBlock Text="{x:Static loc:Strings.Save_Prompt}" />
+    <TextBox x:Name="TitleBox" Text="{Binding Title}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:Strings.Button_Cancel}" IsCancel="True" Click="OnCancel" />
+      <Button Classes="play" Content="{x:Static loc:Strings.Button_Save}" IsDefault="True"
+              IsEnabled="{Binding CanSave}" Click="OnSave" />
+    </StackPanel>
+  </StackPanel>
+</Window>

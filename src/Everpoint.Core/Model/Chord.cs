@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
 
@@ -13,7 +14,8 @@ public class Chord : MusicElement
 
     public Chord(int root, ChordQuality quality) : base(root) => Quality = quality;
 
-    public Chord(int root, ChordQuality quality, params IEnumerable<ChordExtension> extensions) : this(root, quality)
+    [JsonConstructor] // extensions go through AddExtension, so a file can't contain an invalid chord
+    public Chord(int root, ChordQuality quality, params IReadOnlyList<ChordExtension> extensions) : this(root, quality)
     {
         foreach (var e in extensions) AddExtension(e);
     }
@@ -23,6 +25,7 @@ public class Chord : MusicElement
     public IReadOnlyList<ChordExtension> Extensions => _extensions;
 
     /// <summary>Built automatically: A + minor + 7 → "Am7".</summary>
+    [JsonIgnore]
     public override string Name =>
         NoteNames.ToName(Root) + Quality.Suffix() + string.Concat(_extensions.Select(e => e.Symbol()));
 

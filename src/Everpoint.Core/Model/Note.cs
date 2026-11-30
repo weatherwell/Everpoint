@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
 
@@ -8,7 +9,8 @@ public class Note : MusicElement
 {
     public const int DurationMs = 600;
 
-    public Note(int pitchClass, int octave = PlaybackOctave) : base(pitchClass)
+    [JsonConstructor]
+    public Note(int root, int octave = PlaybackOctave) : base(root)
     {
         Octave = octave;
         Validate();
@@ -20,8 +22,10 @@ public class Note : MusicElement
     public int Octave { get; }
 
     /// <summary>Frequency in Hz, equal temperament, A4 = 440 Hz.</summary>
+    [JsonIgnore]
     public double Frequency => FrequencyOfMidi(ToMidi(Root, Octave));
 
+    [JsonIgnore]
     public override string Name => NoteNames.ToName(Root);
 
     public override IReadOnlyList<int> GetPitchClasses() => [Root];

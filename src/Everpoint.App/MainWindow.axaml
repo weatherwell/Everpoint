@@ -144,8 +144,12 @@
           <ToggleSwitch IsChecked="{Binding ShowDegrees}"
                         OffContent="{x:Static loc:Strings.Labels_Notes}"
                         OnContent="{x:Static loc:Strings.Labels_Degrees}" />
-          <Button Classes="play" Content="{x:Static loc:Strings.Button_Play}" Command="{Binding PlayCommand}"
-                  ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" HorizontalAlignment="Right" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Library}" Command="{Binding LibraryCommand}" />
+            <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
+            <Button Classes="play" Content="{x:Static loc:Strings.Button_Play}" Command="{Binding PlayCommand}"
+                    ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+          </StackPanel>
         </StackPanel>
       </Grid>
     </Border>

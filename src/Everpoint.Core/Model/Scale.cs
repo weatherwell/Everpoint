@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 
 namespace Everpoint.Core.Model;
@@ -12,10 +13,13 @@ public class Scale : MusicElement
     public ScaleType Type { get; }
 
     /// <summary>Steps from the root in semitones.</summary>
+    [JsonIgnore]
     public IReadOnlyList<int> Formula => Type.Formula();
 
+    [JsonIgnore]
     public string Mood => Type.Mood();
 
+    [JsonIgnore]
     public override string Name => $"{NoteNames.ToName(Root)} {Type.DisplayName()}";
 
     public override IReadOnlyList<int> GetPitchClasses() =>

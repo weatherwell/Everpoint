@@ -29,4 +29,17 @@
   <data name="Button_Play" xml:space="preserve"><value>▶  Play</value></data>
   <data name="Tip_Play" xml:space="preserve"><value>Play (Space)</value></data>
   <data name="Error_Sound" xml:space="preserve"><value>Couldn't play the sound. Details were written to the log.</value></data>
+  <data name="Button_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Button_Library" xml:space="preserve"><value>Library</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Button_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Button_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Button_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Save_Title" xml:space="preserve"><value>Save construction</value></data>
+  <data name="Save_Prompt" xml:space="preserve"><value>Name it so you can find it later:</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Library</value></data>
+  <data name="Library_Empty" xml:space="preserve"><value>Nothing saved yet.
+Build something and press Save.</value></data>
+  <data name="Status_Saved" xml:space="preserve"><value>Saved "{0}" to the library</value></data>
+  <data name="Status_Opened" xml:space="preserve"><value>Opened "{0}"</value></data>
 </root>
