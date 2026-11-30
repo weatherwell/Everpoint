@@ -15,6 +15,12 @@ Ordered so that each step builds on the previous one.
 - "Interval" shows the 11 intervals; hovering one shows its mood (Stanislav's own descriptions go into `Strings.resx`).
 - Same idea for chords (types + extensions with moods) and scales.
 
+## 3b. Isolated shapes — done
+- "Isolate shape" switch: one shape instead of every note on the neck.
+- Scales: seven 3NPS patterns (7-note scales), five boxes (pentatonics), blues boxes with the blue note.
+- Chords / intervals: the notes in a four-fret window around the root on the 6th, 5th, 4th or 3rd string.
+- Next step: real chord voicings (one note per string) — fits together with step 4.
+
 ## 4. Several notes at once (free constructions)
 - Pick any notes on the neck (one per string), play them together or one after another.
 - Light up all their sounding lengths while they ring.

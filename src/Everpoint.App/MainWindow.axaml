@@ -60,6 +60,9 @@
           </ItemsControl>
         </Border>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsolateShape}"
+                        OffContent="{x:Static loc:Strings.Whole_Neck}"
+                        OnContent="{x:Static loc:Strings.Isolate_Shape}" />
           <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
                         OffContent="{x:Static loc:Strings.Labels_Notes}"
                         OnContent="{x:Static loc:Strings.Labels_Degrees}" />
@@ -198,6 +201,17 @@
                       <ListBox Classes="pills" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
                         <ListBox.ItemTemplate>
                           <DataTemplate x:DataType="vm:Choice">
+                            <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                    </StackPanel>
+                    <!-- Shape picker (only with "Isolate shape" on) -->
+                    <StackPanel IsVisible="{Binding IsShapePickerVisible}">
+                      <TextBlock Classes="section" Text="{Binding ShapeTitle}" />
+                      <ListBox Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ShapeChoice">
                             <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                           </DataTemplate>
                         </ListBox.ItemTemplate>

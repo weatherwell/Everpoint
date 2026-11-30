@@ -164,4 +164,28 @@ public class MainViewModelTests
         Assert.Equal(40, vm.Bpm);
         Assert.Equal("40 BPM", vm.BpmText);
     }
+
+    [Fact]
+    public void Isolating_a_shape_shows_one_box_and_offers_the_right_patterns()
+    {
+        var vm = new MainViewModel();
+        vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic);
+        var whole = vm.Dots.Count;
+
+        vm.IsolateShape = true;
+
+        Assert.True(vm.IsShapePickerVisible);
+        Assert.Equal("Box", vm.ShapeTitle);
+        Assert.Equal(5, vm.ShapeOptions.Count);
+        Assert.Equal(12, vm.Dots.Count);
+        Assert.True(vm.Dots.Count < whole);
+
+        vm.SelectedScale = vm.ScaleTypes.First(c => (ScaleType)c.Value == ScaleType.Major);
+        Assert.Equal("3NPS pattern", vm.ShapeTitle);
+        Assert.Equal(7, vm.ShapeOptions.Count);
+        Assert.Equal(18, vm.Dots.Count);
+
+        vm.ModeIndex = (int)BuildMode.Note;
+        Assert.False(vm.IsShapePickerVisible); // a single note has no shapes
+    }
 }

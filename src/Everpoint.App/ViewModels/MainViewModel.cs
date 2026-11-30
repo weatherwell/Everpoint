@@ -28,6 +28,10 @@ public sealed class MainViewModel : ViewModelBase
     private IReadOnlyList<FretDot> _dots = [];
     private SoundingString? _sounding;
     private double _visibleFrets = 24;
+    private bool _isolateShape;
+    private IReadOnlyList<ShapeChoice> _shapeOptions = [];
+    private ShapeChoice? _selectedShape;
+    private string _shapeTitle = "";
     private int _pluckSerial;
 
     private readonly SoundService? _sound;
@@ -219,6 +223,58 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    // ---- Isolated shapes ----
+
+    /// <summary>Show one shape (a 3NPS pattern, a pentatonic box, the area around one root) instead of the whole neck.</summary>
+    public bool IsolateShape
+    {
+        get => _isolateShape;
+        set
+        {
+            if (!SetField(ref _isolateShape, value)) return;
+            OnPropertyChanged(nameof(IsShapePickerVisible));
+            Refresh();
+        }
+    }
+
+    /// <summary>Shapes available for the current construction.</summary>
+    public IReadOnlyList<ShapeChoice> ShapeOptions
+    {
+        get => _shapeOptions;
+        private set => SetField(ref _shapeOptions, value);
+    }
+
+    public ShapeChoice? SelectedShape
+    {
+        get => _selectedShape;
+        set { if (value is not null && SetField(ref _selectedShape, value)) Refresh(); }
+    }
+
+    public string ShapeTitle
+    {
+        get => _shapeTitle;
+        private set => SetField(ref _shapeTitle, value);
+    }
+
+    public bool IsShapePickerVisible => IsolateShape && ShapeOptions.Count > 0;
+
+    /// <summary>Rebuilds the shape list when the kind of construction changes, keeping the chosen position if it still exists.</summary>
+    private void UpdateShapeOptions()
+    {
+        var shapes = ShapeCatalog.For(Current);
+        var title = ShapeCatalog.Title(Current);
+        var sameKind = title == ShapeTitle && shapes.Count == ShapeOptions.Count &&
+                       shapes.Select(s => s.GetType()).SequenceEqual(ShapeOptions.Select(o => o.Shape.GetType()));
+        if (sameKind) return;
+
+        var index = _selectedShape is null ? 0 : Math.Max(0, ShapeOptions.ToList().IndexOf(_selectedShape));
+        ShapeTitle = title;
+        ShapeOptions = shapes.Select(s => new ShapeChoice(s)).ToList();
+        _selectedShape = ShapeOptions.Count == 0 ? null : ShapeOptions[Math.Min(index, ShapeOptions.Count - 1)];
+        OnPropertyChanged(nameof(SelectedShape));
+        OnPropertyChanged(nameof(IsShapePickerVisible));
+    }
+
     public const int MinVisibleFrets = 15;
 
     /// <summary>How many frets the neck shows (15–24). A double because it is bound to a slider.</summary>
@@ -319,7 +375,12 @@ public sealed class MainViewModel : ViewModelBase
     {
         foreach (var n in Notes) n.IsSelected = n.PitchClass == Root;
 
-        Dots = Current.GetPositions(Board)
+        UpdateShapeOptions();
+        var positions = IsolateShape && SelectedShape is { } shape
+            ? shape.Shape.Positions(Board, Current)
+            : Current.GetPositions(Board);
+
+        Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
                 Degrees.Role(p.PitchClass - Current.Root)))

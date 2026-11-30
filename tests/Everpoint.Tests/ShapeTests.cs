@@ -1,0 +1,90 @@
+using Everpoint.Core.Model;
+
+namespace Everpoint.Tests;
+
+public class ShapeTests
+{
+    private readonly Fretboard _board = new(fretCount: 24);
+
+    private static string Frets(IEnumerable<FretPosition> positions) =>
+        string.Join(" | ", positions.GroupBy(p => p.StringIndex).OrderBy(g => g.Key)
+            .Select(g => string.Join(",", g.Select(p => p.Fret))));
+
+    [Fact]
+    public void G_major_3nps_pattern_1_is_the_textbook_shape()
+    {
+        var shape = new NotesPerStringShape(0, 3).Positions(_board, new Scale(7, ScaleType.Major));
+        // low E … high e
+        Assert.Equal("3,5,7 | 3,5,7 | 4,5,7 | 4,5,7 | 5,7,8 | 5,7,8", Frets(shape));
+        Assert.Equal(18, shape.Count);
+    }
+
+    [Fact]
+    public void Every_3nps_pattern_has_three_notes_on_each_string_and_only_scale_notes()
+    {
+        var scale = new Scale(9, ScaleType.NaturalMinor);
+        foreach (var shape in ShapeCatalog.For(scale))
+        {
+            var positions = shape.Positions(_board, scale);
+            Assert.All(positions.GroupBy(p => p.StringIndex), g => Assert.Equal(3, g.Count()));
+            Assert.All(positions, p => Assert.Contains(p.PitchClass, scale.GetPitchClasses()));
+        }
+        Assert.Equal(7, ShapeCatalog.For(scale).Count);
+    }
+
+    [Fact]
+    public void A_minor_pentatonic_box_1_is_the_classic_box()
+    {
+        var shape = new NotesPerStringShape(0, 2).Positions(_board, new Scale(9, ScaleType.MinorPentatonic));
+        Assert.Equal("5,8 | 5,7 | 5,7 | 5,7 | 5,8 | 5,8", Frets(shape));
+    }
+
+    [Fact]
+    public void Pentatonic_has_five_boxes_that_cover_the_neck_in_order()
+    {
+        var scale = new Scale(9, ScaleType.MinorPentatonic);
+        var lowestFrets = ShapeCatalog.For(scale).Select(s => s.Positions(_board, scale).Min(p => p.Fret)).ToList();
+        Assert.Equal(5, lowestFrets.Count);
+        Assert.Equal([5, 7, 9, 0, 2], lowestFrets); // box 1 at 5th fret, then up the neck (box 4 wraps to the nut)
+    }
+
+    [Fact]
+    public void Blues_box_adds_the_blue_note()
+    {
+        var blues = new Scale(9, ScaleType.Blues);
+        var shape = ShapeCatalog.For(blues)[0].Positions(_board, blues);
+        Assert.Contains(shape, p => p is { StringIndex: 1, Fret: 6 });  // E♭ on the A string
+        Assert.Contains(shape, p => p is { StringIndex: 3, Fret: 8 });  // E♭ on the G string
+        Assert.Equal(14, shape.Count); // 12 box notes + 2 blue notes, like the textbook box
+        Assert.All(shape, p => Assert.Contains(p.PitchClass, blues.GetPitchClasses()));
+    }
+
+    [Fact]
+    public void A_minor_with_root_on_6th_string_is_the_barre_chord_area_at_fret_5()
+    {
+        var am = new Chord(9, ChordQuality.Minor);
+        var shape = new RootWindowShape(0).Positions(_board, am);
+        Assert.Equal(5, shape.Where(p => p.StringIndex == 0).Min(p => p.Fret));
+        Assert.All(shape, p => Assert.InRange(p.Fret, 4, 7)); // a four-fret window: one finger per fret
+        // the barre shape 5-7-7-5-5-5 is inside
+        foreach (var (s, f) in new[] { (0, 5), (1, 7), (2, 7), (3, 5), (4, 5), (5, 5) })
+            Assert.Contains(shape, p => p.StringIndex == s && p.Fret == f);
+    }
+
+    [Fact]
+    public void Root_on_5th_string_leaves_the_6th_string_out()
+    {
+        var shape = new RootWindowShape(1).Positions(_board, new Chord(0, ChordQuality.Major));
+        Assert.DoesNotContain(shape, p => p.StringIndex == 0);
+        Assert.Contains(shape, p => p is { StringIndex: 1, Fret: 3, Degree: "1" });
+    }
+
+    [Fact]
+    public void Labels_use_guitarist_string_numbers()
+    {
+        Assert.Equal("6th string", new RootWindowShape(0).Label);
+        Assert.Equal("3rd string", new RootWindowShape(3).Label);
+        Assert.Equal("3NPS pattern", ShapeCatalog.Title(new Scale(0, ScaleType.Major)));
+        Assert.Empty(ShapeCatalog.For(new Note("A")));
+    }
+}

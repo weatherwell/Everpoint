@@ -79,3 +79,10 @@ public sealed record PaletteColor(Color Color)
 {
     public IBrush Brush { get; } = new SolidColorBrush(Color);
 }
+
+/// <summary>A shape in the picker ("1"…"7", "6th string" …).</summary>
+public sealed record ShapeChoice(FretboardShape Shape)
+{
+    public string Label => Shape.Label;
+    public string Hint => Shape.Hint;
+}
