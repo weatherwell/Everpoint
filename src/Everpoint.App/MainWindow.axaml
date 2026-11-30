@@ -9,6 +9,10 @@
         WindowStartupLocation="CenterScreen"
         Title="{x:Static loc:Strings.AppTitle}">
 
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Space" Command="{Binding PlayCommand}" />
+  </Window.KeyBindings>
+
   <Window.Background>
     <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
       <GradientStop Color="#0B1026" Offset="0" />
@@ -136,9 +140,13 @@
           <TextBlock Text="{Binding NotesText}" FontSize="15" />
           <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" />
         </StackPanel>
-        <ToggleSwitch Grid.Column="1" VerticalAlignment="Top" IsChecked="{Binding ShowDegrees}"
-                      OffContent="{x:Static loc:Strings.Labels_Notes}"
-                      OnContent="{x:Static loc:Strings.Labels_Degrees}" />
+        <StackPanel Grid.Column="1" Spacing="10" HorizontalAlignment="Right">
+          <ToggleSwitch IsChecked="{Binding ShowDegrees}"
+                        OffContent="{x:Static loc:Strings.Labels_Notes}"
+                        OnContent="{x:Static loc:Strings.Labels_Degrees}" />
+          <Button Classes="play" Content="{x:Static loc:Strings.Button_Play}" Command="{Binding PlayCommand}"
+                  ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" HorizontalAlignment="Right" />
+        </StackPanel>
       </Grid>
     </Border>
 

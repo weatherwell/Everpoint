@@ -26,4 +26,7 @@
   <data name="Status_Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} on string {1}, fret {2}</value></data>
   <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong. Details were written to the log.</value></data>
+  <data name="Button_Play" xml:space="preserve"><value>▶  Play</value></data>
+  <data name="Tip_Play" xml:space="preserve"><value>Play (Space)</value></data>
+  <data name="Error_Sound" xml:space="preserve"><value>Couldn't play the sound. Details were written to the log.</value></data>
 </root>

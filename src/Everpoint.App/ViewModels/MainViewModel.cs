@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Everpoint.App.Controls;
+using Everpoint.App.Services;
 using Everpoint.App.Localization;
 using Everpoint.Core.Exceptions;
 using Everpoint.Core.Model;
@@ -23,8 +24,12 @@ public sealed class MainViewModel : ViewModelBase
     private MusicElement _current;
     private IReadOnlyList<FretDot> _dots = [];
 
-    public MainViewModel()
+    private readonly SoundService? _sound;
+
+    /// <param name="sound">Null = silent (design time, tests).</param>
+    public MainViewModel(SoundService? sound = null)
     {
+        _sound = sound;
         Board = new Fretboard();
         Notes = new(Enumerable.Range(0, 12).Select(pc => new NoteButtonViewModel(pc)));
         ChordQualities = Enum.GetValues<ChordQuality>()
@@ -42,6 +47,7 @@ public sealed class MainViewModel : ViewModelBase
 
         SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
         FretClickedCommand = new RelayCommand(OnFretClicked);
+        PlayCommand = new RelayCommand(PlayCurrent);
 
         _current = Build();
         Refresh();
@@ -56,6 +62,7 @@ public sealed class MainViewModel : ViewModelBase
 
     public ICommand SelectRootCommand { get; }
     public ICommand FretClickedCommand { get; }
+    public ICommand PlayCommand { get; }
 
     public int Root
     {
@@ -183,11 +190,32 @@ public sealed class MainViewModel : ViewModelBase
         try
         {
             Root = Board.GetNoteAt(stringIndex, fret);
+            // Play the exact pitch under the finger, not just "some A".
+            var midi = Board.GetMidiAt(stringIndex, fret);
+            Play(new Note(midi % 12, midi / 12 - 1));
             Status = string.Format(Strings.Status_FretClicked, NoteNames.ToName(Root), Board.StringCount - stringIndex, fret); // guitarists count strings from the thinnest
         }
         catch (FretOutOfRangeException ex)
         {
             Logger.Error("Fret click outside the board", ex);
+        }
+    }
+
+    /// <summary>Plays the current construction. Which Play() runs depends on its real type.</summary>
+    private void PlayCurrent() => Play(Current);
+
+    private void Play(MusicElement element)
+    {
+        if (_sound is null) return;
+        try
+        {
+            _sound.Play(element);
+            Logger.Info($"Played {element.GetType().Name}: {element.Name}");
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Logger.Error("Sound playback failed", ex);
+            Status = Strings.Error_Sound;
         }
     }
 }
