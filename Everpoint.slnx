@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Everpoint.App/Everpoint.App.csproj" />
     <Project Path="src/Everpoint.Core/Everpoint.Core.csproj" />
-    <Project Path="src/Everpoint.Wpf/Everpoint.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Everpoint.Core.Tests/Everpoint.Core.Tests.csproj" />

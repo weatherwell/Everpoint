@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        x:Class="Everpoint.App.MainWindow"
+        Width="1000" Height="640"
+        Title="{x:Static loc:Strings.AppTitle}">
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+    <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold"
+               HorizontalAlignment="Center" />
+    <TextBlock Text="{x:Static loc:Strings.AppTagline}" Opacity="0.7"
+               HorizontalAlignment="Center" />
+  </StackPanel>
+</Window>
