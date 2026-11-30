@@ -15,6 +15,7 @@ namespace Everpoint.Core.Model;
 [JsonDerivedType(typeof(Interval), "interval")]
 [JsonDerivedType(typeof(Chord), "chord")]
 [JsonDerivedType(typeof(Scale), "scale")]
+[JsonDerivedType(typeof(Voicing), "voicing")]
 public abstract class MusicElement : IPlayable, IFretboardRenderable
 {
     /// <summary>Octave used for playback (A4 = 440 Hz).</summary>
@@ -60,9 +61,9 @@ public abstract class MusicElement : IPlayable, IFretboardRenderable
 
     public MusicElement Transpose(Note newRoot) => WithRoot(newRoot.Root);
 
-    // ---- Shared IFretboardRenderable implementation: works for any descendant ----
+    // ---- IFretboardRenderable: by default every place where the notes sound; Voicing overrides it ----
 
-    public IReadOnlyList<FretPosition> GetPositions(Fretboard board) =>
+    public virtual IReadOnlyList<FretPosition> GetPositions(Fretboard board) =>
         GetPitchClasses()
             .SelectMany(board.FindPositions)
             .Select(p => p with { Degree = GetDegreeLabel(p.PitchClass) })

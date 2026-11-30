@@ -66,4 +66,10 @@ Build something and press Save.</value></data>
   <data name="Metronome_Bpm" xml:space="preserve"><value>{0} BPM</value></data>
   <data name="Isolate_Shape" xml:space="preserve"><value>Isolate shape</value></data>
   <data name="Whole_Neck" xml:space="preserve"><value>Whole neck</value></data>
+  <data name="Tab_Voicing" xml:space="preserve"><value>Voicing</value></data>
+  <data name="Hint_VoicingMode" xml:space="preserve"><value>Click the neck to put a note on a string, click it again to take it off. One note per string; the chord name is found automatically.</value></data>
+  <data name="Button_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Edit as voicing</value></data>
+  <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Turn this shape into a playable voicing (one note per string) that you can change</value></data>
+  <data name="Status_VoicingFromShape" xml:space="preserve"><value>Voicing made from the {0} shape – click the neck to change it</value></data>
 </root>

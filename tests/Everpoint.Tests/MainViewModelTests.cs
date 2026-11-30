@@ -188,4 +188,68 @@ public class MainViewModelTests
         vm.ModeIndex = (int)BuildMode.Note;
         Assert.False(vm.IsShapePickerVisible); // a single note has no shapes
     }
+
+    [Fact]
+    public void Voicing_mode_builds_a_chord_note_by_note()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Voicing };
+        foreach (var (s, f) in new[] { (1, 0), (2, 2), (3, 2), (4, 1), (5, 0) }) // x02210
+            vm.FretClickedCommand.Execute((s, f));
+
+        Assert.Equal("Am", vm.Title);
+        Assert.Equal(5, vm.Dots.Count);                  // exactly the fretted places
+        Assert.Equal(9, vm.Root);
+
+        vm.FretClickedCommand.Execute((4, 1));           // take C off again
+        Assert.Equal("A E", vm.Title);
+
+        vm.PlayCommand.Execute(null);
+        Assert.Equal(4, vm.Sounding!.Strings.Count);     // every ringing string lights up
+
+        vm.ClearVoicingCommand.Execute(null);
+        Assert.Empty(vm.Dots);
+    }
+
+    [Fact]
+    public void Picking_another_root_slides_the_voicing()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Voicing };
+        foreach (var (s, f) in new[] { (0, 1), (1, 3), (2, 3), (3, 2), (4, 1), (5, 1) }) // F barre
+            vm.FretClickedCommand.Execute((s, f));
+        Assert.Equal("F", vm.Title);
+
+        vm.SelectRootCommand.Execute(7); // G
+        Assert.Equal("G", vm.Title);
+        Assert.Contains(vm.Dots, d => d is { StringIndex: 0, Fret: 3 });
+    }
+
+    [Fact]
+    public void A_chord_shape_can_be_edited_as_a_voicing()
+    {
+        var vm = new MainViewModel();                    // Am
+        vm.IsolateShape = true;                          // root on 6th string
+        Assert.True(vm.CanEditAsVoicing);
+
+        vm.EditAsVoicingCommand.Execute(null);
+
+        Assert.True(vm.IsVoicingMode);
+        Assert.Equal("Am", vm.Title);
+        Assert.Equal(6, vm.Dots.Count);                  // 5-7-7-5-5-5
+    }
+
+    [Fact]
+    public void Saved_voicing_opens_in_voicing_mode()
+    {
+        var board = new Fretboard(fretCount: 24);
+        var g = Voicing.Empty.Toggle(board, 0, 3).Toggle(board, 1, 2).Toggle(board, 2, 0)
+            .Toggle(board, 3, 0).Toggle(board, 4, 0).Toggle(board, 5, 3);
+        var vm = new MainViewModel(repository: new MemoryRepository());
+        vm.AttachDialogs(new FakeDialogs(null, new SavedConstruction("Open G", g)));
+
+        vm.LibraryCommand.Execute(null);
+
+        Assert.True(vm.IsVoicingMode);
+        Assert.Equal("G", vm.Title);
+        Assert.Equal(7, vm.Root);
+    }
 }

@@ -273,8 +273,10 @@ public sealed class FretboardView : Control
             ctx.DrawLine(pen, new Point(OpenZone / 2 + 8, yNut), new Point(nutX, yNut));      // open part, left of the nut
             ctx.DrawLine(pen, new Point(nutX, yNut), new Point(endX, StringY(s, endX)));       // over the frets
 
-            if (ring > 0 && Sounding is { } snd && snd.StringIndex == s)
-                DrawSoundingLength(ctx, s, snd.Fret, gauge, ring);
+            if (ring > 0 && Sounding is { } snd)
+                foreach (var (stringIndex, fret) in snd.Strings)
+                    if (stringIndex == s && fret <= FretCount)
+                        DrawSoundingLength(ctx, s, fret, gauge, ring);
         }
     }
 

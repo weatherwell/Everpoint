@@ -132,7 +132,7 @@
 
       <!-- ===== Panels above the neck; the whole block is centred vertically ===== -->
       <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="14">
-        <Grid ColumnDefinitions="3*,2*" Height="244">
+        <Grid ColumnDefinitions="3*,2*" Height="264">
 
           <!-- Builder: modes + Library/Save in one column, options on the right -->
           <Border Classes="glass" Padding="10" Margin="0,0,12,0">
@@ -206,6 +206,12 @@
                         </ListBox.ItemTemplate>
                       </ListBox>
                     </StackPanel>
+                    <!-- Voicing -->
+                    <StackPanel IsVisible="{Binding IsVoicingMode}" Spacing="10" Margin="2,8,0,0">
+                      <TextBlock Text="{x:Static loc:Strings.Hint_VoicingMode}" Classes="muted" TextWrapping="Wrap" />
+                      <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearVoicingCommand}" />
+                    </StackPanel>
+
                     <!-- Shape picker (only with "Isolate shape" on) -->
                     <StackPanel IsVisible="{Binding IsShapePickerVisible}">
                       <TextBlock Classes="section" Text="{Binding ShapeTitle}" />
@@ -216,6 +222,9 @@
                           </DataTemplate>
                         </ListBox.ItemTemplate>
                       </ListBox>
+                      <Button Classes="ghost" IsVisible="{Binding CanEditAsVoicing}" Margin="0,2,0,0"
+                              Content="{x:Static loc:Strings.Button_EditAsVoicing}" ToolTip.Tip="{x:Static loc:Strings.Tip_EditAsVoicing}"
+                              Command="{Binding EditAsVoicingCommand}" />
                     </StackPanel>
                   </StackPanel>
                 </ScrollViewer>

@@ -19,9 +19,9 @@ Ordered so that each step builds on the previous one.
 - "Isolate shape" switch: one shape instead of every note on the neck.
 - Scales: seven 3NPS patterns (7-note scales), five boxes (pentatonics), blues boxes with the blue note.
 - Chords / intervals: the notes in a four-fret window around the root on the 6th, 5th, 4th or 3rd string.
-- Next step: real chord voicings (one note per string) — fits together with step 4.
+- Chord shapes turn into real voicings (one note per string) with "Edit as voicing".
 
-## 4. Several notes at once (free constructions)
+## 4. Several notes at once (free constructions) — done
 - Pick any notes on the neck (one per string), play them together or one after another.
 - Light up all their sounding lengths while they ring.
 - New `MusicElement` descendant (e.g. `Voicing` / `Construction`) that stores exact positions (string + fret),

@@ -13,7 +13,7 @@ using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
 
-public enum BuildMode { Note, Chord, Scale, Interval }
+public enum BuildMode { Note, Chord, Scale, Interval, Voicing }
 
 public sealed class MainViewModel : ViewModelBase
 {
@@ -27,6 +27,7 @@ public sealed class MainViewModel : ViewModelBase
     private MusicElement _current;
     private IReadOnlyList<FretDot> _dots = [];
     private SoundingString? _sounding;
+    private Voicing _voicing = Voicing.Empty;
     private double _visibleFrets = 24;
     private bool _isolateShape;
     private IReadOnlyList<ShapeChoice> _shapeOptions = [];
@@ -67,6 +68,7 @@ public sealed class MainViewModel : ViewModelBase
             new ModeItem(Strings.Tab_Chord),
             new ModeItem(Strings.Tab_Scale),
             new ModeItem(Strings.Tab_Interval),
+            new ModeItem(Strings.Tab_Voicing),
         ];
         Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
 
@@ -99,6 +101,8 @@ public sealed class MainViewModel : ViewModelBase
         UpdateDotColors();
 
         ToggleMetronomeCommand = new RelayCommand(ToggleMetronome);
+        ClearVoicingCommand = new RelayCommand(() => SetVoicing(Voicing.Empty));
+        EditAsVoicingCommand = new RelayCommand(EditAsVoicing);
 
         SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
         FretClickedCommand = new RelayCommand(OnFretClicked);
@@ -134,7 +138,14 @@ public sealed class MainViewModel : ViewModelBase
     public int Root
     {
         get => _root;
-        set { if (SetField(ref _root, value)) Rebuild(); }
+        set
+        {
+            if (value == _root) return;
+            // A voicing keeps its shape: picking another root slides it along the neck.
+            if (_mode == BuildMode.Voicing && !_applying && !_voicing.IsEmpty)
+                _voicing = (Voicing)_voicing.Transpose(new Note(value));
+            if (SetField(ref _root, value)) Rebuild();
+        }
     }
 
     public int ModeIndex
@@ -147,6 +158,8 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsChordMode));
             OnPropertyChanged(nameof(IsScaleMode));
             OnPropertyChanged(nameof(IsIntervalMode));
+            OnPropertyChanged(nameof(IsVoicingMode));
+            OnPropertyChanged(nameof(CanEditAsVoicing));
             Rebuild();
         }
     }
@@ -155,6 +168,38 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsChordMode => _mode == BuildMode.Chord;
     public bool IsScaleMode => _mode == BuildMode.Scale;
     public bool IsIntervalMode => _mode == BuildMode.Interval;
+    public bool IsVoicingMode => _mode == BuildMode.Voicing;
+
+    // ---- Voicings (several notes at once) ----
+
+    public ICommand ClearVoicingCommand { get; private set; } = null!;
+    public ICommand EditAsVoicingCommand { get; private set; } = null!;
+
+    /// <summary>A chord shown as an isolated shape can be turned into an editable voicing.</summary>
+    public bool CanEditAsVoicing => IsChordMode && IsolateShape && SelectedShape?.Shape is RootWindowShape;
+
+    private void SetVoicing(Voicing voicing)
+    {
+        _voicing = voicing;
+        _applying = true;
+        try
+        {
+            if (!voicing.IsEmpty) Root = voicing.Root; // the bass note; no rebuild while applying
+            ModeIndex = (int)BuildMode.Voicing;
+        }
+        finally
+        {
+            _applying = false;
+        }
+        Current = voicing;
+    }
+
+    private void EditAsVoicing()
+    {
+        if (Current is not Chord chord || SelectedShape?.Shape is not RootWindowShape shape) return;
+        SetVoicing(Voicing.FromShape(Board, chord, shape));
+        Status = string.Format(Strings.Status_VoicingFromShape, chord.Name);
+    }
 
     // ---- Dot colours ----
 
@@ -233,6 +278,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             if (!SetField(ref _isolateShape, value)) return;
             OnPropertyChanged(nameof(IsShapePickerVisible));
+            OnPropertyChanged(nameof(CanEditAsVoicing));
             Refresh();
         }
     }
@@ -247,7 +293,12 @@ public sealed class MainViewModel : ViewModelBase
     public ShapeChoice? SelectedShape
     {
         get => _selectedShape;
-        set { if (value is not null && SetField(ref _selectedShape, value)) Refresh(); }
+        set
+        {
+            if (value is null || !SetField(ref _selectedShape, value)) return;
+            OnPropertyChanged(nameof(CanEditAsVoicing));
+            Refresh();
+        }
     }
 
     public string ShapeTitle
@@ -368,6 +419,7 @@ public sealed class MainViewModel : ViewModelBase
             Extensions.Where(c => c.IsChecked).Select(c => c.Extension).ToList()),
         BuildMode.Scale => new Scale(Root, (ScaleType)SelectedScale.Value),
         BuildMode.Interval => new Interval(Root, (int)SelectedInterval.Value),
+        BuildMode.Voicing => _voicing,
         _ => throw new InvalidOperationException(),
     };
 
@@ -417,9 +469,15 @@ public sealed class MainViewModel : ViewModelBase
             var stringNumber = Board.StringCount - stringIndex; // guitarists count strings from the thinnest
             var name = NoteNames.ToName(pitchClass);
 
-            // Note mode: the clicked note becomes the root. Other modes: the construction stays,
-            // so you can walk around it and listen.
-            if (_mode == BuildMode.Note)
+            // Note mode: the clicked note becomes the root. Voicing mode: the note is put on / taken off
+            // that string. Other modes: the construction stays, so you can walk around it and listen.
+            if (_mode == BuildMode.Voicing)
+            {
+                SetVoicing(_voicing.Toggle(Board, stringIndex, fret));
+                Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
+                if (!_voicing.Notes.Any(n => n.StringIndex == stringIndex && n.Fret == fret)) return; // removed: stay quiet
+            }
+            else if (_mode == BuildMode.Note)
             {
                 Root = pitchClass;
                 Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
@@ -475,7 +533,13 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>Plays the current construction. Which Play() runs depends on its real type.</summary>
-    private void PlayCurrent() => Play(Current);
+    private void PlayCurrent()
+    {
+        // A voicing lights up every string it rings on.
+        if (Current is Voicing { IsEmpty: false } v)
+            Sounding = new SoundingString(v.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial);
+        Play(Current);
+    }
 
     private void Play(MusicElement element)
     {
@@ -522,6 +586,11 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Puts a loaded element into the pickers (tab, root, type, chips) and shows it.</summary>
     private void Apply(MusicElement element)
     {
+        if (element is Voicing voicing)
+        {
+            SetVoicing(voicing);
+            return;
+        }
         _applying = true;
         try
         {

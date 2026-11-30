@@ -7,7 +7,7 @@ app's view models (no window needed). Run them with:
 dotnet test Everpoint.slnx
 ```
 
-Latest run: **139 tests, 139 passed** — full log in [`test-run.txt`](test-run.txt).
+Latest run: **160 tests, 160 passed** — full log in [`test-run.txt`](test-run.txt).
 
 | Test class | What it checks | Tests |
 |---|---|---|
@@ -19,8 +19,9 @@ Latest run: **139 tests, 139 passed** — full log in [`test-run.txt`](test-run.
 | `WaveRendererTests` | WAV header, timing of chord vs scale, no clipping | 5 |
 | `LoggerTests` | line format, levels, never throws | 2 |
 | `ShapeTests` | isolated shapes: G major 3NPS pattern 1, A minor pentatonic box 1, blues box, chord area around a root | 8 |
+| `VoicingTests` | voicings: open-chord names (Am, G, C/E, Cmaj7…), toggling notes, exact positions, strum, sliding, barre shapes from chord shapes, library | 17 |
 | `MetronomeAndColourTests` | click track timing, tempo limits, degree → colour role | 14 |
-| `MainViewModelTests` | UI logic: root buttons, fret click per mode, build-from-note menu, chips, save, open from library, colours, tempo, isolated shapes | 14 |
+| `MainViewModelTests` | UI logic: root buttons, fret click per mode, build-from-note menu, chips, save, open from library, colours, tempo, isolated shapes, voicings | 18 |
 
 ## Test table (for section 2.2 of the explanatory note)
 
