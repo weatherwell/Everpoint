@@ -7,7 +7,7 @@ app's view models (no window needed). Run them with:
 dotnet test Everpoint.slnx
 ```
 
-Latest run: **203 tests, 203 passed** — full log in [`test-run.txt`](test-run.txt).
+Latest run: **205 tests, 205 passed** — full log in [`test-run.txt`](test-run.txt).
 
 | Test class | What it checks | Tests |
 |---|---|---|
@@ -22,7 +22,7 @@ Latest run: **203 tests, 203 passed** — full log in [`test-run.txt`](test-run.
 | `VoicingTests` | voicings: open-chord names (Am, G, C/E, Cmaj7…), toggling notes, exact positions, strum, sliding, barre shapes from chord shapes, library | 17 |
 | `PhraseTests` | durations as exact fractions, milliseconds at a tempo, triplets, ties, 3/4, notes/chords/rests in time, bars, editing, transposing, library | 17 |
 | `InstrumentTests` | four tones play without clipping; nylon darker than steel; electric sustains longer; overdrive compressed | 8 |
-| `ArticulationTests` | bend curves (½, full, release), vibrato, a bent note really sounds a tone higher (autocorrelation), techniques saved | 5 |
+| `ArticulationTests` | bend curves (½, full, release), one-sided vibrato (3 pushes up, back to the note; eased off on a bend), a bent note really sounds a tone higher (autocorrelation), techniques saved | 7 |
 | `MetronomeAndColourTests` | click track timing, tempo limits, even (unaccented) clicks, degree → colour role | 15 |
 | `MainViewModelTests` | UI logic: root buttons, fret click per mode, build-from-note menu, chips, save, open from library, colours, tempo, isolated shapes, voicings, phrases, triplets/ties/meter | 24 |
 

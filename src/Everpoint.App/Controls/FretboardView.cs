@@ -226,8 +226,7 @@ public sealed class FretboardView : Control
         var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
         if (t > snd.NoteSeconds + 0.4) return 0;
         var gap = StringGapAt(FretX(fret));
-        var push = technique.BendProgress(t, snd.NoteSeconds) * gap * 0.4 * technique.BendSemitones
-                   + technique.VibratoWave(t) * gap * 0.12;
+        var push = technique.ShiftAt(t, snd.NoteSeconds) * gap * 0.4; // 0.4 of a string gap per semitone
         var towardsBass = stringIndex >= StringCount / 2 ? 1 : -1; // +y = down on screen = towards the low strings
         return push * towardsBass;
     }
@@ -296,9 +295,18 @@ public sealed class FretboardView : Control
             var bentAt = ring > 0 && Sounding is { } b
                 ? b.Strings.Where(p => p.StringIndex == s && BendOffset(s, p.Fret) != 0).Select(p => (int?)p.Fret).FirstOrDefault()
                 : null;
-            var straightTo = bentAt is { } bf ? FretX(bf) : endX;
-            ctx.DrawLine(pen, new Point(nutX, yNut), new Point(straightTo, StringY(s, straightTo)));
-            if (bentAt is { } f2) DrawBentString(ctx, pen, s, f2);
+            if (bentAt is { } f2)
+            {
+                // pushed at the fret: the string makes a "V" — from the nut to the finger, and from the finger to the bridge
+                var xf = FretX(f2);
+                var pushed = new Point(xf, StringY(s, xf) + BendOffset(s, f2));
+                ctx.DrawLine(pen, new Point(nutX, yNut), pushed);
+                ctx.DrawLine(pen, pushed, new Point(endX, StringY(s, endX)));
+            }
+            else
+            {
+                ctx.DrawLine(pen, new Point(nutX, yNut), new Point(endX, StringY(s, endX)));
+            }
 
             if (ring > 0 && Sounding is { } snd)
                 foreach (var (stringIndex, fret) in snd.Strings)
@@ -336,14 +344,6 @@ public sealed class FretboardView : Control
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(GlowColor, 0.18 * level), gauge + 10, lineCap: PenLineCap.Round), geometry);
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(GlowColor, 0.35 * level), gauge + 4, lineCap: PenLineCap.Round), geometry);
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Colors.White, 0.85 * level), gauge + 0.6, lineCap: PenLineCap.Round), geometry);
-    }
-
-    /// <summary>The plain (unlit) string under a bend: from the pushed point at the fret back to the bridge.</summary>
-    private void DrawBentString(DrawingContext ctx, IPen pen, int stringIndex, int fret)
-    {
-        var x0 = FretX(fret);
-        var push = BendOffset(stringIndex, fret);
-        ctx.DrawLine(pen, new Point(x0, StringY(stringIndex, x0) + push), new Point(Neck.Right, StringY(stringIndex, Neck.Right)));
     }
 
     private void DrawDots(DrawingContext ctx)

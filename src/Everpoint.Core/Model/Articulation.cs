@@ -8,10 +8,16 @@ namespace Everpoint.Core.Model;
 /// </summary>
 /// <param name="BendSemitones">0 = no bend, 1 = "½" bend, 2 = "full", 3 = "1½".</param>
 /// <param name="Release">Bend up, hold, then let the string back down.</param>
-/// <param name="Vibrato">A gentle wobble of the pitch (about ±¼ semitone, 5.5 times a second).</param>
+/// <param name="Vibrato">
+/// Guitar vibrato: quick little bends from the note up by about a semitone's half and back, three times,
+/// then the string rests at the note again. It only goes one way — the pitch never drops below the note.
+/// On a bent note it works the other way: the bend is eased off a little and pushed back up.
+/// </param>
 public sealed record Articulation(int BendSemitones = 0, bool Release = false, bool Vibrato = false)
 {
-    public const double BendStart = 0.04, BendTime = 0.16, VibratoRate = 5.5, VibratoDepth = 0.28;
+    public const double BendStart = 0.04, BendTime = 0.16;
+    public const double VibratoStart = 0.1, VibratoRate = 4.5, VibratoDepth = 0.5;
+    public const int VibratoCycles = 3;
 
     [JsonIgnore]
     public bool IsNone => BendSemitones == 0 && !Vibrato;
@@ -26,17 +32,27 @@ public sealed record Articulation(int BendSemitones = 0, bool Release = false, b
         return up * (1 - Smooth((t - releaseAt) / BendTime));
     }
 
-    /// <summary>−1…1 wobble, fading in after the attack.</summary>
-    public double VibratoWave(double t)
+    /// <summary>
+    /// 0…1 vibrato pushes: 0 → 1 → 0, up to three times (fewer if the note is too short), then 0.
+    /// On a bent note it starts once the bend has arrived.
+    /// </summary>
+    public double VibratoWave(double t, double noteSeconds)
     {
         if (!Vibrato) return 0;
-        var fadeIn = Smooth((t - 0.12) / 0.25);
-        return Math.Sin(2 * Math.PI * VibratoRate * t) * fadeIn;
+        var start = BendSemitones > 0 ? BendStart + BendTime : VibratoStart;
+        var cycles = Math.Clamp((int)Math.Floor((noteSeconds - start) * VibratoRate), 1, VibratoCycles);
+        var phase = (t - start) * VibratoRate; // in cycles
+        if (phase <= 0 || phase >= cycles) return 0;
+        return (1 - Math.Cos(2 * Math.PI * phase)) / 2;
     }
 
     /// <summary>Pitch change in semitones at time t (seconds after the pluck).</summary>
-    public double ShiftAt(double t, double noteSeconds) =>
-        BendSemitones * BendProgress(t, noteSeconds) + VibratoDepth * VibratoWave(t);
+    public double ShiftAt(double t, double noteSeconds)
+    {
+        var bend = BendSemitones * BendProgress(t, noteSeconds);
+        var vibrato = VibratoDepth * VibratoWave(t, noteSeconds);
+        return BendSemitones > 0 ? bend - vibrato : bend + vibrato; // on a bend: ease off and back up
+    }
 
     /// <summary>Short mark for the tab strip: "↑½", "↑full ↓", "~".</summary>
     [JsonIgnore]

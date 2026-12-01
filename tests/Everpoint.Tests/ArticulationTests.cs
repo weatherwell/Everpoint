@@ -27,12 +27,34 @@ public class ArticulationTests
     }
 
     [Fact]
-    public void Vibrato_wobbles_around_the_note()
+    public void Vibrato_pushes_up_and_back_three_times_then_rests_at_the_note()
     {
         var v = new Articulation(Vibrato: true);
-        var shifts = Enumerable.Range(0, 200).Select(i => v.ShiftAt(0.4 + i / 1000.0, 1)).ToList();
-        Assert.True(shifts.Max() > 0.2 && shifts.Min() < -0.2);
+        var shifts = Enumerable.Range(0, 2000).Select(i => v.ShiftAt(i / 1000.0, 2.0)).ToList();
+        Assert.True(shifts.Min() >= 0);                                   // never below the note
+        Assert.Equal(0.5, shifts.Max(), 2);                               // about half a semitone up
+        var peaks = shifts.Where((x, i) => i > 0 && i < shifts.Count - 1 && x > shifts[i - 1] && x >= shifts[i + 1] && x > 0.4).Count();
+        Assert.Equal(3, peaks);                                           // three pushes
+        Assert.Equal(0, shifts[^1]);                                      // back where it started
         Assert.Equal("~", v.Mark);
+    }
+
+    [Fact]
+    public void Short_note_gets_fewer_pushes()
+    {
+        var v = new Articulation(Vibrato: true);
+        var shifts = Enumerable.Range(0, 500).Select(i => v.ShiftAt(i / 1000.0, 0.45)).ToList();
+        var peaks = shifts.Where((x, i) => i > 0 && i < shifts.Count - 1 && x > shifts[i - 1] && x >= shifts[i + 1] && x > 0.4).Count();
+        Assert.Equal(1, peaks);
+    }
+
+    [Fact]
+    public void Vibrato_on_a_bend_eases_off_below_the_bent_pitch()
+    {
+        var v = new Articulation(BendSemitones: 2, Vibrato: true);
+        var shifts = Enumerable.Range(250, 1500).Select(i => v.ShiftAt(i / 1000.0, 2.0)).ToList();
+        Assert.True(shifts.Max() <= 2 + 1e-9);
+        Assert.InRange(shifts.Min(), 1.45, 1.55);
     }
 
     /// <summary>Estimates pitch with autocorrelation: the lag at which the wave best matches itself is one period.</summary>
