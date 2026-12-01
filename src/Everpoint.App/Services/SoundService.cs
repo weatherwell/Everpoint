@@ -9,7 +9,7 @@ namespace Everpoint.App.Services;
 /// Plays notes, chords, scales and phrases. Uses the in-app <see cref="AudioEngine"/> (a few ms of delay);
 /// if no audio device can be opened it falls back to the system player.
 /// </summary>
-public sealed class SoundService : IDisposable
+public sealed class SoundService : ISoundService, IDisposable
 {
     private readonly AudioEngine? _engine;
     private readonly AudioEngine.Channel? _phraseChannel;

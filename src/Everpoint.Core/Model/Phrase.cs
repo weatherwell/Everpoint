@@ -149,8 +149,8 @@ public class Phrase : MusicElement
     public override void Validate()
     {
         base.Validate();
-        if (Tempo is < 20 or > 300)
-            throw new ArgumentOutOfRangeException(nameof(Tempo), Tempo, "Tempo must be 20–300 BPM");
+        if (Tempo is < 5 or > 600) // wide enough for practising at 10 % or 200 % speed
+            throw new ArgumentOutOfRangeException(nameof(Tempo), Tempo, "Tempo must be 5–600 BPM");
         if (BeatsPerBar is < 2 or > 12)
             throw new ArgumentOutOfRangeException(nameof(BeatsPerBar), BeatsPerBar, "A bar must have 2–12 beats");
         if (_steps.Count > 0 && _steps[0].Tied)

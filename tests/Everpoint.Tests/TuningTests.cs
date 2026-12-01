@@ -1,3 +1,4 @@
+using Everpoint.Core.Exceptions;
 using Everpoint.Core.Model;
 
 namespace Everpoint.Tests;
@@ -34,5 +35,26 @@ public class TuningTests
         var eb = Tuning.Presets.Single(t => t.Name == "E♭ Standard");
         var positions = new Note("E").GetPositions(new Fretboard(eb, 24));
         Assert.Contains(positions, p => p is { StringIndex: 0, Fret: 1 }); // E is one fret up on a string tuned to E♭
+    }
+
+    private static readonly Tuning DropD = Tuning.Presets.Single(t => t.Name == "Drop D");
+
+    [Fact]
+    public void Retuning_keeps_the_pitch_and_moves_the_fret()
+    {
+        var board = new Fretboard(fretCount: 24);
+        var e = Voicing.Empty.Toggle(board, 0, 0);                 // open low E
+        var inDropD = Retuning.Apply(e, DropD, 24);
+        Assert.Equal(2, inDropD.Notes[0].Fret);                     // the same E is now the 2nd fret
+        Assert.Equal(40, inDropD.Notes[0].Midi);
+    }
+
+    [Fact]
+    public void A_drop_D_note_cannot_go_back_to_standard()
+    {
+        var dropBoard = new Fretboard(DropD, 24);
+        var lowD = new Phrase([PhraseStep.Rest(NoteDuration.Quarter), PhraseStep.Rest(NoteDuration.Quarter).Toggle(dropBoard, 0, 0)]);
+        var ex = Assert.Throws<UnplayableNoteException>(() => Retuning.Apply(lowD, Tuning.Standard, 24));
+        Assert.Contains("D2 on the 6th string (step 2) is lower than the open E", ex.Message);
     }
 }

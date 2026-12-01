@@ -1,0 +1,197 @@
+using Everpoint.App.Services;
+using Everpoint.App.ViewModels;
+using Everpoint.Core.Contracts;
+using Everpoint.Core.Model;
+using Everpoint.Core.Sound;
+
+namespace Everpoint.Tests;
+
+/// <summary>Phrase playback logic, with a fake sound service that records what it is asked to do.</summary>
+public class PlaybackTests
+{
+    private sealed class FakeSound : ISoundService
+    {
+        public Instrument Instrument { get; set; } = new SteelAcoustic();
+        public bool IsLowLatency => true;
+        public double Position { get; set; }
+        public List<string> Calls { get; } = [];
+        public Phrase? LastPhrase { get; private set; }
+        public double LastStart { get; private set; }
+
+        public void Play(IPlayable element) => Calls.Add("play " + element.GetType().Name);
+
+        public Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false)
+        {
+            (LastPhrase, LastStart) = (phrase, startWhole);
+            Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"phrase {Instrument.Name} {phrase.Tempo}bpm from {startWhole:0.###}{(loop ? " loop" : "")}{(paused ? " paused" : "")}"));
+            return Task.CompletedTask;
+        }
+
+        public void PausePhrase() => Calls.Add("pause");
+        public void ResumePhrase() => Calls.Add("resume");
+        public void StopPhrase() => Calls.Add("stop");
+        public void SeekPhrase(double whole) => Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"seek {whole:0.###}"));
+        public bool IsPhrasePlaying => true;
+        public bool IsPhrasePaused => false;
+        public double? PhrasePositionWhole => Position;
+    }
+
+    private static (MainViewModel vm, FakeSound sound) PhraseOfFourQuarters()
+    {
+        var sound = new FakeSound();
+        var vm = new MainViewModel(sound) { ModeIndex = (int)BuildMode.Phrase, Bpm = 100 };
+        foreach (var fret in new[] { 5, 7, 8, 10 })
+        {
+            if (fret != 5) vm.AddStepCommand.Execute(null);
+            vm.FretClickedCommand.Execute((0, fret));
+        }
+        sound.Calls.Clear();
+        return (vm, sound);
+    }
+
+    [Fact]
+    public void Play_starts_from_the_selected_step()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(2);
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("phrase Acoustic 100bpm from 0.5", sound.Calls.Single());
+    }
+
+    [Fact]
+    public void Clicking_a_step_while_playing_jumps_there()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        vm.PlayCommand.Execute(null);
+        vm.SelectStepCommand.Execute(3);
+        Assert.Equal("seek 0.75", sound.Calls.Last());
+    }
+
+    [Fact]
+    public void Pause_and_resume_keep_the_place()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.PlayCommand.Execute(null);
+        vm.PlayCommand.Execute(null);
+        vm.PlayCommand.Execute(null);
+        Assert.Equal(["pause", "resume"], sound.Calls.Skip(1));
+    }
+
+    [Fact]
+    public void Tone_change_carries_on_from_the_same_place()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        vm.PlayCommand.Execute(null);
+        sound.Position = 0.4;
+        vm.SelectedTone = vm.Tones.Single(t => t.Label == "Overdrive");
+        Assert.Equal("phrase Overdrive 100bpm from 0.4", sound.Calls.Last());
+    }
+
+    [Fact]
+    public void Tone_change_while_paused_stays_paused()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        vm.PlayCommand.Execute(null);
+        vm.PlayCommand.Execute(null);  // pause
+        sound.Position = 0.25;
+        vm.SelectedTone = vm.Tones.Single(t => t.Label == "Nylon");
+        Assert.Equal("phrase Nylon 100bpm from 0.25 paused", sound.Calls.Last());
+        Assert.Equal(MainViewModel.PlayState.Paused, vm.PhraseState);
+    }
+
+    [Fact]
+    public void Speed_changes_the_tempo_on_the_fly()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        vm.PlayCommand.Execute(null);
+        sound.Position = 0.5;
+        vm.SpeedPercent = 50;
+        Assert.Equal("phrase Acoustic 50bpm from 0.5", sound.Calls.Last());
+        Assert.Equal("50 %  ·  50 BPM", vm.SpeedText);
+
+        vm.SpeedPercent = 3;    // clamped
+        Assert.Equal(10, vm.SpeedPercent);
+        vm.SpeedPercent = 999;
+        Assert.Equal(200, vm.SpeedPercent);
+    }
+
+    [Fact]
+    public void Loop_toggle_re_renders_at_the_same_place()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        vm.PlayCommand.Execute(null);
+        sound.Position = 0.3;
+        vm.IsLooping = true;
+        Assert.Equal("phrase Acoustic 100bpm from 0.3 loop", sound.Calls.Last());
+    }
+
+    [Fact]
+    public void Retuning_moves_frets_instantly_and_refuses_impossible_notes()
+    {
+        var (vm, _) = PhraseOfFourQuarters();
+        var dropD = vm.Tunings.Single(t => t.Name == "Drop D");
+
+        Assert.True(vm.SetTuning(dropD));
+        Assert.Equal([7, 9, 10, 12], vm.PhraseSteps.Select(s => s.Notes[0].Fret)); // same notes, two frets higher
+        Assert.Contains(vm.Dots, d => d is { StringIndex: 0, Fret: 7 });
+
+        // in Drop D put the low D (open string) into the phrase, then try to go back to standard
+        vm.AddStepCommand.Execute(null);
+        vm.FretClickedCommand.Execute((0, 0));
+        Assert.False(vm.SetTuning(Tuning.Standard));
+        Assert.Equal("Drop D", vm.SelectedTuning.Name);                            // nothing changed
+        Assert.Contains("lower than the open E", vm.Status);
+    }
+
+    [Fact]
+    public void Tuning_buttons_change_one_string()
+    {
+        var vm = new MainViewModel();
+        vm.TuneDownCommand.Execute(0);
+        vm.TuneDownCommand.Execute(0);
+        Assert.Equal("Drop D", vm.SelectedTuning.Name);
+        Assert.Equal("D", vm.TuningStrings[0].Note);
+        Assert.Equal("-2", vm.TuningStrings[0].OffsetText);
+        vm.TuneUpCommand.Execute(5);
+        Assert.Equal("Custom", vm.SelectedTuning.Name);
+    }
+
+    [Fact]
+    public void Step_styles_are_set_on_all_notes_of_the_step()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(1);
+        Assert.True(vm.IsLetRing);                         // made in Everpoint: rings freely
+
+        vm.IsPalmMute = true;
+        vm.IsLetRing = false;
+        vm.IsAccent = true;
+        var style = vm.PhraseSteps[1].Notes[0].Style!;
+        Assert.True(style.PalmMute);
+        Assert.False(style.LetRing);
+        Assert.Equal(1, style.Accent);
+        Assert.Equal("PM >", vm.PhraseSteps[1].Marks);
+        Assert.Equal("play Phrase", sound.Calls.Last());   // the step is played so you hear it
+
+        vm.IsGhost = true;
+        Assert.False(vm.IsAccent);                         // accent and ghost exclude each other
+        vm.IsStaccato = true;
+        Assert.True(vm.PhraseSteps[1].Notes[0].Style!.Staccato);
+    }
+
+    [Fact]
+    public void A_tied_step_cannot_be_styled_and_does_not_break_the_preview()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(1);
+        vm.IsTied = true;                     // step 2 now holds step 1
+        Assert.False(vm.CanStyle);
+        vm.IsPalmMute = true;                 // ignored, no exception
+        Assert.Null(vm.PhraseSteps[1].Notes[0].Style);
+    }
+}

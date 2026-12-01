@@ -266,6 +266,11 @@
                           </ComboBox.ItemTemplate>
                         </ComboBox>
                       </StackPanel>
+                      <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Speed}" />
+                      <Grid ColumnDefinitions="*,Auto" MaxWidth="460" HorizontalAlignment="Left">
+                        <Slider Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" MinWidth="300" />
+                        <TextBlock Grid.Column="1" Text="{Binding SpeedText}" Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      </Grid>
                       <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Duration}" />
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <ListBox Classes="pills" ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration}">
@@ -286,6 +291,16 @@
                         <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Loop}" Margin="12,0,6,6"
                                       IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
                       </StackPanel>
+                      <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Style}" />
+                      <WrapPanel IsEnabled="{Binding CanStyle}">
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_LetRing}" IsChecked="{Binding IsLetRing}" ToolTip.Tip="{x:Static loc:Strings.Tip_LetRing}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_PalmMute}" IsChecked="{Binding IsPalmMute}" ToolTip.Tip="{x:Static loc:Strings.Tip_PalmMute}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_Dead}" IsChecked="{Binding IsDead}" ToolTip.Tip="{x:Static loc:Strings.Tip_Dead}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_Staccato}" IsChecked="{Binding IsStaccato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Staccato}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_Legato}" IsChecked="{Binding IsLegato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Legato}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_Accent}" IsChecked="{Binding IsAccent}" ToolTip.Tip="{x:Static loc:Strings.Tip_Accent}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Style_Ghost}" IsChecked="{Binding IsGhost}" ToolTip.Tip="{x:Static loc:Strings.Tip_Ghost}" />
+                      </WrapPanel>
                       <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Technique}" />
                       <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanUseTechnique}">
                         <ListBox Classes="pills" ItemsSource="{Binding Bends}" SelectedItem="{Binding SelectedBend}">

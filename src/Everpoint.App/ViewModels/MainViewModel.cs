@@ -45,7 +45,7 @@ public sealed class MainViewModel : ViewModelBase
     private string _shapeTitle = "";
     private int _pluckSerial;
 
-    private readonly SoundService? _sound;
+    private readonly ISoundService? _sound;
     private readonly MetronomeService? _metronome;
     private double _bpm = 100;
     private bool _isMetronomeRunning;
@@ -57,7 +57,7 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <param name="sound">Null = silent (design time, tests).</param>
     /// <param name="repository">Null = no library.</param>
-    public MainViewModel(SoundService? sound = null, IElementRepository? repository = null, MetronomeService? metronome = null)
+    public MainViewModel(ISoundService? sound = null, IElementRepository? repository = null, MetronomeService? metronome = null)
     {
         _sound = sound;
         _metronome = metronome;
@@ -161,8 +161,33 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>Retunes the neck: every position, dot and click now follows the new open strings.</summary>
-    public void SetTuning(Tuning tuning)
+    /// <param name="retuneNotes">
+    /// Move the notes of the current voicing / phrase to the new tuning (same pitch, other fret). If one of them
+    /// can't be played there (lower than the open string), the tuning is not changed and the reason is shown.
+    /// </param>
+    public bool SetTuning(Tuning tuning, bool retuneNotes = true)
     {
+        Voicing voicing = _voicing;
+        Phrase phrase = _phrase;
+        Phrase? playing = _playingPhrase;
+        if (retuneNotes)
+        {
+            try
+            {
+                voicing = Retuning.Apply(_voicing, tuning, Board.FretCount);
+                phrase = Retuning.Apply(_phrase, tuning, Board.FretCount);
+                playing = _playingPhrase is null ? null : Retuning.Apply(_playingPhrase, tuning, Board.FretCount);
+            }
+            catch (UnplayableNoteException ex)
+            {
+                Status = ex.Message;
+                Logger.Warn(ex.Message);
+                OnPropertyChanged(nameof(SelectedTuning)); // the list jumps back to the current tuning
+                RefreshTuningStrings();
+                return false;
+            }
+        }
+
         // a tuning that isn't a preset gets its own entry in the list
         var known = Tunings.FirstOrDefault(t => t.SameAs(tuning));
         if (known is null)
@@ -172,11 +197,19 @@ public sealed class MainViewModel : ViewModelBase
             known = tuning;
         }
         Board = new Fretboard(known, Board.FretCount);
+        _voicing = voicing;
+        _phrase = phrase;
+        if (playing is not null) { _playingPhrase = playing; StartPhraseCursor(); } // highlight the new frets
         OnPropertyChanged(nameof(Board));
         OnPropertyChanged(nameof(SelectedTuning));
+        OnPropertyChanged(nameof(PhraseSteps));
         RefreshTuningStrings();
-        Refresh();
+        if (_mode == BuildMode.Voicing) Current = _voicing;
+        else if (_mode == BuildMode.Phrase) Current = _phrase;
+        else Refresh();
+        Status = string.Format(Strings.Status_Tuned, known);
         Logger.Info($"Tuning: {known}");
+        return true;
     }
 
     private void RefreshTuningStrings()
@@ -281,7 +314,8 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (track.Tuning.Count != Board.StringCount || track.Tuning.SequenceEqual(Board.Tuning.OpenStringsMidi)) return;
         var offsets = track.Tuning.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s).ToList();
-        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning("From file", track.Tuning.ToArray()));
+        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning("From file", track.Tuning.ToArray()),
+            retuneNotes: false); // the song's notes come with this tuning
     }
 
     /// <summary>Shows an imported phrase: phrase mode, its tempo, first step selected.</summary>
@@ -528,12 +562,72 @@ public sealed class MainViewModel : ViewModelBase
 
     private void PreviewStep(PhraseStep step)
     {
-        if (step.IsRest) return;
+        if (step.IsRest || step.Tied) return;
         var seconds = Math.Max(0.8, step.Duration.ToMilliseconds((int)Bpm) / 1000.0);
-        var held = step with { Duration = new NoteDuration(Math.Max(1, (int)Math.Round(seconds * Bpm / 60 * 16)), 64) }; // at least ~0.8 s to hear it (beats × 16 = 64ths)
+        var held = step with { Tied = false, Duration = new NoteDuration(Math.Max(1, (int)Math.Round(seconds * Bpm / 60 * 16)), 64) }; // at least ~0.8 s to hear it (beats × 16 = 64ths)
         Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
             step.Technique, held.Duration.ToMilliseconds((int)Bpm) / 1000.0);
         Play(new Phrase([held], (int)Bpm, _phrase.BeatsPerBar));
+    }
+
+    // ---- Playback speed ----
+
+    private double _speedPercent = 100;
+
+    /// <summary>Practice speed: 10 % (very slow) … 200 % (double), on top of the metronome tempo.</summary>
+    public double SpeedPercent
+    {
+        get => _speedPercent;
+        set
+        {
+            var v = Math.Clamp(Math.Round(value / 5) * 5, 10, 200);
+            if (!SetField(ref _speedPercent, v)) return;
+            OnPropertyChanged(nameof(SpeedText));
+            if (_playingPhrase is not null && PhraseState != PlayState.Stopped)
+                _ = RestartPhraseAsync(_playingPhrase.WithTempo(EffectiveTempo)); // same place, new speed
+        }
+    }
+
+    public string SpeedText => $"{SpeedPercent:0} %  ·  {EffectiveTempo} BPM";
+
+    private int EffectiveTempo => Math.Clamp((int)Math.Round(Bpm * SpeedPercent / 100), 5, 600);
+
+    // ---- Playing style of the selected step's notes ----
+
+    /// <summary>Style of the selected step (notes made in Everpoint have none = they let ring).</summary>
+    private NoteStyle StepStyle =>
+        HasSelectedStep && _phrase.Steps[SelectedStep].Notes.FirstOrDefault() is { } n ? n.Style ?? new NoteStyle(LetRing: true) : new NoteStyle(LetRing: true);
+
+    public bool IsLetRing { get => StepStyle.LetRing; set => SetStyle(s => s with { LetRing = value }); }
+    public bool IsPalmMute { get => StepStyle.PalmMute; set => SetStyle(s => s with { PalmMute = value, Dead = value && s.Dead }); }
+    public bool IsDead { get => StepStyle.Dead; set => SetStyle(s => s with { Dead = value }); }
+    public bool IsStaccato { get => StepStyle.Staccato; set => SetStyle(s => s with { Staccato = value, LetRing = !value && s.LetRing }); }
+    public bool IsLegato { get => StepStyle.Legato; set => SetStyle(s => s with { Legato = value }); }
+    public bool IsAccent { get => StepStyle.Accent > 0; set => SetStyle(s => s with { Accent = value ? 1 : 0 }); }
+    public bool IsGhost { get => StepStyle.Accent < 0; set => SetStyle(s => s with { Accent = value ? -1 : 0 }); }
+
+    /// <summary>Notes to style: not a rest, and not a tie (a tie only holds the previous step's notes).</summary>
+    public bool CanStyle => HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
+
+    /// <summary>Changes how every note of the selected step is played, then plays the step.</summary>
+    private void SetStyle(Func<NoteStyle, NoteStyle> change)
+    {
+        if (!CanStyle) return;
+        var step = _phrase.Steps[SelectedStep];
+        var updated = step with
+        {
+            Notes = step.Notes.Select(n => n with { Style = change(n.Style ?? new NoteStyle(LetRing: true)) }).ToList(),
+        };
+        var marks = updated.Notes.SelectMany(n => n.Style!.Marks).Distinct().ToList();
+        updated = updated with { Marks = marks.Count == 0 ? null : string.Join(" ", marks) };
+        SetPhrase(_phrase.Replace(SelectedStep, updated), SelectedStep);
+        PreviewStep(updated);
+    }
+
+    private void OnStyleChanged()
+    {
+        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsLegato), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle) })
+            OnPropertyChanged(name);
     }
 
     public ICommand AddStepCommand { get; private set; } = null!;
@@ -604,6 +698,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void OnTechniqueChanged()
     {
+        OnStyleChanged();
         OnPropertyChanged(nameof(SelectedBend));
         OnPropertyChanged(nameof(IsRelease));
         OnPropertyChanged(nameof(IsVibrato));
@@ -711,7 +806,7 @@ public sealed class MainViewModel : ViewModelBase
         }
 
         if (phrase.IsEmpty) return;
-        _playingPhrase = phrase.WithTempo((int)Bpm); // the metronome's tempo
+        _playingPhrase = phrase.WithTempo(EffectiveTempo); // the metronome's tempo × speed
         PhraseState = PlayState.Playing;
         _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, Math.Max(0, SelectedStep))); // from the selected step
     }
@@ -752,7 +847,8 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Moves the highlight along the phrase, following the sound card's clock (so light and sound stay together).</summary>
     private void StartPhraseCursor()
     {
-        if (_sound is null || _playingPhrase is null) return; // silent mode (tests): nothing to follow
+        if (_sound is null || _playingPhrase is null) return; // silent mode: nothing to follow
+        if (Avalonia.Application.Current is null) return;     // no UI (unit tests): no timer to drive
         var phrase = _playingPhrase;
         var starts = phrase.StepStarts();
         _fallbackClock = _sound.IsLowLatency ? null : System.Diagnostics.Stopwatch.StartNew();
@@ -879,6 +975,7 @@ public sealed class MainViewModel : ViewModelBase
             var bpm = Math.Clamp(Math.Round(value), ClickTrackRenderer.MinBpm, ClickTrackRenderer.MaxBpm);
             if (!SetField(ref _bpm, bpm)) return;
             OnPropertyChanged(nameof(BpmText));
+            OnPropertyChanged(nameof(SpeedText));
             if (IsMetronomeRunning) _metronome?.Start((int)bpm, MetronomeAccent); // change tempo on the fly
         }
     }

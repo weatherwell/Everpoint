@@ -18,3 +18,6 @@ public class FretOutOfRangeException(string message) : EverpointException(messag
 
 /// <summary>Library file is corrupted or cannot be read/written.</summary>
 public class StorageException(string message, Exception inner) : EverpointException(message, inner);
+
+/// <summary>A note can't be played in a tuning: it is lower than the open string (e.g. low D after leaving Drop D).</summary>
+public class UnplayableNoteException(string message) : EverpointException(message);
