@@ -39,7 +39,7 @@
     <Grid RowDefinitions="Auto,*" Margin="14">
 
       <!-- ===== Top bar: logo, root notes, label switch, settings ===== -->
-      <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10" MinHeight="54"> <!-- same height when the root picker is hidden -->
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="4,0,24,0">
           <Image Source="avares://Everpoint.App/Assets/everpoint.png" Width="26" Height="26" />
           <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
