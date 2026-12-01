@@ -39,6 +39,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 # 3. Ad-hoc signature: enough to run on this Mac (on another Mac: right-click → Open the first time).
+# (iCloud and Finder attach extended attributes that codesign refuses, so they are cleared first)
+xattr -cr "$APP"
 codesign --force --deep --sign - "$APP"
 
 # 4. A zip that keeps the bundle intact, for sending.
