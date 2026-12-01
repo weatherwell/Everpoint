@@ -15,7 +15,8 @@ using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
 
-public enum BuildMode { Note, Chord, Scale, Interval, Voicing, Phrase }
+/// <summary>Modes in the order of the sidebar: from one note to whole songs.</summary>
+public enum BuildMode { Note, Interval, Chord, Scale, Voicing, Phrase }
 
 public sealed class MainViewModel : ViewModelBase
 {
@@ -39,7 +40,8 @@ public sealed class MainViewModel : ViewModelBase
     private Choice _selectedMeter = null!;
     private Avalonia.Threading.DispatcherTimer? _cursorTimer;
     private double _visibleFrets = 19;
-    private bool _isolateShape;
+    /// <summary>"Isolate shape" is remembered per mode; chords and scales start with it on.</summary>
+    private readonly Dictionary<BuildMode, bool> _isolateByMode = new() { [BuildMode.Chord] = true, [BuildMode.Scale] = true };
     private IReadOnlyList<ShapeChoice> _shapeOptions = [];
     private ShapeChoice? _selectedShape;
     private string _shapeTitle = "";
@@ -49,7 +51,6 @@ public sealed class MainViewModel : ViewModelBase
     private readonly MetronomeService? _metronome;
     private double _bpm = 100;
     private bool _isMetronomeRunning;
-    private ColorSlotViewModel _selectedSlot = null!;
     private IReadOnlyList<Color> _dotColors = [];
     private readonly IElementRepository? _repository;
     private IDialogService? _dialogs;
@@ -75,11 +76,11 @@ public sealed class MainViewModel : ViewModelBase
         Modes =
         [
             new ModeItem(Strings.Tab_Note),
+            new ModeItem(Strings.Tab_Interval),
             new ModeItem(Strings.Tab_Chord),
             new ModeItem(Strings.Tab_Scale),
-            new ModeItem(Strings.Tab_Interval),
             new ModeItem(Strings.Tab_Voicing),
-            new ModeItem(Strings.Tab_Phrase),
+            new ModeItem(Strings.Tab_Phrase, IsFeatured: true),
         ];
         Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
 
@@ -87,28 +88,14 @@ public sealed class MainViewModel : ViewModelBase
         _selectedScale = ScaleTypes[(int)ScaleType.MinorPentatonic];
         _selectedInterval = IntervalSizes[6]; // perfect fifth
 
-        // Dot colours: darker, saturated tones that sit well on the blue neck.
-        ColorSlots = new(new (DegreeRole role, string label, string hex)[]
-        {
-            (DegreeRole.Root, Strings.Color_Root, "#E0753A"),
-            (DegreeRole.Third, Strings.Color_Third, "#4C63E8"),
-            (DegreeRole.Fifth, Strings.Color_Fifth, "#2E8FC4"),
-            (DegreeRole.Seventh, Strings.Color_Seventh, "#8A55D9"),
-            (DegreeRole.Other, Strings.Color_Other, "#4E5B85"),
-        }.Select(x => new ColorSlotViewModel(x.role, x.label, Color.Parse(x.hex))));
+        // Degree colours: darker, saturated tones that sit well on the blue neck — one per degree 1…7.
         Palette = new[]
         {
             "#E0753A", "#D9A23A", "#C94F5B", "#D45A99", "#8A55D9", "#6B5CE8",
             "#4C63E8", "#2E8FC4", "#2FA39A", "#3E9E5F", "#4E5B85", "#8A8F9C",
         }.Select(h => new PaletteColor(Color.Parse(h))).ToList();
-        SelectColorSlotCommand = new RelayCommand(p => { if (p is ColorSlotViewModel slot) SelectedSlot = slot; });
-        ApplyColorCommand = new RelayCommand(p =>
-        {
-            if (p is not PaletteColor c) return;
-            SelectedSlot.Color = c.Color;
-            UpdateDotColors();
-        });
-        SelectedSlot = ColorSlots[0];
+        ColorSlots = new(new[] { "#E0753A", "#D9A23A", "#4C63E8", "#3E9E5F", "#2E8FC4", "#D45A99", "#8A55D9" }
+            .Select((hex, i) => new ColorSlotViewModel(i + 1, Color.Parse(hex), Palette, UpdateDotColors)));
         UpdateDotColors();
 
         ToggleMetronomeCommand = new RelayCommand(ToggleMetronome);
@@ -393,6 +380,8 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsPhraseMode));
             OnPropertyChanged(nameof(IsNotPhraseMode));
             OnPropertyChanged(nameof(UsesRoot));
+            OnPropertyChanged(nameof(IsolateShape));
+            OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
@@ -966,27 +955,15 @@ public sealed class MainViewModel : ViewModelBase
 
     public ObservableCollection<ColorSlotViewModel> ColorSlots { get; }
     public IReadOnlyList<PaletteColor> Palette { get; }
-    public ICommand SelectColorSlotCommand { get; }
-    public ICommand ApplyColorCommand { get; }
 
-    public ColorSlotViewModel SelectedSlot
-    {
-        get => _selectedSlot;
-        set
-        {
-            if (value is null || !SetField(ref _selectedSlot, value)) return;
-            foreach (var s in ColorSlots) s.IsSelected = ReferenceEquals(s, value);
-        }
-    }
-
-    /// <summary>Colours by <see cref="DegreeRole"/> (index = role), for the fretboard.</summary>
+    /// <summary>Colours by degree (index 0 = degree 1), for the fretboard.</summary>
     public IReadOnlyList<Color> DotColors
     {
         get => _dotColors;
         private set => SetField(ref _dotColors, value);
     }
 
-    private void UpdateDotColors() => DotColors = ColorSlots.OrderBy(s => s.Role).Select(s => s.Color).ToList();
+    private void UpdateDotColors() => DotColors = ColorSlots.OrderBy(s => s.Degree).Select(s => s.Color).ToList();
 
     // ---- Tone ----
 
@@ -1058,10 +1035,12 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Show one shape (a 3NPS pattern, a pentatonic box, the area around one root) instead of the whole neck.</summary>
     public bool IsolateShape
     {
-        get => _isolateShape;
+        get => _isolateByMode.GetValueOrDefault(_mode);
         set
         {
-            if (!SetField(ref _isolateShape, value)) return;
+            if (value == IsolateShape) return;
+            _isolateByMode[_mode] = value;
+            OnPropertyChanged();
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(CanEditAsVoicing));
             Refresh();
@@ -1230,7 +1209,7 @@ public sealed class MainViewModel : ViewModelBase
         Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
-                Degrees.Role(p.PitchClass - Current.Root)))
+                Degrees.Number(p.PitchClass - Current.Root)))
             .ToList();
 
         OnPropertyChanged(nameof(Title));
@@ -1248,8 +1227,8 @@ public sealed class MainViewModel : ViewModelBase
         var ghosts = GhostSteps(phrase, focus).SelectMany(s => s.Notes)
             .Where(n => !focusNotes.Any(f => f.StringIndex == n.StringIndex && f.Fret == n.Fret))
             .DistinctBy(n => (n.StringIndex, n.Fret))
-            .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root), IsGhost: true));
-        var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root)));
+            .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root), IsGhost: true));
+        var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root)));
         return ghosts.Concat(focused).ToList();
     }
 

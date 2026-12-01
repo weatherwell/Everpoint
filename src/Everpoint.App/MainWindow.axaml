@@ -127,35 +127,41 @@
                     </ListBox.ItemTemplate>
                   </ListBox>
 
-                  <!-- Dot colours: pick a slot, then a colour -->
+                  <!-- Degree colours: click a circle, pick a colour, the palette closes -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Colors}" Margin="0,8,0,0" />
                   <ItemsControl ItemsSource="{Binding ColorSlots}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="10" />
+                        <UniformGrid Columns="7" />
                       </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:ColorSlotViewModel">
-                        <Button Classes="swatch" Classes.selected="{Binding IsSelected}" Background="{Binding Brush}"
-                                ToolTip.Tip="{Binding Label}"
-                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectColorSlotCommand}"
-                                CommandParameter="{Binding}" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                  <TextBlock Text="{Binding SelectedSlot.Label}" Classes="muted" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding Palette}">
-                    <ItemsControl.ItemsPanel>
-                      <ItemsPanelTemplate>
-                        <WrapPanel />
-                      </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:PaletteColor">
-                        <Button Classes="paint" Background="{Binding Brush}"
-                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ApplyColorCommand}"
-                                CommandParameter="{Binding}" />
+                        <StackPanel HorizontalAlignment="Center" Spacing="2">
+                          <Panel>
+                            <Button Classes="swatch" Classes.selected="{Binding IsPaletteOpen}" Background="{Binding Brush}"
+                                    Command="{Binding OpenPaletteCommand}" />
+                            <Popup IsOpen="{Binding IsPaletteOpen, Mode=TwoWay}" Placement="Bottom" IsLightDismissEnabled="True">
+                              <Border Background="#F0141519" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="14" Padding="10">
+                                <ItemsControl ItemsSource="{Binding Palette}" Width="190">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                      <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PaletteColor">
+                                      <Button Classes="paint" Background="{Binding Brush}"
+                                              Command="{Binding $parent[ItemsControl].((vm:ColorSlotViewModel)DataContext).PickCommand}"
+                                              CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </Border>
+                            </Popup>
+                          </Panel>
+                          <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" FontSize="12" Classes="muted" />
+                        </StackPanel>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
@@ -197,7 +203,12 @@
               <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModeItem">
-                    <TextBlock Text="{Binding Label}" />
+                    <Border Classes.featured="{Binding IsFeatured}" Margin="-6,-3" Padding="6,3">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding Label}" />
+                        <TextBlock Text="✦" FontSize="10" VerticalAlignment="Center" Foreground="#C9B8FF" IsVisible="{Binding IsFeatured}" />
+                      </StackPanel>
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -421,6 +432,7 @@
                                 StringCount="{Binding Board.StringCount}"
                                 BarStarts="{Binding PhraseBarStarts}"
                                 Sections="{Binding PhraseSections}"
+                                Flipped="{Binding FlipNeck}"
                                 SelectStepCommand="{Binding SelectStepCommand}" />
           </ScrollViewer>
         </Border>

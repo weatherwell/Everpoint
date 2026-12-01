@@ -57,7 +57,7 @@ public sealed class PhraseLaneView : Control
 
     static PhraseLaneView()
     {
-        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty);
+        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
     }
 
@@ -101,12 +101,19 @@ public sealed class PhraseLaneView : Control
     }
 
     private double X(double whole) => PadX + whole * PxPerWhole;
-    private double Y(int stringIndex) => PadTop + 4 + (StringCount - 1 - stringIndex) * StringGap; // high e on top
+    /// <summary>High e on top as in tabs — or the low E on top when the neck is flipped, so both match.</summary>
+    private double Y(int stringIndex) =>
+        PadTop + 4 + (Flipped ? stringIndex : StringCount - 1 - stringIndex) * StringGap;
+
+    public static readonly StyledProperty<bool> FlippedProperty =
+        AvaloniaProperty.Register<PhraseLaneView, bool>(nameof(Flipped));
+
+    public bool Flipped { get => GetValue(FlippedProperty); set => SetValue(FlippedProperty, value); }
 
     public override void Render(DrawingContext ctx)
     {
-        var top = Y(StringCount - 1);
-        var bottom = Y(0);
+        var top = Math.Min(Y(0), Y(StringCount - 1));    // works the same when flipped
+        var bottom = Math.Max(Y(0), Y(StringCount - 1));
 
         for (var s = 0; s < StringCount; s++)
             ctx.DrawRectangle(LineBrush, null, new Rect(PadX, Y(s), Bounds.Width - PadX * 2, 1));

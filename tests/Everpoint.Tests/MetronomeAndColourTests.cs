@@ -60,4 +60,18 @@ public class MetronomeAndColourTests
     [InlineData(2, DegreeRole.Other)]
     [InlineData(14, DegreeRole.Other)]   // 9th
     public void Degree_roles(int semitones, DegreeRole expected) => Assert.Equal(expected, Degrees.Role(semitones));
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(5, 4)]
+    [InlineData(6, 5)]
+    [InlineData(7, 5)]
+    [InlineData(9, 6)]
+    [InlineData(10, 7)]
+    [InlineData(14, 2)]   // 9th
+    [InlineData(17, 4)]   // 11th
+    public void Degree_numbers(int semitones, int degree) => Assert.Equal(degree, Degrees.Number(semitones));
 }

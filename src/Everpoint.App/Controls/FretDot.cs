@@ -2,7 +2,8 @@ namespace Everpoint.App.Controls;
 
 /// <summary>A highlighted point drawn on the fretboard.</summary>
 /// <param name="IsGhost">Drawn faintly: part of the phrase, but not the step being edited or played.</param>
-public sealed record FretDot(int StringIndex, int Fret, string Label, Everpoint.Core.Model.DegreeRole Role, bool IsGhost = false);
+/// <param name="Degree">Scale degree 1…7 — picks the dot colour.</param>
+public sealed record FretDot(int StringIndex, int Fret, string Label, int Degree, bool IsGhost = false);
 
 /// <summary>A string that has just been plucked at a fret. <see cref="Serial"/> makes every pluck a new value.</summary>
 /// <param name="Technique">Bend / vibrato to animate on the string (null = a plain pluck).</param>

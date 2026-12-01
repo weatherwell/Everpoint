@@ -48,16 +48,38 @@ public sealed class ExtensionChipViewModel(ChordExtension extension, Action<Exte
 }
 
 /// <summary>An entry in the sidebar's mode list.</summary>
-public sealed record ModeItem(string Label);
+/// <param name="IsFeatured">Gently highlighted (Phrase — the heart of the app).</param>
+public sealed record ModeItem(string Label, bool IsFeatured = false);
 
-/// <summary>One of the five dot colours (root, third, fifth, seventh, other) in the settings menu.</summary>
-public sealed class ColorSlotViewModel(DegreeRole role, string label, Color color) : ViewModelBase
+/// <summary>
+/// One of the seven degree colours in the settings menu. Clicking it opens a small palette;
+/// picking a colour applies it and closes the palette.
+/// </summary>
+public sealed class ColorSlotViewModel : ViewModelBase
 {
-    private Color _color = color;
-    private bool _isSelected;
+    private Color _color;
+    private bool _isPaletteOpen;
 
-    public DegreeRole Role { get; } = role;
-    public string Label { get; } = label;
+    public ColorSlotViewModel(int degree, Color color, IReadOnlyList<PaletteColor> palette, Action onChanged)
+    {
+        Degree = degree;
+        _color = color;
+        Palette = palette;
+        OpenPaletteCommand = new RelayCommand(() => IsPaletteOpen = !IsPaletteOpen);
+        PickCommand = new RelayCommand(p =>
+        {
+            if (p is not PaletteColor c) return;
+            Color = c.Color;
+            IsPaletteOpen = false;
+            onChanged();
+        });
+    }
+
+    public int Degree { get; }
+    public string Label => Degree.ToString();
+    public IReadOnlyList<PaletteColor> Palette { get; }
+    public System.Windows.Input.ICommand OpenPaletteCommand { get; }
+    public System.Windows.Input.ICommand PickCommand { get; }
 
     public Color Color
     {
@@ -67,10 +89,10 @@ public sealed class ColorSlotViewModel(DegreeRole role, string label, Color colo
 
     public IBrush Brush => new SolidColorBrush(Color);
 
-    public bool IsSelected
+    public bool IsPaletteOpen
     {
-        get => _isSelected;
-        set => SetField(ref _isSelected, value);
+        get => _isPaletteOpen;
+        set => SetField(ref _isPaletteOpen, value);
     }
 }
 

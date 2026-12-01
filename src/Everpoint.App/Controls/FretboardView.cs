@@ -49,7 +49,7 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<int> VisibleFretsProperty =
         AvaloniaProperty.Register<FretboardView, int>(nameof(VisibleFrets), 24);
 
-    /// <summary>Dot colours by role: root, third, fifth, seventh, other.</summary>
+    /// <summary>Dot colours by scale degree 1…7.</summary>
     public static readonly StyledProperty<IReadOnlyList<Color>?> DotColorsProperty =
         AvaloniaProperty.Register<FretboardView, IReadOnlyList<Color>?>(nameof(DotColors));
 
@@ -65,7 +65,7 @@ public sealed class FretboardView : Control
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
     private static readonly Color[] DefaultDotColors =
-        new[] { "#E0753A", "#4C63E8", "#2E8FC4", "#8A55D9", "#4E5B85" }.Select(Color.Parse).ToArray();
+        new[] { "#E0753A", "#D9A23A", "#4C63E8", "#3E9E5F", "#2E8FC4", "#D45A99", "#8A55D9" }.Select(Color.Parse).ToArray();
     private static readonly Color GlowColor = Color.Parse("#9DB4FF");
 
     private static readonly IBrush NeckBrush = new LinearGradientBrush
@@ -118,10 +118,10 @@ public sealed class FretboardView : Control
     private double Mirror(double y) => Flipped ? 2 * Neck.Y + Neck.Height - y : y;
     public IReadOnlyList<Color>? DotColors { get => GetValue(DotColorsProperty); set => SetValue(DotColorsProperty, value); }
 
-    private Color ColorFor(Everpoint.Core.Model.DegreeRole role)
+    private Color ColorFor(int degree)
     {
-        var colors = DotColors is { Count: 5 } c ? c : DefaultDotColors;
-        return colors[(int)role];
+        var colors = DotColors is { Count: 7 } c ? c : DefaultDotColors;
+        return colors[Math.Clamp(degree, 1, 7) - 1];
     }
 
     /// <summary>Frets actually on screen.</summary>
@@ -383,7 +383,7 @@ public sealed class FretboardView : Control
             var x = CellX(dot.Fret);
             var c = new Point(x, StringY(dot.StringIndex, x) + BendOffset(dot.StringIndex, dot.Fret)); // the finger moves with the bend
             var radius = DotRadius(dot.Fret, x);
-            var color = ColorFor(dot.Role);
+            var color = ColorFor(dot.Degree);
             var fade = dot.IsGhost ? 0.3 : 1.0;
             Color A(byte alpha) => Color.FromArgb((byte)(alpha * fade), color.R, color.G, color.B);
 

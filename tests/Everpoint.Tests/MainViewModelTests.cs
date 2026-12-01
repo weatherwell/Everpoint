@@ -136,25 +136,28 @@ public class MainViewModelTests
     }
 
     [Fact]
-    public void Picking_a_palette_colour_recolours_that_role()
+    public void Each_degree_has_a_colour_picked_from_a_palette_that_closes()
     {
         var vm = new MainViewModel();
-        vm.SelectColorSlotCommand.Execute(vm.ColorSlots[1]); // third
-        var green = vm.Palette.First(c => c.Color.ToString().Contains("3e9e5f", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(["1", "2", "3", "4", "5", "6", "7"], vm.ColorSlots.Select(s => s.Label));
+        var third = vm.ColorSlots[2];
+        third.OpenPaletteCommand.Execute(null);
+        Assert.True(third.IsPaletteOpen);
 
-        vm.ApplyColorCommand.Execute(green);
+        var green = third.Palette.First(c => c.Color.ToString().Contains("3e9e5f", StringComparison.OrdinalIgnoreCase));
+        third.PickCommand.Execute(green);
 
-        Assert.Equal(green.Color, vm.DotColors[(int)DegreeRole.Third]);
-        Assert.True(vm.ColorSlots[1].IsSelected);
-        Assert.False(vm.ColorSlots[0].IsSelected);
+        Assert.False(third.IsPaletteOpen);                 // the palette goes away after picking
+        Assert.Equal(green.Color, vm.DotColors[2]);         // degree 3
     }
 
     [Fact]
-    public void Dots_know_their_role()
+    public void Dots_know_their_degree()
     {
         var vm = new MainViewModel(); // Am: A root, C third, E fifth
-        Assert.Contains(vm.Dots, d => d.Label == "C" && d.Role == DegreeRole.Third);
-        Assert.Contains(vm.Dots, d => d.Label == "E" && d.Role == DegreeRole.Fifth);
+        Assert.Contains(vm.Dots, d => d.Label == "A" && d.Degree == 1);
+        Assert.Contains(vm.Dots, d => d.Label == "C" && d.Degree == 3);
+        Assert.Contains(vm.Dots, d => d.Label == "E" && d.Degree == 5);
     }
 
     [Fact]
@@ -172,6 +175,8 @@ public class MainViewModelTests
     {
         var vm = new MainViewModel();
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic);
+        Assert.True(vm.IsolateShape);                    // scales start with one shape
+        vm.IsolateShape = false;
         var whole = vm.Dots.Count;
 
         vm.IsolateShape = true;
@@ -189,6 +194,10 @@ public class MainViewModelTests
 
         vm.ModeIndex = (int)BuildMode.Note;
         Assert.False(vm.IsShapePickerVisible); // a single note has no shapes
+        vm.ModeIndex = (int)BuildMode.Interval;
+        Assert.False(vm.IsolateShape);         // remembered per mode: intervals start with the whole neck
+        vm.ModeIndex = (int)BuildMode.Chord;
+        Assert.True(vm.IsolateShape);
     }
 
     [Fact]

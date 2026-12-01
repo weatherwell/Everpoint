@@ -186,6 +186,18 @@
       <Setter Property="BorderBrush" Value="#AA5B7CFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- the featured mode (Phrase): a soft glassy blue–violet glow -->
+    <Style Selector="Border.featured">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#3A5B7CFF" Offset="0" />
+          <GradientStop Color="#2E8A55D9" Offset="0.6" />
+          <GradientStop Color="#08FFB37A" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BoxShadow" Value="0 0 16 0 #455B7CFF" />
+    </Style>
     <Style Selector="Border.rail Button.nav">
       <Setter Property="Padding" Value="10,5" />
     </Style>
