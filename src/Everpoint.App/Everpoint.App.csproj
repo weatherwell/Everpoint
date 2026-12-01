@@ -8,6 +8,8 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Windows .exe icon; the macOS bundle uses branding/everpoint.icns -->
+    <ApplicationIcon>..\..\branding\everpoint.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
