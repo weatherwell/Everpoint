@@ -361,6 +361,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsIntervalMode));
             OnPropertyChanged(nameof(IsVoicingMode));
             OnPropertyChanged(nameof(IsPhraseMode));
+            OnPropertyChanged(nameof(IsNotPhraseMode));
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
@@ -374,6 +375,7 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsIntervalMode => _mode == BuildMode.Interval;
     public bool IsVoicingMode => _mode == BuildMode.Voicing;
     public bool IsPhraseMode => _mode == BuildMode.Phrase;
+    public bool IsNotPhraseMode => !IsPhraseMode;
 
     // ---- Phrases (melodies with rhythm) ----
 

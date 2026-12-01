@@ -120,4 +120,7 @@ Build something and press Save.</value></data>
   <data name="Tip_Legato" xml:space="preserve"><value>Hammer-on / pull-off: no new pick attack</value></data>
   <data name="Tip_Accent" xml:space="preserve"><value>Louder</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
+  <data name="Header_StepEditor" xml:space="preserve"><value>Selected step — click a note on the neck to add it, Enter for the next step</value></data>
+  <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
+  <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
 </root>

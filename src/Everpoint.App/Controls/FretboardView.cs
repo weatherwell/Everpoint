@@ -58,6 +58,8 @@ public sealed class FretboardView : Control
     private const double PadTop = 6;
     private const double PadBottom = 26;  // fret numbers
     private const double RingSeconds = 1.8;
+    /// <summary>Upper limit of vertical stretching when there is room (inlays get oval beyond that).</summary>
+    private const double MaxStretch = 1.8;
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
     private static readonly Color[] DefaultDotColors =
@@ -150,6 +152,13 @@ public sealed class FretboardView : Control
         var neckHeight = NeckImage is { } img
             ? neckWidth * img.Size.Height / (img.Size.Width * CropEnd) * VerticalStretch   // follow the (cropped) picture
             : StringCount * Math.Clamp(width / 22, 32, 52);
+        // with free height around, grow taller (up to MaxStretch of the picture's proportions)
+        if (!double.IsInfinity(availableSize.Height) && NeckImage is { } image)
+        {
+            var natural = neckWidth * image.Size.Height / (image.Size.Width * CropEnd);
+            var room = availableSize.Height - PadTop - PadBottom;
+            neckHeight = Math.Clamp(room, neckHeight, natural * MaxStretch);
+        }
         var height = PadTop + neckHeight + PadBottom;
         return new Size(width, double.IsInfinity(availableSize.Height) ? height : Math.Min(height, availableSize.Height));
     }

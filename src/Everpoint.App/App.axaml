@@ -41,6 +41,12 @@
       <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
       <Setter Property="Margin" Value="2,10,0,8" />
     </Style>
+    <Style Selector="TextBlock.rowlabel">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="2,8,8,0" />
+    </Style>
     <Style Selector="TextBlock.muted">
       <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
     </Style>

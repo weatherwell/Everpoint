@@ -38,11 +38,11 @@ public sealed class PhraseLaneView : Control
     public static readonly StyledProperty<ICommand?> SelectStepCommandProperty =
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
 
-    private const double PxPerWhole = 360;  // a quarter = 90 px, a sixteenth = 22.5 px
+    private const double PxPerWhole = 400;  // a quarter = 100 px, a sixteenth = 25 px
     private const double PadX = 16;
     private const double PadTop = 22;       // room for duration symbols
     private const double PadBottom = 18; // room for section names
-    private const double StringGap = 15;
+    private const double StringGap = 19;
 
     private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#30FFFFFF"));
     private static readonly IPen BarPen = new Pen(new SolidColorBrush(Color.Parse("#55FFFFFF")), 1.2);
@@ -166,8 +166,8 @@ public sealed class PhraseLaneView : Control
                 {
                     var center = new Point(rect.X + 11, Y(note.StringIndex));
                     var label = note.Fret.ToString(CultureInfo.InvariantCulture);
-                    ctx.DrawRectangle(FretBg, null, new Rect(center.X - 8, center.Y - 7, 16, 14), 4, 4);
-                    Text(ctx, label, center, 11, TextBrush);
+                    ctx.DrawRectangle(FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
+                    Text(ctx, label, center, 12, TextBrush);
                 }
             }
             t += step.Duration.Value;
