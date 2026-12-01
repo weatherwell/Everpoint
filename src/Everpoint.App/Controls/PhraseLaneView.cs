@@ -42,7 +42,7 @@ public sealed class PhraseLaneView : Control
     private const double PadX = 16;
     private const double PadTop = 22;       // room for duration symbols
     private const double PadBottom = 18; // room for section names
-    private const double StringGap = 19;
+    private const double StringGap = 18;
 
     private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#30FFFFFF"));
     private static readonly IPen BarPen = new Pen(new SolidColorBrush(Color.Parse("#55FFFFFF")), 1.2);

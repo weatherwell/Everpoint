@@ -95,6 +95,21 @@
       <Setter Property="Padding" Value="12" />
     </Style>
 
+    <!-- small round "i" button that opens a hint -->
+    <Style Selector="Button.info">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
     <Style Selector="Button.tune">
       <Setter Property="Padding" Value="8,0" />
       <Setter Property="MinHeight" Value="20" />
@@ -154,6 +169,15 @@
     </Style>
     <Style Selector="ListBox.pills ListBoxItem:selected">
       <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+
+    <!-- the modes rail is compact so the whole window fits without scrolling -->
+    <Style Selector="Border.rail ListBoxItem">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Border.rail Button.nav">
+      <Setter Property="Padding" Value="10,5" />
     </Style>
 
     <!-- Flat sidebar buttons (Library / Save) -->

@@ -318,6 +318,35 @@ public sealed class MainViewModel : ViewModelBase
             retuneNotes: false); // the song's notes come with this tuning
     }
 
+    // ---- What the info panel shows for a phrase / song ----
+
+    /// <summary>"Metallica – Enter Sandman", or the phrase's own name.</summary>
+    public string SongTitle => _song is { } song
+        ? (song.Artist is null ? song.Title : $"{song.Artist} – {song.Title}")
+        : _phrase.Title ?? (_phrase.IsEmpty ? Strings.Tab_Phrase : _phrase.Name);
+
+    public string TrackName => _song is not null ? SelectedTrack?.Label ?? "" : "";
+
+    /// <summary>"123 BPM · 4/4 · 174 bars".</summary>
+    public string PhraseFacts
+    {
+        get
+        {
+            var meters = _phrase.Bars is { Count: > 0 } bars
+                ? string.Join(", ", bars.Select(b => b.ToString()).Distinct().Take(3))
+                : $"{_phrase.BeatsPerBar}/4";
+            var barCount = _phrase.IsEmpty ? 0 : _phrase.BarCount;
+            return $"{(int)Bpm} BPM  ·  {meters}  ·  {barCount} bar{(barCount == 1 ? "" : "s")}";
+        }
+    }
+
+    private void OnPhraseInfoChanged()
+    {
+        OnPropertyChanged(nameof(SongTitle));
+        OnPropertyChanged(nameof(TrackName));
+        OnPropertyChanged(nameof(PhraseFacts));
+    }
+
     /// <summary>Shows an imported phrase: phrase mode, its tempo, first step selected.</summary>
     public void ImportPhrase(Phrase phrase)
     {
@@ -655,6 +684,7 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
         OnPropertyChanged(nameof(PhraseBarStarts));
         OnPropertyChanged(nameof(PhraseSections));
+        OnPhraseInfoChanged();
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
         OnTechniqueChanged();
@@ -977,6 +1007,7 @@ public sealed class MainViewModel : ViewModelBase
             var bpm = Math.Clamp(Math.Round(value), ClickTrackRenderer.MinBpm, ClickTrackRenderer.MaxBpm);
             if (!SetField(ref _bpm, bpm)) return;
             OnPropertyChanged(nameof(BpmText));
+            OnPropertyChanged(nameof(PhraseFacts));
             OnPropertyChanged(nameof(SpeedText));
             if (IsMetronomeRunning) _metronome?.Start((int)bpm, MetronomeAccent); // change tempo on the fly
         }

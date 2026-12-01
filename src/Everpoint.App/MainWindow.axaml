@@ -171,14 +171,14 @@
         </StackPanel>
       </Grid>
 
-      <!-- ===== Everything below the header: work area on top, transport + tab at the bottom, neck in the middle ===== -->
-      <DockPanel Grid.Row="1" LastChildFill="True">
+      <!-- ===== Everything below the header stacks from the top: panels, neck, transport, tab (free space stays at the bottom) ===== -->
+      <StackPanel Grid.Row="1" Spacing="8">
 
         <!-- Work area: modes | editor | info -->
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="160,*,340" Margin="0,0,0,8">
+        <Grid ColumnDefinitions="160,*,340">
 
           <!-- Modes rail -->
-          <Border Classes="glass" Padding="8,10" Margin="0,0,10,0">
+          <Border Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
             <StackPanel>
               <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
                 <ListBox.ItemTemplate>
@@ -187,7 +187,7 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
-              <Border Height="1" Background="#14FFFFFF" Margin="8,6" />
+              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
               <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
               <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
               <Button Classes="nav" Command="{Binding SaveCommand}">
@@ -258,7 +258,17 @@
 
               <!-- Phrase: everything here is about the SELECTED STEP; the whole phrase is controlled in the transport bar -->
               <Grid IsVisible="{Binding IsPhraseMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,2,0,0">
-                <TextBlock Grid.ColumnSpan="2" Classes="section" Text="{x:Static loc:Strings.Header_StepEditor}" Margin="2,2,0,6" />
+                <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" Margin="2,0,0,6">
+                  <TextBlock Classes="section" Margin="0,4,0,0" Text="{x:Static loc:Strings.Header_StepEditor}" />
+                  <TextBlock Classes="muted" FontSize="12" Margin="0,4,0,0" Text="{x:Static loc:Strings.Hint_Keys}" />
+                  <Button Classes="info" Content="i">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <TextBlock Text="{x:Static loc:Strings.Hint_PhraseMode}" TextWrapping="Wrap" MaxWidth="380" />
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </StackPanel>
 
                 <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Duration}" />
                 <WrapPanel Grid.Row="1" Grid.Column="1">
@@ -298,8 +308,6 @@
                   <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Vibrato}" IsChecked="{Binding IsVibrato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Vibrato}" />
                 </WrapPanel>
               </Grid>
-              <TextBlock IsVisible="{Binding IsPhraseMode}" Text="{x:Static loc:Strings.Hint_PhraseMode}" Classes="muted"
-                         FontSize="12" TextWrapping="Wrap" Margin="2,10,0,0" />
 
               <!-- Shape picker (only with "Isolate shape" on) -->
               <StackPanel IsVisible="{Binding IsShapePickerVisible}">
@@ -323,34 +331,40 @@
           <!-- Info: what is on the neck -->
           <Border Grid.Column="2" Classes="glass" Padding="20,14,16,14">
             <StackPanel Spacing="4">
-              <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-              <TextBlock Text="{Binding NotesText}" FontSize="14" Classes="muted" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
+              <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
+              <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                <TextBlock Text="{Binding NotesText}" FontSize="14" Classes="muted" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <!-- phrase / song: just what it is -->
+              <StackPanel Spacing="4" IsVisible="{Binding IsPhraseMode}">
+                <TextBlock Text="{Binding SongTitle}" FontSize="24" FontWeight="Medium" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
+                <TextBlock Text="{Binding TrackName}" FontSize="14" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackName}" />
+                <TextBlock Text="{Binding PhraseFacts}" FontSize="15" Margin="0,6,0,0" />
+              </StackPanel>
               <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
             </StackPanel>
           </Border>
         </Grid>
 
-        <!-- Phrase as a tab strip: block width = duration (bottom) -->
-        <Border DockPanel.Dock="Bottom" Classes="glass" Padding="6,4" CornerRadius="16" IsVisible="{Binding IsPhraseMode}" Margin="0,6,0,0">
-          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <ctl:PhraseLaneView Steps="{Binding PhraseSteps}"
-                                SelectedIndex="{Binding SelectedStep}"
-                                PlayingIndex="{Binding PlayingStep}"
-                                StringCount="{Binding Board.StringCount}"
-                                BarStarts="{Binding PhraseBarStarts}"
-                                Sections="{Binding PhraseSections}"
-                                SelectStepCommand="{Binding SelectStepCommand}" />
-          </ScrollViewer>
-        </Border>
 
+
+        <!-- Fretboard: fixed size, right under the panels -->
+        <ctl:FretboardView x:Name="Board" Margin="0,2"
+                           StringCount="{Binding Board.StringCount}"
+                           Dots="{Binding Dots}"
+                           DotColors="{Binding DotColors}"
+                           Sounding="{Binding Sounding}"
+                           VisibleFrets="{Binding VisibleFrets}"
+                           FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Outside phrases only a play button is needed -->
-        <Border DockPanel.Dock="Bottom" Classes="glass" CornerRadius="32" Padding="6" HorizontalAlignment="Left" IsVisible="{Binding IsNotPhraseMode}">
+        <Border Classes="glass" CornerRadius="32" Padding="6" HorizontalAlignment="Left" IsVisible="{Binding IsNotPhraseMode}">
           <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
         </Border>
-
         <!-- Transport: always in view while working on a phrase -->
-        <Border DockPanel.Dock="Bottom" Classes="glass" CornerRadius="28" Padding="8,6,16,6" IsVisible="{Binding IsPhraseMode}">
+        <Border Classes="glass" CornerRadius="28" Padding="8,6,16,6" IsVisible="{Binding IsPhraseMode}">
           <DockPanel>
             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
               <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
@@ -382,15 +396,19 @@
           </DockPanel>
         </Border>
 
-        <!-- Fretboard fills the middle -->
-        <ctl:FretboardView x:Name="Board" VerticalAlignment="Center" Margin="0,4"
-                           StringCount="{Binding Board.StringCount}"
-                           Dots="{Binding Dots}"
-                           DotColors="{Binding DotColors}"
-                           Sounding="{Binding Sounding}"
-                           VisibleFrets="{Binding VisibleFrets}"
-                           FretClickedCommand="{Binding FretClickedCommand}" />
-      </DockPanel>
+        <!-- Phrase as a tab strip: block width = duration  -->
+        <Border Classes="glass" Padding="6,4" CornerRadius="16" IsVisible="{Binding IsPhraseMode}" >
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ctl:PhraseLaneView Steps="{Binding PhraseSteps}"
+                                SelectedIndex="{Binding SelectedStep}"
+                                PlayingIndex="{Binding PlayingStep}"
+                                StringCount="{Binding Board.StringCount}"
+                                BarStarts="{Binding PhraseBarStarts}"
+                                Sections="{Binding PhraseSections}"
+                                SelectStepCommand="{Binding SelectStepCommand}" />
+          </ScrollViewer>
+        </Border>
+      </StackPanel>
     </Grid>
   </Panel>
 </Window>

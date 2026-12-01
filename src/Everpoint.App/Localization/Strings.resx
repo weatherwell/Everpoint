@@ -73,7 +73,7 @@ Build something and press Save.</value></data>
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Turn this shape into a playable voicing (one note per string) that you can change</value></data>
   <data name="Status_VoicingFromShape" xml:space="preserve"><value>Voicing made from the {0} shape – click the neck to change it</value></data>
   <data name="Tab_Phrase" xml:space="preserve"><value>Phrase</value></data>
-  <data name="Hint_PhraseMode" xml:space="preserve"><value>Pick a duration, click the neck to put notes into the step (several = a chord), then add the next step (Enter). A step without notes is a rest. Plays at the metronome's tempo; ▶ / Space pauses and continues.</value></data>
+  <data name="Hint_PhraseMode" xml:space="preserve"><value>Click notes on the neck to put them into the selected step (several notes = a chord); click again to take one off. Enter adds the next step; a step without notes is a rest. Duration, playing style and bends apply to the selected step. Click a step in the tab to select it — while playing, that jumps there. The phrase plays at the metronome tempo × Speed; Space plays and pauses.</value></data>
   <data name="Header_Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="Dotted" xml:space="preserve"><value>Dotted</value></data>
   <data name="Tip_Dotted" xml:space="preserve"><value>One and a half times longer (♩. = ♩ + ♪)</value></data>
@@ -98,7 +98,7 @@ Build something and press Save.</value></data>
   <data name="Import_StandardTuning" xml:space="preserve"><value>standard tuning</value></data>
   <data name="Import_OtherTuning" xml:space="preserve"><value>other tuning (shown with standard note positions)</value></data>
   <data name="Import_NotSupported" xml:space="preserve"><value>not supported yet (only 6-string guitars)</value></data>
-  <data name="Status_Imported" xml:space="preserve"><value>Opened {0}: {1} bars, {2} BPM</value></data>
+  <data name="Status_Imported" xml:space="preserve"><value>Opened — click a step in the tab to start from there</value></data>
   <data name="Status_Preparing" xml:space="preserve"><value>Preparing the sound…</value></data>
   <data name="Header_Track" xml:space="preserve"><value>Track</value></data>
   <data name="Settings_Tuning" xml:space="preserve"><value>Tuning</value></data>
@@ -120,7 +120,9 @@ Build something and press Save.</value></data>
   <data name="Tip_Legato" xml:space="preserve"><value>Hammer-on / pull-off: no new pick attack</value></data>
   <data name="Tip_Accent" xml:space="preserve"><value>Louder</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
-  <data name="Header_StepEditor" xml:space="preserve"><value>Selected step — click a note on the neck to add it, Enter for the next step</value></data>
+  <data name="Header_StepEditor" xml:space="preserve"><value>Selected step</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause</value></data>
+  <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
 </root>
