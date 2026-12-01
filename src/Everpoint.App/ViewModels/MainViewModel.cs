@@ -38,7 +38,7 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isTriplet;
     private Choice _selectedMeter = null!;
     private Avalonia.Threading.DispatcherTimer? _cursorTimer;
-    private double _visibleFrets = 24;
+    private double _visibleFrets = 19;
     private bool _isolateShape;
     private IReadOnlyList<ShapeChoice> _shapeOptions = [];
     private ShapeChoice? _selectedShape;
@@ -393,6 +393,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsPhraseMode));
             OnPropertyChanged(nameof(IsNotPhraseMode));
             OnPropertyChanged(nameof(UsesRoot));
+            OnPropertyChanged(nameof(RootPickerOpacity));
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
@@ -413,6 +414,9 @@ public sealed class MainViewModel : ViewModelBase
     /// (note, chord, scale, interval). Voicings and phrases are exact positions you place yourself.
     /// </summary>
     public bool UsesRoot => _mode is BuildMode.Note or BuildMode.Chord or BuildMode.Scale or BuildMode.Interval;
+
+    /// <summary>Hidden by transparency (not removed), so the header keeps its exact size.</summary>
+    public double RootPickerOpacity => UsesRoot ? 1 : 0;
 
     // ---- Phrases (melodies with rhythm) ----
 

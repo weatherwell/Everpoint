@@ -39,12 +39,13 @@
     <Grid RowDefinitions="Auto,*" Margin="14">
 
       <!-- ===== Top bar: logo, root notes, label switch, settings ===== -->
-      <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10" MinHeight="54"> <!-- same height when the root picker is hidden -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10">
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="4,0,24,0">
           <Image Source="avares://Everpoint.App/Assets/everpoint.png" Width="26" Height="26" />
           <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
-        <Border Grid.Column="1" Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Center" IsVisible="{Binding UsesRoot}">
+        <Border Grid.Column="1" Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Center"
+                Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding UsesRoot}">
           <ItemsControl ItemsSource="{Binding Notes}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -61,7 +62,8 @@
           </ItemsControl>
         </Border>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsolateShape}" IsVisible="{Binding UsesRoot}"
+          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsolateShape}"
+                        Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding UsesRoot}"
                         OffContent="{x:Static loc:Strings.Whole_Neck}"
                         OnContent="{x:Static loc:Strings.Isolate_Shape}" />
           <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
@@ -175,10 +177,10 @@
       <StackPanel Grid.Row="1" Spacing="8">
 
         <!-- Work area: modes | editor | info -->
-        <Grid ColumnDefinitions="160,*,340">
+        <Grid ColumnDefinitions="160,*,340" RowDefinitions="*,Auto">
 
           <!-- Modes rail -->
-          <Border Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
+          <Border Grid.RowSpan="2" Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
             <StackPanel>
               <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
                 <ListBox.ItemTemplate>
@@ -346,6 +348,35 @@
               <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
             </StackPanel>
           </Border>
+          <!-- Transport row, under the editor and info (right of the modes rail).
+               Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
+          <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
+                      ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,0,14,0"
+                          IsVisible="{Binding IsPhraseMode}">
+                <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
+                          Width="260" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="120" TextAlignment="Right" />
+                <Slider Width="160" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:Strings.Header_Speed}" Classes="muted" VerticalAlignment="Center" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
+                              IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </Grid>
 
 
@@ -358,43 +389,6 @@
                            Sounding="{Binding Sounding}"
                            VisibleFrets="{Binding VisibleFrets}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
-        <!-- Outside phrases only a play button is needed -->
-        <Border Classes="glass" CornerRadius="32" Padding="6" HorizontalAlignment="Left" IsVisible="{Binding IsNotPhraseMode}">
-          <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-        </Border>
-        <!-- Transport: always in view while working on a phrase -->
-        <Border Classes="glass" CornerRadius="28" Padding="8,6,16,6" IsVisible="{Binding IsPhraseMode}">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-              <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-              <Button Classes="icon" Content="■" FontSize="13" Command="{Binding StopPhraseCommand}" IsVisible="{Binding IsPhraseMode}"
-                      ToolTip.Tip="{x:Static loc:Strings.Button_Stop}" />
-              <ToggleButton Classes="chip" Margin="6,0,0,0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
-                            IsChecked="{Binding IsLooping}" IsVisible="{Binding IsPhraseMode}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
-            </StackPanel>
-
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
-              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
-              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
-              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
-            </StackPanel>
-
-            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="18,0" IsVisible="{Binding IsPhraseMode}">
-              <TextBlock Text="{x:Static loc:Strings.Header_Speed}" Classes="muted" VerticalAlignment="Center" />
-              <Slider Width="180" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="130" />
-              <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
-                        Width="300" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:Choice">
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
-          </DockPanel>
-        </Border>
-
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border Classes="glass" Padding="6,4" CornerRadius="16" IsVisible="{Binding IsPhraseMode}" >
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
