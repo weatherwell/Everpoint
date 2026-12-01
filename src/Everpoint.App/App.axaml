@@ -101,8 +101,8 @@
       <Setter Property="Height" Value="22" />
       <Setter Property="CornerRadius" Value="11" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" /> <!-- upright: the font has no real italic, a slanted "i" looked like a hair -->
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="#18FFFFFF" />

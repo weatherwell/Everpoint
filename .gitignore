@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 *.gp
 *.gp5
 *.gpx
+
+# Packaged builds (tools/publish_*.sh)
+dist/
