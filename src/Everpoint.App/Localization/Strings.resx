@@ -125,4 +125,6 @@ Build something and press Save.</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
   <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
+  <data name="Settings_Ghosts" xml:space="preserve"><value>Upcoming notes (faint)</value></data>
+  <data name="Settings_Flip" xml:space="preserve"><value>Flip the neck (low E on top)</value></data>
 </root>

@@ -82,6 +82,18 @@
                   <Slider Minimum="15" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
                           TickPlacement="BottomRight" Value="{Binding VisibleFrets}" />
 
+                  <!-- Orientation and faint previews -->
+                  <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
+                                OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,4,0,0" />
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Ghosts}" Margin="0,4,0,0" />
+                  <ListBox Classes="pills" ItemsSource="{Binding GhostModes}" SelectedItem="{Binding SelectedGhostMode}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+
                   <!-- Tuning: presets + per-string up/down -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Tuning}" Margin="0,8,0,0" />
                   <ComboBox ItemsSource="{Binding Tunings}" SelectedItem="{Binding SelectedTuning}" HorizontalAlignment="Stretch" />
@@ -398,6 +410,7 @@
                            DotColors="{Binding DotColors}"
                            Sounding="{Binding Sounding}"
                            VisibleFrets="{Binding VisibleFrets}"
+                           Flipped="{Binding FlipNeck}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border Classes="glass" Padding="6,4" CornerRadius="16" IsVisible="{Binding IsPhraseMode}" >

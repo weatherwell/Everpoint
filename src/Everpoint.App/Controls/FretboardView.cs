@@ -42,6 +42,10 @@ public sealed class FretboardView : Control
         AvaloniaProperty.Register<FretboardView, double>(nameof(VerticalStretch), 1.0);
 
     /// <summary>How many frets to show (the rest of the picture is cropped off and the neck is enlarged to fill the width).</summary>
+    /// <summary>Upside down: the low E string on top (as you look down at your own guitar). Text stays upright.</summary>
+    public static readonly StyledProperty<bool> FlippedProperty =
+        AvaloniaProperty.Register<FretboardView, bool>(nameof(Flipped));
+
     public static readonly StyledProperty<int> VisibleFretsProperty =
         AvaloniaProperty.Register<FretboardView, int>(nameof(VisibleFrets), 24);
 
@@ -86,7 +90,7 @@ public sealed class FretboardView : Control
 
     static FretboardView()
     {
-        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty);
+        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty, FlippedProperty);
         AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty);
     }
 
@@ -108,6 +112,10 @@ public sealed class FretboardView : Control
     public double VerticalStretch { get => GetValue(VerticalStretchProperty); set => SetValue(VerticalStretchProperty, value); }
     public SoundingString? Sounding { get => GetValue(SoundingProperty); set => SetValue(SoundingProperty, value); }
     public int VisibleFrets { get => GetValue(VisibleFretsProperty); set => SetValue(VisibleFretsProperty, value); }
+    public bool Flipped { get => GetValue(FlippedProperty); set => SetValue(FlippedProperty, value); }
+
+    /// <summary>Mirrors a y coordinate inside the neck when the view is flipped — every position goes through it.</summary>
+    private double Mirror(double y) => Flipped ? 2 * Neck.Y + Neck.Height - y : y;
     public IReadOnlyList<Color>? DotColors { get => GetValue(DotColorsProperty); set => SetValue(DotColorsProperty, value); }
 
     private Color ColorFor(Everpoint.Core.Model.DegreeRole role)
@@ -184,20 +192,27 @@ public sealed class FretboardView : Control
 
     private static double Lerp(double a, double b, double t) => a + (b - a) * t;
 
-    private (double top, double bottom) EdgesAt(double x)
+    private (double top, double bottom) RawEdgesAt(double x)
     {
         var u = Math.Clamp((x - Neck.X) / Neck.Width, 0, 1) * CropEnd; // position along the whole picture
         return (Neck.Y + Neck.Height * Lerp(Geometry.TopAtNut, Geometry.TopAtEnd, u),
                 Neck.Y + Neck.Height * Lerp(Geometry.BottomAtNut, Geometry.BottomAtEnd, u));
     }
 
+    /// <summary>Neck edges on screen (mirrored when flipped).</summary>
+    private (double top, double bottom) EdgesAt(double x)
+    {
+        var (top, bottom) = RawEdgesAt(x);
+        return Flipped ? (Mirror(bottom), Mirror(top)) : (top, bottom);
+    }
+
     /// <summary>Y of a string at a given x (strings fan out with the neck).</summary>
     private double StringY(int stringIndex, double x)
     {
-        var (top, bottom) = EdgesAt(x);
+        var (top, bottom) = RawEdgesAt(x);
         var inset = (bottom - top) * Geometry.StringInset;
         var gap = (bottom - top - 2 * inset) / Math.Max(1, StringCount - 1);
-        return bottom - inset - stringIndex * gap;
+        return Mirror(bottom - inset - stringIndex * gap);
     }
 
     private double StringGapAt(double x) => Math.Abs(StringY(0, x) - StringY(1, x));
@@ -226,11 +241,12 @@ public sealed class FretboardView : Control
         if (t > snd.NoteSeconds + 0.4) return 0;
         var gap = StringGapAt(FretX(fret));
         var push = technique.ShiftAt(t, snd.NoteSeconds) * gap * 0.4; // 0.4 of a string gap per semitone
-        // Strings 3–6 are pulled towards the floor (towards the thin strings — the easier movement);
-        // strings 1–2 have no room there and are pushed up, towards the thick ones.
-        // On screen the thin strings are at the top, so: strings 3–6 move up (−y), strings 1–2 move down (+y).
-        var pushedUp = stringIndex >= StringCount - 2;
-        return push * (pushedUp ? 1 : -1);
+        // Strings 4–6 are pulled towards the floor (towards the thin strings — the easier movement);
+        // strings 1–3 are pushed up, towards the thick ones (1–2 have no room below; 3 goes up so that
+        // the usual double bend on strings 2+3 moves both strings the same way).
+        // On screen the thin strings are at the top, so: 4–6 move up (−y), 1–3 move down (+y); flipped: the opposite.
+        var pushedUp = stringIndex >= StringCount - 3;
+        return push * (pushedUp ? 1 : -1) * (Flipped ? -1 : 1);
     }
 
     // ---- Rendering ----
@@ -249,7 +265,17 @@ public sealed class FretboardView : Control
         if (NeckImage is { } image)
         {
             var source = new Rect(0, 0, image.Size.Width * CropEnd, image.Size.Height);
-            ctx.DrawImage(image, source, neck);
+            if (Flipped)
+            {
+                // the picture upside down around the neck's middle line
+                var cy = neck.Y + neck.Height / 2;
+                using (ctx.PushTransform(Matrix.CreateTranslation(0, -cy) * Matrix.CreateScale(1, -1) * Matrix.CreateTranslation(0, cy)))
+                    ctx.DrawImage(image, source, neck);
+            }
+            else
+            {
+                ctx.DrawImage(image, source, neck);
+            }
         }
         else
         {

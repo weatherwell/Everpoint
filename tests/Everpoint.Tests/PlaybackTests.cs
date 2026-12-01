@@ -111,7 +111,7 @@ public class PlaybackTests
         sound.Position = 0.5;
         vm.SpeedPercent = 50;
         Assert.Equal("phrase Acoustic 50bpm from 0.5", sound.Calls.Last());
-        Assert.Equal("50 %  ·  50 BPM", vm.SpeedText);
+        Assert.Equal("50 BPM     50 %", vm.SpeedText);
 
         vm.SpeedPercent = 3;    // clamped
         Assert.Equal(10, vm.SpeedPercent);
@@ -241,5 +241,36 @@ public class PlaybackTests
         vm.PlayCommand.Execute(null);
         Assert.StartsWith("phrase", sound.Calls.Single());
         Assert.Equal(2, sound.LastPhrase!.Steps[1].Notes.Count);       // the edited version
+    }
+
+    private static Phrase Run(NoteDuration d, int count)
+    {
+        var board = new Fretboard(fretCount: 24);
+        return new Phrase(Enumerable.Range(0, count).Select(i => PhraseStep.Rest(d).Toggle(board, 0, 5 + i % 5)).ToList());
+    }
+
+    [Fact]
+    public void Upcoming_notes_auto_hides_them_in_fast_runs_and_shows_them_in_slow_ones()
+    {
+        var fast = Run(NoteDuration.Sixteenth, 40);      // 16ths at 120 BPM = 125 ms each
+        Assert.Empty(MainViewModel.UpcomingSteps(fast, 10, playing: true, MainViewModel.GhostMode.Auto, 120));
+
+        var slow = Run(NoteDuration.Eighth, 40);         // 8ths at 54 BPM ≈ 555 ms each
+        Assert.Equal([11, 12], MainViewModel.UpcomingSteps(slow, 10, playing: true, MainViewModel.GhostMode.Auto, 54));
+
+        // editing (not playing) and "Always" keep the preview; "Off" never shows it
+        Assert.Equal(6, MainViewModel.UpcomingSteps(fast, 10, playing: false, MainViewModel.GhostMode.Auto, 120).Count);
+        Assert.Equal(6, MainViewModel.UpcomingSteps(fast, 10, playing: true, MainViewModel.GhostMode.Always, 120).Count);
+        Assert.Empty(MainViewModel.UpcomingSteps(slow, 10, playing: false, MainViewModel.GhostMode.Off, 54));
+    }
+
+    [Fact]
+    public void Off_shows_only_the_selected_step()
+    {
+        var (vm, _) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(1);
+        Assert.Contains(vm.Dots, d => d.IsGhost);
+        vm.SelectedGhostMode = vm.GhostModes.Single(m => m.Label == "Off");
+        Assert.DoesNotContain(vm.Dots, d => d.IsGhost);
     }
 }

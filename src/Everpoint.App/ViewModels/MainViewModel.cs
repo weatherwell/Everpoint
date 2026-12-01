@@ -631,7 +631,7 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    public string SpeedText => $"{SpeedPercent:0} %  ·  {EffectiveTempo} BPM";
+    public string SpeedText => $"{EffectiveTempo} BPM     {SpeedPercent:0} %";
 
     private int EffectiveTempo => Math.Clamp((int)Math.Round(Bpm * SpeedPercent / 100), 5, 600);
 
@@ -1245,14 +1245,76 @@ public sealed class MainViewModel : ViewModelBase
         var focus = PlayingStep >= 0 ? PlayingStep : SelectedStep;
         var focusNotes = focus >= 0 && focus < phrase.Steps.Count ? phrase.Steps[focus].Notes : [];
         string Label(int pc) => ShowDegrees ? phrase.GetDegreeLabel(pc) : NoteNames.ToName(pc);
-        // short phrases: show all their notes faintly; long ones (songs): only the next few steps, like a preview
-        var ghostSteps = phrase.Steps.Count <= 32 ? phrase.Steps : phrase.Steps.Skip(Math.Max(0, focus + 1)).Take(6);
-        var ghosts = ghostSteps.SelectMany(s => s.Notes)
+        var ghosts = GhostSteps(phrase, focus).SelectMany(s => s.Notes)
             .Where(n => !focusNotes.Any(f => f.StringIndex == n.StringIndex && f.Fret == n.Fret))
             .DistinctBy(n => (n.StringIndex, n.Fret))
             .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root), IsGhost: true));
         var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root)));
         return ghosts.Concat(focused).ToList();
+    }
+
+    // ---- Faint "what comes next" notes ----
+
+    public enum GhostMode { Auto, Always, Off }
+
+    public IReadOnlyList<Choice> GhostModes { get; } =
+    [
+        new(GhostMode.Auto, "Auto", "Shown in slow passages (riffs, arpeggios), hidden in fast ones (solos)"),
+        new(GhostMode.Always, "Always", "Always show the next notes faintly"),
+        new(GhostMode.Off, "Off", "Only the notes being played"),
+    ];
+
+    private Choice? _ghostMode;
+
+    public Choice SelectedGhostMode
+    {
+        get => _ghostMode ??= GhostModes[0];
+        set { if (value is not null && SetField(ref _ghostMode, value)) Refresh(); }
+    }
+
+    /// <summary>A step shorter than this (in seconds) counts as "fast": no preview while playing in Auto.</summary>
+    public const double FastStepSeconds = 0.22;
+
+    /// <summary>
+    /// Which steps are shown faintly next to the one in focus.
+    /// Editing (not playing): short phrases show everything, songs the next few steps.
+    /// Playing in Auto: only when the current note lasts long enough to look ahead — the next steps
+    /// within about a second; in a fast run nothing extra, so the eye can follow the moving dot.
+    /// </summary>
+    private IEnumerable<PhraseStep> GhostSteps(Phrase phrase, int focus) =>
+        UpcomingSteps(phrase, focus, PlayingStep >= 0, (GhostMode)SelectedGhostMode.Value, _playingPhrase?.Tempo ?? EffectiveTempo)
+            .Select(i => phrase.Steps[i]);
+
+    /// <summary>Indexes of the steps to show faintly (see <see cref="GhostSteps"/>).</summary>
+    public static IReadOnlyList<int> UpcomingSteps(Phrase phrase, int focus, bool playing, GhostMode mode, int tempo)
+    {
+        if (mode == GhostMode.Off) return [];
+        if (!playing || mode == GhostMode.Always)
+            return phrase.Steps.Count <= 32
+                ? Enumerable.Range(0, phrase.Steps.Count).ToList()
+                : Enumerable.Range(Math.Max(0, focus + 1), Math.Max(0, Math.Min(6, phrase.Steps.Count - focus - 1))).ToList();
+
+        if (focus < 0 || focus >= phrase.Steps.Count) return [];
+        if (phrase.Steps[focus].Duration.ToMilliseconds(tempo) / 1000.0 < FastStepSeconds) return []; // a fast run: no preview
+        var ahead = new List<int>();
+        var seconds = 0.0;
+        for (var i = focus + 1; i < phrase.Steps.Count && seconds < 1.0 && ahead.Count < 4; i++)
+        {
+            ahead.Add(i);
+            seconds += phrase.Steps[i].Duration.ToMilliseconds(tempo) / 1000.0;
+        }
+        return ahead;
+    }
+
+    // ---- Neck orientation ----
+
+    private bool _flipNeck;
+
+    /// <summary>Low E on top, like looking down at your own guitar.</summary>
+    public bool FlipNeck
+    {
+        get => _flipNeck;
+        set => SetField(ref _flipNeck, value);
     }
 
     private void OnExtensionToggled(ExtensionChipViewModel chip)
