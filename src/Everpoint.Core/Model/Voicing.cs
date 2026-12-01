@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
@@ -46,7 +47,7 @@ public class Voicing : MusicElement
     {
         get
         {
-            if (IsEmpty) return "Empty voicing";
+            if (IsEmpty) return CoreText.Voicing_Empty;
             if (RecognisedChord is { } chord)
                 return chord.Root == Root ? chord.Name : $"{chord.Name}/{NoteNames.ToName(Root)}";
             return string.Join(" ", _notes.OrderBy(n => n.Midi).Select(n => NoteNames.ToName(n.PitchClass)).Distinct());
@@ -76,20 +77,20 @@ public class Voicing : MusicElement
 
     public override string Describe()
     {
-        if (IsEmpty) return "Click the neck to put notes on the strings (one per string).";
+        if (IsEmpty) return CoreText.Voicing_HintEmpty;
         var frets = string.Join("-", Enumerable.Range(0, 6).Select(s => _notes.FirstOrDefault(n => n.StringIndex == s) is { } n ? n.Fret.ToString() : "x"));
         return RecognisedChord is { } chord
-            ? $"{Name} voicing {frets}: {string.Join(", ", GetPitchClasses().Select(NoteNames.ToName))}. Mood: {chord.Quality.Mood()}"
-            : $"Voicing {frets}: {string.Join(", ", GetPitchClasses().Select(NoteNames.ToName))}";
+            ? $"{Loc.Format(CoreText.Voicing_Chord, Name, frets, string.Join(", ", GetPitchClasses().Select(NoteNames.ToName)))}. {Loc.Format(CoreText.Mood, chord.Quality.Mood())}"
+            : Loc.Format(CoreText.Voicing_Plain, frets, string.Join(", ", GetPitchClasses().Select(NoteNames.ToName)));
     }
 
     public override void Validate()
     {
         base.Validate();
         if (_notes.GroupBy(n => n.StringIndex).Any(g => g.Count() > 1))
-            throw new EverpointException("A voicing can have only one note per string");
+            throw new EverpointException(CoreText.Error_VoicingOneNotePerString);
         if (_notes.Any(n => n.Fret < 0))
-            throw new FretOutOfRangeException("Fret can't be negative");
+            throw new FretOutOfRangeException(CoreText.Error_NegativeFret);
     }
 
     /// <summary>Puts a note on a string (replacing the one already there), or removes it if it is the same place.</summary>

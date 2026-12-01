@@ -1,3 +1,5 @@
+using Everpoint.Core.Localization;
+
 namespace Everpoint.Core.Model;
 
 /// <summary>Notes that can be added on top of a basic chord.</summary>
@@ -42,20 +44,10 @@ public static class ChordExtensionInfo
     };
 
     /// <summary>Short description of the mood the extension adds.</summary>
-    public static string Mood(this ChordExtension e) => e switch
-    {
-        ChordExtension.Sixth => "6: warm, nostalgic",
-        ChordExtension.Seventh => "7: bluesy, wants to move on",
-        ChordExtension.MajorSeventh => "maj7: soft, dreamy, jazzy",
-        ChordExtension.Ninth => "9: rich, colourful",
-        ChordExtension.Eleventh => "11: open, modern, floating",
-        ChordExtension.Thirteenth => "13: lush, sophisticated",
-        ChordExtension.FlatNinth => "♭9: dark, Spanish tension",
-        ChordExtension.SharpNinth => "♯9: the \"Hendrix chord\", gritty and bluesy",
-        ChordExtension.SharpEleventh => "♯11: bright, Lydian shimmer",
-        ChordExtension.FlatThirteenth => "♭13: dark, bittersweet",
-        _ => throw new ArgumentOutOfRangeException(nameof(e)),
-    };
+    public static string Mood(this ChordExtension e) => $"{e.Symbol()}: {MoodText(e)}";
+
+    /// <summary>The mood alone ("Warm, nostalgic"), without the symbol.</summary>
+    public static string MoodText(this ChordExtension e) => Loc.Get($"ExtensionMood_{e}");
 
     /// <summary>Parses a symbol such as "7", "maj7", "9", "b9", "#11" (case-insensitive; "M7" and "Δ" mean maj7).</summary>
     public static ChordExtension Parse(string symbol)

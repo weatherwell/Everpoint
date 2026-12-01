@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 namespace Everpoint.Core.Model;
 
 /// <summary>
@@ -55,7 +56,7 @@ public sealed class NotesPerStringShape : FretboardShape
 
     public override string Label => (StartDegree + 1).ToString();
 
-    public override string Hint => $"Pattern {StartDegree + 1}: starts on scale degree {StartDegree + 1} on the 6th string, {NotesPerString} notes per string";
+    public override string Hint => Loc.Format(CoreText.Shape_PatternHint, StartDegree + 1, NotesPerString);
 
     protected override IEnumerable<FretPosition> Find(Fretboard board, MusicElement element)
     {
@@ -92,7 +93,7 @@ public sealed class BluesBoxShape(int box, ScaleType pentatonic = ScaleType.Mino
     private readonly NotesPerStringShape _pentatonic = new(box, 2);
 
     public override string Label => (box + 1).ToString();
-    public override string Hint => $"Box {box + 1} of the {pentatonic.DisplayName()}, plus the blue note ({Degrees.Label(blueNote)})";
+    public override string Hint => Loc.Format(CoreText.Shape_BoxHint, box + 1, pentatonic.DisplayName(), Degrees.Label(blueNote));
 
     protected override IEnumerable<FretPosition> Find(Fretboard board, MusicElement element)
     {
@@ -131,8 +132,8 @@ public sealed class RootWindowShape : FretboardShape
     public int FretsAbove { get; }
 
     /// <summary>Guitarists number strings from the thinnest: index 0 = "6th".</summary>
-    public override string Label => Ordinal(6 - RootString) + " string";
-    public override string Hint => $"Root on the {Label}, only the notes within a few frets of it";
+    public override string Label => Loc.StringLabel(6 - RootString);
+    public override string Hint => Loc.Format(CoreText.Shape_RootHint, Loc.OnString(6 - RootString));
 
     protected override IEnumerable<FretPosition> Find(Fretboard board, MusicElement element)
     {
@@ -149,8 +150,6 @@ public sealed class RootWindowShape : FretboardShape
                     yield return new FretPosition(s, f, pc);
             }
     }
-
-    private static string Ordinal(int n) => n switch { 1 => "1st", 2 => "2nd", 3 => "3rd", _ => $"{n}th" };
 }
 
 /// <summary>Which shapes make sense for an element.</summary>
@@ -171,9 +170,9 @@ public static class ShapeCatalog
     /// <summary>Title for the picker: "3NPS", "Box" or "Root on".</summary>
     public static string Title(MusicElement element) => element switch
     {
-        Scale { Type: ScaleType.Blues or ScaleType.MajorBlues } => "Box",
-        Scale s when s.Formula.Count == 5 => "Box",
-        Scale => "3NPS pattern",
-        _ => "Root on",
+        Scale { Type: ScaleType.Blues or ScaleType.MajorBlues } => CoreText.Shape_TitleBox,
+        Scale s when s.Formula.Count == 5 => CoreText.Shape_TitleBox,
+        Scale => CoreText.Shape_Title3Nps,
+        _ => CoreText.Shape_TitleRoot,
     };
 }

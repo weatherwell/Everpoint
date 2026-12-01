@@ -10,7 +10,7 @@ public class ScaleTests
         var s = new Scale(4, ScaleType.MinorPentatonic);
         Assert.Equal("E minor pentatonic", s.Name);
         Assert.Equal([4, 7, 9, 11, 2], s.GetPitchClasses());
-        Assert.Equal("E minor pentatonic: E, G, A, B, D. Mood: blues, rock, a bit sad", s.Describe());
+        Assert.Equal("E minor pentatonic: E, G, A, B, D. Mood: Blues, rock, a bit sad", s.Describe());
     }
 
     [Theory]

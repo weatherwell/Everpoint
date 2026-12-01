@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
@@ -106,7 +107,7 @@ public class Phrase : MusicElement
     }
 
     [JsonIgnore]
-    public override string Name => Title ?? (IsEmpty ? "Empty phrase" : $"Phrase · {BarCount} bar{(BarCount == 1 ? "" : "s")}");
+    public override string Name => Title ?? (IsEmpty ? CoreText.Phrase_Empty : Loc.Format(CoreText.Phrase_Name, Loc.Plural(CoreText.Plural_Bar, BarCount)));
 
     public override IReadOnlyList<int> GetPitchClasses() =>
         _steps.SelectMany(s => s.Notes).OrderBy(n => n.Midi).Select(n => n.PitchClass).Distinct().ToList();
@@ -142,9 +143,9 @@ public class Phrase : MusicElement
 
     public override string Describe() =>
         IsEmpty
-            ? "Pick a duration, click the neck to put notes in the step, then add the next step."
-            : $"{_steps.Count} steps, {BarCount} bar{(BarCount == 1 ? "" : "s")} of {BeatsPerBar}/4 at {Tempo} BPM: " +
-              string.Join("  ·  ", _steps.Take(16).Select(s => (s.Tied ? "tie " : "") + (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + (s.Technique is { IsNone: false } t ? " " + t.Mark : ""))) + (_steps.Count > 16 ? "  …" : "");
+            ? CoreText.Phrase_HintEmpty
+            : Loc.Format(CoreText.Phrase_Summary, Loc.Plural(CoreText.Plural_Step, _steps.Count), Loc.Plural(CoreText.Plural_Bar, BarCount), BeatsPerBar, Tempo) +
+              string.Join("  ·  ", _steps.Take(16).Select(s => (s.Tied ? CoreText.Phrase_Tie + " " : "") + (s.IsRest ? CoreText.Phrase_Rest : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + (s.Technique is { IsNone: false } t ? " " + t.Mark : ""))) + (_steps.Count > 16 ? "  …" : "");
 
     public override void Validate()
     {
@@ -154,9 +155,9 @@ public class Phrase : MusicElement
         if (BeatsPerBar is < 2 or > 12)
             throw new ArgumentOutOfRangeException(nameof(BeatsPerBar), BeatsPerBar, "A bar must have 2–12 beats");
         if (_steps.Count > 0 && _steps[0].Tied)
-            throw new EverpointException("The first step can't be tied: there is nothing before it");
+            throw new EverpointException(CoreText.Error_FirstStepTied);
         if (_steps.Any(s => s.Notes.GroupBy(n => n.StringIndex).Any(g => g.Count() > 1)))
-            throw new EverpointException("A step can have only one note per string");
+            throw new EverpointException(CoreText.Error_StepOneNotePerString);
     }
 
     // ---- Editing: a phrase is immutable, every edit returns a new one ----

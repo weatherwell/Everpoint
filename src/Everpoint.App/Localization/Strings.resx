@@ -1,21 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  All user-facing UI text lives here (English, the default culture).
-  To add a language later, add Strings.<culture>.resx (e.g. Strings.de.resx)
-  with the same keys, and set CultureInfo.CurrentUICulture at startup.
--->
 <root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>Everpoint</value></data>
-  <data name="AppTagline" xml:space="preserve"><value>Notes, intervals, chords and scales on the fretboard</value></data>
   <data name="Tab_Note" xml:space="preserve"><value>Note</value></data>
   <data name="Tab_Chord" xml:space="preserve"><value>Chord</value></data>
   <data name="Tab_Scale" xml:space="preserve"><value>Scale</value></data>
   <data name="Tab_Interval" xml:space="preserve"><value>Interval</value></data>
-  <data name="Header_Root" xml:space="preserve"><value>Root note</value></data>
   <data name="Header_Type" xml:space="preserve"><value>Type</value></data>
   <data name="Header_Extensions" xml:space="preserve"><value>Extensions</value></data>
   <data name="Header_Common" xml:space="preserve"><value>Common</value></data>
@@ -28,8 +46,6 @@
   <data name="Labels_Degrees" xml:space="preserve"><value>Degrees</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} on string {1}, fret {2}</value></data>
-  <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong. Details were written to the log.</value></data>
-  <data name="Button_Play" xml:space="preserve"><value>▶  Play</value></data>
   <data name="Tip_Play" xml:space="preserve"><value>Play (Space)</value></data>
   <data name="Error_Sound" xml:space="preserve"><value>Couldn't play the sound. Details were written to the log.</value></data>
   <data name="Button_Save" xml:space="preserve"><value>Save</value></data>
@@ -59,11 +75,6 @@ Build something and press Save.</value></data>
   <data name="Menu_Interval" xml:space="preserve"><value>Interval</value></data>
   <data name="Menu_Chord" xml:space="preserve"><value>Chord</value></data>
   <data name="Menu_Scale" xml:space="preserve"><value>Scale</value></data>
-  <data name="Color_Root" xml:space="preserve"><value>Root</value></data>
-  <data name="Color_Third" xml:space="preserve"><value>Third</value></data>
-  <data name="Color_Fifth" xml:space="preserve"><value>Fifth</value></data>
-  <data name="Color_Seventh" xml:space="preserve"><value>Seventh</value></data>
-  <data name="Color_Other" xml:space="preserve"><value>Other notes</value></data>
   <data name="Settings_Colors" xml:space="preserve"><value>Degree colours</value></data>
   <data name="Settings_Metronome" xml:space="preserve"><value>Metronome</value></data>
   <data name="Metronome_Bpm" xml:space="preserve"><value>{0} BPM</value></data>
@@ -88,9 +99,7 @@ Build something and press Save.</value></data>
   <data name="Tip_Tie" xml:space="preserve"><value>Hold the previous step's notes instead of playing them again</value></data>
   <data name="Loop" xml:space="preserve"><value>Loop</value></data>
   <data name="Tip_Loop" xml:space="preserve"><value>After the last step go straight back to the first</value></data>
-  <data name="Button_Stop" xml:space="preserve"><value>■ Stop</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Tone</value></data>
-  <data name="Header_Technique" xml:space="preserve"><value>Technique (selected step)</value></data>
   <data name="Release" xml:space="preserve"><value>Release</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
@@ -108,7 +117,6 @@ Build something and press Save.</value></data>
   <data name="Tip_Tuning" xml:space="preserve"><value>Each string can go up or down from standard; ▲ ▼ change it a semitone</value></data>
   <data name="Status_Tuned" xml:space="preserve"><value>Tuning: {0}</value></data>
   <data name="Header_Speed" xml:space="preserve"><value>Speed</value></data>
-  <data name="Header_Style" xml:space="preserve"><value>Playing (selected step)</value></data>
   <data name="Style_LetRing" xml:space="preserve"><value>Let ring</value></data>
   <data name="Style_PalmMute" xml:space="preserve"><value>Palm mute</value></data>
   <data name="Style_Dead" xml:space="preserve"><value>Dead (x)</value></data>
@@ -123,11 +131,38 @@ Build something and press Save.</value></data>
   <data name="Tip_Legato" xml:space="preserve"><value>Hammer-on / pull-off: no new pick attack</value></data>
   <data name="Tip_Accent" xml:space="preserve"><value>Louder</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
-  <data name="Header_StepEditor" xml:space="preserve"><value>Selected step</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
   <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Upcoming notes (faint)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Flip the neck (low E on top)</value></data>
+  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM  ·  {1}  ·  {2}</value></data>
+  <data name="Tuning_FromFile" xml:space="preserve"><value>From file</value></data>
+  <data name="DurationHint_1" xml:space="preserve"><value>Whole note: a full bar of 4/4</value></data>
+  <data name="DurationHint_2" xml:space="preserve"><value>Half note: two beats</value></data>
+  <data name="DurationHint_4" xml:space="preserve"><value>Quarter note: one beat</value></data>
+  <data name="DurationHint_8" xml:space="preserve"><value>Eighth note: half a beat</value></data>
+  <data name="DurationHint_16" xml:space="preserve"><value>Sixteenth note: a quarter of a beat</value></data>
+  <data name="Meter_Even" xml:space="preserve"><value>Even</value></data>
+  <data name="MeterHint_4" xml:space="preserve"><value>Accent on every 4th beat</value></data>
+  <data name="MeterHint_3" xml:space="preserve"><value>Accent on every 3rd beat (waltz)</value></data>
+  <data name="MeterHint_Even" xml:space="preserve"><value>No accents: every click the same</value></data>
+  <data name="Bend_None" xml:space="preserve"><value>No bend</value></data>
+  <data name="Bend_Full" xml:space="preserve"><value>Full</value></data>
+  <data name="BendHint_0" xml:space="preserve"><value>Play the note as it is</value></data>
+  <data name="BendHint_1" xml:space="preserve"><value>Half bend: up a semitone</value></data>
+  <data name="BendHint_2" xml:space="preserve"><value>Full bend: up a whole tone</value></data>
+  <data name="BendHint_3" xml:space="preserve"><value>Bend up one and a half tones</value></data>
+  <data name="Ghost_Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Ghost_Always" xml:space="preserve"><value>Always</value></data>
+  <data name="Ghost_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="GhostHint_Auto" xml:space="preserve"><value>Shown in slow passages (riffs, arpeggios), hidden in fast ones (solos)</value></data>
+  <data name="GhostHint_Always" xml:space="preserve"><value>Always show the next notes faintly</value></data>
+  <data name="GhostHint_Off" xml:space="preserve"><value>Only the notes being played</value></data>
+  <data name="Lane_Empty" xml:space="preserve"><value>Pick a duration and click the neck</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>The new language is used after a restart</value></data>
+  <data name="Button_RestartNow" xml:space="preserve"><value>Restart now</value></data>
+  <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro 7/8</value></data>
 </root>

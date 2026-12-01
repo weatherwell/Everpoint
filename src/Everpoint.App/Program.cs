@@ -1,4 +1,5 @@
 using Avalonia;
+using Everpoint.App.Services;
 using Everpoint.Core.Services;
 
 namespace Everpoint.App;
@@ -11,6 +12,7 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             Logger.Error("Fatal error", e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()));
 
+        AppSettings.Load().ApplyLanguage(); // before any window or text is created
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

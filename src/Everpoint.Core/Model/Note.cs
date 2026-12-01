@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
@@ -34,13 +35,13 @@ public class Note : MusicElement
     public override void Play(IAudioPlayer player) => player.PlayTone(Frequency, DurationMs);
 
     public override string Describe() =>
-        string.Create(CultureInfo.InvariantCulture, $"Note {Name}{Octave}, {Frequency:0.##} Hz");
+        Loc.Format(CoreText.Note_Describe, $"{Name}{Octave}", Frequency.ToString("0.##", CultureInfo.InvariantCulture));
 
     public override void Validate()
     {
         base.Validate();
         if (Octave is < 0 or > 8)
-            throw new InvalidNoteException($"Octave {Octave} is outside 0–8");
+            throw new InvalidNoteException(Loc.Format(CoreText.Error_OctaveOutside, Octave));
     }
 
     protected override MusicElement WithRoot(int newRoot) => new Note(newRoot, Octave);

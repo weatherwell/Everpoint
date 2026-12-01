@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json.Serialization;
 
 namespace Everpoint.Core.Model;
@@ -81,8 +82,13 @@ public readonly record struct NoteDuration
     {
         get
         {
-            var basic = Base.Denominator switch { 1 => "whole", 2 => "half", 4 => "quarter", 8 => "eighth", 16 => "sixteenth", _ => ToString() };
-            return IsDotted ? "dotted " + basic : IsTriplet ? "triplet " + basic : basic;
+            var basic = Base.Denominator switch
+            {
+                1 => CoreText.Duration_Whole, 2 => CoreText.Duration_Half, 4 => CoreText.Duration_Quarter,
+                8 => CoreText.Duration_Eighth, 16 => CoreText.Duration_Sixteenth, _ => ToString(),
+            };
+            return IsDotted ? Loc.Format(CoreText.Duration_Dotted, basic)
+                : IsTriplet ? Loc.Format(CoreText.Duration_Triplet, basic) : basic;
         }
     }
 

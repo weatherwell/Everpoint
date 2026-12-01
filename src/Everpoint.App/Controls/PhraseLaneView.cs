@@ -129,7 +129,7 @@ public sealed class PhraseLaneView : Control
 
         if (Steps is not { Count: > 0 } steps)
         {
-            Text(ctx, "Pick a duration and click the neck", new Point(X(0.5), (top + bottom) / 2), 12, MutedBrush);
+            Text(ctx, Localization.Strings.Lane_Empty, new Point(X(0.5), (top + bottom) / 2), 12, MutedBrush);
             return;
         }
 
@@ -165,7 +165,7 @@ public sealed class PhraseLaneView : Control
             }
             else if (step.IsRest)
             {
-                Text(ctx, "rest", new Point(rect.Center.X, rect.Center.Y), 11, MutedBrush);
+                Text(ctx, Core.Localization.CoreText.Phrase_Rest, new Point(rect.Center.X, rect.Center.Y), 11, MutedBrush);
             }
             else
             {

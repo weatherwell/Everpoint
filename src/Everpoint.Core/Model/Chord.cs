@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
@@ -113,13 +114,13 @@ public class Chord : MusicElement
     {
         base.Validate();
         if (_extensions.Count != _extensions.Distinct().Count())
-            throw new IncompatibleExtensionException("This extension is already added");
+            throw new IncompatibleExtensionException(CoreText.Error_ExtensionTwice);
         if (_extensions.Contains(ChordExtension.Seventh) && _extensions.Contains(ChordExtension.MajorSeventh))
-            throw new IncompatibleExtensionException("7 and maj7 can't be combined: they are two versions of the same degree");
+            throw new IncompatibleExtensionException(CoreText.Error_SevenAndMaj7);
         if (_extensions.Contains(ChordExtension.Sixth) && _extensions.Contains(ChordExtension.Thirteenth))
-            throw new IncompatibleExtensionException("6 and 13 can't be combined: they are the same note");
+            throw new IncompatibleExtensionException(CoreText.Error_SixAndThirteen);
         if (Quality == ChordQuality.Power && _extensions.Count > 0)
-            throw new IncompatibleExtensionException("A power chord is only the root and the fifth: no extensions");
+            throw new IncompatibleExtensionException(CoreText.Error_PowerExtensions);
 
         // natural and altered versions of the same tension: 9 / ♭9 / ♯9, 11 / ♯11, 13 / ♭13
         foreach (var (natural, altered) in new[]
@@ -128,22 +129,21 @@ public class Chord : MusicElement
                      (ChordExtension.Eleventh, ChordExtension.SharpEleventh), (ChordExtension.Thirteenth, ChordExtension.FlatThirteenth),
                  })
             if (_extensions.Contains(natural) && _extensions.Contains(altered))
-                throw new IncompatibleExtensionException(
-                    $"{natural.Symbol()} and {altered.Symbol()} can't be combined: they are two versions of the same tension");
+                throw new IncompatibleExtensionException(Loc.Format(CoreText.Error_SameTension, natural.Symbol(), altered.Symbol()));
 
         // an extension that only repeats a note of the triad (♯9 on a minor chord is its ♭3)
         foreach (var e in _extensions)
         {
             var interval = NoteNames.Mod12(e.Semitones());
             if (Quality.Formula().Contains(interval))
-                throw new IncompatibleExtensionException(
-                    $"{e.Symbol()} is already in a {Quality.DisplayName()} chord: it is the same note as its {base.GetDegreeLabel(NoteNames.Mod12(Root + interval))}");
+                throw new IncompatibleExtensionException(Loc.Format(CoreText.Error_ExtensionInTriad,
+                    e.Symbol(), Quality.DisplayName(), base.GetDegreeLabel(NoteNames.Mod12(Root + interval))));
         }
     }
 
     public override string Describe()
     {
-        var text = $"{base.Describe()}. Mood: {Quality.Mood()}";
+        var text = $"{base.Describe()}. {Loc.Format(CoreText.Mood, Quality.Mood())}";
         return _extensions.Count == 0 ? text : $"{text}; {string.Join("; ", _extensions.Select(e => e.Mood()))}";
     }
 

@@ -47,7 +47,7 @@ public class ScaleAndChordCatalogTests
         var spec = type.Spec();
         Assert.Equal(spec.Formula.Count, spec.DegreeLabels.Count);
         Assert.Equal("1", spec.DegreeLabels[0]);
-        Assert.False(string.IsNullOrWhiteSpace(spec.Mood));
+        Assert.False(string.IsNullOrWhiteSpace(type.Mood()));
     }
 
     [Fact]

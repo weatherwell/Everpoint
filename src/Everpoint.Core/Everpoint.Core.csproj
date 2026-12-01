@@ -6,4 +6,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Texts the user sees (names, moods, error messages); CoreText.uk.resx holds the Ukrainian translation. -->
+    <EmbeddedResource Update="Localization\CoreText.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)CoreText.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Everpoint.Core.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>CoreText</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

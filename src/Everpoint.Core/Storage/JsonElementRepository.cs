@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
@@ -40,11 +41,11 @@ public sealed class JsonElementRepository(string path) : IElementRepository
             var backup = Path.ChangeExtension(FilePath, ".bak.json");
             File.Move(FilePath, backup, overwrite: true);
             Logger.Error($"Library file is corrupted, moved to {backup}", ex);
-            throw new StorageException("The library file was damaged. A backup was saved and a new library was started.", ex);
+            throw new StorageException(CoreText.Error_LibraryDamaged, ex);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new StorageException("Couldn't read the library", ex);
+            throw new StorageException(CoreText.Error_LibraryRead, ex);
         }
     }
 
@@ -65,7 +66,7 @@ public sealed class JsonElementRepository(string path) : IElementRepository
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new StorageException("Couldn't save the library", ex);
+            throw new StorageException(CoreText.Error_LibrarySave, ex);
         }
     }
 

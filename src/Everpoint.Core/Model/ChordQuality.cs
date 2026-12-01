@@ -1,3 +1,5 @@
+using Everpoint.Core.Localization;
+
 namespace Everpoint.Core.Model;
 
 public enum ChordQuality { Major, Minor, Diminished, Augmented, Sus2, Sus4, Power }
@@ -28,27 +30,7 @@ public static class ChordQualityInfo
         _ => throw new ArgumentOutOfRangeException(nameof(q)),
     };
 
-    public static string DisplayName(this ChordQuality q) => q switch
-    {
-        ChordQuality.Major => "major",
-        ChordQuality.Minor => "minor",
-        ChordQuality.Diminished => "diminished",
-        ChordQuality.Augmented => "augmented",
-        ChordQuality.Sus2 => "suspended 2nd",
-        ChordQuality.Sus4 => "suspended 4th",
-        ChordQuality.Power => "power chord",
-        _ => throw new ArgumentOutOfRangeException(nameof(q)),
-    };
+    public static string DisplayName(this ChordQuality q) => Loc.Get($"Chord_{q}");
 
-    public static string Mood(this ChordQuality q) => q switch
-    {
-        ChordQuality.Major => "bright, stable, happy",
-        ChordQuality.Minor => "sad, serious, emotional",
-        ChordQuality.Diminished => "tense, uneasy, wants to resolve",
-        ChordQuality.Augmented => "dreamy, mysterious, unresolved",
-        ChordQuality.Sus2 => "open, airy, neutral",
-        ChordQuality.Sus4 => "suspended, expectant",
-        ChordQuality.Power => "heavy, neutral: neither major nor minor (rock, metal)",
-        _ => throw new ArgumentOutOfRangeException(nameof(q)),
-    };
+    public static string Mood(this ChordQuality q) => Loc.Get($"ChordMood_{q}");
 }

@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using Everpoint.Core.Exceptions;
 
 namespace Everpoint.Core.Model;
@@ -20,7 +21,7 @@ public static class NoteNames
     {
         var s = name?.Trim() ?? "";
         if (s.Length == 0 || !Letters.TryGetValue(char.ToUpperInvariant(s[0]), out var pc))
-            throw new InvalidNoteException($"Unknown note \"{name}\"");
+            throw new InvalidNoteException(Loc.Format(CoreText.Error_UnknownNote, name));
 
         foreach (var c in s[1..])
         {
@@ -28,7 +29,7 @@ public static class NoteNames
             {
                 '#' or '♯' => 1,
                 'b' or '♭' => -1,
-                _ => throw new InvalidNoteException($"Unknown note \"{name}\""),
+                _ => throw new InvalidNoteException(Loc.Format(CoreText.Error_UnknownNote, name)),
             };
         }
         return Mod12(pc);

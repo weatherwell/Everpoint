@@ -22,7 +22,7 @@ public sealed class DialogService(Window owner, IElementRepository repository) :
         {
             Title = Localization.Strings.Import_Title,
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Guitar Pro 7/8") { Patterns = ["*.gp"] }],
+            FileTypeFilter = [new FilePickerFileType(Localization.Strings.Import_FileType) { Patterns = ["*.gp"] }],
         });
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }

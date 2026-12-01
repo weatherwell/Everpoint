@@ -183,6 +183,20 @@
                     </ListBox.ItemTemplate>
                   </ListBox>
 
+                  <!-- Interface language: used from the next start -->
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Language}" Margin="0,8,0,0" />
+                  <ListBox Classes="pills" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsRestartNeeded}">
+                    <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{x:Static loc:Strings.Language_Restart}" />
+                    <Button Classes="ghost" Content="{x:Static loc:Strings.Button_RestartNow}" Command="{Binding RestartCommand}" />
+                  </StackPanel>
+
                   <!-- Neck orientation -->
                   <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
                                 OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,8,0,0" />

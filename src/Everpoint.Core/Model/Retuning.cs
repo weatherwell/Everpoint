@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using Everpoint.Core.Exceptions;
 
 namespace Everpoint.Core.Model;
@@ -24,11 +25,11 @@ public static class Retuning
         if (fret >= 0 && fret <= fretCount) return note with { Fret = fret };
 
         var name = NoteNames.ToName(note.PitchClass) + (note.Midi / 12 - 1);
-        var stringName = $"{6 - note.StringIndex}{(6 - note.StringIndex) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} string";
-        var where = step is null ? "" : $" (step {step + 1})";
+        var stringName = Loc.OnString(6 - note.StringIndex);
+        var where = step is null ? "" : Loc.Format(CoreText.Retune_Step, step + 1);
         var open = NoteNames.ToName(tuning.OpenStringsMidi[note.StringIndex] % 12);
         throw new UnplayableNoteException(fret < 0
-            ? $"Can't switch to {tuning.Name}: {name} on the {stringName}{where} is lower than the open {open}"
-            : $"Can't switch to {tuning.Name}: {name} on the {stringName}{where} would be above fret {fretCount}");
+            ? Loc.Format(CoreText.Retune_TooLow, tuning.Name, name, stringName, where, open)
+            : Loc.Format(CoreText.Retune_TooHigh, tuning.Name, name, stringName, where, fretCount));
     }
 }

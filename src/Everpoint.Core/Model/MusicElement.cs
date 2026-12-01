@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
@@ -25,7 +26,7 @@ public abstract class MusicElement : IPlayable, IFretboardRenderable
     protected MusicElement(int root)
     {
         if (root is < 0 or > 11)
-            throw new InvalidNoteException($"Note number {root} is outside 0–11");
+            throw new InvalidNoteException(Loc.Format(CoreText.Error_PitchClassOutside, root));
         Root = root;
     }
 

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Everpoint</value></data>
+  <data name="Tab_Note" xml:space="preserve"><value>Нота</value></data>
+  <data name="Tab_Chord" xml:space="preserve"><value>Акорд</value></data>
+  <data name="Tab_Scale" xml:space="preserve"><value>Гама</value></data>
+  <data name="Tab_Interval" xml:space="preserve"><value>Інтервал</value></data>
+  <data name="Header_Type" xml:space="preserve"><value>Тип</value></data>
+  <data name="Header_Extensions" xml:space="preserve"><value>Розширення</value></data>
+  <data name="Header_Common" xml:space="preserve"><value>Популярні</value></data>
+  <data name="Header_Family" xml:space="preserve"><value>Родина</value></data>
+  <data name="Header_Scale" xml:space="preserve"><value>Гама</value></data>
+  <data name="Header_Size" xml:space="preserve"><value>Розмір</value></data>
+  <data name="Hint_NoteMode" xml:space="preserve"><value>Оберіть ноту вгорі або клацніть будь-де на грифі. Правий клік по ноті — побудувати від неї інтервал, акорд чи гаму.</value></data>
+  <data name="Hint_Semitones" xml:space="preserve"><value>Півтонів: {0}</value></data>
+  <data name="Labels_Notes" xml:space="preserve"><value>Назви нот</value></data>
+  <data name="Labels_Degrees" xml:space="preserve"><value>Ступені</value></data>
+  <data name="Status_Ready" xml:space="preserve"><value>Готово</value></data>
+  <data name="Status_FretClicked" xml:space="preserve"><value>{0} · струна {1}, лад {2}</value></data>
+  <data name="Tip_Play" xml:space="preserve"><value>Відтворити (пробіл)</value></data>
+  <data name="Error_Sound" xml:space="preserve"><value>Не вдалося відтворити звук. Подробиці записано в журнал.</value></data>
+  <data name="Button_Save" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="Button_Library" xml:space="preserve"><value>Бібліотека</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Button_Delete" xml:space="preserve"><value>Видалити</value></data>
+  <data name="Button_Close" xml:space="preserve"><value>Закрити</value></data>
+  <data name="Button_Open" xml:space="preserve"><value>Відкрити</value></data>
+  <data name="Save_Title" xml:space="preserve"><value>Зберегти побудову</value></data>
+  <data name="Save_Prompt" xml:space="preserve"><value>Дайте назву, щоб потім її знайти:</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Бібліотека</value></data>
+  <data name="Library_Empty" xml:space="preserve"><value>Тут поки нічого немає.
+Побудуйте щось і натисніть «Зберегти».</value></data>
+  <data name="Status_Saved" xml:space="preserve"><value>«{0}» збережено в бібліотеку</value></data>
+  <data name="Status_Opened" xml:space="preserve"><value>Відкрито «{0}»</value></data>
+  <data name="Tray_Tooltip" xml:space="preserve"><value>Everpoint працює в треї</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Відкрити Everpoint</value></data>
+  <data name="Tray_Play" xml:space="preserve"><value>Відтворити поточне</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Вийти</value></data>
+  <data name="Settings_Tip" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="Settings_Frets" xml:space="preserve"><value>Ладів на грифі</value></data>
+  <data name="Settings_FretsValue" xml:space="preserve"><value>Ладів: {0}</value></data>
+  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} — ступінь {1} ({2}) · струна {3}, лад {4}</value></data>
+  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} — немає в «{1}» · струна {2}, лад {3}</value></data>
+  <data name="Menu_From" xml:space="preserve"><value>Побудувати від {0}</value></data>
+  <data name="Menu_JustNote" xml:space="preserve"><value>Лише цю ноту</value></data>
+  <data name="Menu_Interval" xml:space="preserve"><value>Інтервал</value></data>
+  <data name="Menu_Chord" xml:space="preserve"><value>Акорд</value></data>
+  <data name="Menu_Scale" xml:space="preserve"><value>Гама</value></data>
+  <data name="Settings_Colors" xml:space="preserve"><value>Кольори ступенів</value></data>
+  <data name="Settings_Metronome" xml:space="preserve"><value>Метроном</value></data>
+  <data name="Metronome_Bpm" xml:space="preserve"><value>{0} BPM</value></data>
+  <data name="Isolate_Shape" xml:space="preserve"><value>Лише позиція</value></data>
+  <data name="Whole_Neck" xml:space="preserve"><value>Увесь гриф</value></data>
+  <data name="Tab_Voicing" xml:space="preserve"><value>Аплікатура</value></data>
+  <data name="Hint_VoicingMode" xml:space="preserve"><value>Клацніть по грифу, щоб поставити ноту на струну, клацніть ще раз — щоб прибрати. Одна нота на струну; назву акорду визначено автоматично.</value></data>
+  <data name="Button_Clear" xml:space="preserve"><value>Очистити</value></data>
+  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Редагувати як аплікатуру</value></data>
+  <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Перетворити цю позицію на аплікатуру (одна нота на струну), яку можна змінювати</value></data>
+  <data name="Status_VoicingFromShape" xml:space="preserve"><value>Аплікатуру зроблено з позиції «{0}» — клацайте по грифу, щоб її змінити</value></data>
+  <data name="Tab_Phrase" xml:space="preserve"><value>Фраза</value></data>
+  <data name="Hint_PhraseMode" xml:space="preserve"><value>Клацайте ноти на грифі, щоб додати їх у виділений крок (кілька нот — акорд); повторний клік прибирає ноту. Enter додає наступний крок; крок без нот — пауза. Тривалість, прийоми гри й підтяжки застосовуються до виділеного кроку. Клацніть крок у табулатурі, щоб виділити його, — під час відтворення гра перескочить туди. Фраза звучить у темпі метронома × Швидкість; пробіл — відтворення і пауза.</value></data>
+  <data name="Header_Duration" xml:space="preserve"><value>Тривалість</value></data>
+  <data name="Dotted" xml:space="preserve"><value>З крапкою</value></data>
+  <data name="Tip_Dotted" xml:space="preserve"><value>У півтора раза довше (♩. = ♩ + ♪)</value></data>
+  <data name="Button_AddStep" xml:space="preserve"><value>+ Крок</value></data>
+  <data name="Button_DeleteStep" xml:space="preserve"><value>Видалити крок</value></data>
+  <data name="Triplet" xml:space="preserve"><value>Тріоль</value></data>
+  <data name="Tip_Triplet" xml:space="preserve"><value>Три ноти за час двох (три тріольні восьмі = одна доля)</value></data>
+  <data name="Tie" xml:space="preserve"><value>Ліга</value></data>
+  <data name="Tip_Tie" xml:space="preserve"><value>Тримати ноти попереднього кроку, а не грати їх знову</value></data>
+  <data name="Loop" xml:space="preserve"><value>Повтор</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>Після останнього кроку одразу повернутися до першого</value></data>
+  <data name="Settings_Tone" xml:space="preserve"><value>Тембр</value></data>
+  <data name="Release" xml:space="preserve"><value>Відпускання</value></data>
+  <data name="Tip_Release" xml:space="preserve"><value>Підтягнути, потримати й повернути струну назад</value></data>
+  <data name="Vibrato" xml:space="preserve"><value>Вібрато</value></data>
+  <data name="Tip_Vibrato" xml:space="preserve"><value>Розгойдувати струну, щоб висота коливалася</value></data>
+  <data name="Button_Import" xml:space="preserve"><value>Відкрити .gp</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Відкрити файл Guitar Pro</value></data>
+  <data name="Import_PickTrack" xml:space="preserve"><value>Оберіть доріжку</value></data>
+  <data name="Import_StandardTuning" xml:space="preserve"><value>стандартний стрій</value></data>
+  <data name="Import_OtherTuning" xml:space="preserve"><value>інший стрій (ноти показано за стандартним розташуванням)</value></data>
+  <data name="Import_NotSupported" xml:space="preserve"><value>поки не підтримується (лише 6-струнні гітари)</value></data>
+  <data name="Status_Imported" xml:space="preserve"><value>Відкрито — клацніть крок у табулатурі, щоб почати з нього</value></data>
+  <data name="Status_Preparing" xml:space="preserve"><value>Готую звук…</value></data>
+  <data name="Header_Track" xml:space="preserve"><value>Доріжка</value></data>
+  <data name="Settings_Tuning" xml:space="preserve"><value>Стрій</value></data>
+  <data name="Tip_Tuning" xml:space="preserve"><value>Кожну струну можна підняти чи опустити від стандарту; ▲ ▼ змінюють її на півтону</value></data>
+  <data name="Status_Tuned" xml:space="preserve"><value>Стрій: {0}</value></data>
+  <data name="Header_Speed" xml:space="preserve"><value>Швидкість</value></data>
+  <data name="Style_LetRing" xml:space="preserve"><value>Нехай звучить</value></data>
+  <data name="Style_PalmMute" xml:space="preserve"><value>Глушіння</value></data>
+  <data name="Style_Dead" xml:space="preserve"><value>Мертва (x)</value></data>
+  <data name="Style_Staccato" xml:space="preserve"><value>Стакато</value></data>
+  <data name="Style_Legato" xml:space="preserve"><value>Легато (h/p)</value></data>
+  <data name="Style_Accent" xml:space="preserve"><value>Акцент</value></data>
+  <data name="Style_Ghost" xml:space="preserve"><value>Примарна</value></data>
+  <data name="Tip_LetRing" xml:space="preserve"><value>Звучить, доки струну не зачеплять знову</value></data>
+  <data name="Tip_PalmMute" xml:space="preserve"><value>Приглушити ребром правої долоні: темно й коротко</value></data>
+  <data name="Tip_Dead" xml:space="preserve"><value>Приглушений клацаючий звук без висоти</value></data>
+  <data name="Tip_Staccato" xml:space="preserve"><value>Коротко: половина тривалості</value></data>
+  <data name="Tip_Legato" xml:space="preserve"><value>Хамер-он / пул-оф: без нового удару медіатором</value></data>
+  <data name="Tip_Accent" xml:space="preserve"><value>Голосніше</value></data>
+  <data name="Tip_Ghost" xml:space="preserve"><value>Примарна нота: тихіше</value></data>
+  <data name="Header_Playing" xml:space="preserve"><value>Гра</value></data>
+  <data name="Header_TechniqueShort" xml:space="preserve"><value>Підтяжка</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter — наступний крок · Пробіл — відтворення / пауза</value></data>
+  <data name="Tip_NotesText" xml:space="preserve"><value>Ноти та їхні ступені в акорді / гамі (1 — тоніка, ♭3 — мала терція, 5 — квінта …)</value></data>
+  <data name="Settings_Ghosts" xml:space="preserve"><value>Наступні ноти (бліді)</value></data>
+  <data name="Settings_Flip" xml:space="preserve"><value>Перевернути гриф (низька E вгорі)</value></data>
+  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM  ·  {1}  ·  {2}</value></data>
+  <data name="Tuning_FromFile" xml:space="preserve"><value>З файлу</value></data>
+  <data name="DurationHint_1" xml:space="preserve"><value>Ціла нота: цілий такт 4/4</value></data>
+  <data name="DurationHint_2" xml:space="preserve"><value>Половинна: дві долі</value></data>
+  <data name="DurationHint_4" xml:space="preserve"><value>Чверть: одна доля</value></data>
+  <data name="DurationHint_8" xml:space="preserve"><value>Восьма: пів долі</value></data>
+  <data name="DurationHint_16" xml:space="preserve"><value>Шістнадцята: чверть долі</value></data>
+  <data name="Meter_Even" xml:space="preserve"><value>Рівно</value></data>
+  <data name="MeterHint_4" xml:space="preserve"><value>Акцент на кожну 4-ту долю</value></data>
+  <data name="MeterHint_3" xml:space="preserve"><value>Акцент на кожну 3-тю долю (вальс)</value></data>
+  <data name="MeterHint_Even" xml:space="preserve"><value>Без акцентів: усі клацання однакові</value></data>
+  <data name="Bend_None" xml:space="preserve"><value>Без підтяжки</value></data>
+  <data name="Bend_Full" xml:space="preserve"><value>Тон</value></data>
+  <data name="BendHint_0" xml:space="preserve"><value>Зіграти ноту як є</value></data>
+  <data name="BendHint_1" xml:space="preserve"><value>Підтяжка на півтону</value></data>
+  <data name="BendHint_2" xml:space="preserve"><value>Підтяжка на тон</value></data>
+  <data name="BendHint_3" xml:space="preserve"><value>Підтяжка на півтора тону</value></data>
+  <data name="Ghost_Auto" xml:space="preserve"><value>Авто</value></data>
+  <data name="Ghost_Always" xml:space="preserve"><value>Завжди</value></data>
+  <data name="Ghost_Off" xml:space="preserve"><value>Вимк.</value></data>
+  <data name="GhostHint_Auto" xml:space="preserve"><value>Видно в повільних місцях (рифи, арпеджіо), сховано в швидких (соло)</value></data>
+  <data name="GhostHint_Always" xml:space="preserve"><value>Завжди бліда підказка наступних нот</value></data>
+  <data name="GhostHint_Off" xml:space="preserve"><value>Лише ноти, що звучать зараз</value></data>
+  <data name="Lane_Empty" xml:space="preserve"><value>Оберіть тривалість і клацніть по грифу</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Мова</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Нова мова запрацює після перезапуску</value></data>
+  <data name="Button_RestartNow" xml:space="preserve"><value>Перезапустити</value></data>
+  <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro 7/8</value></data>
+</root>

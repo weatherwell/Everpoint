@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using Everpoint.Core.Exceptions;
 
 namespace Everpoint.Core.Model;
@@ -28,9 +29,9 @@ public sealed class Fretboard
     public int GetMidiAt(int stringIndex, int fret)
     {
         if (stringIndex < 0 || stringIndex >= StringCount)
-            throw new FretOutOfRangeException($"String {stringIndex} is outside 0–{StringCount - 1}");
+            throw new FretOutOfRangeException(Loc.Format(CoreText.Error_StringOutside, stringIndex, StringCount - 1));
         if (fret < 0 || fret > FretCount)
-            throw new FretOutOfRangeException($"Fret {fret} is outside 0–{FretCount}");
+            throw new FretOutOfRangeException(Loc.Format(CoreText.Error_FretOutside, fret, FretCount));
         return Tuning.OpenStringsMidi[stringIndex] + fret;
     }
 

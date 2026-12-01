@@ -5,6 +5,7 @@ using Everpoint.App.Controls;
 using Everpoint.App.Services;
 using Everpoint.App.ViewModels;
 using Everpoint.Core.Model;
+using Everpoint.Core.Services;
 using Everpoint.Core.Storage;
 
 namespace Everpoint.App;
@@ -39,12 +40,28 @@ public partial class MainWindow : Window
         }
 
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
+        vm.RestartRequested += (_, _) => Restart();
         Closed += (_, _) =>
         {
             _sound.Dispose();
             _metronome.Dispose();
             _audio?.Dispose();
         };
+    }
+
+    /// <summary>Starts a fresh copy of the application (in the newly chosen language) and closes this one.</summary>
+    private static void Restart()
+    {
+        var exe = Environment.ProcessPath;
+        if (exe is null) return;
+        var args = Environment.GetCommandLineArgs().Skip(1).ToList();
+        // started as "dotnet Everpoint.App.dll": the dll has to be passed again
+        if (Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            args.Insert(0, typeof(MainWindow).Assembly.Location);
+        Logger.Info("Restarting to change the language");
+        System.Diagnostics.Process.Start(exe, args);
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.Shutdown();
     }
 
     /// <summary>Right-click menu on the neck: build an interval, chord or scale from the clicked note.</summary>

@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 namespace Everpoint.Core.Model;
 
 /// <summary>Open-string notes as MIDI numbers, from the lowest (thickest) string to the highest.</summary>
@@ -12,15 +13,15 @@ public sealed class Tuning
     }
 
     /// <summary>E A D G B E.</summary>
-    public static Tuning Standard { get; } = new("Standard", 40, 45, 50, 55, 59, 64);
+    public static Tuning Standard { get; } = new(CoreText.Tuning_Standard, 40, 45, 50, 55, 59, 64);
 
     /// <summary>Common six-string tunings.</summary>
     public static IReadOnlyList<Tuning> Presets { get; } =
     [
         Standard,
         new("Drop D", 38, 45, 50, 55, 59, 64),
-        new("E♭ Standard", 39, 44, 49, 54, 58, 63),
-        new("D Standard", 38, 43, 48, 53, 57, 62),
+        new(CoreText.Tuning_EbStandard, 39, 44, 49, 54, 58, 63),
+        new(CoreText.Tuning_DStandard, 38, 43, 48, 53, 57, 62),
         new("Drop C", 36, 43, 48, 53, 57, 62),
         new("Open G", 38, 43, 50, 55, 59, 62),
         new("Open D", 38, 45, 50, 54, 57, 62),
@@ -38,7 +39,7 @@ public sealed class Tuning
         if (semitonesFromStandard.Any(o => o is < -12 or > 7))
             throw new ArgumentOutOfRangeException(nameof(semitonesFromStandard), "A string can go at most an octave down or a fifth up");
         var midi = Standard.OpenStringsMidi.Zip(semitonesFromStandard, (m, o) => m + o).ToArray();
-        return Presets.FirstOrDefault(p => p.OpenStringsMidi.SequenceEqual(midi)) ?? new Tuning("Custom", midi);
+        return Presets.FirstOrDefault(p => p.OpenStringsMidi.SequenceEqual(midi)) ?? new Tuning(CoreText.Tuning_Custom, midi);
     }
 
     public string Name { get; }

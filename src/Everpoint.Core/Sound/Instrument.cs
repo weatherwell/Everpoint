@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using Everpoint.Core.Model;
 using Everpoint.Core.Services;
 
@@ -149,15 +150,15 @@ public abstract class Instrument
 /// <summary>Steel-string acoustic: bright pick attack, medium sustain (the original Everpoint sound).</summary>
 public sealed class SteelAcoustic : Instrument
 {
-    public override string Name => "Acoustic";
-    public override string Description => "Steel-string acoustic: bright and open";
+    public override string Name => CoreText.Instrument_Acoustic;
+    public override string Description => CoreText.InstrumentInfo_Acoustic;
 }
 
 /// <summary>Classical guitar: nylon strings plucked with fingers — darker, rounder, shorter.</summary>
 public sealed class NylonGuitar : Instrument
 {
-    public override string Name => "Nylon";
-    public override string Description => "Classical guitar: warm, round, plucked with fingers";
+    public override string Name => CoreText.Instrument_Nylon;
+    public override string Description => CoreText.InstrumentInfo_Nylon;
     public override double RingSeconds => 1.3;
     protected override double Feedback => 0.993;
     protected override double Brightness => 0.35;
@@ -167,8 +168,8 @@ public sealed class NylonGuitar : Instrument
 /// <summary>Electric guitar through a clean amp: long sustain, smooth top, a touch of warmth.</summary>
 public sealed class CleanElectric : Instrument
 {
-    public override string Name => "Clean electric";
-    public override string Description => "Electric guitar, clean amp: long sustain, smooth";
+    public override string Name => CoreText.Instrument_Clean;
+    public override string Description => CoreText.InstrumentInfo_Clean;
     public override double RingSeconds => 2.4;
     protected override double Feedback => 0.9985;
     protected override double Brightness => 0.6;
@@ -184,8 +185,8 @@ public sealed class CleanElectric : Instrument
 /// <summary>Electric guitar through a driven amp: compressed, sustaining, harmonically rich.</summary>
 public sealed class OverdriveElectric : Instrument
 {
-    public override string Name => "Overdrive";
-    public override string Description => "Electric guitar, driven amp: thick, sustaining, rock";
+    public override string Name => CoreText.Instrument_Overdrive;
+    public override string Description => CoreText.InstrumentInfo_Overdrive;
     public override double RingSeconds => 2.6;
     protected override double Feedback => 0.9992;
     protected override double Brightness => 0.75;
@@ -214,8 +215,8 @@ public sealed record PluckOptions(double Volume = 1, double Brightness = 1, doub
 /// </summary>
 public sealed class SynthLead : Instrument
 {
-    public override string Name => "Synth";
-    public override string Description => "Synthesiser: warm detuned saws with a sweeping filter";
+    public override string Name => CoreText.Instrument_Synth;
+    public override string Description => CoreText.InstrumentInfo_Synth;
     public override double RingSeconds => 2.2;
     public override float Volume => 0.22f;
 

@@ -4,6 +4,8 @@ using Everpoint.Core.Contracts;
 using Everpoint.Core.Exceptions;
 using Everpoint.Core.Services;
 using Everpoint.Core.Storage;
+using Everpoint.Core.Model;
+using Everpoint.App.Localization;
 
 namespace Everpoint.App.ViewModels;
 
@@ -12,7 +14,18 @@ public sealed class LibraryItemViewModel(SavedConstruction item)
 {
     public SavedConstruction Item { get; } = item;
     public string Title => Item.Title;
-    public string Kind => $"{Item.Element.GetType().Name} · {Item.Element.Name}";
+    public string Kind => $"{KindName(Item.Element)} · {Item.Element.Name}";
+
+    private static string KindName(MusicElement element) => element switch
+    {
+        Note => Strings.Tab_Note,
+        Interval => Strings.Tab_Interval,
+        Chord => Strings.Tab_Chord,
+        Scale => Strings.Tab_Scale,
+        Voicing => Strings.Tab_Voicing,
+        Phrase => Strings.Tab_Phrase,
+        _ => element.GetType().Name,
+    };
     public string Date => Item.CreatedAt.ToString("g");
 }
 

@@ -1,3 +1,5 @@
+using Everpoint.Core.Localization;
+using System.Globalization;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Avalonia.Media;
@@ -137,9 +139,17 @@ public sealed class MainViewModel : ViewModelBase
         Refresh();
     }
 
-    /// <summary>"natural minor" → "Natural Minor" (list labels only; names like "E minor pentatonic" stay as they are).</summary>
-    private static string TitleCase(string text) =>
-        string.Join(' ', text.Split(' ').Select(w => w.Length > 0 && char.IsLetter(w[0]) ? char.ToUpperInvariant(w[0]) + w[1..] : w)); // "4th" stays "4th"
+    /// <summary>
+    /// List labels: "natural minor" → "Natural Minor" in English; other languages only capitalise the first letter
+    /// ("Мінорна пентатоніка"), as their rules say. Names like "E minor pentatonic" stay as they are.
+    /// </summary>
+    private static string TitleCase(string text)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        if (culture.TwoLetterISOLanguageName != "en")
+            return text.Length == 0 ? text : char.ToUpper(text[0], culture) + text[1..];
+        return string.Join(' ', text.Split(' ').Select(w => w.Length > 0 && char.IsLetter(w[0]) ? char.ToUpperInvariant(w[0]) + w[1..] : w)); // "4th" stays "4th"
+    }
 
     public Fretboard Board { get; private set; }
 
@@ -346,7 +356,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (track.Tuning.Count != Board.StringCount || track.Tuning.SequenceEqual(Board.Tuning.OpenStringsMidi)) return;
         var offsets = track.Tuning.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s).ToList();
-        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning("From file", track.Tuning.ToArray()),
+        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning(Strings.Tuning_FromFile, track.Tuning.ToArray()),
             retuneNotes: false); // the song's notes come with this tuning
     }
 
@@ -368,7 +378,7 @@ public sealed class MainViewModel : ViewModelBase
                 ? string.Join(", ", bars.Select(b => b.ToString()).Distinct().Take(3))
                 : $"{_phrase.BeatsPerBar}/4";
             var barCount = _phrase.IsEmpty ? 0 : _phrase.BarCount;
-            return $"{(int)Bpm} BPM  ·  {meters}  ·  {barCount} bar{(barCount == 1 ? "" : "s")}";
+            return string.Format(Strings.Phrase_Facts, (int)Bpm, meters, Loc.Plural(CoreText.Plural_Bar, barCount));
         }
     }
 
@@ -460,11 +470,11 @@ public sealed class MainViewModel : ViewModelBase
 
     private static string DurationHint(NoteDuration d) => d.Denominator switch
     {
-        1 => "Whole note: a full bar of 4/4",
-        2 => "Half note: two beats",
-        4 => "Quarter note: one beat",
-        8 => "Eighth note: half a beat",
-        _ => "Sixteenth note: a quarter of a beat",
+        1 => Strings.DurationHint_1,
+        2 => Strings.DurationHint_2,
+        4 => Strings.DurationHint_4,
+        8 => Strings.DurationHint_8,
+        _ => Strings.DurationHint_16,
     };
 
     /// <summary>Duration for new steps; changing it also changes the selected step.</summary>
@@ -529,9 +539,9 @@ public sealed class MainViewModel : ViewModelBase
 
     public IReadOnlyList<Choice> Meters { get; } =
     [
-        new(4, "4/4", "Accent on every 4th beat"),
-        new(3, "3/4", "Accent on every 3rd beat (waltz)"),
-        new(0, "Even", "No accents: every click the same"),
+        new(4, "4/4", Strings.MeterHint_4),
+        new(3, "3/4", Strings.MeterHint_3),
+        new(0, Strings.Meter_Even, Strings.MeterHint_Even),
     ];
 
     public Choice SelectedMeter
@@ -597,10 +607,10 @@ public sealed class MainViewModel : ViewModelBase
 
     public IReadOnlyList<Choice> Bends { get; } =
     [
-        new(0, "No bend", "Play the note as it is"),
-        new(1, "½", "Half bend: up a semitone"),
-        new(2, "Full", "Full bend: up a whole tone"),
-        new(3, "1½", "Bend up one and a half tones"),
+        new(0, Strings.Bend_None, Strings.BendHint_0),
+        new(1, "½", Strings.BendHint_1),
+        new(2, Strings.Bend_Full, Strings.BendHint_2),
+        new(3, "1½", Strings.BendHint_3),
     ];
 
     private Articulation SelectedTechnique =>
@@ -1341,15 +1351,49 @@ public sealed class MainViewModel : ViewModelBase
         return ghosts.Concat(focused).ToList();
     }
 
+    // ---- Interface language (applied on the next start: every text is read once, when the window is built) ----
+
+    public IReadOnlyList<Choice> Languages { get; } =
+    [
+        new("en", "English", "English"),
+        new("uk", "Українська", "Українська"),
+    ];
+
+    private Choice? _selectedLanguage;
+    private string? _startLanguage;
+
+    public Choice SelectedLanguage
+    {
+        get => _selectedLanguage ??= Languages.FirstOrDefault(l => (string)l.Value == CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) ?? Languages[0];
+        set
+        {
+            _startLanguage ??= (string)SelectedLanguage.Value;
+            if (value is null || !SetField(ref _selectedLanguage, value)) return;
+            var settings = AppSettings.Load();
+            settings.Language = (string)value.Value;
+            settings.Save();
+            OnPropertyChanged(nameof(IsRestartNeeded));
+        }
+    }
+
+    /// <summary>True after picking another language than the one the window was built in.</summary>
+    public bool IsRestartNeeded => _startLanguage is not null && (string)SelectedLanguage.Value != _startLanguage;
+
+    /// <summary>Raised by "Restart now"; the window restarts the application.</summary>
+    public event EventHandler? RestartRequested;
+
+    public ICommand RestartCommand => _restartCommand ??= new RelayCommand(() => RestartRequested?.Invoke(this, EventArgs.Empty));
+    private ICommand? _restartCommand;
+
     // ---- Faint "what comes next" notes ----
 
     public enum GhostMode { Auto, Always, Off }
 
     public IReadOnlyList<Choice> GhostModes { get; } =
     [
-        new(GhostMode.Auto, "Auto", "Shown in slow passages (riffs, arpeggios), hidden in fast ones (solos)"),
-        new(GhostMode.Always, "Always", "Always show the next notes faintly"),
-        new(GhostMode.Off, "Off", "Only the notes being played"),
+        new(GhostMode.Auto, Strings.Ghost_Auto, Strings.GhostHint_Auto),
+        new(GhostMode.Always, Strings.Ghost_Always, Strings.GhostHint_Always),
+        new(GhostMode.Off, Strings.Ghost_Off, Strings.GhostHint_Off),
     ];
 
     private Choice? _ghostMode;

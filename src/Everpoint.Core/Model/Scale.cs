@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Text.Json.Serialization;
 using Everpoint.Core.Contracts;
 
@@ -32,7 +33,7 @@ public class Scale : MusicElement
             player.PlayTone(f, NoteDurationMs);
     }
 
-    public override string Describe() => $"{base.Describe()}. Mood: {Mood}";
+    public override string Describe() => $"{base.Describe()}. {Loc.Format(CoreText.Mood, Mood)}";
 
     /// <summary>Degrees are named the way the scale is spelled: ♯4 in Lydian (not ♭5), ♯2 in Altered (not ♭3).</summary>
     public override string GetDegreeLabel(int pitchClass)

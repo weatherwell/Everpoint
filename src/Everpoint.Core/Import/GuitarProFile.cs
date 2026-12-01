@@ -1,3 +1,4 @@
+using Everpoint.Core.Localization;
 using System.Globalization;
 using System.IO.Compression;
 using System.Xml.Linq;
@@ -36,12 +37,12 @@ public sealed class GuitarProFile
         _rhythms = Index("Rhythms");
 
         var score = root.Element("Score");
-        Title = Clean(score?.Element("Title")?.Value) ?? "Untitled";
+        Title = Clean(score?.Element("Title")?.Value) ?? CoreText.Gp_Untitled;
         Artist = Clean(score?.Element("Artist")?.Value);
         Tempo = ReadTempo();
         Tracks = root.Element("Tracks")?.Elements("Track").Select((t, i) => new GpTrack(
             i,
-            Clean(t.Element("Name")?.Value) ?? $"Track {i + 1}",
+            Clean(t.Element("Name")?.Value) ?? Loc.Format(CoreText.Gp_Track, i + 1),
             t.Element("InstrumentSet")?.Element("Type")?.Value ?? "",
             ReadTuning(t))).ToList() ?? [];
     }
@@ -66,7 +67,7 @@ public sealed class GuitarProFile
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException or UnauthorizedAccessException)
         {
-            throw new StorageException("This file can't be read as a Guitar Pro 7/8 (.gp) file", ex);
+            throw new StorageException(CoreText.Error_NotGuitarPro, ex);
         }
     }
 
