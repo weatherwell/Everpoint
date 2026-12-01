@@ -33,12 +33,23 @@ public readonly record struct NoteDuration
     /// <summary>A dot adds half the value: ♩. = 3/8.</summary>
     public NoteDuration Dotted() => new(Numerator * 3, Denominator * 2);
 
-    [JsonIgnore]
-    public bool IsDotted => Numerator == 3;
+    /// <summary>A triplet fits three notes in the time of two: triplet ♪ = 1/12, three of them = one beat.</summary>
+    public NoteDuration Triplet() => new(Numerator * 2, Denominator * 3);
 
-    /// <summary>The value without its dot.</summary>
     [JsonIgnore]
-    public NoteDuration Undotted => IsDotted ? new NoteDuration(1, Denominator / 2) : this;
+    public bool IsTriplet => Denominator % 3 == 0;
+
+    [JsonIgnore]
+    public bool IsDotted => Numerator == 3 && !IsTriplet;
+
+    /// <summary>The plain value without dot or triplet (♩. → ♩, triplet ♪ → ♪).</summary>
+    [JsonIgnore]
+    public NoteDuration Base =>
+        IsTriplet ? new NoteDuration(Numerator * 3, Denominator * 2) :
+        IsDotted ? new NoteDuration(1, Denominator / 2) : this;
+
+    [JsonIgnore]
+    public NoteDuration Undotted => Base;
 
     /// <summary>Length in whole notes (1/4 → 0.25).</summary>
     [JsonIgnore]
@@ -59,8 +70,8 @@ public readonly record struct NoteDuration
     {
         get
         {
-            var basic = Undotted.Denominator switch { 1 => "1", 2 => "½", 4 => "♩", 8 => "♪", 16 => "♬", _ => ToString() };
-            return IsDotted ? basic + "." : basic;
+            var basic = Base.Denominator switch { 1 => "1", 2 => "½", 4 => "♩", 8 => "♪", 16 => "♬", _ => ToString() };
+            return IsDotted ? basic + "." : IsTriplet ? basic + "³" : basic;
         }
     }
 
@@ -70,8 +81,8 @@ public readonly record struct NoteDuration
     {
         get
         {
-            var basic = Undotted.Denominator switch { 1 => "whole", 2 => "half", 4 => "quarter", 8 => "eighth", 16 => "sixteenth", _ => ToString() };
-            return IsDotted ? "dotted " + basic : basic;
+            var basic = Base.Denominator switch { 1 => "whole", 2 => "half", 4 => "quarter", 8 => "eighth", 16 => "sixteenth", _ => ToString() };
+            return IsDotted ? "dotted " + basic : IsTriplet ? "triplet " + basic : basic;
         }
     }
 

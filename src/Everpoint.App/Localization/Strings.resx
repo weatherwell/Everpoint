@@ -79,4 +79,8 @@ Build something and press Save.</value></data>
   <data name="Tip_Dotted" xml:space="preserve"><value>One and a half times longer (♩. = ♩ + ♪)</value></data>
   <data name="Button_AddStep" xml:space="preserve"><value>+ Step</value></data>
   <data name="Button_DeleteStep" xml:space="preserve"><value>Delete step</value></data>
+  <data name="Triplet" xml:space="preserve"><value>Triplet</value></data>
+  <data name="Tip_Triplet" xml:space="preserve"><value>Three notes in the time of two (three triplet eighths = one beat)</value></data>
+  <data name="Tie" xml:space="preserve"><value>Tie</value></data>
+  <data name="Tip_Tie" xml:space="preserve"><value>Hold the previous step's notes instead of playing them again</value></data>
 </root>

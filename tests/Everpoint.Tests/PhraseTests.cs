@@ -115,4 +115,54 @@ public class PhraseTests
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
     }
+
+    [Fact]
+    public void Three_triplet_eighths_make_one_beat()
+    {
+        var t = NoteDuration.Eighth.Triplet();
+        Assert.Equal("1/12", t.ToString());
+        Assert.True(t.IsTriplet);
+        Assert.False(t.IsDotted);
+        Assert.Equal(NoteDuration.Eighth, t.Base);
+        Assert.Equal("♪³", t.Symbol);
+        Assert.Equal("triplet eighth", t.Name);
+        Assert.Equal(NoteDuration.Quarter, t + t + t);
+        Assert.Equal(200, t.ToMilliseconds(100));      // 600 ms beat / 3
+    }
+
+    [Fact]
+    public void Tied_step_keeps_ringing_instead_of_striking_again()
+    {
+        var phrase = new Phrase([Step(NoteDuration.Quarter, (0, 5)), PhraseStep.Rest(NoteDuration.Quarter)], tempo: 60)
+            .SetTied(1, true);
+        Assert.True(phrase.Steps[1].Tied);
+        Assert.Equal(phrase.Steps[0].Notes, phrase.Steps[1].Notes);
+
+        var player = new RecordingAudioPlayer();
+        phrase.Play(player);
+        Assert.Single(player.Tones);                    // struck once
+        Assert.Equal([1000], player.Rests);             // then held
+
+        Assert.False(phrase.SetTied(1, false).Steps[1].Tied);
+        Assert.Same(phrase, phrase.SetTied(0, true));   // the first step has nothing to tie to
+    }
+
+    [Fact]
+    public void Three_four_bars_are_three_beats_long()
+    {
+        var waltz = new Phrase(Enumerable.Range(0, 6).Select(_ => Step(NoteDuration.Quarter, (0, 0))).ToList(), beatsPerBar: 3);
+        Assert.Equal(2, waltz.BarCount);
+        Assert.Equal(0.75, waltz.BarLength);
+        Assert.Equal(4, waltz.WithMeter(4).BarCount + 2); // 6 beats in 4/4 = 2 bars (rounded up)
+        Assert.Contains("of 3/4", waltz.Describe());
+    }
+
+    [Fact]
+    public void Old_files_without_ties_or_meter_still_load()
+    {
+        var json = """{"$type":"phrase","steps":[{"duration":{"numerator":1,"denominator":4},"notes":[]}],"tempo":90}""";
+        var phrase = (Phrase)System.Text.Json.JsonSerializer.Deserialize<MusicElement>(json, JsonElementRepository.Options)!;
+        Assert.Equal(4, phrase.BeatsPerBar);
+        Assert.False(phrase.Steps[0].Tied);
+    }
 }

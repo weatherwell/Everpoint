@@ -4,8 +4,11 @@ using Everpoint.Core.Exceptions;
 
 namespace Everpoint.Core.Model;
 
-/// <summary>One step of a melody: notes that start together (none = a rest) and how long they last.</summary>
-public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes)
+/// <summary>
+/// One step of a melody: notes that start together (none = a rest) and how long they last.
+/// A <see cref="Tied"/> step continues the previous step's notes without striking them again.
+/// </summary>
+public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes, bool Tied = false)
 {
     [JsonIgnore]
     public bool IsRest => Notes.Count == 0;
@@ -24,23 +27,30 @@ public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote
 }
 
 /// <summary>
-/// A melody or riff: steps in time, each a note, a chord or a rest with a duration, played at a tempo.
-/// Time signature is 4/4.
+/// A melody or riff: steps in time, each a note, a chord or a rest with a duration, played at a tempo,
+/// in 4/4 or 3/4.
 /// </summary>
 public class Phrase : MusicElement
 {
     public const int DefaultTempo = 100;
-    public static readonly NoteDuration Bar = NoteDuration.Whole; // 4/4
 
     private readonly List<PhraseStep> _steps;
 
     [JsonConstructor]
-    public Phrase(IReadOnlyList<PhraseStep> steps, int tempo = DefaultTempo) : base(FirstPitchClass(steps))
+    public Phrase(IReadOnlyList<PhraseStep> steps, int tempo = DefaultTempo, int beatsPerBar = 4) : base(FirstPitchClass(steps))
     {
         _steps = steps.ToList();
         Tempo = tempo;
+        BeatsPerBar = beatsPerBar;
         Validate();
     }
+
+    /// <summary>Quarter-note beats in a bar: 4 (4/4) or 3 (3/4).</summary>
+    public int BeatsPerBar { get; }
+
+    /// <summary>Length of a bar in whole notes (4/4 → 1, 3/4 → 0.75).</summary>
+    [JsonIgnore]
+    public double BarLength => BeatsPerBar / 4.0;
 
     public static Phrase Empty { get; } = new([]);
 
@@ -52,12 +62,12 @@ public class Phrase : MusicElement
     [JsonIgnore]
     public bool IsEmpty => _steps.Count == 0;
 
-    /// <summary>Total length in whole notes (= bars in 4/4).</summary>
+    /// <summary>Total length in whole notes.</summary>
     [JsonIgnore]
     public double Length => _steps.Sum(s => s.Duration.Value);
 
     [JsonIgnore]
-    public int BarCount => (int)Math.Ceiling(Length - 1e-9);
+    public int BarCount => (int)Math.Ceiling(Length / BarLength - 1e-9);
 
     /// <summary>When each step starts, in whole notes from the beginning.</summary>
     public IReadOnlyList<double> StepStarts()
@@ -87,6 +97,11 @@ public class Phrase : MusicElement
         foreach (var step in _steps)
         {
             var ms = step.Duration.ToMilliseconds(Tempo);
+            if (step.Tied)
+            {
+                player.Rest(ms); // the previous notes keep ringing
+                continue;
+            }
             switch (step.Notes.Count)
             {
                 case 0: player.Rest(ms); break;
@@ -99,41 +114,61 @@ public class Phrase : MusicElement
     public override string Describe() =>
         IsEmpty
             ? "Pick a duration, click the neck to put notes in the step, then add the next step."
-            : $"{_steps.Count} steps, {BarCount} bar{(BarCount == 1 ? "" : "s")} of 4/4 at {Tempo} BPM: " +
-              string.Join("  ·  ", _steps.Select(s => (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration));
+            : $"{_steps.Count} steps, {BarCount} bar{(BarCount == 1 ? "" : "s")} of {BeatsPerBar}/4 at {Tempo} BPM: " +
+              string.Join("  ·  ", _steps.Select(s => (s.Tied ? "tie " : "") + (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration));
 
     public override void Validate()
     {
         base.Validate();
         if (Tempo is < 20 or > 300)
             throw new ArgumentOutOfRangeException(nameof(Tempo), Tempo, "Tempo must be 20–300 BPM");
+        if (BeatsPerBar is < 2 or > 12)
+            throw new ArgumentOutOfRangeException(nameof(BeatsPerBar), BeatsPerBar, "A bar must have 2–12 beats");
+        if (_steps.Count > 0 && _steps[0].Tied)
+            throw new EverpointException("The first step can't be tied: there is nothing before it");
         if (_steps.Any(s => s.Notes.GroupBy(n => n.StringIndex).Any(g => g.Count() > 1)))
             throw new EverpointException("A step can have only one note per string");
     }
 
     // ---- Editing: a phrase is immutable, every edit returns a new one ----
 
-    public Phrase WithTempo(int tempo) => new(_steps, tempo);
+    public Phrase WithTempo(int tempo) => new(_steps, tempo, BeatsPerBar);
+
+    public Phrase WithMeter(int beatsPerBar) => new(_steps, Tempo, beatsPerBar);
+
+    /// <summary>Ties a step to the previous one (it takes over its notes) or unties it.</summary>
+    public Phrase SetTied(int index, bool tied)
+    {
+        if (index <= 0 || index >= _steps.Count) return this;
+        var step = _steps[index];
+        var updated = tied
+            ? step with { Tied = true, Notes = _steps[index - 1].Notes }
+            : step with { Tied = false };
+        return Replace(index, updated);
+    }
 
     public Phrase Insert(int index, PhraseStep step)
     {
         var steps = _steps.ToList();
         steps.Insert(Math.Clamp(index, 0, steps.Count), step);
-        return new Phrase(steps, Tempo);
+        return new Phrase(steps, Tempo, BeatsPerBar);
     }
 
     public Phrase Replace(int index, PhraseStep step)
     {
         var steps = _steps.ToList();
         steps[index] = step;
-        return new Phrase(steps, Tempo);
+        // tied steps after it hold the new notes
+        for (var i = index + 1; i < steps.Count && steps[i].Tied; i++)
+            steps[i] = steps[i] with { Notes = steps[i - 1].Notes };
+        return new Phrase(steps, Tempo, BeatsPerBar);
     }
 
     public Phrase RemoveAt(int index)
     {
         var steps = _steps.ToList();
         steps.RemoveAt(index);
-        return new Phrase(steps, Tempo);
+        return new Phrase(steps, Tempo, BeatsPerBar);
     }
 
     /// <summary>Moves the whole phrase up or down by the nearest way (frets shift with it).</summary>
@@ -147,7 +182,7 @@ public class Phrase : MusicElement
         return new Phrase(_steps.Select(s => s with
         {
             Notes = s.Notes.Select(n => n with { Fret = n.Fret + shift, Midi = n.Midi + shift }).ToList(),
-        }).ToList(), Tempo);
+        }).ToList(), Tempo, BeatsPerBar);
     }
 
     private static int FirstPitchClass(IReadOnlyList<PhraseStep> steps) =>

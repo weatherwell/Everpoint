@@ -31,7 +31,8 @@ Ordered so that each step builds on the previous one.
 - Phrase mode: steps with durations (whole … sixteenth, dotted), notes or chords per step, rests.
 - Tab strip under the neck: block width = duration, 4/4 bar lines, click a block to edit it.
 - Plays at the metronome's tempo with a moving highlight on the neck; saved in the library.
-- Possible next: triplets and ties, playing together with the metronome click, ASCII-tab export,
+- Triplets, ties and 3/4 added; metronome 4/4, 3/4 or even clicks.
+- Possible next: low-latency in-process audio, playing together with the metronome click, ASCII-tab export,
   bends/vibrato as marks on a step.
 
 ## 5. Playback effects

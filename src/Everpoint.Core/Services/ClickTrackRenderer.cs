@@ -8,7 +8,7 @@ public static class ClickTrackRenderer
 
     /// <param name="bpm">Beats per minute, 40–220.</param>
     /// <param name="seconds">Length of the track.</param>
-    /// <param name="beatsPerBar">The first beat of each bar gets a higher, accented click.</param>
+    /// <param name="beatsPerBar">The first beat of each bar gets a higher, accented click; 0 = all clicks the same.</param>
     public static byte[] Render(int bpm, double seconds = 60, int beatsPerBar = 4)
     {
         if (bpm is < MinBpm or > MaxBpm)
@@ -24,7 +24,7 @@ public static class ClickTrackRenderer
         {
             var start = (int)Math.Round(beat * beatLength);
             if (start >= total) break;
-            var accent = beat % beatsPerBar == 0;
+            var accent = beatsPerBar > 0 && beat % beatsPerBar == 0;
             var freq = accent ? 2000.0 : 1400.0;
             var volume = accent ? 0.8 : 0.55;
             for (var i = 0; i < clickLength && start + i < total; i++)

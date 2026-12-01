@@ -27,6 +27,9 @@ public sealed class PhraseLaneView : Control
     public static readonly StyledProperty<int> StringCountProperty =
         AvaloniaProperty.Register<PhraseLaneView, int>(nameof(StringCount), 6);
 
+    public static readonly StyledProperty<int> BeatsPerBarProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(BeatsPerBar), 4);
+
     public static readonly StyledProperty<ICommand?> SelectStepCommandProperty =
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
 
@@ -49,7 +52,7 @@ public sealed class PhraseLaneView : Control
 
     static PhraseLaneView()
     {
-        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty);
+        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BeatsPerBarProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
     }
 
@@ -59,6 +62,8 @@ public sealed class PhraseLaneView : Control
     public int SelectedIndex { get => GetValue(SelectedIndexProperty); set => SetValue(SelectedIndexProperty, value); }
     public int PlayingIndex { get => GetValue(PlayingIndexProperty); set => SetValue(PlayingIndexProperty, value); }
     public int StringCount { get => GetValue(StringCountProperty); set => SetValue(StringCountProperty, value); }
+    public int BeatsPerBar { get => GetValue(BeatsPerBarProperty); set => SetValue(BeatsPerBarProperty, value); }
+    private double BarLength => Math.Max(2, BeatsPerBar) / 4.0;
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
 
     private double TotalWhole => Steps?.Sum(s => s.Duration.Value) ?? 0;
@@ -81,9 +86,9 @@ public sealed class PhraseLaneView : Control
         for (var s = 0; s < StringCount; s++)
             ctx.DrawRectangle(LineBrush, null, new Rect(PadX, Y(s), Bounds.Width - PadX * 2, 1));
 
-        // bar lines (4/4)
-        for (var bar = 0; X(bar) <= Bounds.Width - PadX + 0.5; bar++)
-            ctx.DrawLine(BarPen, new Point(X(bar), top - 4), new Point(X(bar), bottom + 4));
+        // bar lines (4/4 or 3/4)
+        for (var bar = 0; X(bar * BarLength) <= Bounds.Width - PadX + 0.5; bar++)
+            ctx.DrawLine(BarPen, new Point(X(bar * BarLength), top - 4), new Point(X(bar * BarLength), bottom + 4));
 
         if (Steps is not { Count: > 0 } steps)
         {
@@ -99,9 +104,26 @@ public sealed class PhraseLaneView : Control
             var fill = i == PlayingIndex ? PlayingBrush : i == SelectedIndex ? SelectedBrush : BlockBrush;
             ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
 
-            Text(ctx, step.Duration.ToString(), new Point(rect.X + 12, PadTop - 12), 10, MutedBrush);
+            Text(ctx, step.Duration.Symbol, new Point(rect.X + 10, PadTop - 12), 12, MutedBrush);
 
-            if (step.IsRest)
+            if (step.Tied && i > 0)
+            {
+                // a tie: a small arc over each held string from the previous step, frets faint in brackets
+                foreach (var note in step.Notes)
+                {
+                    var y = Y(note.StringIndex) - 7;
+                    var arc = new StreamGeometry();
+                    using (var g = arc.Open())
+                    {
+                        g.BeginFigure(new Point(rect.X - 12, y), false);
+                        g.QuadraticBezierTo(new Point(rect.X + 2, y - 9), new Point(rect.X + 16, y));
+                        g.EndFigure(false);
+                    }
+                    ctx.DrawGeometry(null, new Pen(MutedBrush, 1.4), arc);
+                    Text(ctx, $"({note.Fret})", new Point(rect.X + 16, Y(note.StringIndex)), 10, MutedBrush);
+                }
+            }
+            else if (step.IsRest)
             {
                 Text(ctx, "rest", new Point(rect.Center.X, rect.Center.Y), 11, MutedBrush);
             }

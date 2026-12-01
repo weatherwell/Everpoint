@@ -31,6 +31,17 @@ public class MetronomeAndColourTests
         Assert.Equal(expectedClicks, onsets);
     }
 
+    [Fact]
+    public void Even_click_track_has_no_accents()
+    {
+        static int Peak(byte[] wav, int fromMs) =>
+            Enumerable.Range(44_100 * fromMs / 1000, 400).Max(i => Math.Abs((int)BitConverter.ToInt16(wav, 44 + i * 2)));
+        var accented = ClickTrackRenderer.Render(60, seconds: 3, beatsPerBar: 3);
+        var even = ClickTrackRenderer.Render(60, seconds: 3, beatsPerBar: 0);
+        Assert.True(Peak(accented, 0) > Peak(accented, 1000));   // beat 1 louder
+        Assert.Equal(Peak(even, 0), Peak(even, 1000));            // all the same
+    }
+
     [Theory]
     [InlineData(0, DegreeRole.Root)]
     [InlineData(3, DegreeRole.Third)]

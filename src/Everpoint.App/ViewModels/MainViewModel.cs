@@ -33,6 +33,8 @@ public sealed class MainViewModel : ViewModelBase
     private int _playingStep = -1;
     private Choice _selectedDuration = null!;
     private bool _isDotted;
+    private bool _isTriplet;
+    private Choice _selectedMeter = null!;
     private Avalonia.Threading.DispatcherTimer? _cursorTimer;
     private double _visibleFrets = 24;
     private bool _isolateShape;
@@ -112,9 +114,10 @@ public sealed class MainViewModel : ViewModelBase
         EditAsVoicingCommand = new RelayCommand(EditAsVoicing);
         AddStepCommand = new RelayCommand(AddStep);
         DeleteStepCommand = new RelayCommand(DeleteStep);
-        ClearPhraseCommand = new RelayCommand(() => SetPhrase(Phrase.Empty, -1));
+        ClearPhraseCommand = new RelayCommand(() => SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1));
         SelectStepCommand = new RelayCommand(SelectStep);
         _selectedDuration = Durations[2]; // quarter
+        _selectedMeter = Meters[0];
 
         SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
         FretClickedCommand = new RelayCommand(OnFretClicked);
@@ -221,12 +224,80 @@ public sealed class MainViewModel : ViewModelBase
         set
         {
             if (!SetField(ref _isDotted, value)) return;
+            if (value && _isTriplet) { _isTriplet = false; OnPropertyChanged(nameof(IsTriplet)); } // one or the other
             ApplyDurationToSelectedStep();
         }
     }
 
-    public NoteDuration CurrentDuration =>
-        IsDotted ? ((NoteDuration)SelectedDuration.Value).Dotted() : (NoteDuration)SelectedDuration.Value;
+    /// <summary>Triplet: three notes in the time of two.</summary>
+    public bool IsTriplet
+    {
+        get => _isTriplet;
+        set
+        {
+            if (!SetField(ref _isTriplet, value)) return;
+            if (value && _isDotted) { _isDotted = false; OnPropertyChanged(nameof(IsDotted)); }
+            ApplyDurationToSelectedStep();
+        }
+    }
+
+    public NoteDuration CurrentDuration
+    {
+        get
+        {
+            var d = (NoteDuration)SelectedDuration.Value;
+            return IsDotted ? d.Dotted() : IsTriplet ? d.Triplet() : d;
+        }
+    }
+
+    /// <summary>The selected step continues the previous one's notes (a tie).</summary>
+    public bool IsTied
+    {
+        get => HasSelectedStep && _phrase.Steps[SelectedStep].Tied;
+        set
+        {
+            if (!HasSelectedStep || value == IsTied) return;
+            SetPhrase(_phrase.SetTied(SelectedStep, value), SelectedStep);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool CanTie => HasSelectedStep && SelectedStep > 0;
+
+    // ---- Meter (metronome accents and phrase bars) ----
+
+    public IReadOnlyList<Choice> Meters { get; } =
+    [
+        new(4, "4/4", "Accent on every 4th beat"),
+        new(3, "3/4", "Accent on every 3rd beat (waltz)"),
+        new(0, "Even", "No accents: every click the same"),
+    ];
+
+    public Choice SelectedMeter
+    {
+        get => _selectedMeter;
+        set
+        {
+            if (value is null || !SetField(ref _selectedMeter, value)) return;
+            if (IsMetronomeRunning) _metronome?.Start((int)Bpm, (int)value.Value);
+            // bars of the phrase follow 4/4 or 3/4; "Even" leaves them as they are
+            if ((int)value.Value > 0 && _phrase.BeatsPerBar != (int)value.Value)
+                SetPhraseQuietly(_phrase.WithMeter((int)value.Value));
+        }
+    }
+
+    private int MetronomeAccent => (int)SelectedMeter.Value;
+
+    private void SetPhraseQuietly(Phrase phrase)
+    {
+        _phrase = phrase;
+        OnPropertyChanged(nameof(Phrase));
+        OnPropertyChanged(nameof(PhraseSteps));
+        OnPropertyChanged(nameof(PhraseBeatsPerBar));
+        if (_mode == BuildMode.Phrase) Current = phrase;
+    }
+
+    public int PhraseBeatsPerBar => _phrase.BeatsPerBar;
 
     public Phrase Phrase => _phrase;
     public IReadOnlyList<PhraseStep> PhraseSteps => _phrase.Steps;
@@ -265,6 +336,9 @@ public sealed class MainViewModel : ViewModelBase
         SelectedStep = Math.Clamp(selectedStep, -1, phrase.Steps.Count - 1);
         OnPropertyChanged(nameof(Phrase));
         OnPropertyChanged(nameof(PhraseSteps));
+        OnPropertyChanged(nameof(PhraseBeatsPerBar));
+        OnPropertyChanged(nameof(IsTied));
+        OnPropertyChanged(nameof(CanTie));
         Current = phrase;
     }
 
@@ -288,10 +362,14 @@ public sealed class MainViewModel : ViewModelBase
         SelectedStep = index;
         // show the step's duration in the picker without changing anything
         var d = _phrase.Steps[index].Duration;
-        _selectedDuration = Durations.FirstOrDefault(c => (NoteDuration)c.Value == d.Undotted) ?? _selectedDuration;
+        _selectedDuration = Durations.FirstOrDefault(c => (NoteDuration)c.Value == d.Base) ?? _selectedDuration;
         _isDotted = d.IsDotted;
+        _isTriplet = d.IsTriplet;
         OnPropertyChanged(nameof(SelectedDuration));
         OnPropertyChanged(nameof(IsDotted));
+        OnPropertyChanged(nameof(IsTriplet));
+        OnPropertyChanged(nameof(IsTied));
+        OnPropertyChanged(nameof(CanTie));
         Refresh();
     }
 
@@ -313,7 +391,8 @@ public sealed class MainViewModel : ViewModelBase
             index = phrase.Steps.Count;
             phrase = phrase.Insert(index, PhraseStep.Rest(CurrentDuration));
         }
-        var step = phrase.Steps[index].Toggle(Board, stringIndex, fret);
+        var step = phrase.Steps[index] with { Tied = false }; // editing notes breaks a tie
+        step = step.Toggle(Board, stringIndex, fret);
         SetPhrase(phrase.Replace(index, step), index);
         return step.Notes.Any(n => n.StringIndex == stringIndex && n.Fret == fret);
     }
@@ -341,7 +420,7 @@ public sealed class MainViewModel : ViewModelBase
             if (index == PlayingStep) return;
             PlayingStep = index;
             var notes = phrase.Steps[index].Notes;
-            if (notes.Count > 0)
+            if (notes.Count > 0 && !phrase.Steps[index].Tied) // a tie keeps ringing, no new pluck
                 Sounding = new SoundingString(notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial);
             Refresh();
         };
@@ -417,7 +496,7 @@ public sealed class MainViewModel : ViewModelBase
             var bpm = Math.Clamp(Math.Round(value), ClickTrackRenderer.MinBpm, ClickTrackRenderer.MaxBpm);
             if (!SetField(ref _bpm, bpm)) return;
             OnPropertyChanged(nameof(BpmText));
-            if (IsMetronomeRunning) _metronome?.Start((int)bpm); // change tempo on the fly
+            if (IsMetronomeRunning) _metronome?.Start((int)bpm, MetronomeAccent); // change tempo on the fly
         }
     }
 
@@ -436,7 +515,7 @@ public sealed class MainViewModel : ViewModelBase
         try
         {
             if (IsMetronomeRunning) _metronome?.Stop();
-            else _metronome?.Start((int)Bpm);
+            else _metronome?.Start((int)Bpm, MetronomeAccent);
             IsMetronomeRunning = !IsMetronomeRunning;
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -808,6 +887,8 @@ public sealed class MainViewModel : ViewModelBase
         if (element is Phrase phrase)
         {
             Bpm = phrase.Tempo;
+            _selectedMeter = Meters.FirstOrDefault(m => (int)m.Value == phrase.BeatsPerBar) ?? _selectedMeter;
+            OnPropertyChanged(nameof(SelectedMeter));
             SetPhrase(phrase, -1);
             return;
         }

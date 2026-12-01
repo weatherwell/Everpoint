@@ -312,4 +312,47 @@ public class MainViewModelTests
         Assert.Equal(140, vm.Bpm);
         Assert.Single(vm.PhraseSteps);
     }
+
+    [Fact]
+    public void Dotted_and_triplet_exclude_each_other()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.SelectedDuration = vm.Durations[3]; // eighth
+        vm.IsDotted = true;
+        vm.IsTriplet = true;
+        Assert.False(vm.IsDotted);
+        Assert.Equal("1/12", vm.CurrentDuration.ToString());
+        vm.IsDotted = true;
+        Assert.False(vm.IsTriplet);
+        Assert.Equal("3/16", vm.CurrentDuration.ToString());
+    }
+
+    [Fact]
+    public void Tie_holds_the_previous_notes_and_follows_their_changes()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.FretClickedCommand.Execute((0, 5));
+        Assert.False(vm.CanTie);                 // first step
+        vm.AddStepCommand.Execute(null);
+        Assert.True(vm.CanTie);
+
+        vm.IsTied = true;
+        Assert.True(vm.PhraseSteps[1].Tied);
+        Assert.Equal(5, vm.PhraseSteps[1].Notes[0].Fret);
+
+        vm.SelectStepCommand.Execute(0);
+        vm.FretClickedCommand.Execute((0, 5));   // take the note off…
+        vm.FretClickedCommand.Execute((0, 7));   // …and put another
+        Assert.Equal(7, vm.PhraseSteps[1].Notes[0].Fret); // the tie follows
+    }
+
+    [Fact]
+    public void Three_four_meter_changes_the_bars_and_the_metronome_choice()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.SelectedMeter = vm.Meters[1];         // 3/4
+        Assert.Equal(3, vm.PhraseBeatsPerBar);
+        vm.SelectedMeter = vm.Meters[2];         // even clicks: bars stay 3/4
+        Assert.Equal(3, vm.PhraseBeatsPerBar);
+    }
 }

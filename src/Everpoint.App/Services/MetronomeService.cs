@@ -7,18 +7,21 @@ public sealed class MetronomeService : IDisposable
 {
     private readonly WavPlayer _player = new("metronome");
     private int _bpm;
+    private int _beatsPerBar = 4;
 
     public MetronomeService() =>
-        _player.Finished += (_, _) => { if (IsRunning) Start(_bpm); }; // loop
+        _player.Finished += (_, _) => { if (IsRunning) Start(_bpm, _beatsPerBar); }; // loop
 
     public bool IsRunning { get; private set; }
 
-    public void Start(int bpm)
+    /// <param name="beatsPerBar">4 or 3 = accent on beat one; 0 = every click the same.</param>
+    public void Start(int bpm, int beatsPerBar = 4)
     {
         _bpm = bpm;
+        _beatsPerBar = beatsPerBar;
         IsRunning = true;
-        _player.Play(ClickTrackRenderer.Render(bpm));
-        Logger.Info($"Metronome {bpm} BPM");
+        _player.Play(ClickTrackRenderer.Render(bpm, beatsPerBar: beatsPerBar));
+        Logger.Info($"Metronome {bpm} BPM, {(beatsPerBar == 0 ? "no accents" : $"{beatsPerBar}/4")}");
     }
 
     public void Stop()
