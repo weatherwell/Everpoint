@@ -82,18 +82,6 @@
                   <Slider Minimum="15" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
                           TickPlacement="BottomRight" Value="{Binding VisibleFrets}" />
 
-                  <!-- Orientation and faint previews -->
-                  <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
-                                OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,4,0,0" />
-                  <TextBlock Text="{x:Static loc:Strings.Settings_Ghosts}" Margin="0,4,0,0" />
-                  <ListBox Classes="pills" ItemsSource="{Binding GhostModes}" SelectedItem="{Binding SelectedGhostMode}">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:Choice">
-                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-
                   <!-- Tuning: presets + per-string up/down -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Tuning}" Margin="0,8,0,0" />
                   <ComboBox ItemsSource="{Binding Tunings}" SelectedItem="{Binding SelectedTuning}" HorizontalAlignment="Stretch" />
@@ -117,16 +105,24 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
 
-                  <!-- Guitar tone -->
-                  <TextBlock Text="{x:Static loc:Strings.Settings_Tone}" Margin="0,8,0,0" />
-                  <ListBox Classes="pills" ItemsSource="{Binding Tones}" SelectedItem="{Binding SelectedTone}">
+                  <!-- Metronome -->
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <TextBlock Text="{x:Static loc:Strings.Settings_Metronome}" />
+                    <TextBlock Grid.Column="1" Text="{Binding BpmText}" Classes="muted" />
+                  </Grid>
+                  <ListBox Classes="pills" ItemsSource="{Binding Meters}" SelectedItem="{Binding SelectedMeter}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:Choice">
                         <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
-
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Slider Minimum="40" Maximum="220" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding Bpm}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="icon" Margin="10,0,0,0" Content="{Binding MetronomeButtonText}"
+                            Command="{Binding ToggleMetronomeCommand}" FontSize="14" />
+                  </Grid>
                   <!-- Degree colours: click a circle, pick a colour, the palette closes -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Colors}" Margin="0,8,0,0" />
                   <ItemsControl ItemsSource="{Binding ColorSlots}">
@@ -166,24 +162,29 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
 
-                  <!-- Metronome -->
-                  <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                    <TextBlock Text="{x:Static loc:Strings.Settings_Metronome}" />
-                    <TextBlock Grid.Column="1" Text="{Binding BpmText}" Classes="muted" />
-                  </Grid>
-                  <ListBox Classes="pills" ItemsSource="{Binding Meters}" SelectedItem="{Binding SelectedMeter}">
+                  <!-- Guitar tone -->
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Tone}" Margin="0,8,0,0" />
+                  <ListBox Classes="pills" ItemsSource="{Binding Tones}" SelectedItem="{Binding SelectedTone}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:Choice">
                         <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
-                  <Grid ColumnDefinitions="*,Auto">
-                    <Slider Minimum="40" Maximum="220" TickFrequency="1" IsSnapToTickEnabled="True"
-                            Value="{Binding Bpm}" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Classes="icon" Margin="10,0,0,0" Content="{Binding MetronomeButtonText}"
-                            Command="{Binding ToggleMetronomeCommand}" FontSize="14" />
-                  </Grid>
+
+                  <!-- Faint upcoming notes -->
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Ghosts}" Margin="0,8,0,0" />
+                  <ListBox Classes="pills" ItemsSource="{Binding GhostModes}" SelectedItem="{Binding SelectedGhostMode}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+
+                  <!-- Neck orientation -->
+                  <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
+                                OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,8,0,0" />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>
@@ -200,15 +201,23 @@
           <!-- Modes rail -->
           <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" VerticalAlignment="Top">
             <StackPanel>
-              <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
+              <ListBox ItemsSource="{Binding FeaturedModes}" SelectedItem="{Binding SelectedFeaturedMode}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModeItem">
-                    <Border Classes.featured="{Binding IsFeatured}" Margin="-6,-3" Padding="6,3">
+                    <Border Classes="featured" Margin="-6,-3" Padding="6,3">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{Binding Label}" />
-                        <TextBlock Text="✦" FontSize="10" VerticalAlignment="Center" Foreground="#C9B8FF" IsVisible="{Binding IsFeatured}" />
+                        <TextBlock Text="✦" FontSize="10" VerticalAlignment="Center" Foreground="#C9B8FF" />
                       </StackPanel>
                     </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
+              <ListBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ModeItem">
+                    <TextBlock Text="{Binding Label}" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>

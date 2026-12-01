@@ -32,7 +32,7 @@ public abstract class Instrument
     public virtual float Volume => 0.35f;
 
     /// <summary>The sound of one plucked note at a frequency; with an articulation its pitch moves (bend, vibrato).</summary>
-    public float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
+    public virtual float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
         PluckOptions? options = null)
     {
         var o = options ?? PluckOptions.Normal;
@@ -135,7 +135,7 @@ public abstract class Instrument
 
     /// <summary>All tones, in the order shown in the menu.</summary>
     public static IReadOnlyList<Instrument> All { get; } =
-        [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric()];
+        [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric(), new SynthLead()];
 
     /// <summary>One-pole low-pass filter (a speaker cabinet cuts the fizzy top end).</summary>
     protected static void LowPass(float[] mix, double cutoffHz)
@@ -204,4 +204,64 @@ public sealed class OverdriveElectric : Instrument
 public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null)
 {
     public static PluckOptions Normal { get; } = new();
+}
+
+/// <summary>
+/// A synthesiser instead of a string: two slightly detuned sawtooth waves through a low-pass filter
+/// that opens on the attack and closes as the note sustains (the classic analogue "pluck-lead" sound).
+/// It overrides <see cref="Instrument.Pluck"/> completely; bends and vibrato still work because the
+/// oscillators follow the articulation's pitch curve.
+/// </summary>
+public sealed class SynthLead : Instrument
+{
+    public override string Name => "Synth";
+    public override string Description => "Synthesiser: warm detuned saws with a sweeping filter";
+    public override double RingSeconds => 2.2;
+    public override float Volume => 0.22f;
+
+    public override float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
+        PluckOptions? options = null)
+    {
+        var o = options ?? PluckOptions.Normal;
+        var rate = WaveRenderer.SampleRate;
+        var seconds = Math.Max(RingSeconds, noteSeconds + 0.3);
+        var total = (int)(rate * seconds);
+        var output = new float[total];
+
+        // a muted note (palm mute / low feedback) gets a short, dark envelope
+        var shortNote = o.MaxFeedback < 0.99;
+        var decay = shortNote ? 0.12 : 0.9;           // seconds for the level to fall towards sustain
+        var sustain = shortNote ? 0.0 : 0.55;
+        var brightness = Math.Clamp(o.Brightness, 0.2, 1.0);
+
+        double phase1 = random.NextDouble(), phase2 = random.NextDouble();
+        double low1 = 0, low2 = 0;                    // two one-pole stages = a 12 dB filter
+        var noteLength = Math.Max(noteSeconds, 0.3);
+        for (var n = 0; n < total; n++)
+        {
+            var t = n / (double)rate;
+            var shift = articulation is { IsNone: false } a ? a.ShiftAt(t, noteLength) : 0;
+            var f = frequency * Math.Pow(2, shift / 12);
+
+            phase1 += f * 1.003 / rate; phase1 -= Math.Floor(phase1);
+            phase2 += f * 0.997 / rate; phase2 -= Math.Floor(phase2);
+            var saw = (2 * phase1 - 1) + (2 * phase2 - 1);
+
+            var attack = Math.Min(1, t / 0.006);
+            var level = attack * (sustain + (1 - sustain) * Math.Exp(-t / decay));
+            var cutoff = 300 + 5200 * brightness * Math.Exp(-t / 0.35) + 900 * brightness; // filter sweep
+            var k = 1 - Math.Exp(-2 * Math.PI * Math.Min(cutoff, rate * 0.45) / rate);
+            low1 += k * (saw - low1);
+            low2 += k * (low1 - low2);
+
+            var fade = n < total - rate / 10 ? 1.0 : (total - n) / (rate / 10.0);
+            output[n] = (float)(low2 * level * fade * Volume * o.Volume);
+        }
+        return output;
+    }
+
+    public override void Process(float[] mix)
+    {
+        for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.3f) / 1.3f; // gentle warmth
+    }
 }

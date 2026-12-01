@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         var repository = new JsonElementRepository(JsonElementRepository.DefaultPath);
         var vm = new MainViewModel(_sound, repository, _metronome);
         vm.AttachDialogs(new DialogService(this, repository));
+        vm.BuildFrom(0, BuildMode.Scale, Core.Model.ScaleType.MajorPentatonic); // start: C major pentatonic, one shape
         DataContext = vm;
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.

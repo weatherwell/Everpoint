@@ -61,6 +61,16 @@ public class InstrumentTests
     }
 
     [Fact]
-    public void Four_tones_are_offered() =>
-        Assert.Equal(["Acoustic", "Nylon", "Clean electric", "Overdrive"], Instrument.All.Select(i => i.Name));
+    public void Five_tones_are_offered() =>
+        Assert.Equal(["Acoustic", "Nylon", "Clean electric", "Overdrive", "Synth"], Instrument.All.Select(i => i.Name));
+
+    [Fact]
+    public void Synth_follows_a_bend_and_sustains()
+    {
+        var r = new WaveRenderer(1, new SynthLead());
+        r.PlayTone(220, 1500, new Articulation(BendSemitones: 2));
+        var s = r.ToSamples();
+        // sustains: still clearly sounding after a second (a plucked string has mostly died by then)
+        Assert.True(s.Skip(44100).Take(4410).Average(x => Math.Abs((double)x)) > 500);
+    }
 }

@@ -15,7 +15,7 @@ using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
 
-/// <summary>Modes in the order of the sidebar: from one note to whole songs.</summary>
+/// <summary>What is being built. The sidebar shows Phrase on top, then Scale, Chord, Voicing, Interval, Note.</summary>
 public enum BuildMode { Note, Interval, Chord, Scale, Voicing, Phrase }
 
 public sealed class MainViewModel : ViewModelBase
@@ -73,14 +73,14 @@ public sealed class MainViewModel : ViewModelBase
             .Select(n => new Interval(0, n))
             .Select(i => new Choice(i.Semitones, TitleCase(i.IntervalName),
                 $"{string.Format(Strings.Hint_Semitones, i.Semitones)}. {i.Mood}")).ToList();
+        FeaturedModes = [new ModeItem(BuildMode.Phrase, Strings.Tab_Phrase, IsFeatured: true)];
         Modes =
         [
-            new ModeItem(Strings.Tab_Note),
-            new ModeItem(Strings.Tab_Interval),
-            new ModeItem(Strings.Tab_Chord),
-            new ModeItem(Strings.Tab_Scale),
-            new ModeItem(Strings.Tab_Voicing),
-            new ModeItem(Strings.Tab_Phrase, IsFeatured: true),
+            new ModeItem(BuildMode.Scale, Strings.Tab_Scale),
+            new ModeItem(BuildMode.Chord, Strings.Tab_Chord),
+            new ModeItem(BuildMode.Voicing, Strings.Tab_Voicing),
+            new ModeItem(BuildMode.Interval, Strings.Tab_Interval),
+            new ModeItem(BuildMode.Note, Strings.Tab_Note),
         ];
         Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
 
@@ -91,10 +91,11 @@ public sealed class MainViewModel : ViewModelBase
         // Degree colours: darker, saturated tones that sit well on the blue neck — one per degree 1…7.
         Palette = new[]
         {
-            "#E0753A", "#D9A23A", "#C94F5B", "#D45A99", "#8A55D9", "#6B5CE8",
-            "#4C63E8", "#2E8FC4", "#2FA39A", "#3E9E5F", "#4E5B85", "#8A8F9C",
+            "#D9463F", "#E07A35", "#D6B23A", "#3E9E5F", "#2E9FC4", "#4C63E8", "#8A55D9",
+            "#D45A99", "#C94F5B", "#2FA39A", "#4E5B85", "#8A8F9C",
         }.Select(h => new PaletteColor(Color.Parse(h))).ToList();
-        ColorSlots = new(new[] { "#E0753A", "#D9A23A", "#4C63E8", "#3E9E5F", "#2E8FC4", "#D45A99", "#8A55D9" }
+        // rainbow: 1 red … 7 violet — easy to remember
+        ColorSlots = new(new[] { "#D9463F", "#E07A35", "#D6B23A", "#3E9E5F", "#2E9FC4", "#4C63E8", "#8A55D9" }
             .Select((hex, i) => new ColorSlotViewModel(i + 1, Color.Parse(hex), Palette, UpdateDotColors)));
         UpdateDotColors();
 
@@ -226,7 +227,25 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
     public ObservableCollection<NoteButtonViewModel> Notes { get; }
+    /// <summary>Phrase, on its own above a line at the top of the sidebar.</summary>
+    public IReadOnlyList<ModeItem> FeaturedModes { get; }
+
+    /// <summary>The other modes, below the line.</summary>
     public IReadOnlyList<ModeItem> Modes { get; }
+
+    /// <summary>Selection in the top list (null unless Phrase is on).</summary>
+    public ModeItem? SelectedFeaturedMode
+    {
+        get => FeaturedModes.FirstOrDefault(m => m.Mode == _mode);
+        set { if (value is not null) ModeIndex = (int)value.Mode; }
+    }
+
+    /// <summary>Selection in the lower list (null while Phrase is on).</summary>
+    public ModeItem? SelectedMode
+    {
+        get => Modes.FirstOrDefault(m => m.Mode == _mode);
+        set { if (value is not null) ModeIndex = (int)value.Mode; }
+    }
     public IReadOnlyList<Choice> ChordQualities { get; }
     public IReadOnlyList<Choice> ScaleTypes { get; }
     public IReadOnlyList<Choice> IntervalSizes { get; }
@@ -380,6 +399,8 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsPhraseMode));
             OnPropertyChanged(nameof(IsNotPhraseMode));
             OnPropertyChanged(nameof(UsesRoot));
+            OnPropertyChanged(nameof(SelectedFeaturedMode));
+            OnPropertyChanged(nameof(SelectedMode));
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));

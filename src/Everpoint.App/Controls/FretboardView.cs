@@ -65,7 +65,7 @@ public sealed class FretboardView : Control
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
     private static readonly Color[] DefaultDotColors =
-        new[] { "#E0753A", "#D9A23A", "#4C63E8", "#3E9E5F", "#2E8FC4", "#D45A99", "#8A55D9" }.Select(Color.Parse).ToArray();
+        new[] { "#D9463F", "#E07A35", "#D6B23A", "#3E9E5F", "#2E9FC4", "#4C63E8", "#8A55D9" }.Select(Color.Parse).ToArray();
     private static readonly Color GlowColor = Color.Parse("#9DB4FF");
 
     private static readonly IBrush NeckBrush = new LinearGradientBrush
