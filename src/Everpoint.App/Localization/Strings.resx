@@ -99,4 +99,8 @@ Build something and press Save.</value></data>
   <data name="Import_OtherTuning" xml:space="preserve"><value>other tuning (shown with standard note positions)</value></data>
   <data name="Import_NotSupported" xml:space="preserve"><value>not supported yet (only 6-string guitars)</value></data>
   <data name="Status_Imported" xml:space="preserve"><value>Opened {0}: {1} bars, {2} BPM</value></data>
+  <data name="Status_Preparing" xml:space="preserve"><value>Preparing the sound…</value></data>
+  <data name="Header_Track" xml:space="preserve"><value>Track</value></data>
+  <data name="Settings_Tuning" xml:space="preserve"><value>Tuning</value></data>
+  <data name="Tip_Tuning" xml:space="preserve"><value>Each string can go up or down from standard; ▲ ▼ change it a semitone</value></data>
 </root>

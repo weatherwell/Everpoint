@@ -32,30 +32,36 @@ public abstract class Instrument
     public virtual float Volume => 0.35f;
 
     /// <summary>The sound of one plucked note at a frequency; with an articulation its pitch moves (bend, vibrato).</summary>
-    public float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0)
+    public float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
+        PluckOptions? options = null)
     {
+        var o = options ?? PluckOptions.Normal;
         var rate = WaveRenderer.SampleRate;
         var period = Math.Max(2, (int)Math.Round(rate / frequency));
+        var brightness = Math.Clamp(Brightness * o.Brightness, 0.02, 1);
+        var pluckPosition = o.PluckPosition ?? PluckPosition;
+        var volume = Volume * (float)o.Volume;
+        var feedbackValue = Math.Min(Feedback, o.MaxFeedback);
 
         // excitation: noise, low-passed for a softer attack…
         var excitation = new float[period];
         var smooth = 0.0;
         for (var i = 0; i < period; i++)
         {
-            smooth += Brightness * (random.NextDouble() * 2 - 1 - smooth);
+            smooth += brightness * (random.NextDouble() * 2 - 1 - smooth);
             excitation[i] = (float)smooth;
         }
         // …with the notch a pick position makes (plucking at 1/n of the string cancels every n-th harmonic)
-        var shift = Math.Clamp((int)(period * PluckPosition), 1, period - 1);
+        var shift = Math.Clamp((int)(period * pluckPosition), 1, period - 1);
         var buffer = new float[period];
         for (var i = 0; i < period; i++) buffer[i] = excitation[i] - 0.9f * excitation[(i + shift) % period];
 
         if (articulation is { IsNone: false })
-            return PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3));
+            return PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume);
 
         var total = (int)(rate * RingSeconds);
         var output = new float[total];
-        var feedback = (float)Feedback;
+        var feedback = (float)feedbackValue;
         var fadeFrom = total - rate / 10; // fade the very end so the tail stops cleanly
         for (var n = 0; n < total; n++)
         {
@@ -63,7 +69,22 @@ public abstract class Instrument
             var sample = buffer[i];
             buffer[i] = feedback * 0.5f * (sample + buffer[(i + 1) % period]);
             var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
-            output[n] = sample * Volume * fade;
+            output[n] = sample * volume * fade;
+        }
+        return output;
+    }
+
+    /// <summary>A dead ("x") note: a short muted click of string noise, no pitch.</summary>
+    public float[] Thump(Random random, double volumeScale = 1)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var total = rate * 45 / 1000;
+        var output = new float[total];
+        var smooth = 0.0;
+        for (var n = 0; n < total; n++)
+        {
+            smooth += 0.25 * (random.NextDouble() * 2 - 1 - smooth);
+            output[n] = (float)(smooth * Math.Exp(-n / (total / 5.0)) * Volume * 1.6 * volumeScale);
         }
         return output;
     }
@@ -72,14 +93,15 @@ public abstract class Instrument
     /// Karplus–Strong with a delay that changes length while the string rings: a shorter loop is a higher note,
     /// exactly what pushing a string sideways does. Fractional lengths are read by linear interpolation.
     /// </summary>
-    private float[] PluckMoving(double frequency, float[] excitation, Articulation articulation, double noteSeconds)
+    private float[] PluckMoving(double frequency, float[] excitation, Articulation articulation, double noteSeconds,
+        float feedback, float volume)
     {
         var rate = WaveRenderer.SampleRate;
         var start = excitation.Length;
         var total = Math.Max((int)(rate * RingSeconds), (int)(rate * (noteSeconds + 0.3)));
         var y = new float[total];
         Array.Copy(excitation, y, Math.Min(start, total));
-        var g = (float)Feedback;
+        var g = feedback;
 
         float Read(double position)
         {
@@ -101,7 +123,7 @@ public abstract class Instrument
         for (var n = 0; n < total; n++)
         {
             var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
-            y[n] *= Volume * fade;
+            y[n] *= volume * fade;
         }
         return y;
     }
@@ -176,4 +198,10 @@ public sealed class OverdriveElectric : Instrument
         LowPass(mix, 4200);                                                  // speaker cabinet
         for (var i = 0; i < mix.Length; i++) mix[i] *= 0.55f;
     }
+}
+
+/// <summary>Per-note changes to a pluck: softer (legato), darker and shorter (palm mute), louder (accent)…</summary>
+public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null)
+{
+    public static PluckOptions Normal { get; } = new();
 }

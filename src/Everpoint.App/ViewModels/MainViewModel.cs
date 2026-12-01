@@ -112,11 +112,18 @@ public sealed class MainViewModel : ViewModelBase
         UpdateDotColors();
 
         ToggleMetronomeCommand = new RelayCommand(ToggleMetronome);
+        TuneUpCommand = new RelayCommand(p => Retune(p, +1));
+        TuneDownCommand = new RelayCommand(p => Retune(p, -1));
         ClearVoicingCommand = new RelayCommand(() => SetVoicing(Voicing.Empty));
         EditAsVoicingCommand = new RelayCommand(EditAsVoicing);
         AddStepCommand = new RelayCommand(AddStep);
         DeleteStepCommand = new RelayCommand(DeleteStep);
-        ClearPhraseCommand = new RelayCommand(() => SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1));
+        ClearPhraseCommand = new RelayCommand(() =>
+        {
+            _song = null;
+            OnPropertyChanged(nameof(HasSong));
+            SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1);
+        });
         SelectStepCommand = new RelayCommand(SelectStep);
         StopPhraseCommand = new RelayCommand(StopPhrase);
         _selectedDuration = Durations[2]; // quarter
@@ -130,6 +137,7 @@ public sealed class MainViewModel : ViewModelBase
         ImportCommand = new RelayCommand(async () => await ImportGuitarProAsync());
 
         _current = Build();
+        RefreshTuningStrings();
         Refresh();
     }
 
@@ -137,7 +145,65 @@ public sealed class MainViewModel : ViewModelBase
     private static string TitleCase(string text) =>
         string.Join(' ', text.Split(' ').Select(w => w.Length > 0 && char.IsLetter(w[0]) ? char.ToUpperInvariant(w[0]) + w[1..] : w)); // "4th" stays "4th"
 
-    public Fretboard Board { get; }
+    public Fretboard Board { get; private set; }
+
+    // ---- Tuning ----
+
+    public ObservableCollection<Tuning> Tunings { get; } = new(Tuning.Presets);
+
+    /// <summary>One entry per string (6th … 1st) for the ▲/▼ editor.</summary>
+    public ObservableCollection<TuningStringViewModel> TuningStrings { get; } = [];
+
+    public Tuning SelectedTuning
+    {
+        get => Board.Tuning;
+        set { if (value is not null && !value.SameAs(Board.Tuning)) SetTuning(value); }
+    }
+
+    /// <summary>Retunes the neck: every position, dot and click now follows the new open strings.</summary>
+    public void SetTuning(Tuning tuning)
+    {
+        // a tuning that isn't a preset gets its own entry in the list
+        var known = Tunings.FirstOrDefault(t => t.SameAs(tuning));
+        if (known is null)
+        {
+            foreach (var extra in Tunings.Where(t => !Tuning.Presets.Contains(t)).ToList()) Tunings.Remove(extra);
+            Tunings.Add(tuning);
+            known = tuning;
+        }
+        Board = new Fretboard(known, Board.FretCount);
+        OnPropertyChanged(nameof(Board));
+        OnPropertyChanged(nameof(SelectedTuning));
+        RefreshTuningStrings();
+        Refresh();
+        Logger.Info($"Tuning: {known}");
+    }
+
+    private void RefreshTuningStrings()
+    {
+        TuningStrings.Clear();
+        var offsets = Board.Tuning.OffsetsFromStandard;
+        for (var s = 0; s < Board.StringCount; s++)
+            TuningStrings.Add(new TuningStringViewModel(s, NoteNames.ToName(Board.Tuning.OpenStringsMidi[s] % 12), offsets[s]));
+    }
+
+    public ICommand TuneUpCommand { get; private set; } = null!;
+    public ICommand TuneDownCommand { get; private set; } = null!;
+
+    private void Retune(object? p, int delta)
+    {
+        if (p is not int stringIndex) return;
+        var offsets = Board.Tuning.OffsetsFromStandard.ToArray();
+        offsets[stringIndex] += delta;
+        try
+        {
+            SetTuning(Tuning.FromOffsets(offsets));
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // past the limit: ignore the click
+        }
+    }
     public ObservableCollection<NoteButtonViewModel> Notes { get; }
     public IReadOnlyList<ModeItem> Modes { get; }
     public IReadOnlyList<Choice> ChordQualities { get; }
@@ -165,13 +231,57 @@ public sealed class MainViewModel : ViewModelBase
             int? track = playable.Count == 1 ? playable[0].Index : await _dialogs.PickTrackAsync(
                 file.Artist is null ? file.Title : $"{file.Artist} – {file.Title}", file.Tracks);
             if (track is null) return;
-            ImportPhrase(file.ToPhrase(track.Value));
+            OpenSong(file, track.Value);
         }
         catch (EverpointException ex)
         {
             Logger.Error("Guitar Pro import failed", ex);
             Status = ex.Message;
         }
+    }
+
+    // ---- The opened song: switch tracks while it plays ----
+
+    private GuitarProFile? _song;
+    private Choice? _selectedTrack;
+
+    public IReadOnlyList<Choice> TrackChoices { get; private set; } = [];
+    public bool HasSong => _song is not null && IsPhraseMode;
+
+    public void OpenSong(GuitarProFile file, int track)
+    {
+        _song = file;
+        ApplyTrackTuning(file.Tracks[track]);
+        TrackChoices = file.Tracks.Where(t => t.IsSixStringGuitar).Select(t => new Choice(t.Index, t.Name, t.InstrumentType)).ToList();
+        _selectedTrack = TrackChoices.FirstOrDefault(c => (int)c.Value == track);
+        OnPropertyChanged(nameof(TrackChoices));
+        OnPropertyChanged(nameof(SelectedTrack));
+        OnPropertyChanged(nameof(HasSong));
+        ImportPhrase(file.ToPhrase(track));
+    }
+
+    /// <summary>Another track of the same song: same bars, so playback carries on from the same place.</summary>
+    public Choice? SelectedTrack
+    {
+        get => _selectedTrack;
+        set
+        {
+            if (value is null || _song is null || !SetField(ref _selectedTrack, value)) return;
+            ApplyTrackTuning(_song.Tracks[(int)value.Value]);
+            var phrase = _song.ToPhrase((int)value.Value);
+            var selected = SelectedStep;
+            SetPhrase(phrase, Math.Min(selected, phrase.Steps.Count - 1));
+            Status = string.Format(Strings.Status_Imported, phrase.Name, phrase.BarCount, phrase.Tempo);
+            if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(phrase.WithTempo((int)Bpm));
+        }
+    }
+
+    /// <summary>The neck takes the track's tuning (Drop D, E♭ …) so positions and note names match the file.</summary>
+    private void ApplyTrackTuning(GpTrack track)
+    {
+        if (track.Tuning.Count != Board.StringCount || track.Tuning.SequenceEqual(Board.Tuning.OpenStringsMidi)) return;
+        var offsets = track.Tuning.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s).ToList();
+        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning("From file", track.Tuning.ToArray()));
     }
 
     /// <summary>Shows an imported phrase: phrase mode, its tempo, first step selected.</summary>
@@ -218,6 +328,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsVoicingMode));
             OnPropertyChanged(nameof(IsPhraseMode));
             OnPropertyChanged(nameof(PlayButtonText));
+            OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
             Rebuild();
         }
@@ -472,6 +583,11 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
         SelectedStep = index;
+        if (PhraseState != PlayState.Stopped && _playingPhrase is not null)
+        {
+            _sound?.SeekPhrase(StepStart(_playingPhrase, index)); // click in the tab strip = jump there
+            PlayingStep = -1;
+        }
         // show the step's duration in the picker without changing anything
         var d = _phrase.Steps[index].Duration;
         _selectedDuration = Durations.FirstOrDefault(c => (NoteDuration)c.Value == d.Base) ?? _selectedDuration;
@@ -542,12 +658,37 @@ public sealed class MainViewModel : ViewModelBase
         set
         {
             if (!SetField(ref _isLooping, value)) return;
-            if (PhraseState != PlayState.Playing || _playingPhrase is null || _sound is null) return;
-            // re-render with or without the tail folded back, and carry on from the same spot
-            var position = _sound.PhrasePositionWhole ?? 0;
-            _sound.PlayPhrase(_playingPhrase, value, position % _playingPhrase.Length);
+            _ = RestartPhraseAsync(_playingPhrase); // re-render with or without the tail folded back, same spot
         }
     }
+
+    /// <summary>
+    /// Re-renders the phrase that is playing (new tone, loop on/off, another track) and carries on
+    /// from the same place — paused stays paused.
+    /// </summary>
+    private async Task RestartPhraseAsync(Phrase? phrase)
+    {
+        if (phrase is null || _sound is null || PhraseState == PlayState.Stopped) return;
+        var position = (_sound.PhrasePositionWhole ?? 0) % Math.Max(phrase.Length, 1e-6);
+        var paused = PhraseState == PlayState.Paused;
+        _playingPhrase = phrase;
+        try
+        {
+            await _sound.PlayPhraseAsync(phrase, IsLooping, position, paused);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Logger.Error("Phrase playback failed", ex);
+            Status = Strings.Error_Sound;
+            return;
+        }
+        StartPhraseCursor();
+        if (paused) _cursorTimer?.Stop();
+    }
+
+    /// <summary>Where a step starts, in whole notes.</summary>
+    private double StepStart(Phrase phrase, int index) =>
+        index <= 0 ? 0 : phrase.Steps.Take(index).Sum(s => s.Duration.Value);
 
     public ICommand StopPhraseCommand { get; private set; } = null!;
 
@@ -571,18 +712,30 @@ public sealed class MainViewModel : ViewModelBase
 
         if (phrase.IsEmpty) return;
         _playingPhrase = phrase.WithTempo((int)Bpm); // the metronome's tempo
+        PhraseState = PlayState.Playing;
+        _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, Math.Max(0, SelectedStep))); // from the selected step
+    }
+
+    private async Task StartPhraseAsync(Phrase phrase, double startWhole)
+    {
+        if (_sound is null) return;
+        if (phrase.Length > 8) Status = Strings.Status_Preparing; // a whole song takes a moment to render
         try
         {
-            _sound?.PlayPhrase(_playingPhrase, IsLooping);
+            await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Logger.Error("Phrase playback failed", ex);
             Status = Strings.Error_Sound;
+            PhraseState = PlayState.Stopped;
             return;
         }
-        PhraseState = PlayState.Playing;
-        Logger.Info($"Playing phrase: {_playingPhrase.Steps.Count} steps at {_playingPhrase.Tempo} BPM{(IsLooping ? ", looped" : "")}");
+        if (!ReferenceEquals(phrase, _playingPhrase)) return;           // something else started meanwhile
+        if (PhraseState == PlayState.Stopped) { _sound.StopPhrase(); return; }
+        if (PhraseState == PlayState.Paused) { _sound.PausePhrase(); return; }
+        if (phrase.Length > 8) Status = Strings.Status_Ready;
+        Logger.Info($"Playing phrase: {phrase.Steps.Count} steps at {phrase.Tempo} BPM{(IsLooping ? ", looped" : "")}");
         StartPhraseCursor();
     }
 
@@ -708,7 +861,8 @@ public sealed class MainViewModel : ViewModelBase
             if (value is null || !SetField(ref _selectedTone, value)) return;
             if (_sound is null) return;
             _sound.Instrument = (Instrument)value.Value;
-            Play(new Chord(4, ChordQuality.Major));
+            if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase); // the song carries on in the new tone
+            else Play(new Chord(4, ChordQuality.Major));
             Logger.Info($"Tone: {value.Label}");
         }
     }

@@ -121,27 +121,22 @@ public class Phrase : MusicElement
     /// <summary>Plays step after step in time: single notes, chords (strummed) and rests.</summary>
     public override void Play(IAudioPlayer player)
     {
-        foreach (var step in _steps)
+        for (var i = 0; i < _steps.Count; i++)
         {
+            var step = _steps[i];
             var ms = step.Duration.ToMilliseconds(Tempo);
-            if (step.Tied)
+            if (step.Tied || step.IsRest)
             {
-                player.Rest(ms); // the previous notes keep ringing
+                player.Rest(ms); // a rest, or a tie: the previous notes keep ringing
                 continue;
             }
-            if (step.Technique is { IsNone: false } technique && step.Notes.Count > 0)
-            {
-                var freqs = step.Notes.OrderBy(n => n.StringIndex).Select(n => Note.FrequencyOfMidi(n.Midi)).ToList();
-                if (freqs.Count == 1) player.PlayTone(freqs[0], ms, technique);
-                else player.PlayTogether(freqs, ms, technique);
-                continue;
-            }
-            switch (step.Notes.Count)
-            {
-                case 0: player.Rest(ms); break;
-                case 1: player.PlayTone(Note.FrequencyOfMidi(step.Notes[0].Midi), ms); break;
-                default: player.PlayTogether(step.Notes.OrderBy(n => n.StringIndex).Select(n => Note.FrequencyOfMidi(n.Midi)), ms); break;
-            }
+            // a note is held for its own length plus any steps tied to it
+            var hold = ms;
+            for (var j = i + 1; j < _steps.Count && _steps[j].Tied; j++) hold += _steps[j].Duration.ToMilliseconds(Tempo);
+            var notes = step.Notes.OrderBy(n => n.StringIndex)
+                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style))
+                .ToList();
+            player.PlayNotes(notes, ms, step.Technique is { IsNone: false } t ? t : null);
         }
     }
 

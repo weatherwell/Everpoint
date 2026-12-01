@@ -7,7 +7,7 @@ app's view models (no window needed). Run them with:
 dotnet test Everpoint.slnx
 ```
 
-Latest run: **210 tests, 210 passed** — full log in [`test-run.txt`](test-run.txt).
+Latest run: **221 tests, 221 passed** — full log in [`test-run.txt`](test-run.txt).
 
 | Test class | What it checks | Tests |
 |---|---|---|
@@ -24,6 +24,8 @@ Latest run: **210 tests, 210 passed** — full log in [`test-run.txt`](test-run.
 | `InstrumentTests` | four tones play without clipping; nylon darker than steel; electric sustains longer; overdrive compressed | 8 |
 | `ArticulationTests` | bend curves (½, full, release), one-sided vibrato (3 pushes up, back to the note; eased off on a bend), a bent note really sounds a tone higher (autocorrelation), techniques saved | 7 |
 | `GuitarProTests` | Guitar Pro 7/8 import on a hand-written score: tracks, tuning, tempo, bars 4/4–3/4–6/8, sections, dotted/double-dotted/triplet rhythms, grace notes, bend curves, vibrato, ties, palm mute, zip archive, bad files | 5 |
+| `PlayingStyleTests` | let ring vs damped notes, one note per string, staccato, palm mute, dead notes, accents/ghosts, ties keep sounding; Guitar Pro styles (slides, hammer-ons, harmonics, accents) | 7 |
+| `TuningTests` | presets, custom tuning by semitones per string, positions follow the tuning | 4 |
 | `MetronomeAndColourTests` | click track timing, tempo limits, even (unaccented) clicks, degree → colour role | 15 |
 | `MainViewModelTests` | UI logic: root buttons, fret click per mode, build-from-note menu, chips, save, open from library, colours, tempo, isolated shapes, voicings, phrases, triplets/ties/meter | 24 |
 

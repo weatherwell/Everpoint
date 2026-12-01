@@ -86,3 +86,11 @@ public sealed record ShapeChoice(FretboardShape Shape)
     public string Label => Shape.Label;
     public string Hint => Shape.Hint;
 }
+
+/// <summary>One string in the tuning editor: its note and how far it is from standard.</summary>
+public sealed record TuningStringViewModel(int StringIndex, string Note, int Offset)
+{
+    /// <summary>Guitarists' number: 6 = thickest.</summary>
+    public string Number => (6 - StringIndex).ToString();
+    public string OffsetText => Offset == 0 ? "" : Offset > 0 ? $"+{Offset}" : Offset.ToString();
+}

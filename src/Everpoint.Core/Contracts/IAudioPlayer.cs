@@ -21,6 +21,25 @@ public interface IAudioPlayer
     void PlayTogether(IEnumerable<double> frequencies, int durationMs, Articulation articulation) =>
         PlayTogether(frequencies, durationMs);
 
+    /// <summary>
+    /// Notes started together (a single note or a chord) with their strings, hold times and playing styles,
+    /// then advance by <paramref name="durationMs"/>. Default: plays them plainly.
+    /// </summary>
+    void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs, Articulation? articulation = null)
+    {
+        var freqs = notes.Select(n => n.Frequency).ToList();
+        switch (freqs.Count)
+        {
+            case 0: Rest(durationMs); break;
+            case 1 when articulation is { IsNone: false }: PlayTone(freqs[0], durationMs, articulation); break;
+            case 1: PlayTone(freqs[0], durationMs); break;
+            default:
+                if (articulation is { IsNone: false }) PlayTogether(freqs, durationMs, articulation);
+                else PlayTogether(freqs, durationMs);
+                break;
+        }
+    }
+
     /// <summary>Silence (a rest in a melody). Default: nothing to do for players that don't track time.</summary>
     void Rest(int durationMs) { }
 }

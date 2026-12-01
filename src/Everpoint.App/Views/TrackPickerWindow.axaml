@@ -8,6 +8,19 @@
         WindowStartupLocation="CenterOwner"
         Background="#111216"
         Title="{x:Static loc:Strings.Import_PickTrack}">
+  <Window.Styles>
+    <!-- dialogs sit on a dark background: make the selected row clearly visible -->
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#33455FC8" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#405B7CFF" />
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="#AA5B7CFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </Window.Styles>
   <Grid RowDefinitions="Auto,*,Auto" Margin="20">
     <TextBlock Text="{Binding SongTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" TextWrapping="Wrap" />
     <ListBox Grid.Row="1" x:Name="List" ItemsSource="{Binding Items}" DoubleTapped="OnOpen">

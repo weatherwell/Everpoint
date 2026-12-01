@@ -127,6 +127,11 @@ public sealed unsafe class AudioEngine : IDisposable
         }
 
         public void Pause() => _engine.Al.SourcePause(_source);
+
+        public void Seek(int sample)
+        {
+            if (_length > 0) _engine.Al.SetSourceProperty(_source, SourceInteger.SampleOffset, Math.Clamp(sample, 0, _length - 1));
+        }
         public void Resume() => _engine.Al.SourcePlay(_source);
         public void Stop() => _engine.Al.SourceStop(_source);
 

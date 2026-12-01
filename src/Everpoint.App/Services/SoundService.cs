@@ -38,20 +38,38 @@ public sealed class SoundService : IDisposable
 
     // ---- Phrase playback: play / pause / resume / loop, position from the audio clock ----
 
-    public void PlayPhrase(Phrase phrase, bool loop, double startWhole = 0)
+    /// <summary>
+    /// Renders the phrase in the background (a whole song takes a second or so) and starts it at a position
+    /// (whole notes from the start). Optionally stays paused there.
+    /// </summary>
+    public async Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false)
     {
+        var instrument = Instrument;
+        var samples = await Task.Run(() =>
+        {
+            var renderer = new WaveRenderer(Environment.TickCount, instrument);
+            phrase.Play(renderer);
+            return renderer.ToSamples(loop);
+        });
         _phrase = phrase;
-        var renderer = new WaveRenderer(Environment.TickCount, Instrument);
-        phrase.Play(renderer);
-        var samples = renderer.ToSamples(loop);
         if (_phraseChannel is null)
         {
-            _fallback.Play(Wav.Encode(samples));
+            if (!paused) _fallback.Play(Wav.Encode(samples));
             return;
         }
-        var start = (int)(startWhole * 4 * 60.0 / phrase.Tempo * WaveRenderer.SampleRate);
-        _phraseChannel.Play(samples, loop, start);
+        _phraseChannel.Play(samples, loop, ToSample(startWhole));
+        if (paused) _phraseChannel.Pause();
     }
+
+    /// <summary>Jumps to a position (whole notes) without re-rendering — works while playing or paused.</summary>
+    public void SeekPhrase(double whole)
+    {
+        if (_phraseChannel is null || _phrase is null) return;
+        _phraseChannel.Seek(ToSample(whole));
+    }
+
+    private int ToSample(double whole) =>
+        _phrase is null ? 0 : (int)(whole * 4 * 60.0 / _phrase.Tempo * WaveRenderer.SampleRate);
 
     public void PausePhrase()
     {

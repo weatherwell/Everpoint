@@ -52,8 +52,13 @@ Ordered so that each step builds on the previous one.
 ## 5d. Guitar Pro import — done (first version)
 - Open .gp (Guitar Pro 7/8): pick a six-string guitar track; notes, rests, chords, all rhythms (dots, double dots,
   tuplets, 32nds/64ths), ties, bend curves, vibrato, bars with their own time signatures and section names, tempo.
-- Palm mute, dead notes, hammer-ons/pull-offs, slides, let ring, harmonics are shown as marks in the tab strip (not played yet).
-- Not yet: repeats/alternate endings, tempo changes during the song, second voices, bass / 7-string tracks, older formats (.gp5/.gpx).
+- Played like a guitar: one note per string, notes stop after their length unless let ring; palm mute, dead notes,
+  staccato, hammer-ons/pull-offs, slides in/between notes, harmonics, accents and ghost notes all sound.
+- Seek by clicking the tab strip, switch tracks while it plays, the neck takes the track's tuning.
+- Not yet: repeats/alternate endings, tempo changes during the song, second voices, bass; 7-string and older formats (.gp5/.gpx) are low priority.
+
+## 5e. Tunings — done
+- Presets (Drop D, E♭, D, Drop C, Open G, Open D, DADGAD) and a custom tuning: each string ▲/▼ a semitone from standard.
 
 ## 6. Customisation
 - Background gradient and dot colours editable, saved to JSON (settings file next to the library).

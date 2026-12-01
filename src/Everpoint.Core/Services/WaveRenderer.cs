@@ -1,4 +1,5 @@
 using Everpoint.Core.Contracts;
+using Everpoint.Core.Model;
 using Everpoint.Core.Sound;
 
 namespace Everpoint.Core.Services;
@@ -7,7 +8,9 @@ namespace Everpoint.Core.Services;
 /// <see cref="IAudioPlayer"/> that doesn't make a sound itself but "records" what an element plays
 /// into samples / a WAV file (16-bit mono PCM). The tone comes from an <see cref="Sound.Instrument"/>
 /// (acoustic by default): a plucked string synthesised with the Karplus–Strong algorithm.
-/// Usage: <c>element.Play(renderer); var wav = renderer.ToWav();</c>
+/// Notes are kept as separate "voices" until the end, so that a string played again can silence
+/// its previous note, and notes that don't let ring stop after their length — like real strings.
+/// Usage: <c>element.Play(renderer); var samples = renderer.ToSamples();</c>
 /// </summary>
 public sealed class WaveRenderer : IAudioPlayer
 {
@@ -16,8 +19,21 @@ public sealed class WaveRenderer : IAudioPlayer
     /// <summary>Delay between strings when a chord is strummed.</summary>
     private const int StrumMs = 30;
 
-    private readonly List<float> _mix = [];
-    private int _cursor; // where the next PlayTone / PlayTogether starts, in samples
+    /// <summary>How quickly a damped note fades out (a hard cut would click).</summary>
+    private const int DampSamples = SampleRate * 12 / 1000;
+
+    private sealed class Voice(int start, float[] samples, int stringIndex)
+    {
+        public int Start { get; } = start;
+        public float[] Samples { get; } = samples;
+        public int StringIndex { get; } = stringIndex;
+        /// <summary>Absolute sample where it is damped; int.MaxValue = rings out.</summary>
+        public int End { get; set; } = int.MaxValue;
+    }
+
+    private readonly List<Voice> _voices = [];
+    private readonly Dictionary<int, Voice> _ringing = []; // the latest note on each string
+    private int _cursor; // where the next note starts, in samples
     private readonly Random _random;
 
     public WaveRenderer(int seed = 12345, Instrument? instrument = null)
@@ -33,49 +49,132 @@ public sealed class WaveRenderer : IAudioPlayer
 
     public void PlayTone(double frequency, int durationMs)
     {
-        Pluck(frequency, _cursor);
+        Add(Instrument.Pluck(frequency, _random), _cursor, -1);
         _cursor += ToSamples(durationMs);
     }
 
-    public void PlayTone(double frequency, int durationMs, Model.Articulation articulation)
+    public void PlayTone(double frequency, int durationMs, Articulation articulation)
     {
-        Pluck(frequency, _cursor, articulation, durationMs / 1000.0);
+        Add(Instrument.Pluck(frequency, _random, articulation, durationMs / 1000.0), _cursor, -1);
         _cursor += ToSamples(durationMs);
     }
 
-    public void PlayTogether(IEnumerable<double> frequencies, int durationMs, Model.Articulation articulation)
+    public void PlayTogether(IEnumerable<double> frequencies, int durationMs) =>
+        PlayTogether(frequencies, durationMs, new Articulation());
+
+    public void PlayTogether(IEnumerable<double> frequencies, int durationMs, Articulation articulation)
     {
         var offset = 0;
         foreach (var f in frequencies)
         {
-            Pluck(f, _cursor + offset, articulation, durationMs / 1000.0);
+            Add(Instrument.Pluck(f, _random, articulation, durationMs / 1000.0), _cursor + offset, -1);
             offset += ToSamples(StrumMs);
         }
         _cursor += ToSamples(durationMs);
     }
 
-    public void PlayTogether(IEnumerable<double> frequencies, int durationMs)
+    /// <summary>Notes of a tab step: one per string, each with how it is played.</summary>
+    public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs, Articulation? articulation = null)
     {
+        var strum = notes.Count > 1 ? ToSamples(StrumMs) : 0;
         var offset = 0;
-        foreach (var f in frequencies)
+        foreach (var note in notes)
         {
-            Pluck(f, _cursor + offset);
-            offset += ToSamples(StrumMs);
+            var start = _cursor + offset;
+            offset += strum;
+            var style = note.Style;
+            var seconds = note.HoldMs / 1000.0;
+
+            float[] samples;
+            if (style is { Dead: true })
+            {
+                samples = Instrument.Thump(_random, style.Accent < 0 ? 0.5 : 1);
+            }
+            else
+            {
+                var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
+                var technique = WithSlide(articulation, style, seconds);
+                samples = Instrument.Pluck(frequency, _random, technique, seconds, Options(style));
+            }
+
+            var voice = Add(samples, start, note.StringIndex);
+            if (style is not null && !style.LetRing)
+            {
+                // a note that doesn't let ring stops after its length (staccato: half of it)
+                var hold = ToSamples((int)(note.HoldMs * (style.Staccato ? 0.5 : 1.0)));
+                voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
+            }
         }
         _cursor += ToSamples(durationMs);
     }
 
     public void Rest(int durationMs) => _cursor += ToSamples(durationMs);
 
-    /// <summary>Complete WAV file (RIFF header + data).</summary>
+    /// <summary>A slide into the note: its pitch starts away from the target and glides in quickly.</summary>
+    private static Articulation? WithSlide(Articulation? articulation, NoteStyle? style, double seconds)
+    {
+        if (style is not { SlideFrom: not 0 } s) return articulation;
+        var glide = Math.Min(0.6, 0.09 / Math.Max(seconds, 0.05)); // ~90 ms, as a fraction of the note
+        var curve = new List<BendPoint> { new(0, s.SlideFrom), new(glide, 0) };
+        return (articulation ?? new Articulation()) with { Curve = articulation?.Curve ?? curve };
+    }
+
+    private static PluckOptions? Options(NoteStyle? style)
+    {
+        if (style is null) return null;
+        var volume = style.Accent > 0 ? 1.35 : style.Accent < 0 ? 0.55 : 1.0;
+        if (style.HarmonicShift != 0) return new PluckOptions(volume * 0.8, Brightness: 0.25, PluckPosition: 0.5); // bell-like
+        if (style.PalmMute) return new PluckOptions(volume * 0.9, Brightness: 0.3, MaxFeedback: 0.975);           // "chug"
+        if (style.Legato) return new PluckOptions(volume * 0.6, Brightness: 0.45);                                // no pick attack
+        return new PluckOptions(volume);
+    }
+
+    private Voice Add(float[] samples, int start, int stringIndex)
+    {
+        var voice = new Voice(start, samples, stringIndex);
+        if (stringIndex >= 0)
+        {
+            // one note per string: a new note silences the previous one on that string
+            if (_ringing.TryGetValue(stringIndex, out var previous)) previous.End = Math.Min(previous.End, start);
+            _ringing[stringIndex] = voice;
+        }
+        _voices.Add(voice);
+        return voice;
+    }
+
+    /// <summary>All voices mixed (each faded out where it is damped).</summary>
+    private float[] Mix()
+    {
+        var length = _cursor;
+        foreach (var v in _voices)
+            length = Math.Max(length, Math.Min(v.Start + v.Samples.Length, v.End == int.MaxValue ? int.MaxValue : v.End + DampSamples));
+        var mix = new float[length];
+        foreach (var v in _voices)
+        {
+            var count = v.Samples.Length;
+            for (var i = 0; i < count; i++)
+            {
+                var at = v.Start + i;
+                float gain = 1;
+                if (at >= v.End)
+                {
+                    var into = at - v.End;
+                    if (into >= DampSamples) break;
+                    gain = 1 - into / (float)DampSamples;
+                }
+                mix[at] += v.Samples[i] * gain;
+            }
+        }
+        return mix;
+    }
+
     /// <summary>
     /// 16-bit samples. With <paramref name="loop"/> the result is exactly as long as the timeline and the
     /// ringing tail after the end is folded back onto the start, so the loop plays seamlessly.
     /// </summary>
     public short[] ToSamples(bool loop = false)
     {
-        var full = new float[Math.Max(_mix.Count, _cursor)];
-        _mix.CopyTo(full);
+        var full = Mix();
         Instrument.Process(full); // the "amp": drive, cabinet… on all notes together
 
         float[] mix;
@@ -97,24 +196,7 @@ public sealed class WaveRenderer : IAudioPlayer
         return samples;
     }
 
-    public byte[] ToWav()
-    {
-        var samples = ToSamples();
-        return Wav.Encode(samples);
-    }
+    public byte[] ToWav() => Wav.Encode(ToSamples());
 
     private static int ToSamples(int ms) => (int)(ms * (long)SampleRate / 1000);
-
-    private void Pluck(double frequency, int start, Model.Articulation? articulation = null, double noteSeconds = 0)
-    {
-        if (frequency <= 0) return;
-        var note = Instrument.Pluck(frequency, _random, articulation, noteSeconds);
-        EnsureLength(start + note.Length);
-        for (var n = 0; n < note.Length; n++) _mix[start + n] += note[n];
-    }
-
-    private void EnsureLength(int length)
-    {
-        while (_mix.Count < length) _mix.Add(0f);
-    }
 }

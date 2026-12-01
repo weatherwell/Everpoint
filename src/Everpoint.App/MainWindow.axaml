@@ -80,6 +80,29 @@
                   <Slider Minimum="15" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
                           TickPlacement="BottomRight" Value="{Binding VisibleFrets}" />
 
+                  <!-- Tuning: presets + per-string up/down -->
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Tuning}" Margin="0,8,0,0" />
+                  <ComboBox ItemsSource="{Binding Tunings}" SelectedItem="{Binding SelectedTuning}" HorizontalAlignment="Stretch" />
+                  <ItemsControl ItemsSource="{Binding TuningStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_Tuning}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TuningStringViewModel">
+                        <StackPanel HorizontalAlignment="Center" Spacing="1">
+                          <Button Classes="tune" Content="▲" Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).TuneUpCommand}"
+                                  CommandParameter="{Binding StringIndex}" />
+                          <TextBlock Text="{Binding Note}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                          <TextBlock Text="{Binding OffsetText}" FontSize="10" Classes="muted" HorizontalAlignment="Center" />
+                          <Button Classes="tune" Content="▼" Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).TuneDownCommand}"
+                                  CommandParameter="{Binding StringIndex}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
                   <!-- Guitar tone -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Tone}" Margin="0,8,0,0" />
                   <ListBox Classes="pills" ItemsSource="{Binding Tones}" SelectedItem="{Binding SelectedTone}">
@@ -233,6 +256,16 @@
 
                     <!-- Phrase -->
                     <StackPanel IsVisible="{Binding IsPhraseMode}">
+                      <StackPanel IsVisible="{Binding HasSong}">
+                        <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Track}" />
+                        <ComboBox ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}" MinWidth="320">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Choice">
+                              <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </StackPanel>
                       <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Duration}" />
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <ListBox Classes="pills" ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration}">

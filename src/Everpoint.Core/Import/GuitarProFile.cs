@@ -81,6 +81,7 @@ public sealed class GuitarProFile
 
         var steps = new List<PhraseStep>();
         var bars = new List<PhraseBar>();
+        _pendingSlides.Clear();
         foreach (var masterBar in _root.Element("MasterBars")!.Elements("MasterBar"))
         {
             var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
@@ -117,7 +118,7 @@ public sealed class GuitarProFile
     {
         var duration = ReadRhythm(beat.Element("Rhythm")?.Attribute("ref")?.Value);
         var notes = new List<VoicingNote>();
-        var marks = new SortedSet<string>(StringComparer.Ordinal);
+        var marks = new List<string>();
         Articulation? technique = null;
         var allTiedIn = true;
 
@@ -129,22 +130,62 @@ public sealed class GuitarProFile
                 !int.TryParse(Prop(props, "Fret", "Fret"), out var fret) ||
                 !int.TryParse(Prop(props, "Midi", "Number"), out var midi)) continue;
             if (notes.Any(n => n.StringIndex == stringIndex)) continue; // one note per string
-            notes.Add(new VoicingNote(stringIndex, fret, midi));
+            var style = ReadStyle(note, props, stringIndex, fret, midi);
+            notes.Add(new VoicingNote(stringIndex, fret, midi, style));
+            foreach (var m in style.Marks) if (!marks.Contains(m)) marks.Add(m);
 
             if (note.Element("Tie")?.Attribute("destination")?.Value != "true") allTiedIn = false;
             technique = Merge(technique, ReadTechnique(note, props));
-
-            if (props.ContainsKey("PalmMuted")) marks.Add("PM");
-            if (props.ContainsKey("Muted")) marks.Add("x");
-            if (props.ContainsKey("HopoOrigin") || props.ContainsKey("HopoDestination")) marks.Add("h/p");
-            if (props.ContainsKey("Slide")) marks.Add("sl");
-            if (props.ContainsKey("Harmonic")) marks.Add("harm.");
-            if (note.Element("LetRing") is not null) marks.Add("LR");
         }
 
         var tied = notes.Count > 0 && allTiedIn && previous is { IsRest: false };
         return new PhraseStep(duration, notes.OrderBy(n => n.StringIndex).ToList(), tied,
             tied ? null : technique, marks.Count == 0 ? null : string.Join(" ", marks));
+    }
+
+    /// <summary>Slides that lead into the next note on a string: string → (pitch it comes from, legato?).</summary>
+    private readonly Dictionary<int, (int Midi, bool Legato)> _pendingSlides = [];
+
+    /// <summary>
+    /// How the note is played. Guitar Pro flags: Accent 1 = staccato, 4/8 = accents; AntiAccent = ghost note;
+    /// Slide 1 = shift slide to the next note, 2 = legato slide to it, 16 = slide in from below, 32 = from above.
+    /// </summary>
+    private NoteStyle ReadStyle(XElement note, Dictionary<string, XElement> props, int stringIndex, int fret, int midi)
+    {
+        var accentFlags = int.TryParse(note.Element("Accent")?.Value, out var a) ? a : 0;
+        var slideFlags = int.TryParse(Prop(props, "Slide", "Flags"), out var f) ? f : 0;
+
+        double slideFrom = (slideFlags & 16) != 0 ? -3 : (slideFlags & 32) != 0 ? 3 : 0;
+        var legato = props.ContainsKey("HopoDestination");
+        if (_pendingSlides.Remove(stringIndex, out var from))
+        {
+            slideFrom = from.Midi - midi;
+            legato |= from.Legato;
+        }
+        if ((slideFlags & 3) != 0) _pendingSlides[stringIndex] = (midi, (slideFlags & 2) != 0);
+
+        return new NoteStyle(
+            LetRing: note.Element("LetRing") is not null,
+            PalmMute: props.ContainsKey("PalmMuted"),
+            Dead: props.ContainsKey("Muted"),
+            Staccato: (accentFlags & 1) != 0,
+            Legato: legato,
+            SlideFrom: slideFrom,
+            HarmonicShift: props.ContainsKey("Harmonic") ? HarmonicShift(props, fret) : 0,
+            Accent: (accentFlags & 12) != 0 ? 1 : note.Element("AntiAccent") is not null ? -1 : 0);
+    }
+
+    /// <summary>
+    /// Semitones a harmonic sounds above the fretted note. Touching the string at 1/n of its length
+    /// gives the n-th harmonic (12·log2 n semitones above the open string): fret 12 → n = 2, fret 7 → 3, fret 5 → 4…
+    /// </summary>
+    private static int HarmonicShift(Dictionary<string, XElement> props, int fret)
+    {
+        var at = double.TryParse(Prop(props, "HarmonicFret", "HFret"), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) ? h : 12;
+        var n = Enumerable.Range(2, 7).MinBy(k => Math.Abs(-12 * Math.Log2(1 - 1.0 / k) - at));
+        var aboveTouchPoint = (int)Math.Round(12 * Math.Log2(n));
+        var natural = Prop(props, "HarmonicType", "HType") is null or "natural" or "Natural";
+        return natural ? aboveTouchPoint - fret : aboveTouchPoint; // natural: measured from the open string
     }
 
     /// <summary>Bend curve (values: 100 = a whole tone = 2 semitones; offsets: 0…100 % of the note) and vibrato.</summary>
