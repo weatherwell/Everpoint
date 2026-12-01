@@ -177,10 +177,10 @@
       <StackPanel Grid.Row="1" Spacing="8">
 
         <!-- Work area: modes | editor | info -->
-        <Grid ColumnDefinitions="160,*,340" RowDefinitions="*,Auto">
+        <Grid ColumnDefinitions="160,*">
 
           <!-- Modes rail -->
-          <Border Grid.RowSpan="2" Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
+          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" VerticalAlignment="Top">
             <StackPanel>
               <ListBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}">
                 <ListBox.ItemTemplate>
@@ -201,8 +201,11 @@
             </StackPanel>
           </Border>
 
+          <!-- Editor + info (+ transport in Phrase): exactly as tall as the modes rail -->
+          <Grid Grid.Column="1" ColumnDefinitions="*,340" RowDefinitions="*,Auto" Height="{Binding #Rail.Bounds.Height}">
+
           <!-- Editor: what you build in the current mode -->
-          <Border Grid.Column="1" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0">
+          <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
             <StackPanel Spacing="2">
               <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,6,0,0" />
@@ -330,7 +333,11 @@
           </Border>
 
           <!-- Info: what is on the neck -->
-          <Border Grid.Column="2" Classes="glass" Padding="20,14,16,14">
+          <Border Grid.Column="1" Classes="glass" Padding="20,14,16,14" ClipToBounds="True">
+            <DockPanel>
+            <!-- outside Phrase the play button lives here, bottom left -->
+            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Classes="play" Content="{Binding PlayButtonText}"
+                    Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" IsVisible="{Binding IsNotPhraseMode}" />
             <StackPanel Spacing="4">
               <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
               <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
@@ -347,10 +354,12 @@
               </StackPanel>
               <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
             </StackPanel>
+            </DockPanel>
           </Border>
           <!-- Transport row, under the editor and info (right of the modes rail).
                Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
-          <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0">
+          <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
+                  IsVisible="{Binding IsPhraseMode}">
             <DockPanel>
               <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
                       ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
@@ -377,6 +386,7 @@
               </StackPanel>
             </DockPanel>
           </Border>
+          </Grid>
         </Grid>
 
 

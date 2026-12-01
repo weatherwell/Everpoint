@@ -176,6 +176,16 @@
       <Setter Property="Padding" Value="10,5" />
       <Setter Property="Margin" Value="0" />
     </Style>
+    <Style Selector="Border.rail ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#33455FC8" />
+    </Style>
+    <Style Selector="Border.rail ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#405B7CFF" />
+    </Style>
+    <Style Selector="Border.rail ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="#AA5B7CFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
     <Style Selector="Border.rail Button.nav">
       <Setter Property="Padding" Value="10,5" />
     </Style>
