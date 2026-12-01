@@ -216,8 +216,7 @@ public sealed class FretboardView : Control
     }
 
     /// <summary>
-    /// How far a string is pushed sideways at the fret right now (pixels, signed): a bend pushes
-    /// treble strings towards the bass side and pulls bass strings the other way; vibrato rocks it.
+    /// How far a string is pushed sideways at the fret right now (pixels, signed), for bends and vibrato.
     /// </summary>
     private double BendOffset(int stringIndex, int fret)
     {
@@ -227,8 +226,11 @@ public sealed class FretboardView : Control
         if (t > snd.NoteSeconds + 0.4) return 0;
         var gap = StringGapAt(FretX(fret));
         var push = technique.ShiftAt(t, snd.NoteSeconds) * gap * 0.4; // 0.4 of a string gap per semitone
-        var towardsBass = stringIndex >= StringCount / 2 ? 1 : -1; // +y = down on screen = towards the low strings
-        return push * towardsBass;
+        // Strings 3–6 are pulled towards the floor (towards the thin strings — the easier movement);
+        // strings 1–2 have no room there and are pushed up, towards the thick ones.
+        // On screen the thin strings are at the top, so: strings 3–6 move up (−y), strings 1–2 move down (+y).
+        var pushedUp = stringIndex >= StringCount - 2;
+        return push * (pushedUp ? 1 : -1);
     }
 
     // ---- Rendering ----
