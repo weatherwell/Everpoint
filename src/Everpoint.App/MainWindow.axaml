@@ -239,12 +239,15 @@
                                       IsChecked="{Binding IsTriplet}" ToolTip.Tip="{x:Static loc:Strings.Tip_Triplet}" />
                         <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Tie}" IsEnabled="{Binding CanTie}"
                                       IsChecked="{Binding IsTied}" ToolTip.Tip="{x:Static loc:Strings.Tip_Tie}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Loop}" Margin="12,0,6,6"
+                                      IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
                       </StackPanel>
                       <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
                         <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" />
                         <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}"
                                 IsEnabled="{Binding HasSelectedStep}" />
                         <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
+                        <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Stop}" Command="{Binding StopPhraseCommand}" />
                       </StackPanel>
                       <TextBlock Text="{x:Static loc:Strings.Hint_PhraseMode}" Classes="muted" FontSize="12"
                                  TextWrapping="Wrap" Margin="2,10,0,0" />
@@ -278,7 +281,7 @@
               <TextBlock Grid.Row="2" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,10,0,0" TextTrimming="CharacterEllipsis" />
               <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
                 <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
-                <Button Grid.Column="1" Classes="play" Content="▶" Command="{Binding PlayCommand}"
+                <Button Grid.Column="1" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
                         ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
               </Grid>
             </Grid>

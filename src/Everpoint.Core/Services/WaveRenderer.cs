@@ -47,34 +47,36 @@ public sealed class WaveRenderer : IAudioPlayer
     public void Rest(int durationMs) => _cursor += ToSamples(durationMs);
 
     /// <summary>Complete WAV file (RIFF header + data).</summary>
+    /// <summary>
+    /// 16-bit samples. With <paramref name="loop"/> the result is exactly as long as the timeline and the
+    /// ringing tail after the end is folded back onto the start, so the loop plays seamlessly.
+    /// </summary>
+    public short[] ToSamples(bool loop = false)
+    {
+        float[] mix;
+        if (loop && _cursor > 0)
+        {
+            mix = new float[_cursor];
+            for (var i = 0; i < _mix.Count; i++) mix[i % _cursor] += _mix[i];
+        }
+        else
+        {
+            mix = new float[Math.Max(_mix.Count, _cursor)];
+            _mix.CopyTo(mix);
+        }
+
+        var peak = mix.Length == 0 ? 0f : mix.Max(Math.Abs);
+        var gain = peak > 0.9f ? 0.9f / peak : 1f; // normalise only if it would clip
+        var samples = new short[mix.Length];
+        for (var i = 0; i < mix.Length; i++)
+            samples[i] = (short)Math.Clamp(mix[i] * gain * short.MaxValue, short.MinValue, short.MaxValue);
+        return samples;
+    }
+
     public byte[] ToWav()
     {
-        var length = Math.Max(_mix.Count, _cursor);
-        var peak = _mix.Count == 0 ? 0f : _mix.Max(Math.Abs);
-        var gain = peak > 0.9f ? 0.9f / peak : 1f; // normalise only if it would clip
-
-        using var ms = new MemoryStream(44 + length * 2);
-        using var w = new BinaryWriter(ms);
-        w.Write("RIFF"u8);
-        w.Write(36 + length * 2);
-        w.Write("WAVE"u8);
-        w.Write("fmt "u8);
-        w.Write(16);                 // fmt chunk size
-        w.Write((short)1);           // PCM
-        w.Write((short)1);           // mono
-        w.Write(SampleRate);
-        w.Write(SampleRate * 2);     // byte rate
-        w.Write((short)2);           // block align
-        w.Write((short)16);          // bits per sample
-        w.Write("data"u8);
-        w.Write(length * 2);
-        for (var i = 0; i < length; i++)
-        {
-            var s = i < _mix.Count ? _mix[i] * gain : 0f;
-            w.Write((short)Math.Clamp(s * short.MaxValue, short.MinValue, short.MaxValue));
-        }
-        w.Flush();
-        return ms.ToArray();
+        var samples = ToSamples();
+        return Wav.Encode(samples);
     }
 
     private static int ToSamples(int ms) => (int)(ms * (long)SampleRate / 1000);

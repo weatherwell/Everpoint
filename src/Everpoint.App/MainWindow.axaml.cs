@@ -10,12 +10,15 @@ namespace Everpoint.App;
 
 public partial class MainWindow : Window
 {
-    private readonly SoundService _sound = new();
-    private readonly MetronomeService _metronome = new();
+    private readonly AudioEngine? _audio = AudioEngine.TryCreate();
+    private readonly SoundService _sound;
+    private readonly MetronomeService _metronome;
 
     public MainWindow()
     {
         InitializeComponent();
+        _sound = new SoundService(_audio);
+        _metronome = new MetronomeService(_audio);
         var repository = new JsonElementRepository(JsonElementRepository.DefaultPath);
         var vm = new MainViewModel(_sound, repository, _metronome);
         vm.AttachDialogs(new DialogService(this, repository));
@@ -38,6 +41,7 @@ public partial class MainWindow : Window
         {
             _sound.Dispose();
             _metronome.Dispose();
+            _audio?.Dispose();
         };
     }
 

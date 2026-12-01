@@ -116,6 +116,7 @@ public sealed class MainViewModel : ViewModelBase
         DeleteStepCommand = new RelayCommand(DeleteStep);
         ClearPhraseCommand = new RelayCommand(() => SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1));
         SelectStepCommand = new RelayCommand(SelectStep);
+        StopPhraseCommand = new RelayCommand(StopPhrase);
         _selectedDuration = Durations[2]; // quarter
         _selectedMeter = Meters[0];
 
@@ -180,6 +181,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsIntervalMode));
             OnPropertyChanged(nameof(IsVoicingMode));
             OnPropertyChanged(nameof(IsPhraseMode));
+            OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(CanEditAsVoicing));
             Rebuild();
         }
@@ -398,26 +400,112 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>Moves the highlight along the phrase while it plays.</summary>
-    private void StartPhraseCursor(Phrase phrase)
+    public enum PlayState { Stopped, Playing, Paused }
+
+    private PlayState _phraseState = PlayState.Stopped;
+    private bool _isLooping;
+    private Phrase? _playingPhrase;
+    private System.Diagnostics.Stopwatch? _fallbackClock;
+
+    /// <summary>Phrase playback: ▶ starts, ❚❚ pauses, ▶ again continues from the same place.</summary>
+    public PlayState PhraseState
     {
-        if (_sound is null || phrase.IsEmpty) return; // silent mode (tests): nothing to follow
-        var starts = phrase.StepStarts().Select(w => w * 4 * 60_000.0 / phrase.Tempo).ToList();
-        var total = phrase.Length * 4 * 60_000.0 / phrase.Tempo;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
+        get => _phraseState;
+        private set { if (SetField(ref _phraseState, value)) OnPropertyChanged(nameof(PlayButtonText)); }
+    }
+
+    public string PlayButtonText => IsPhraseMode && PhraseState == PlayState.Playing ? "❚❚" : "▶";
+
+    /// <summary>Loop the phrase: after the last step it goes straight back to the first.</summary>
+    public bool IsLooping
+    {
+        get => _isLooping;
+        set
+        {
+            if (!SetField(ref _isLooping, value)) return;
+            if (PhraseState != PlayState.Playing || _playingPhrase is null || _sound is null) return;
+            // re-render with or without the tail folded back, and carry on from the same spot
+            var position = _sound.PhrasePositionWhole ?? 0;
+            _sound.PlayPhrase(_playingPhrase, value, position % _playingPhrase.Length);
+        }
+    }
+
+    public ICommand StopPhraseCommand { get; private set; } = null!;
+
+    private void TogglePhrasePlayback(Phrase phrase)
+    {
+        switch (PhraseState)
+        {
+            case PlayState.Playing:
+                _sound?.PausePhrase();
+                _fallbackClock?.Stop();
+                _cursorTimer?.Stop();
+                PhraseState = PlayState.Paused;
+                return;
+            case PlayState.Paused when _playingPhrase is not null:
+                _sound?.ResumePhrase();
+                _fallbackClock?.Start();
+                _cursorTimer?.Start();
+                PhraseState = PlayState.Playing;
+                return;
+        }
+
+        if (phrase.IsEmpty) return;
+        _playingPhrase = phrase.WithTempo((int)Bpm); // the metronome's tempo
+        try
+        {
+            _sound?.PlayPhrase(_playingPhrase, IsLooping);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Logger.Error("Phrase playback failed", ex);
+            Status = Strings.Error_Sound;
+            return;
+        }
+        PhraseState = PlayState.Playing;
+        Logger.Info($"Playing phrase: {_playingPhrase.Steps.Count} steps at {_playingPhrase.Tempo} BPM{(IsLooping ? ", looped" : "")}");
+        StartPhraseCursor();
+    }
+
+    private void StopPhrase()
+    {
+        _sound?.StopPhrase();
         _cursorTimer?.Stop();
-        _cursorTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) };
+        _playingPhrase = null;
+        PhraseState = PlayState.Stopped;
+        PlayingStep = -1;
+        Refresh();
+    }
+
+    /// <summary>Moves the highlight along the phrase, following the sound card's clock (so light and sound stay together).</summary>
+    private void StartPhraseCursor()
+    {
+        if (_sound is null || _playingPhrase is null) return; // silent mode (tests): nothing to follow
+        var phrase = _playingPhrase;
+        var starts = phrase.StepStarts();
+        _fallbackClock = _sound.IsLowLatency ? null : System.Diagnostics.Stopwatch.StartNew();
+        _cursorTimer?.Stop();
+        _cursorTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
         _cursorTimer.Tick += (_, _) =>
         {
-            var ms = clock.Elapsed.TotalMilliseconds;
-            if (ms >= total)
+            double position;
+            if (_fallbackClock is null)
             {
-                _cursorTimer!.Stop();
-                PlayingStep = -1;
-                Refresh();
-                return;
+                if (!_sound.IsPhrasePlaying && !_sound.IsPhrasePaused) { StopPhrase(); return; } // reached the end
+                position = _sound.PhrasePositionWhole ?? 0;
             }
-            var index = starts.FindLastIndex(s => s <= ms);
-            if (index == PlayingStep) return;
+            else
+            {
+                position = _fallbackClock.Elapsed.TotalSeconds * phrase.Tempo / 60.0 / 4;
+                if (position >= phrase.Length)
+                {
+                    if (!IsLooping) { StopPhrase(); return; }
+                    position %= phrase.Length;
+                }
+            }
+
+            var index = starts.ToList().FindLastIndex(s => s <= position + 1e-9);
+            if (index < 0 || index == PlayingStep) return;
             PlayingStep = index;
             var notes = phrase.Steps[index].Notes;
             if (notes.Count > 0 && !phrase.Steps[index].Tied) // a tie keeps ringing, no new pluck
@@ -823,9 +911,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (Current is Phrase phrase)
         {
-            var timed = phrase.WithTempo((int)Bpm); // the metronome's tempo
-            StartPhraseCursor(timed);
-            Play(timed);
+            TogglePhrasePlayback(phrase);
             return;
         }
         // A voicing lights up every string it rings on.

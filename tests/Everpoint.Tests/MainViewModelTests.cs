@@ -355,4 +355,26 @@ public class MainViewModelTests
         vm.SelectedMeter = vm.Meters[2];         // even clicks: bars stay 3/4
         Assert.Equal(3, vm.PhraseBeatsPerBar);
     }
+
+    [Fact]
+    public void Play_button_pauses_and_continues_a_phrase()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.FretClickedCommand.Execute((0, 5));
+        Assert.Equal("▶", vm.PlayButtonText);
+
+        vm.PlayCommand.Execute(null);
+        Assert.Equal(MainViewModel.PlayState.Playing, vm.PhraseState);
+        Assert.Equal("❚❚", vm.PlayButtonText);
+
+        vm.PlayCommand.Execute(null);
+        Assert.Equal(MainViewModel.PlayState.Paused, vm.PhraseState);
+
+        vm.PlayCommand.Execute(null);
+        Assert.Equal(MainViewModel.PlayState.Playing, vm.PhraseState);
+
+        vm.StopPhraseCommand.Execute(null);
+        Assert.Equal(MainViewModel.PlayState.Stopped, vm.PhraseState);
+        Assert.Equal(-1, vm.PlayingStep);
+    }
 }

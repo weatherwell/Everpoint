@@ -7,7 +7,7 @@ app's view models (no window needed). Run them with:
 dotnet test Everpoint.slnx
 ```
 
-Latest run: **184 tests, 184 passed** — full log in [`test-run.txt`](test-run.txt).
+Latest run: **189 tests, 189 passed** — full log in [`test-run.txt`](test-run.txt).
 
 | Test class | What it checks | Tests |
 |---|---|---|

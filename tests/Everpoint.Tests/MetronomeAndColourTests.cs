@@ -43,6 +43,13 @@ public class MetronomeAndColourTests
     }
 
     [Theory]
+    [InlineData(120, 4, 88200)]   // one 4/4 bar at 120 BPM = 2 s
+    [InlineData(60, 3, 132300)]   // one 3/4 bar at 60 = 3 s
+    [InlineData(100, 0, 26460)]   // even clicks: one beat = 0.6 s
+    public void Loop_is_one_bar(int bpm, int beats, int samples) =>
+        Assert.Equal(samples, ClickTrackRenderer.RenderLoop(bpm, beats).Length);
+
+    [Theory]
     [InlineData(0, DegreeRole.Root)]
     [InlineData(3, DegreeRole.Third)]
     [InlineData(4, DegreeRole.Third)]

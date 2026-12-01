@@ -2,15 +2,20 @@ using Everpoint.Core.Services;
 
 namespace Everpoint.App.Services;
 
-/// <summary>Plays and loops a minute-long click track; restarting with a new tempo is instant.</summary>
+/// <summary>Metronome: one bar of clicks looped by the audio engine — sample-exact and instant to restart.</summary>
 public sealed class MetronomeService : IDisposable
 {
-    private readonly WavPlayer _player = new("metronome");
+    private readonly AudioEngine.Channel? _channel;
+    private readonly WavPlayer _fallback = new("metronome");
     private int _bpm;
     private int _beatsPerBar = 4;
 
-    public MetronomeService() =>
-        _player.Finished += (_, _) => { if (IsRunning) Start(_bpm, _beatsPerBar); }; // loop
+    public MetronomeService(AudioEngine? engine)
+    {
+        _channel = engine?.CreateChannel();
+        if (_channel is null)
+            _fallback.Finished += (_, _) => { if (IsRunning) Start(_bpm, _beatsPerBar); }; // loop a minute-long file
+    }
 
     public bool IsRunning { get; private set; }
 
@@ -20,19 +25,22 @@ public sealed class MetronomeService : IDisposable
         _bpm = bpm;
         _beatsPerBar = beatsPerBar;
         IsRunning = true;
-        _player.Play(ClickTrackRenderer.Render(bpm, beatsPerBar: beatsPerBar));
+        if (_channel is not null) _channel.Play(ClickTrackRenderer.RenderLoop(bpm, beatsPerBar), loop: true);
+        else _fallback.Play(ClickTrackRenderer.Render(bpm, beatsPerBar: beatsPerBar));
         Logger.Info($"Metronome {bpm} BPM, {(beatsPerBar == 0 ? "no accents" : $"{beatsPerBar}/4")}");
     }
 
     public void Stop()
     {
         IsRunning = false;
-        _player.Stop();
+        _channel?.Stop();
+        _fallback.Stop();
     }
 
     public void Dispose()
     {
         IsRunning = false;
-        _player.Dispose();
+        _channel?.Dispose();
+        _fallback.Dispose();
     }
 }

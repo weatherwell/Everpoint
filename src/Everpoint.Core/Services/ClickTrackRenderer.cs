@@ -9,13 +9,26 @@ public static class ClickTrackRenderer
     /// <param name="bpm">Beats per minute, 40–220.</param>
     /// <param name="seconds">Length of the track.</param>
     /// <param name="beatsPerBar">The first beat of each bar gets a higher, accented click; 0 = all clicks the same.</param>
-    public static byte[] Render(int bpm, double seconds = 60, int beatsPerBar = 4)
+    public static byte[] Render(int bpm, double seconds = 60, int beatsPerBar = 4) =>
+        Wav.Encode(RenderSamples(bpm, (int)(seconds * WaveRenderer.SampleRate), beatsPerBar));
+
+    /// <summary>
+    /// Exactly one bar (one beat when there are no accents) — loop it and the metronome runs forever
+    /// with sample-exact timing.
+    /// </summary>
+    public static short[] RenderLoop(int bpm, int beatsPerBar = 4)
+    {
+        var beats = Math.Max(1, beatsPerBar);
+        var length = (int)Math.Round(beats * 60.0 / bpm * WaveRenderer.SampleRate);
+        return RenderSamples(bpm, length, beatsPerBar);
+    }
+
+    private static short[] RenderSamples(int bpm, int total, int beatsPerBar)
     {
         if (bpm is < MinBpm or > MaxBpm)
             throw new ArgumentOutOfRangeException(nameof(bpm), bpm, $"Tempo must be {MinBpm}–{MaxBpm} BPM");
 
         const int rate = WaveRenderer.SampleRate;
-        var total = (int)(seconds * rate);
         var samples = new short[total];
         var beatLength = rate * 60.0 / bpm;
         var clickLength = rate * 30 / 1000; // 30 ms
@@ -34,15 +47,6 @@ public static class ClickTrackRenderer
                 samples[start + i] = (short)(Math.Sin(2 * Math.PI * freq * t) * envelope * volume * short.MaxValue);
             }
         }
-
-        using var ms = new MemoryStream(44 + total * 2);
-        using var w = new BinaryWriter(ms);
-        w.Write("RIFF"u8); w.Write(36 + total * 2); w.Write("WAVE"u8);
-        w.Write("fmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1);
-        w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
-        w.Write("data"u8); w.Write(total * 2);
-        foreach (var s in samples) w.Write(s);
-        w.Flush();
-        return ms.ToArray();
+        return samples;
     }
 }

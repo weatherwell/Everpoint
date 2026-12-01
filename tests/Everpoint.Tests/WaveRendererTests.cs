@@ -56,4 +56,16 @@ public class WaveRendererTests
         new Note("A").Play(r);
         return r.ToWav();
     }
+
+    [Fact]
+    public void Loop_render_is_exactly_the_timeline_long_with_the_tail_folded_back()
+    {
+        var r = new WaveRenderer();
+        new Note("A").Play(r);                        // 600 ms timeline, but the string rings 1.6 s
+        var plain = r.ToSamples();
+        var loop = r.ToSamples(loop: true);
+        Assert.Equal(WaveRenderer.SampleRate * 600 / 1000, loop.Length);
+        Assert.True(plain.Length > loop.Length);
+        Assert.Contains(loop.Take(1000), s => s != 0);
+    }
 }
