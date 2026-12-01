@@ -1,0 +1,137 @@
+using Everpoint.Core.Services;
+
+namespace Everpoint.Core.Sound;
+
+/// <summary>
+/// A guitar tone. Every instrument uses the same plucked-string synthesis (Karplus–Strong):
+/// a short burst of noise circulates in a delay line one period long and is smoothed on every pass,
+/// which is how a real string's sound dies away. Descendants change how the string is plucked
+/// (brightness, pick position), how long it rings, and what happens to the whole mix afterwards
+/// (an amp: drive, speaker cabinet).
+/// </summary>
+public abstract class Instrument
+{
+    public abstract string Name { get; }
+
+    /// <summary>One-line description for a tooltip.</summary>
+    public abstract string Description { get; }
+
+    /// <summary>How long a note rings, in seconds.</summary>
+    public virtual double RingSeconds => 1.6;
+
+    /// <summary>Energy kept on every pass through the string (closer to 1 = longer sustain).</summary>
+    protected virtual double Feedback => 0.996;
+
+    /// <summary>0…1: how bright the pluck is (a soft finger is dark, a pick is bright).</summary>
+    protected virtual double Brightness => 1.0;
+
+    /// <summary>Where the string is plucked, as a fraction of its length from the bridge (0.5 = middle, soft).</summary>
+    protected virtual double PluckPosition => 0.18;
+
+    public virtual float Volume => 0.35f;
+
+    /// <summary>The sound of one plucked note at a frequency.</summary>
+    public float[] Pluck(double frequency, Random random)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var period = Math.Max(2, (int)Math.Round(rate / frequency));
+
+        // excitation: noise, low-passed for a softer attack…
+        var excitation = new float[period];
+        var smooth = 0.0;
+        for (var i = 0; i < period; i++)
+        {
+            smooth += Brightness * (random.NextDouble() * 2 - 1 - smooth);
+            excitation[i] = (float)smooth;
+        }
+        // …with the notch a pick position makes (plucking at 1/n of the string cancels every n-th harmonic)
+        var shift = Math.Clamp((int)(period * PluckPosition), 1, period - 1);
+        var buffer = new float[period];
+        for (var i = 0; i < period; i++) buffer[i] = excitation[i] - 0.9f * excitation[(i + shift) % period];
+
+        var total = (int)(rate * RingSeconds);
+        var output = new float[total];
+        var feedback = (float)Feedback;
+        var fadeFrom = total - rate / 10; // fade the very end so the tail stops cleanly
+        for (var n = 0; n < total; n++)
+        {
+            var i = n % period;
+            var sample = buffer[i];
+            buffer[i] = feedback * 0.5f * (sample + buffer[(i + 1) % period]);
+            var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
+            output[n] = sample * Volume * fade;
+        }
+        return output;
+    }
+
+    /// <summary>Effects on the finished mix (all notes together, like an amplifier). Default: none.</summary>
+    public virtual void Process(float[] mix) { }
+
+    public override string ToString() => Name;
+
+    /// <summary>All tones, in the order shown in the menu.</summary>
+    public static IReadOnlyList<Instrument> All { get; } =
+        [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric()];
+
+    /// <summary>One-pole low-pass filter (a speaker cabinet cuts the fizzy top end).</summary>
+    protected static void LowPass(float[] mix, double cutoffHz)
+    {
+        var a = (float)(1 - Math.Exp(-2 * Math.PI * cutoffHz / WaveRenderer.SampleRate));
+        var y = 0f;
+        for (var i = 0; i < mix.Length; i++) mix[i] = y += a * (mix[i] - y);
+    }
+}
+
+/// <summary>Steel-string acoustic: bright pick attack, medium sustain (the original Everpoint sound).</summary>
+public sealed class SteelAcoustic : Instrument
+{
+    public override string Name => "Acoustic";
+    public override string Description => "Steel-string acoustic: bright and open";
+}
+
+/// <summary>Classical guitar: nylon strings plucked with fingers — darker, rounder, shorter.</summary>
+public sealed class NylonGuitar : Instrument
+{
+    public override string Name => "Nylon";
+    public override string Description => "Classical guitar: warm, round, plucked with fingers";
+    public override double RingSeconds => 1.3;
+    protected override double Feedback => 0.993;
+    protected override double Brightness => 0.35;
+    protected override double PluckPosition => 0.33;
+}
+
+/// <summary>Electric guitar through a clean amp: long sustain, smooth top, a touch of warmth.</summary>
+public sealed class CleanElectric : Instrument
+{
+    public override string Name => "Clean electric";
+    public override string Description => "Electric guitar, clean amp: long sustain, smooth";
+    public override double RingSeconds => 2.4;
+    protected override double Feedback => 0.9985;
+    protected override double Brightness => 0.6;
+    protected override double PluckPosition => 0.12;
+
+    public override void Process(float[] mix)
+    {
+        for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.5f) / 1.5f; // valve warmth
+        LowPass(mix, 6000);
+    }
+}
+
+/// <summary>Electric guitar through a driven amp: compressed, sustaining, harmonically rich.</summary>
+public sealed class OverdriveElectric : Instrument
+{
+    public override string Name => "Overdrive";
+    public override string Description => "Electric guitar, driven amp: thick, sustaining, rock";
+    public override double RingSeconds => 2.6;
+    protected override double Feedback => 0.9992;
+    protected override double Brightness => 0.75;
+    protected override double PluckPosition => 0.1;
+
+    public override void Process(float[] mix)
+    {
+        LowPass(mix, 3500);                                                  // tame pick noise before the drive
+        for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 9f); // soft clipping = distortion
+        LowPass(mix, 4200);                                                  // speaker cabinet
+        for (var i = 0; i < mix.Length; i++) mix[i] *= 0.55f;
+    }
+}

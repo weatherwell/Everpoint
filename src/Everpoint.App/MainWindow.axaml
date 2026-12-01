@@ -80,6 +80,16 @@
                   <Slider Minimum="15" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
                           TickPlacement="BottomRight" Value="{Binding VisibleFrets}" />
 
+                  <!-- Guitar tone -->
+                  <TextBlock Text="{x:Static loc:Strings.Settings_Tone}" Margin="0,8,0,0" />
+                  <ListBox Classes="pills" ItemsSource="{Binding Tones}" SelectedItem="{Binding SelectedTone}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+
                   <!-- Dot colours: pick a slot, then a colour -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Colors}" Margin="0,8,0,0" />
                   <ItemsControl ItemsSource="{Binding ColorSlots}">

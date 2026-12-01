@@ -40,6 +40,10 @@ Ordered so that each step builds on the previous one.
 - Bends and vibrato drawn on the string lines (the string layer is already separate) and heard in the synth.
 - Metronome.
 
+## 5b. Tones — done
+- Instrument hierarchy (Acoustic, Nylon, Clean electric, Overdrive), all synthesised: Karplus–Strong string
+  with per-instrument pluck brightness, pick position, sustain, plus amp processing (drive, cabinet) on the mix.
+
 ## 6. Customisation
 - Background gradient and dot colours editable, saved to JSON (settings file next to the library).
 

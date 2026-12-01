@@ -9,6 +9,7 @@ using Everpoint.Core.Model;
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Services;
 using Everpoint.Core.Storage;
+using Everpoint.Core.Sound;
 using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
@@ -571,6 +572,27 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     private void UpdateDotColors() => DotColors = ColorSlots.OrderBy(s => s.Role).Select(s => s.Color).ToList();
+
+    // ---- Tone ----
+
+    public IReadOnlyList<Choice> Tones { get; } =
+        Instrument.All.Select(i => new Choice(i, i.Name, i.Description)).ToList();
+
+    private Choice? _selectedTone;
+
+    /// <summary>The guitar tone; choosing one plays a short E chord so you can hear it.</summary>
+    public Choice SelectedTone
+    {
+        get => _selectedTone ??= Tones[0];
+        set
+        {
+            if (value is null || !SetField(ref _selectedTone, value)) return;
+            if (_sound is null) return;
+            _sound.Instrument = (Instrument)value.Value;
+            Play(new Chord(4, ChordQuality.Major));
+            Logger.Info($"Tone: {value.Label}");
+        }
+    }
 
     // ---- Metronome ----
 

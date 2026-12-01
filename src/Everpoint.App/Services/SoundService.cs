@@ -1,6 +1,7 @@
 using Everpoint.Core.Contracts;
 using Everpoint.Core.Model;
 using Everpoint.Core.Services;
+using Everpoint.Core.Sound;
 
 namespace Everpoint.App.Services;
 
@@ -23,10 +24,13 @@ public sealed class SoundService : IDisposable
 
     public bool IsLowLatency => _engine is not null;
 
+    /// <summary>The guitar tone used for everything that is played.</summary>
+    public Instrument Instrument { get; set; } = new SteelAcoustic();
+
     /// <summary>A short sound: rings together with what is already ringing.</summary>
     public void Play(IPlayable element)
     {
-        var renderer = new WaveRenderer(seed: Environment.TickCount);
+        var renderer = new WaveRenderer(Environment.TickCount, Instrument);
         element.Play(renderer);
         if (_engine is not null) _engine.PlayOneShot(renderer.ToSamples());
         else _fallback.Play(renderer.ToWav());
@@ -37,7 +41,7 @@ public sealed class SoundService : IDisposable
     public void PlayPhrase(Phrase phrase, bool loop, double startWhole = 0)
     {
         _phrase = phrase;
-        var renderer = new WaveRenderer(seed: Environment.TickCount);
+        var renderer = new WaveRenderer(Environment.TickCount, Instrument);
         phrase.Play(renderer);
         var samples = renderer.ToSamples(loop);
         if (_phraseChannel is null)

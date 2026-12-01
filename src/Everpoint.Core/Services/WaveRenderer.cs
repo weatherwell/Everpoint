@@ -1,19 +1,17 @@
 using Everpoint.Core.Contracts;
+using Everpoint.Core.Sound;
 
 namespace Everpoint.Core.Services;
 
 /// <summary>
 /// <see cref="IAudioPlayer"/> that doesn't make a sound itself but "records" what an element plays
-/// into a WAV file (16-bit mono PCM). The tone is a plucked string synthesised with the
-/// Karplus–Strong algorithm, so it sounds roughly like a guitar.
+/// into samples / a WAV file (16-bit mono PCM). The tone comes from an <see cref="Sound.Instrument"/>
+/// (acoustic by default): a plucked string synthesised with the Karplus–Strong algorithm.
 /// Usage: <c>element.Play(renderer); var wav = renderer.ToWav();</c>
 /// </summary>
 public sealed class WaveRenderer : IAudioPlayer
 {
     public const int SampleRate = 44_100;
-
-    /// <summary>How long a plucked note keeps ringing after the next one starts.</summary>
-    private const double RingSeconds = 1.6;
 
     /// <summary>Delay between strings when a chord is strummed.</summary>
     private const int StrumMs = 30;
@@ -22,7 +20,13 @@ public sealed class WaveRenderer : IAudioPlayer
     private int _cursor; // where the next PlayTone / PlayTogether starts, in samples
     private readonly Random _random;
 
-    public WaveRenderer(int seed = 12345) => _random = new Random(seed);
+    public WaveRenderer(int seed = 12345, Instrument? instrument = null)
+    {
+        _random = new Random(seed);
+        Instrument = instrument ?? new SteelAcoustic();
+    }
+
+    public Instrument Instrument { get; }
 
     /// <summary>Length of the timeline (without ringing tails), in milliseconds.</summary>
     public int DurationMs => (int)(_cursor * 1000L / SampleRate);
@@ -53,16 +57,19 @@ public sealed class WaveRenderer : IAudioPlayer
     /// </summary>
     public short[] ToSamples(bool loop = false)
     {
+        var full = new float[Math.Max(_mix.Count, _cursor)];
+        _mix.CopyTo(full);
+        Instrument.Process(full); // the "amp": drive, cabinet… on all notes together
+
         float[] mix;
         if (loop && _cursor > 0)
         {
             mix = new float[_cursor];
-            for (var i = 0; i < _mix.Count; i++) mix[i % _cursor] += _mix[i];
+            for (var i = 0; i < full.Length; i++) mix[i % _cursor] += full[i];
         }
         else
         {
-            mix = new float[Math.Max(_mix.Count, _cursor)];
-            _mix.CopyTo(mix);
+            mix = full;
         }
 
         var peak = mix.Length == 0 ? 0f : mix.Max(Math.Abs);
@@ -81,27 +88,12 @@ public sealed class WaveRenderer : IAudioPlayer
 
     private static int ToSamples(int ms) => (int)(ms * (long)SampleRate / 1000);
 
-    /// <summary>Karplus–Strong: a burst of noise in a delay line, averaged each pass = a decaying string.</summary>
     private void Pluck(double frequency, int start)
     {
         if (frequency <= 0) return;
-        var period = Math.Max(2, (int)Math.Round(SampleRate / frequency));
-        var buffer = new float[period];
-        for (var i = 0; i < period; i++) buffer[i] = (float)(_random.NextDouble() * 2 - 1);
-
-        var total = (int)(SampleRate * RingSeconds);
-        EnsureLength(start + total);
-        const float decay = 0.996f, volume = 0.35f;
-        var fadeFrom = total - SampleRate / 10; // short fade-out so the tail ends cleanly
-        for (var n = 0; n < total; n++)
-        {
-            var i = n % period;
-            var next = buffer[(i + 1) % period];
-            var sample = buffer[i];
-            buffer[i] = decay * 0.5f * (sample + next);
-            var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
-            _mix[start + n] += sample * volume * fade;
-        }
+        var note = Instrument.Pluck(frequency, _random);
+        EnsureLength(start + note.Length);
+        for (var n = 0; n < note.Length; n++) _mix[start + n] += note[n];
     }
 
     private void EnsureLength(int length)
