@@ -1,6 +1,6 @@
 namespace Everpoint.Core.Model;
 
-public enum ChordQuality { Major, Minor, Diminished, Augmented, Sus2, Sus4 }
+public enum ChordQuality { Major, Minor, Diminished, Augmented, Sus2, Sus4, Power }
 
 public static class ChordQualityInfo
 {
@@ -12,6 +12,7 @@ public static class ChordQualityInfo
         ChordQuality.Augmented => [0, 4, 8],
         ChordQuality.Sus2 => [0, 2, 7],
         ChordQuality.Sus4 => [0, 5, 7],
+        ChordQuality.Power => [0, 7],
         _ => throw new ArgumentOutOfRangeException(nameof(q)),
     };
 
@@ -23,6 +24,7 @@ public static class ChordQualityInfo
         ChordQuality.Augmented => "aug",
         ChordQuality.Sus2 => "sus2",
         ChordQuality.Sus4 => "sus4",
+        ChordQuality.Power => "5",
         _ => throw new ArgumentOutOfRangeException(nameof(q)),
     };
 
@@ -34,6 +36,7 @@ public static class ChordQualityInfo
         ChordQuality.Augmented => "augmented",
         ChordQuality.Sus2 => "suspended 2nd",
         ChordQuality.Sus4 => "suspended 4th",
+        ChordQuality.Power => "power chord",
         _ => throw new ArgumentOutOfRangeException(nameof(q)),
     };
 
@@ -45,6 +48,7 @@ public static class ChordQualityInfo
         ChordQuality.Augmented => "dreamy, mysterious, unresolved",
         ChordQuality.Sus2 => "open, airy, neutral",
         ChordQuality.Sus4 => "suspended, expectant",
+        ChordQuality.Power => "heavy, neutral: neither major nor minor (rock, metal)",
         _ => throw new ArgumentOutOfRangeException(nameof(q)),
     };
 }

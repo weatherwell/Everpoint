@@ -66,41 +66,46 @@ public sealed class NotesPerStringShape : FretboardShape
 
         // Midi of the starting note: its lowest place on the lowest string.
         var startMidi = board.Tuning.OpenStringsMidi[0] + LowestFret(board, 0, scale.Root + formula[k]);
-        var rootMidi = startMidi - formula[k];
-        int Tone(int i) => rootMidi + formula[(k + i) % n] + 12 * ((k + i) / n);
+        var positions = Build(startMidi);
+        // Near the nut a pattern can fall below fret 0 on the higher strings: play it an octave up instead.
+        return positions.Any(p => p.Fret < 0) ? Build(startMidi + 12) : positions;
 
-        var positions = new List<FretPosition>();
-        for (var s = 0; s < board.StringCount; s++)
-            for (var j = 0; j < NotesPerString; j++)
-                positions.Add(At(board, s, Tone(s * NotesPerString + j)));
-        return positions;
+        List<FretPosition> Build(int start)
+        {
+            var rootMidi = start - formula[k];
+            int Tone(int i) => rootMidi + formula[(k + i) % n] + 12 * ((k + i) / n);
+            var result = new List<FretPosition>();
+            for (var s = 0; s < board.StringCount; s++)
+                for (var j = 0; j < NotesPerString; j++)
+                    result.Add(At(board, s, Tone(s * NotesPerString + j)));
+            return result;
+        }
     }
 }
 
 /// <summary>
-/// Blues scale box: the minor-pentatonic box plus the "blue note" (♭5) where it falls inside the box
-/// (or one fret above it) on each string.
+/// Blues box: a pentatonic box plus the "blue note" where it falls inside the box (or one fret above it)
+/// on each string. Minor blues = minor pentatonic + ♭5; major blues = major pentatonic + ♭3.
 /// </summary>
-public sealed class BluesBoxShape(int box) : FretboardShape
+public sealed class BluesBoxShape(int box, ScaleType pentatonic = ScaleType.MinorPentatonic, int blueNote = 6) : FretboardShape
 {
     private readonly NotesPerStringShape _pentatonic = new(box, 2);
 
     public override string Label => (box + 1).ToString();
-    public override string Hint => $"Box {box + 1} of the minor pentatonic, plus the blue note (♭5)";
+    public override string Hint => $"Box {box + 1} of the {pentatonic.DisplayName()}, plus the blue note ({Degrees.Label(blueNote)})";
 
     protected override IEnumerable<FretPosition> Find(Fretboard board, MusicElement element)
     {
-        var pentatonic = new Scale(element.Root, ScaleType.MinorPentatonic);
-        var boxNotes = _pentatonic.Positions(board, pentatonic);
-        var blueNote = NoteNames.Mod12(element.Root + 6);
+        var boxNotes = _pentatonic.Positions(board, new Scale(element.Root, pentatonic));
+        var blue = NoteNames.Mod12(element.Root + blueNote);
         var result = new List<FretPosition>(boxNotes);
         foreach (var onString in boxNotes.GroupBy(p => p.StringIndex))
         {
             // inside the box on that string, or one fret above it (the classic G-string bend note)
             var (low, high) = (onString.Min(p => p.Fret), onString.Max(p => p.Fret) + 1);
             for (var f = low; f <= Math.Min(high, board.FretCount); f++)
-                if (board.GetNoteAt(onString.Key, f) == blueNote)
-                    result.Add(new FretPosition(onString.Key, f, blueNote));
+                if (board.GetNoteAt(onString.Key, f) == blue)
+                    result.Add(new FretPosition(onString.Key, f, blue));
         }
         return result;
     }
@@ -154,8 +159,11 @@ public static class ShapeCatalog
     public static IReadOnlyList<FretboardShape> For(MusicElement element) => element switch
     {
         Scale { Type: ScaleType.Blues } => Enumerable.Range(0, 5).Select(i => (FretboardShape)new BluesBoxShape(i)).ToList(),
-        Scale s when s.Formula.Count == 7 => Enumerable.Range(0, 7).Select(i => (FretboardShape)new NotesPerStringShape(i, 3)).ToList(),
+        Scale { Type: ScaleType.MajorBlues } =>
+            Enumerable.Range(0, 5).Select(i => (FretboardShape)new BluesBoxShape(i, ScaleType.MajorPentatonic, 3)).ToList(),
         Scale s when s.Formula.Count == 5 => Enumerable.Range(0, 5).Select(i => (FretboardShape)new NotesPerStringShape(i, 2)).ToList(),
+        // 6, 7 and 8 notes: three notes per string, one pattern starting on each degree
+        Scale s => Enumerable.Range(0, s.Formula.Count).Select(i => (FretboardShape)new NotesPerStringShape(i, 3)).ToList(),
         Note or Voicing or Phrase => [],
         _ => Enumerable.Range(0, 4).Select(i => (FretboardShape)new RootWindowShape(i)).ToList(), // root on 6th…3rd string
     };
@@ -163,8 +171,9 @@ public static class ShapeCatalog
     /// <summary>Title for the picker: "3NPS", "Box" or "Root on".</summary>
     public static string Title(MusicElement element) => element switch
     {
-        Scale s when s.Formula.Count == 7 => "3NPS pattern",
-        Scale => "Box",
+        Scale { Type: ScaleType.Blues or ScaleType.MajorBlues } => "Box",
+        Scale s when s.Formula.Count == 5 => "Box",
+        Scale => "3NPS pattern",
         _ => "Root on",
     };
 }

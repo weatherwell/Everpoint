@@ -24,6 +24,8 @@ public sealed class MainViewModel : ViewModelBase
     private BuildMode _mode = BuildMode.Chord;
     private Choice _selectedQuality;
     private Choice _selectedScale;
+    private Choice _selectedScaleFamily;
+    private Choice? _selectedPreset;
     private Choice _selectedInterval;
     private bool _showDegrees;
     private string _status = Strings.Status_Ready;
@@ -68,7 +70,11 @@ public sealed class MainViewModel : ViewModelBase
         ChordQualities = Enum.GetValues<ChordQuality>()
             .Select(q => new Choice(q, TitleCase(q.DisplayName()), q.Mood())).ToList();
         ScaleTypes = Enum.GetValues<ScaleType>()
-            .Select(t => new Choice(t, TitleCase(t.DisplayName()), t.Mood())).ToList();
+            .Select(t => new Choice(t, TitleCase(t.DisplayName()), $"{t.Spec().Spelling}. {t.Mood()}")).ToList();
+        ScaleFamilies = Enum.GetValues<ScaleFamily>()
+            .Select(f => new Choice(f, TitleCase(f.DisplayName()), "")).ToList();
+        ChordPresets = Core.Model.ChordPresets.Common
+            .Select(p => new Choice(p, p.Symbol, PresetHint(p))).ToList();
         IntervalSizes = Enumerable.Range(1, 12)
             .Select(n => new Interval(0, n))
             .Select(i => new Choice(i.Semitones, TitleCase(i.IntervalName),
@@ -86,6 +92,7 @@ public sealed class MainViewModel : ViewModelBase
 
         _selectedQuality = ChordQualities[(int)ChordQuality.Minor];
         _selectedScale = ScaleTypes[(int)ScaleType.MinorPentatonic];
+        _selectedScaleFamily = ScaleFamilies[(int)ScaleFamily.PentatonicBlues];
         _selectedInterval = IntervalSizes[6]; // perfect fifth
 
         // Degree colours: darker, saturated tones that sit well on the blue neck — one per degree 1…7.
@@ -248,6 +255,24 @@ public sealed class MainViewModel : ViewModelBase
     }
     public IReadOnlyList<Choice> ChordQualities { get; }
     public IReadOnlyList<Choice> ScaleTypes { get; }
+
+    /// <summary>Scale families for the first row of the scale picker (Major modes, Pentatonic &amp; blues …).</summary>
+    public IReadOnlyList<Choice> ScaleFamilies { get; }
+
+    /// <summary>The scales of the selected family: the second row of the picker.</summary>
+    public IReadOnlyList<Choice> ScaleTypesInFamily =>
+        ScaleTypes.Where(c => ((ScaleType)c.Value).Family() == (ScaleFamily)_selectedScaleFamily.Value).ToList();
+
+    /// <summary>Common chords in one click (maj7, m7♭5, 7♯9 …): they set the type and the extensions together.</summary>
+    public IReadOnlyList<Choice> ChordPresets { get; }
+
+    private static string PresetHint(ChordPreset preset)
+    {
+        var chord = new Chord(0, preset.Quality, preset.Extensions);
+        var degrees = string.Join(" ", chord.GetPitchClasses().Select(chord.GetDegreeLabel)
+            .OrderBy(label => Degrees.Semitones(label.Replace("maj", ""))));
+        return $"{degrees}. {chord.Quality.Mood()}";
+    }
     public IReadOnlyList<Choice> IntervalSizes { get; }
     public ObservableCollection<ExtensionChipViewModel> Extensions { get; }
 
@@ -1136,13 +1161,75 @@ public sealed class MainViewModel : ViewModelBase
     public Choice SelectedQuality
     {
         get => _selectedQuality;
-        set { if (value is not null && SetField(ref _selectedQuality, value)) Rebuild(); }
+        set
+        {
+            if (value is null || !SetField(ref _selectedQuality, value)) return;
+            // a power chord takes no extensions: clear them instead of refusing the click
+            if ((ChordQuality)value.Value == ChordQuality.Power)
+                foreach (var chip in Extensions) chip.Reset(false);
+            Rebuild();
+        }
+    }
+
+    /// <summary>The quick pick that matches the current chord (null when the chord isn't one of them).</summary>
+    public Choice? SelectedPreset
+    {
+        get => _selectedPreset;
+        set
+        {
+            if (value is null || ReferenceEquals(value, _selectedPreset)) return; // the list clears itself when nothing matches
+            var preset = (ChordPreset)value.Value;
+            _applying = true;
+            try
+            {
+                SelectedQuality = ChordQualities.First(c => (ChordQuality)c.Value == preset.Quality);
+                foreach (var chip in Extensions) chip.Reset(preset.Extensions.Contains(chip.Extension));
+            }
+            finally { _applying = false; }
+            Rebuild();
+        }
+    }
+
+    private void SyncPreset()
+    {
+        var match = Current is Chord chord ? ChordPresets.FirstOrDefault(c => ((ChordPreset)c.Value).Matches(chord)) : null;
+        if (ReferenceEquals(match, _selectedPreset)) return;
+        _selectedPreset = match;
+        OnPropertyChanged(nameof(SelectedPreset));
+    }
+
+    public Choice SelectedScaleFamily
+    {
+        get => _selectedScaleFamily;
+        set
+        {
+            if (value is null || !SetField(ref _selectedScaleFamily, value)) return;
+            OnPropertyChanged(nameof(ScaleTypesInFamily));
+            // picking a family shows its first scale right away
+            if (((ScaleType)_selectedScale.Value).Family() != (ScaleFamily)value.Value)
+                SelectedScale = ScaleTypesInFamily[0];
+            else
+                OnPropertyChanged(nameof(SelectedScale)); // the list was rebuilt: select it again
+        }
     }
 
     public Choice SelectedScale
     {
         get => _selectedScale;
-        set { if (value is not null && SetField(ref _selectedScale, value)) Rebuild(); }
+        set
+        {
+            if (value is null || ReferenceEquals(value, _selectedScale)) return;
+            _selectedScale = value;
+            var family = ScaleFamilies.First(c => (ScaleFamily)c.Value == ((ScaleType)value.Value).Family());
+            if (!ReferenceEquals(family, _selectedScaleFamily))
+            {
+                _selectedScaleFamily = family;
+                OnPropertyChanged(nameof(SelectedScaleFamily));
+                OnPropertyChanged(nameof(ScaleTypesInFamily));
+            }
+            OnPropertyChanged();
+            Rebuild();
+        }
     }
 
     public Choice SelectedInterval
@@ -1218,6 +1305,7 @@ public sealed class MainViewModel : ViewModelBase
             ? shape.Shape.Positions(Board, Current)
             : Current.GetPositions(Board);
 
+        SyncPreset();
         if (Current is Phrase phrase)
         {
             Dots = PhraseDots(phrase);
@@ -1230,7 +1318,7 @@ public sealed class MainViewModel : ViewModelBase
         Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
-                Degrees.Number(p.PitchClass - Current.Root)))
+                Degrees.Number(p.Degree ?? "", p.PitchClass - Current.Root)))
             .ToList();
 
         OnPropertyChanged(nameof(Title));

@@ -17,7 +17,10 @@
   <data name="Tab_Interval" xml:space="preserve"><value>Interval</value></data>
   <data name="Header_Root" xml:space="preserve"><value>Root note</value></data>
   <data name="Header_Type" xml:space="preserve"><value>Type</value></data>
-  <data name="Header_Extensions" xml:space="preserve"><value>Add extensions</value></data>
+  <data name="Header_Extensions" xml:space="preserve"><value>Extensions</value></data>
+  <data name="Header_Common" xml:space="preserve"><value>Common</value></data>
+  <data name="Header_Family" xml:space="preserve"><value>Family</value></data>
+  <data name="Header_Scale" xml:space="preserve"><value>Scale</value></data>
   <data name="Header_Size" xml:space="preserve"><value>Size</value></data>
   <data name="Hint_NoteMode" xml:space="preserve"><value>Pick a note above or click anywhere on the fretboard. Right-click a note to build an interval, chord or scale from it.</value></data>
   <data name="Hint_Semitones" xml:space="preserve"><value>{0} semitones</value></data>

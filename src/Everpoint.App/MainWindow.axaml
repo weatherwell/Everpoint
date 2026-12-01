@@ -243,17 +243,26 @@
               <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,6,0,0" />
 
-              <StackPanel IsVisible="{Binding IsChordMode}">
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Type}" />
-                <ListBox Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
+              <!-- Chord: quick picks, or build it yourself from a type and extensions -->
+              <Grid IsVisible="{Binding IsChordMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
+                <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Common}" />
+                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Extensions}" />
-                <ItemsControl ItemsSource="{Binding Extensions}">
+                <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Type}" />
+                <ListBox Grid.Row="1" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="2" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Extensions}" />
+                <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Extensions}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <WrapPanel />
@@ -265,18 +274,27 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </StackPanel>
+              </Grid>
 
-              <StackPanel IsVisible="{Binding IsScaleMode}">
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Type}" />
-                <ListBox Classes="pills" ItemsSource="{Binding ScaleTypes}" SelectedItem="{Binding SelectedScale}">
+              <!-- Scale: a family first, then a scale of that family -->
+              <Grid IsVisible="{Binding IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
+                <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Family}" />
+                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ScaleFamilies}" SelectedItem="{Binding SelectedScaleFamily}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-              </StackPanel>
+                <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Scale}" />
+                <ListBox Grid.Row="1" Grid.Column="1" Classes="pills" ItemsSource="{Binding ScaleTypesInFamily}" SelectedItem="{Binding SelectedScale}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
 
               <StackPanel IsVisible="{Binding IsIntervalMode}">
                 <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Size}" />
@@ -347,9 +365,9 @@
               </Grid>
 
               <!-- Shape picker (only with "Isolate shape" on) -->
-              <StackPanel IsVisible="{Binding IsShapePickerVisible}">
-                <TextBlock Classes="section" Text="{Binding ShapeTitle}" />
-                <WrapPanel>
+              <Grid IsVisible="{Binding IsShapePickerVisible}" ColumnDefinitions="96,*">
+                <TextBlock Classes="rowlabel" Text="{Binding ShapeTitle}" TextWrapping="Wrap" />
+                <WrapPanel Grid.Column="1">
                   <ListBox Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:ShapeChoice">
@@ -361,7 +379,7 @@
                           Content="{x:Static loc:Strings.Button_EditAsVoicing}" ToolTip.Tip="{x:Static loc:Strings.Tip_EditAsVoicing}"
                           Command="{Binding EditAsVoicingCommand}" />
                 </WrapPanel>
-              </StackPanel>
+              </Grid>
             </StackPanel>
           </Border>
 

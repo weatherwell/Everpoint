@@ -34,12 +34,12 @@ public class Scale : MusicElement
 
     public override string Describe() => $"{base.Describe()}. Mood: {Mood}";
 
-    /// <summary>In Lydian the raised 4th is written ♯4, not ♭5.</summary>
+    /// <summary>Degrees are named the way the scale is spelled: ♯4 in Lydian (not ♭5), ♯2 in Altered (not ♭3).</summary>
     public override string GetDegreeLabel(int pitchClass)
     {
-        if (Type == ScaleType.Lydian && NoteNames.Mod12(pitchClass - Root) == 6)
-            return "♯4";
-        return base.GetDegreeLabel(pitchClass);
+        var spec = Type.Spec();
+        var i = spec.Formula.ToList().IndexOf(NoteNames.Mod12(pitchClass - Root));
+        return i >= 0 ? spec.DegreeLabels[i] : base.GetDegreeLabel(pitchClass);
     }
 
     protected override MusicElement WithRoot(int newRoot) => new Scale(newRoot, Type);

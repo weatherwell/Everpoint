@@ -4,6 +4,7 @@ using Avalonia.Platform;
 using Everpoint.App.Controls;
 using Everpoint.App.Services;
 using Everpoint.App.ViewModels;
+using Everpoint.Core.Model;
 using Everpoint.Core.Storage;
 
 namespace Everpoint.App;
@@ -75,7 +76,14 @@ public partial class MainWindow : Window
                 justNote,
                 Group(Localization.Strings.Menu_Interval, vm.IntervalSizes, BuildMode.Interval),
                 Group(Localization.Strings.Menu_Chord, vm.ChordQualities, BuildMode.Chord),
-                Group(Localization.Strings.Menu_Scale, vm.ScaleTypes, BuildMode.Scale),
+                new MenuItem
+                {
+                    // scales: one submenu per family (Major modes, Pentatonic & blues …)
+                    Header = Localization.Strings.Menu_Scale,
+                    ItemsSource = vm.ScaleFamilies.Select(f => Group(f.Label,
+                        vm.ScaleTypes.Where(c => ((Core.Model.ScaleType)c.Value).Family() == (Core.Model.ScaleFamily)f.Value),
+                        BuildMode.Scale)).ToList(),
+                },
             },
         };
         menu.Open(Board);
