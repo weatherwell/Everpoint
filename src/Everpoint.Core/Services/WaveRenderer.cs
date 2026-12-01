@@ -44,6 +44,8 @@ public sealed class WaveRenderer : IAudioPlayer
         _cursor += ToSamples(durationMs);
     }
 
+    public void Rest(int durationMs) => _cursor += ToSamples(durationMs);
+
     /// <summary>Complete WAV file (RIFF header + data).</summary>
     public byte[] ToWav()
     {

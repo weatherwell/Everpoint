@@ -11,4 +11,7 @@ public sealed class RecordingAudioPlayer : IAudioPlayer
     public void PlayTone(double frequency, int durationMs) => Tones.Add(frequency);
 
     public void PlayTogether(IEnumerable<double> frequencies, int durationMs) => Together.Add(frequencies.ToList());
+
+    public List<int> Rests { get; } = [];
+    public void Rest(int durationMs) => Rests.Add(durationMs);
 }

@@ -156,7 +156,7 @@ public static class ShapeCatalog
         Scale { Type: ScaleType.Blues } => Enumerable.Range(0, 5).Select(i => (FretboardShape)new BluesBoxShape(i)).ToList(),
         Scale s when s.Formula.Count == 7 => Enumerable.Range(0, 7).Select(i => (FretboardShape)new NotesPerStringShape(i, 3)).ToList(),
         Scale s when s.Formula.Count == 5 => Enumerable.Range(0, 5).Select(i => (FretboardShape)new NotesPerStringShape(i, 2)).ToList(),
-        Note or Voicing => [],
+        Note or Voicing or Phrase => [],
         _ => Enumerable.Range(0, 4).Select(i => (FretboardShape)new RootWindowShape(i)).ToList(), // root on 6th…3rd string
     };
 

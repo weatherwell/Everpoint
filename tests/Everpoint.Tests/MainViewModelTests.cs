@@ -252,4 +252,64 @@ public class MainViewModelTests
         Assert.Equal("G", vm.Title);
         Assert.Equal(7, vm.Root);
     }
+
+    [Fact]
+    public void Phrase_is_built_step_by_step_with_durations()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        Assert.Equal("1/4", vm.CurrentDuration.ToString());
+
+        vm.FretClickedCommand.Execute((0, 5));                 // first click creates the first step
+        vm.SelectedDuration = vm.Durations[3];                 // ♪ changes the selected step
+        vm.AddStepCommand.Execute(null);                       // new step with ♪
+        vm.FretClickedCommand.Execute((1, 7));
+        vm.FretClickedCommand.Execute((2, 7));                 // two notes = a chord step
+        vm.IsDotted = true;                                    // that step becomes ♪.
+        vm.AddStepCommand.Execute(null);                       // an empty step = rest
+
+        var steps = vm.PhraseSteps;
+        Assert.Equal(3, steps.Count);
+        Assert.Equal("1/8", steps[0].Duration.ToString());
+        Assert.Equal(2, steps[1].Notes.Count);
+        Assert.Equal("3/16", steps[1].Duration.ToString());
+        Assert.True(steps[2].IsRest);
+        Assert.Equal(2, vm.SelectedStep);
+        Assert.StartsWith("Phrase · 1 bar", vm.Title);
+    }
+
+    [Fact]
+    public void Selecting_a_step_focuses_its_notes_and_shows_its_duration()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.FretClickedCommand.Execute((0, 5));
+        vm.SelectedDuration = vm.Durations[1];                 // first step: half
+        vm.SelectedDuration = vm.Durations[2];                 // back to quarter for the next…
+        vm.AddStepCommand.Execute(null);
+        vm.FretClickedCommand.Execute((0, 8));
+
+        vm.SelectStepCommand.Execute(0);
+
+        Assert.Equal(0, vm.SelectedStep);
+        Assert.Single(vm.Dots, d => !d.IsGhost);
+        Assert.Single(vm.Dots, d => d.IsGhost);
+        Assert.Equal(vm.PhraseSteps[0].Duration, vm.CurrentDuration);
+
+        vm.DeleteStepCommand.Execute(null);
+        Assert.Single(vm.PhraseSteps);
+    }
+
+    [Fact]
+    public void Saved_phrase_opens_with_its_tempo()
+    {
+        var board = new Fretboard(fretCount: 24);
+        var phrase = new Phrase([PhraseStep.Rest(NoteDuration.Quarter).Toggle(board, 0, 3)], tempo: 140);
+        var vm = new MainViewModel(repository: new MemoryRepository());
+        vm.AttachDialogs(new FakeDialogs(null, new SavedConstruction("Riff", phrase)));
+
+        vm.LibraryCommand.Execute(null);
+
+        Assert.True(vm.IsPhraseMode);
+        Assert.Equal(140, vm.Bpm);
+        Assert.Single(vm.PhraseSteps);
+    }
 }

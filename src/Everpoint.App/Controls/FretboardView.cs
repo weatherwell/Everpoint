@@ -320,7 +320,8 @@ public sealed class FretboardView : Control
             var c = new Point(x, StringY(dot.StringIndex, x));
             var radius = DotRadius(dot.Fret, x);
             var color = ColorFor(dot.Role);
-            Color A(byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
+            var fade = dot.IsGhost ? 0.3 : 1.0;
+            Color A(byte alpha) => Color.FromArgb((byte)(alpha * fade), color.R, color.G, color.B);
 
             // Soft frosted glass: a faint halo, a translucent body that is a little denser at the edge,
             // no specular highlight and no hard outline.
@@ -340,7 +341,7 @@ public sealed class FretboardView : Control
                 },
             }, null, c, radius, radius);
 
-            DrawText(ctx, dot.Label, c, radius * 0.8, Brushes.White, FontWeight.SemiBold);
+            DrawText(ctx, dot.Label, c, radius * 0.8, dot.IsGhost ? new SolidColorBrush(Colors.White, 0.4) : Brushes.White, FontWeight.SemiBold);
         }
     }
 

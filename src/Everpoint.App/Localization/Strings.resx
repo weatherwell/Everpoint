@@ -72,4 +72,11 @@ Build something and press Save.</value></data>
   <data name="Button_EditAsVoicing" xml:space="preserve"><value>Edit as voicing</value></data>
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Turn this shape into a playable voicing (one note per string) that you can change</value></data>
   <data name="Status_VoicingFromShape" xml:space="preserve"><value>Voicing made from the {0} shape – click the neck to change it</value></data>
+  <data name="Tab_Phrase" xml:space="preserve"><value>Phrase</value></data>
+  <data name="Hint_PhraseMode" xml:space="preserve"><value>Pick a duration, click the neck to put notes into the step (several = a chord), then add the next step (Enter). A step without notes is a rest. Plays at the metronome's tempo.</value></data>
+  <data name="Header_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Dotted" xml:space="preserve"><value>Dotted</value></data>
+  <data name="Tip_Dotted" xml:space="preserve"><value>One and a half times longer (♩. = ♩ + ♪)</value></data>
+  <data name="Button_AddStep" xml:space="preserve"><value>+ Step</value></data>
+  <data name="Button_DeleteStep" xml:space="preserve"><value>Delete step</value></data>
 </root>

@@ -1,7 +1,8 @@
 namespace Everpoint.App.Controls;
 
 /// <summary>A highlighted point drawn on the fretboard.</summary>
-public sealed record FretDot(int StringIndex, int Fret, string Label, Everpoint.Core.Model.DegreeRole Role);
+/// <param name="IsGhost">Drawn faintly: part of the phrase, but not the step being edited or played.</param>
+public sealed record FretDot(int StringIndex, int Fret, string Label, Everpoint.Core.Model.DegreeRole Role, bool IsGhost = false);
 
 /// <summary>A string that has just been plucked at a fret. <see cref="Serial"/> makes every pluck a new value.</summary>
 public sealed record SoundingString(IReadOnlyList<(int StringIndex, int Fret)> Strings, int Serial)

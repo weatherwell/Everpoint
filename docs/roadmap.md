@@ -27,6 +27,13 @@ Ordered so that each step builds on the previous one.
 - New `MusicElement` descendant (e.g. `Voicing` / `Construction`) that stores exact positions (string + fret),
   so the library saves real shapes, not only "root + type". Polymorphism keeps the rest of the app unchanged.
 
+## 4b. Phrases (melodies with rhythm) — done (first version)
+- Phrase mode: steps with durations (whole … sixteenth, dotted), notes or chords per step, rests.
+- Tab strip under the neck: block width = duration, 4/4 bar lines, click a block to edit it.
+- Plays at the metronome's tempo with a moving highlight on the neck; saved in the library.
+- Possible next: triplets and ties, playing together with the metronome click, ASCII-tab export,
+  bends/vibrato as marks on a step.
+
 ## 5. Playback effects
 - Bends and vibrato drawn on the string lines (the string layer is already separate) and heard in the synth.
 - Metronome.

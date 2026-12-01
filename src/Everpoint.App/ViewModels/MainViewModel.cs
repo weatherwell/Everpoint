@@ -13,7 +13,7 @@ using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
 
-public enum BuildMode { Note, Chord, Scale, Interval, Voicing }
+public enum BuildMode { Note, Chord, Scale, Interval, Voicing, Phrase }
 
 public sealed class MainViewModel : ViewModelBase
 {
@@ -28,6 +28,12 @@ public sealed class MainViewModel : ViewModelBase
     private IReadOnlyList<FretDot> _dots = [];
     private SoundingString? _sounding;
     private Voicing _voicing = Voicing.Empty;
+    private Phrase _phrase = Phrase.Empty;
+    private int _selectedStep = -1;
+    private int _playingStep = -1;
+    private Choice _selectedDuration = null!;
+    private bool _isDotted;
+    private Avalonia.Threading.DispatcherTimer? _cursorTimer;
     private double _visibleFrets = 24;
     private bool _isolateShape;
     private IReadOnlyList<ShapeChoice> _shapeOptions = [];
@@ -69,6 +75,7 @@ public sealed class MainViewModel : ViewModelBase
             new ModeItem(Strings.Tab_Scale),
             new ModeItem(Strings.Tab_Interval),
             new ModeItem(Strings.Tab_Voicing),
+            new ModeItem(Strings.Tab_Phrase),
         ];
         Extensions = new(Enum.GetValues<ChordExtension>().Select(e => new ExtensionChipViewModel(e, OnExtensionToggled)));
 
@@ -103,6 +110,11 @@ public sealed class MainViewModel : ViewModelBase
         ToggleMetronomeCommand = new RelayCommand(ToggleMetronome);
         ClearVoicingCommand = new RelayCommand(() => SetVoicing(Voicing.Empty));
         EditAsVoicingCommand = new RelayCommand(EditAsVoicing);
+        AddStepCommand = new RelayCommand(AddStep);
+        DeleteStepCommand = new RelayCommand(DeleteStep);
+        ClearPhraseCommand = new RelayCommand(() => SetPhrase(Phrase.Empty, -1));
+        SelectStepCommand = new RelayCommand(SelectStep);
+        _selectedDuration = Durations[2]; // quarter
 
         SelectRootCommand = new RelayCommand(p => { if (p is int pc) Root = pc; });
         FretClickedCommand = new RelayCommand(OnFretClicked);
@@ -144,6 +156,11 @@ public sealed class MainViewModel : ViewModelBase
             // A voicing keeps its shape: picking another root slides it along the neck.
             if (_mode == BuildMode.Voicing && !_applying && !_voicing.IsEmpty)
                 _voicing = (Voicing)_voicing.Transpose(new Note(value));
+            if (_mode == BuildMode.Phrase && !_applying && !_phrase.IsEmpty)
+            {
+                _phrase = (Phrase)_phrase.Transpose(new Note(value));
+                OnPropertyChanged(nameof(PhraseSteps));
+            }
             if (SetField(ref _root, value)) Rebuild();
         }
     }
@@ -159,6 +176,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsScaleMode));
             OnPropertyChanged(nameof(IsIntervalMode));
             OnPropertyChanged(nameof(IsVoicingMode));
+            OnPropertyChanged(nameof(IsPhraseMode));
             OnPropertyChanged(nameof(CanEditAsVoicing));
             Rebuild();
         }
@@ -169,6 +187,166 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsScaleMode => _mode == BuildMode.Scale;
     public bool IsIntervalMode => _mode == BuildMode.Interval;
     public bool IsVoicingMode => _mode == BuildMode.Voicing;
+    public bool IsPhraseMode => _mode == BuildMode.Phrase;
+
+    // ---- Phrases (melodies with rhythm) ----
+
+    public IReadOnlyList<Choice> Durations { get; } = NoteDuration.Basic
+        .Select(d => new Choice(d, $"{d.Symbol}  {char.ToUpperInvariant(d.Name[0])}{d.Name[1..]}", DurationHint(d))).ToList();
+
+    private static string DurationHint(NoteDuration d) => d.Denominator switch
+    {
+        1 => "Whole note: a full bar of 4/4",
+        2 => "Half note: two beats",
+        4 => "Quarter note: one beat",
+        8 => "Eighth note: half a beat",
+        _ => "Sixteenth note: a quarter of a beat",
+    };
+
+    /// <summary>Duration for new steps; changing it also changes the selected step.</summary>
+    public Choice SelectedDuration
+    {
+        get => _selectedDuration;
+        set
+        {
+            if (value is null || !SetField(ref _selectedDuration, value)) return;
+            ApplyDurationToSelectedStep();
+        }
+    }
+
+    /// <summary>Dotted note: one and a half times longer.</summary>
+    public bool IsDotted
+    {
+        get => _isDotted;
+        set
+        {
+            if (!SetField(ref _isDotted, value)) return;
+            ApplyDurationToSelectedStep();
+        }
+    }
+
+    public NoteDuration CurrentDuration =>
+        IsDotted ? ((NoteDuration)SelectedDuration.Value).Dotted() : (NoteDuration)SelectedDuration.Value;
+
+    public Phrase Phrase => _phrase;
+    public IReadOnlyList<PhraseStep> PhraseSteps => _phrase.Steps;
+
+    public int SelectedStep
+    {
+        get => _selectedStep;
+        private set { if (SetField(ref _selectedStep, value)) OnPropertyChanged(nameof(HasSelectedStep)); }
+    }
+
+    public bool HasSelectedStep => _selectedStep >= 0 && _selectedStep < _phrase.Steps.Count;
+
+    public int PlayingStep
+    {
+        get => _playingStep;
+        private set => SetField(ref _playingStep, value);
+    }
+
+    public ICommand AddStepCommand { get; private set; } = null!;
+    public ICommand DeleteStepCommand { get; private set; } = null!;
+    public ICommand ClearPhraseCommand { get; private set; } = null!;
+    public ICommand SelectStepCommand { get; private set; } = null!;
+
+    private void SetPhrase(Phrase phrase, int selectedStep)
+    {
+        _phrase = phrase;
+        _applying = true;
+        try
+        {
+            ModeIndex = (int)BuildMode.Phrase;
+        }
+        finally
+        {
+            _applying = false;
+        }
+        SelectedStep = Math.Clamp(selectedStep, -1, phrase.Steps.Count - 1);
+        OnPropertyChanged(nameof(Phrase));
+        OnPropertyChanged(nameof(PhraseSteps));
+        Current = phrase;
+    }
+
+    /// <summary>Adds an empty step (a rest until you click notes into it) after the selected one.</summary>
+    private void AddStep()
+    {
+        if (_mode != BuildMode.Phrase) return;
+        var at = HasSelectedStep ? SelectedStep + 1 : _phrase.Steps.Count;
+        SetPhrase(_phrase.Insert(at, PhraseStep.Rest(CurrentDuration)), at);
+    }
+
+    private void DeleteStep()
+    {
+        if (!HasSelectedStep) return;
+        SetPhrase(_phrase.RemoveAt(SelectedStep), SelectedStep - 1 >= 0 ? SelectedStep - 1 : 0);
+    }
+
+    private void SelectStep(object? p)
+    {
+        if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
+        SelectedStep = index;
+        // show the step's duration in the picker without changing anything
+        var d = _phrase.Steps[index].Duration;
+        _selectedDuration = Durations.FirstOrDefault(c => (NoteDuration)c.Value == d.Undotted) ?? _selectedDuration;
+        _isDotted = d.IsDotted;
+        OnPropertyChanged(nameof(SelectedDuration));
+        OnPropertyChanged(nameof(IsDotted));
+        Refresh();
+    }
+
+    private void ApplyDurationToSelectedStep()
+    {
+        if (_mode != BuildMode.Phrase || !HasSelectedStep) return;
+        var step = _phrase.Steps[SelectedStep];
+        if (step.Duration == CurrentDuration) return;
+        SetPhrase(_phrase.Replace(SelectedStep, step with { Duration = CurrentDuration }), SelectedStep);
+    }
+
+    /// <summary>A click on the neck in phrase mode: put the note into the selected step (a new one if there is none).</summary>
+    private bool ToggleInPhrase(int stringIndex, int fret)
+    {
+        var phrase = _phrase;
+        var index = SelectedStep;
+        if (!HasSelectedStep)
+        {
+            index = phrase.Steps.Count;
+            phrase = phrase.Insert(index, PhraseStep.Rest(CurrentDuration));
+        }
+        var step = phrase.Steps[index].Toggle(Board, stringIndex, fret);
+        SetPhrase(phrase.Replace(index, step), index);
+        return step.Notes.Any(n => n.StringIndex == stringIndex && n.Fret == fret);
+    }
+
+    /// <summary>Moves the highlight along the phrase while it plays.</summary>
+    private void StartPhraseCursor(Phrase phrase)
+    {
+        if (_sound is null || phrase.IsEmpty) return; // silent mode (tests): nothing to follow
+        var starts = phrase.StepStarts().Select(w => w * 4 * 60_000.0 / phrase.Tempo).ToList();
+        var total = phrase.Length * 4 * 60_000.0 / phrase.Tempo;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        _cursorTimer?.Stop();
+        _cursorTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) };
+        _cursorTimer.Tick += (_, _) =>
+        {
+            var ms = clock.Elapsed.TotalMilliseconds;
+            if (ms >= total)
+            {
+                _cursorTimer!.Stop();
+                PlayingStep = -1;
+                Refresh();
+                return;
+            }
+            var index = starts.FindLastIndex(s => s <= ms);
+            if (index == PlayingStep) return;
+            PlayingStep = index;
+            var notes = phrase.Steps[index].Notes;
+            if (notes.Count > 0)
+                Sounding = new SoundingString(notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial);
+            Refresh();
+        };
+        _cursorTimer.Start();
+    }
 
     // ---- Voicings (several notes at once) ----
 
@@ -420,6 +598,7 @@ public sealed class MainViewModel : ViewModelBase
         BuildMode.Scale => new Scale(Root, (ScaleType)SelectedScale.Value),
         BuildMode.Interval => new Interval(Root, (int)SelectedInterval.Value),
         BuildMode.Voicing => _voicing,
+        BuildMode.Phrase => _phrase,
         _ => throw new InvalidOperationException(),
     };
 
@@ -432,6 +611,15 @@ public sealed class MainViewModel : ViewModelBase
             ? shape.Shape.Positions(Board, Current)
             : Current.GetPositions(Board);
 
+        if (Current is Phrase phrase)
+        {
+            Dots = PhraseDots(phrase);
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(Description));
+            OnPropertyChanged(nameof(NotesText));
+            return;
+        }
+
         Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
@@ -442,6 +630,20 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(NotesText));
         Logger.Info($"Built {Current.GetType().Name}: {Current.Name}");
+    }
+
+    /// <summary>The step being played (or edited) in full colour, the rest of the phrase faint.</summary>
+    private IReadOnlyList<FretDot> PhraseDots(Phrase phrase)
+    {
+        var focus = PlayingStep >= 0 ? PlayingStep : SelectedStep;
+        var focusNotes = focus >= 0 && focus < phrase.Steps.Count ? phrase.Steps[focus].Notes : [];
+        string Label(int pc) => ShowDegrees ? phrase.GetDegreeLabel(pc) : NoteNames.ToName(pc);
+        var ghosts = phrase.Steps.SelectMany(s => s.Notes)
+            .Where(n => !focusNotes.Any(f => f.StringIndex == n.StringIndex && f.Fret == n.Fret))
+            .DistinctBy(n => (n.StringIndex, n.Fret))
+            .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root), IsGhost: true));
+        var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root)));
+        return ghosts.Concat(focused).ToList();
     }
 
     private void OnExtensionToggled(ExtensionChipViewModel chip)
@@ -471,7 +673,12 @@ public sealed class MainViewModel : ViewModelBase
 
             // Note mode: the clicked note becomes the root. Voicing mode: the note is put on / taken off
             // that string. Other modes: the construction stays, so you can walk around it and listen.
-            if (_mode == BuildMode.Voicing)
+            if (_mode == BuildMode.Phrase)
+            {
+                Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
+                if (!ToggleInPhrase(stringIndex, fret)) return; // removed: stay quiet
+            }
+            else if (_mode == BuildMode.Voicing)
             {
                 SetVoicing(_voicing.Toggle(Board, stringIndex, fret));
                 Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
@@ -535,6 +742,13 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Plays the current construction. Which Play() runs depends on its real type.</summary>
     private void PlayCurrent()
     {
+        if (Current is Phrase phrase)
+        {
+            var timed = phrase.WithTempo((int)Bpm); // the metronome's tempo
+            StartPhraseCursor(timed);
+            Play(timed);
+            return;
+        }
         // A voicing lights up every string it rings on.
         if (Current is Voicing { IsEmpty: false } v)
             Sounding = new SoundingString(v.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial);
@@ -589,6 +803,12 @@ public sealed class MainViewModel : ViewModelBase
         if (element is Voicing voicing)
         {
             SetVoicing(voicing);
+            return;
+        }
+        if (element is Phrase phrase)
+        {
+            Bpm = phrase.Tempo;
+            SetPhrase(phrase, -1);
             return;
         }
         _applying = true;

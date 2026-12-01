@@ -16,6 +16,7 @@ namespace Everpoint.Core.Model;
 [JsonDerivedType(typeof(Chord), "chord")]
 [JsonDerivedType(typeof(Scale), "scale")]
 [JsonDerivedType(typeof(Voicing), "voicing")]
+[JsonDerivedType(typeof(Phrase), "phrase")]
 public abstract class MusicElement : IPlayable, IFretboardRenderable
 {
     /// <summary>Octave used for playback (A4 = 440 Hz).</summary>
