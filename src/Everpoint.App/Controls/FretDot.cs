@@ -5,7 +5,10 @@ namespace Everpoint.App.Controls;
 public sealed record FretDot(int StringIndex, int Fret, string Label, Everpoint.Core.Model.DegreeRole Role, bool IsGhost = false);
 
 /// <summary>A string that has just been plucked at a fret. <see cref="Serial"/> makes every pluck a new value.</summary>
-public sealed record SoundingString(IReadOnlyList<(int StringIndex, int Fret)> Strings, int Serial)
+/// <param name="Technique">Bend / vibrato to animate on the string (null = a plain pluck).</param>
+/// <param name="NoteSeconds">How long the note lasts (a release happens near its end).</param>
+public sealed record SoundingString(IReadOnlyList<(int StringIndex, int Fret)> Strings, int Serial,
+    Everpoint.Core.Model.Articulation? Technique = null, double NoteSeconds = 0)
 {
     public SoundingString(int stringIndex, int fret, int serial) : this([(stringIndex, fret)], serial) { }
 

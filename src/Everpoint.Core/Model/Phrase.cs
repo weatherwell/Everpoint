@@ -7,8 +7,9 @@ namespace Everpoint.Core.Model;
 /// <summary>
 /// One step of a melody: notes that start together (none = a rest) and how long they last.
 /// A <see cref="Tied"/> step continues the previous step's notes without striking them again.
+/// <see cref="Technique"/> adds a bend and/or vibrato.
 /// </summary>
-public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes, bool Tied = false)
+public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes, bool Tied = false, Articulation? Technique = null)
 {
     [JsonIgnore]
     public bool IsRest => Notes.Count == 0;
@@ -102,6 +103,13 @@ public class Phrase : MusicElement
                 player.Rest(ms); // the previous notes keep ringing
                 continue;
             }
+            if (step.Technique is { IsNone: false } technique && step.Notes.Count > 0)
+            {
+                var freqs = step.Notes.OrderBy(n => n.StringIndex).Select(n => Note.FrequencyOfMidi(n.Midi)).ToList();
+                if (freqs.Count == 1) player.PlayTone(freqs[0], ms, technique);
+                else player.PlayTogether(freqs, ms, technique);
+                continue;
+            }
             switch (step.Notes.Count)
             {
                 case 0: player.Rest(ms); break;
@@ -115,7 +123,7 @@ public class Phrase : MusicElement
         IsEmpty
             ? "Pick a duration, click the neck to put notes in the step, then add the next step."
             : $"{_steps.Count} steps, {BarCount} bar{(BarCount == 1 ? "" : "s")} of {BeatsPerBar}/4 at {Tempo} BPM: " +
-              string.Join("  ·  ", _steps.Select(s => (s.Tied ? "tie " : "") + (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration));
+              string.Join("  ·  ", _steps.Select(s => (s.Tied ? "tie " : "") + (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + (s.Technique is { IsNone: false } t ? " " + t.Mark : "")));
 
     public override void Validate()
     {

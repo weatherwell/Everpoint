@@ -377,4 +377,25 @@ public class MainViewModelTests
         Assert.Equal(MainViewModel.PlayState.Stopped, vm.PhraseState);
         Assert.Equal(-1, vm.PlayingStep);
     }
+
+    [Fact]
+    public void Bend_and_vibrato_go_on_the_selected_step()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        Assert.False(vm.CanUseTechnique);                // nothing selected yet
+        vm.FretClickedCommand.Execute((3, 7));           // D on the G string
+        Assert.True(vm.CanUseTechnique);
+
+        vm.SelectedBend = vm.Bends[2];                   // full
+        vm.IsRelease = true;
+        vm.IsVibrato = true;
+
+        Assert.Equal(new Articulation(2, true, true), vm.PhraseSteps[0].Technique);
+        Assert.Equal("Full", vm.SelectedBend.Label);
+
+        vm.SelectedBend = vm.Bends[0];
+        vm.IsRelease = false;
+        vm.IsVibrato = false;
+        Assert.Null(vm.PhraseSteps[0].Technique);        // nothing left = no technique
+    }
 }

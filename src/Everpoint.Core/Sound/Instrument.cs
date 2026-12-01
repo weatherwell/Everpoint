@@ -1,3 +1,4 @@
+using Everpoint.Core.Model;
 using Everpoint.Core.Services;
 
 namespace Everpoint.Core.Sound;
@@ -30,8 +31,8 @@ public abstract class Instrument
 
     public virtual float Volume => 0.35f;
 
-    /// <summary>The sound of one plucked note at a frequency.</summary>
-    public float[] Pluck(double frequency, Random random)
+    /// <summary>The sound of one plucked note at a frequency; with an articulation its pitch moves (bend, vibrato).</summary>
+    public float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0)
     {
         var rate = WaveRenderer.SampleRate;
         var period = Math.Max(2, (int)Math.Round(rate / frequency));
@@ -49,6 +50,9 @@ public abstract class Instrument
         var buffer = new float[period];
         for (var i = 0; i < period; i++) buffer[i] = excitation[i] - 0.9f * excitation[(i + shift) % period];
 
+        if (articulation is { IsNone: false })
+            return PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3));
+
         var total = (int)(rate * RingSeconds);
         var output = new float[total];
         var feedback = (float)Feedback;
@@ -62,6 +66,44 @@ public abstract class Instrument
             output[n] = sample * Volume * fade;
         }
         return output;
+    }
+
+    /// <summary>
+    /// Karplus–Strong with a delay that changes length while the string rings: a shorter loop is a higher note,
+    /// exactly what pushing a string sideways does. Fractional lengths are read by linear interpolation.
+    /// </summary>
+    private float[] PluckMoving(double frequency, float[] excitation, Articulation articulation, double noteSeconds)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var start = excitation.Length;
+        var total = Math.Max((int)(rate * RingSeconds), (int)(rate * (noteSeconds + 0.3)));
+        var y = new float[total];
+        Array.Copy(excitation, y, Math.Min(start, total));
+        var g = (float)Feedback;
+
+        float Read(double position)
+        {
+            if (position < 0) return 0;
+            var i = (int)position;
+            var frac = (float)(position - i);
+            return i + 1 < total ? y[i] + frac * (y[i + 1] - y[i]) : y[i];
+        }
+
+        for (var n = start; n < total; n++)
+        {
+            var t = n / (double)rate;
+            var delay = rate / (frequency * Math.Pow(2, articulation.ShiftAt(t, noteSeconds) / 12));
+            var p = n - delay;
+            y[n] = g * 0.5f * (Read(p) + Read(p - 1));
+        }
+
+        var fadeFrom = total - rate / 10;
+        for (var n = 0; n < total; n++)
+        {
+            var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
+            y[n] *= Volume * fade;
+        }
+        return y;
     }
 
     /// <summary>Effects on the finished mix (all notes together, like an amplifier). Default: none.</summary>

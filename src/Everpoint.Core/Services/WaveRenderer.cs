@@ -37,6 +37,23 @@ public sealed class WaveRenderer : IAudioPlayer
         _cursor += ToSamples(durationMs);
     }
 
+    public void PlayTone(double frequency, int durationMs, Model.Articulation articulation)
+    {
+        Pluck(frequency, _cursor, articulation, durationMs / 1000.0);
+        _cursor += ToSamples(durationMs);
+    }
+
+    public void PlayTogether(IEnumerable<double> frequencies, int durationMs, Model.Articulation articulation)
+    {
+        var offset = 0;
+        foreach (var f in frequencies)
+        {
+            Pluck(f, _cursor + offset, articulation, durationMs / 1000.0);
+            offset += ToSamples(StrumMs);
+        }
+        _cursor += ToSamples(durationMs);
+    }
+
     public void PlayTogether(IEnumerable<double> frequencies, int durationMs)
     {
         var offset = 0;
@@ -88,10 +105,10 @@ public sealed class WaveRenderer : IAudioPlayer
 
     private static int ToSamples(int ms) => (int)(ms * (long)SampleRate / 1000);
 
-    private void Pluck(double frequency, int start)
+    private void Pluck(double frequency, int start, Model.Articulation? articulation = null, double noteSeconds = 0)
     {
         if (frequency <= 0) return;
-        var note = Instrument.Pluck(frequency, _random);
+        var note = Instrument.Pluck(frequency, _random, articulation, noteSeconds);
         EnsureLength(start + note.Length);
         for (var n = 0; n < note.Length; n++) _mix[start + n] += note[n];
     }

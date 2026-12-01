@@ -208,8 +208,28 @@ public sealed class FretboardView : Control
         {
             if (Sounding is null) return 0;
             var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
-            return t >= RingSeconds ? 0 : Math.Exp(-t * 2.2) * (1 - t / RingSeconds);
+            // a bent / vibrato note stays lit (more slowly fading) for as long as it lasts
+            var length = Sounding.Technique is { IsNone: false } ? Math.Max(RingSeconds, Sounding.NoteSeconds + 0.6) : RingSeconds;
+            var speed = Sounding.Technique is { IsNone: false } ? 2.2 * RingSeconds / length : 2.2;
+            return t >= length ? 0 : Math.Exp(-t * speed) * (1 - t / length);
         }
+    }
+
+    /// <summary>
+    /// How far a string is pushed sideways at the fret right now (pixels, signed): a bend pushes
+    /// treble strings towards the bass side and pulls bass strings the other way; vibrato rocks it.
+    /// </summary>
+    private double BendOffset(int stringIndex, int fret)
+    {
+        if (Sounding is not { Technique: { IsNone: false } technique } snd || !snd.Strings.Contains((stringIndex, fret)))
+            return 0;
+        var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
+        if (t > snd.NoteSeconds + 0.4) return 0;
+        var gap = StringGapAt(FretX(fret));
+        var push = technique.BendProgress(t, snd.NoteSeconds) * gap * 0.4 * technique.BendSemitones
+                   + technique.VibratoWave(t) * gap * 0.12;
+        var towardsBass = stringIndex >= StringCount / 2 ? 1 : -1; // +y = down on screen = towards the low strings
+        return push * towardsBass;
     }
 
     // ---- Rendering ----
@@ -271,7 +291,14 @@ public sealed class FretboardView : Control
             var pen = new Pen(new SolidColorBrush(wound ? Color.Parse("#C9BBA8") : Color.Parse("#D6DAE0"), 0.6), gauge);
             var yNut = StringY(s, nutX);
             ctx.DrawLine(pen, new Point(OpenZone / 2 + 8, yNut), new Point(nutX, yNut));      // open part, left of the nut
-            ctx.DrawLine(pen, new Point(nutX, yNut), new Point(endX, StringY(s, endX)));       // over the frets
+
+            // a bent string is drawn bent: straight up to the fret, then pushed sideways (see DrawSoundingLength)
+            var bentAt = ring > 0 && Sounding is { } b
+                ? b.Strings.Where(p => p.StringIndex == s && BendOffset(s, p.Fret) != 0).Select(p => (int?)p.Fret).FirstOrDefault()
+                : null;
+            var straightTo = bentAt is { } bf ? FretX(bf) : endX;
+            ctx.DrawLine(pen, new Point(nutX, yNut), new Point(straightTo, StringY(s, straightTo)));
+            if (bentAt is { } f2) DrawBentString(ctx, pen, s, f2);
 
             if (ring > 0 && Sounding is { } snd)
                 foreach (var (stringIndex, fret) in snd.Strings)
@@ -289,6 +316,7 @@ public sealed class FretboardView : Control
         var y1 = StringY(stringIndex, x1);
         var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
         var amplitude = Math.Min(StringGapAt(x0) * 0.14, 5) * level;
+        var push = BendOffset(stringIndex, fret); // sideways push at the fret, nothing at the bridge
 
         // Standing wave: sin(πu) envelope, oscillating over time.
         var geometry = new StreamGeometry();
@@ -296,11 +324,11 @@ public sealed class FretboardView : Control
         {
             const int segments = 60;
             var phase = Math.Sin(t * 55);
-            g.BeginFigure(new Point(x0, y0), false);
+            g.BeginFigure(new Point(x0, y0 + push), false);
             for (var i = 1; i <= segments; i++)
             {
                 var u = i / (double)segments;
-                g.LineTo(new Point(Lerp(x0, x1, u), Lerp(y0, y1, u) + Math.Sin(Math.PI * u) * amplitude * phase));
+                g.LineTo(new Point(Lerp(x0, x1, u), Lerp(y0, y1, u) + push * (1 - u) + Math.Sin(Math.PI * u) * amplitude * phase));
             }
             g.EndFigure(false);
         }
@@ -310,6 +338,14 @@ public sealed class FretboardView : Control
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Colors.White, 0.85 * level), gauge + 0.6, lineCap: PenLineCap.Round), geometry);
     }
 
+    /// <summary>The plain (unlit) string under a bend: from the pushed point at the fret back to the bridge.</summary>
+    private void DrawBentString(DrawingContext ctx, IPen pen, int stringIndex, int fret)
+    {
+        var x0 = FretX(fret);
+        var push = BendOffset(stringIndex, fret);
+        ctx.DrawLine(pen, new Point(x0, StringY(stringIndex, x0) + push), new Point(Neck.Right, StringY(stringIndex, Neck.Right)));
+    }
+
     private void DrawDots(DrawingContext ctx)
     {
         if (Dots is null) return;
@@ -317,7 +353,7 @@ public sealed class FretboardView : Control
         {
             if (dot.StringIndex >= StringCount || dot.Fret > FretCount) continue;
             var x = CellX(dot.Fret);
-            var c = new Point(x, StringY(dot.StringIndex, x));
+            var c = new Point(x, StringY(dot.StringIndex, x) + BendOffset(dot.StringIndex, dot.Fret)); // the finger moves with the bend
             var radius = DotRadius(dot.Fret, x);
             var color = ColorFor(dot.Role);
             var fade = dot.IsGhost ? 0.3 : 1.0;

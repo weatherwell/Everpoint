@@ -252,6 +252,20 @@
                         <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Loop}" Margin="12,0,6,6"
                                       IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
                       </StackPanel>
+                      <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Technique}" />
+                      <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanUseTechnique}">
+                        <ListBox Classes="pills" ItemsSource="{Binding Bends}" SelectedItem="{Binding SelectedBend}">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Choice">
+                              <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Release}" Margin="6,0,6,6"
+                                      IsChecked="{Binding IsRelease}" ToolTip.Tip="{x:Static loc:Strings.Tip_Release}" />
+                        <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Vibrato}"
+                                      IsChecked="{Binding IsVibrato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Vibrato}" />
+                      </StackPanel>
                       <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
                         <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" />
                         <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}"

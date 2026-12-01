@@ -319,6 +319,61 @@ public sealed class MainViewModel : ViewModelBase
         private set => SetField(ref _playingStep, value);
     }
 
+    // ---- Techniques on the selected step: bend / release / vibrato ----
+
+    public IReadOnlyList<Choice> Bends { get; } =
+    [
+        new(0, "No bend", "Play the note as it is"),
+        new(1, "½", "Half bend: up a semitone"),
+        new(2, "Full", "Full bend: up a whole tone"),
+        new(3, "1½", "Bend up one and a half tones"),
+    ];
+
+    private Articulation SelectedTechnique =>
+        HasSelectedStep ? _phrase.Steps[SelectedStep].Technique ?? new Articulation() : new Articulation();
+
+    public Choice SelectedBend
+    {
+        get => Bends.First(b => (int)b.Value == SelectedTechnique.BendSemitones);
+        set { if (value is not null) SetTechnique(SelectedTechnique with { BendSemitones = (int)value.Value }); }
+    }
+
+    public bool IsRelease
+    {
+        get => SelectedTechnique.Release;
+        set => SetTechnique(SelectedTechnique with { Release = value });
+    }
+
+    public bool IsVibrato
+    {
+        get => SelectedTechnique.Vibrato;
+        set => SetTechnique(SelectedTechnique with { Vibrato = value });
+    }
+
+    public bool CanUseTechnique => HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
+
+    /// <summary>Puts a technique on the selected step and plays that step so you hear and see it.</summary>
+    private void SetTechnique(Articulation technique)
+    {
+        if (!CanUseTechnique || technique == SelectedTechnique) return;
+        var step = _phrase.Steps[SelectedStep] with { Technique = technique.IsNone ? null : technique };
+        SetPhrase(_phrase.Replace(SelectedStep, step), SelectedStep);
+        OnPropertyChanged(nameof(SelectedBend));
+        OnPropertyChanged(nameof(IsRelease));
+        OnPropertyChanged(nameof(IsVibrato));
+        PreviewStep(step);
+    }
+
+    private void PreviewStep(PhraseStep step)
+    {
+        if (step.IsRest) return;
+        var seconds = Math.Max(0.8, step.Duration.ToMilliseconds((int)Bpm) / 1000.0);
+        var held = step with { Duration = new NoteDuration(Math.Max(1, (int)Math.Round(seconds * Bpm / 60 * 16)), 64) }; // at least ~0.8 s to hear it (beats × 16 = 64ths)
+        Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
+            step.Technique, held.Duration.ToMilliseconds((int)Bpm) / 1000.0);
+        Play(new Phrase([held], (int)Bpm, _phrase.BeatsPerBar));
+    }
+
     public ICommand AddStepCommand { get; private set; } = null!;
     public ICommand DeleteStepCommand { get; private set; } = null!;
     public ICommand ClearPhraseCommand { get; private set; } = null!;
@@ -342,6 +397,7 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
+        OnTechniqueChanged();
         Current = phrase;
     }
 
@@ -373,7 +429,16 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsTriplet));
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
+        OnTechniqueChanged();
         Refresh();
+    }
+
+    private void OnTechniqueChanged()
+    {
+        OnPropertyChanged(nameof(SelectedBend));
+        OnPropertyChanged(nameof(IsRelease));
+        OnPropertyChanged(nameof(IsVibrato));
+        OnPropertyChanged(nameof(CanUseTechnique));
     }
 
     private void ApplyDurationToSelectedStep()
@@ -508,9 +573,10 @@ public sealed class MainViewModel : ViewModelBase
             var index = starts.ToList().FindLastIndex(s => s <= position + 1e-9);
             if (index < 0 || index == PlayingStep) return;
             PlayingStep = index;
-            var notes = phrase.Steps[index].Notes;
-            if (notes.Count > 0 && !phrase.Steps[index].Tied) // a tie keeps ringing, no new pluck
-                Sounding = new SoundingString(notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial);
+            var step = phrase.Steps[index];
+            if (step.Notes.Count > 0 && !step.Tied) // a tie keeps ringing, no new pluck
+                Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
+                    step.Technique, step.Duration.ToMilliseconds(phrase.Tempo) / 1000.0);
             Refresh();
         };
         _cursorTimer.Start();

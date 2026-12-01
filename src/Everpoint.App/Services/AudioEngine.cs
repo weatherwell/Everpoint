@@ -34,6 +34,7 @@ public sealed unsafe class AudioEngine : IDisposable
     /// <summary>Opens the default output device; null if there is none or OpenAL can't load.</summary>
     public static AudioEngine? TryCreate()
     {
+        if (IsMuted) return null;
         try
         {
             var alc = ALContext.GetApi(soft: true);
@@ -51,6 +52,9 @@ public sealed unsafe class AudioEngine : IDisposable
             return null;
         }
     }
+
+    /// <summary>Set EVERPOINT_MUTE=1 to run without any sound (screenshots, automated checks).</summary>
+    public static bool IsMuted => Environment.GetEnvironmentVariable("EVERPOINT_MUTE") == "1";
 
     /// <summary>Plays a short sound right away; up to 12 can overlap (the oldest is cut).</summary>
     public void PlayOneShot(short[] samples)

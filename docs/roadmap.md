@@ -44,6 +44,11 @@ Ordered so that each step builds on the previous one.
 - Instrument hierarchy (Acoustic, Nylon, Clean electric, Overdrive), all synthesised: Karplus–Strong string
   with per-instrument pluck brightness, pick position, sustain, plus amp processing (drive, cabinet) on the mix.
 
+## 5c. Bends and vibrato — done
+- Articulation on a phrase step: bend ½ / full / 1½, release, vibrato.
+- Sound: Karplus–Strong with a delay line that changes length while the string rings (fractional delay),
+  so the pitch really glides; the fretboard draws the string pushed sideways from the fret and rocking.
+
 ## 6. Customisation
 - Background gradient and dot colours editable, saved to JSON (settings file next to the library).
 

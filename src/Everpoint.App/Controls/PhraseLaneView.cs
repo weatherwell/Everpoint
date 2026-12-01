@@ -105,6 +105,8 @@ public sealed class PhraseLaneView : Control
             ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
 
             Text(ctx, step.Duration.Symbol, new Point(rect.X + 10, PadTop - 12), 12, MutedBrush);
+            if (step.Technique is { IsNone: false } technique)
+                LeftText(ctx, technique.Mark, new Point(rect.X + 20, PadTop - 12), 11, AccentBrush);
 
             if (step.Tied && i > 0)
             {
@@ -139,6 +141,14 @@ public sealed class PhraseLaneView : Control
             }
             t += step.Duration.Value;
         }
+    }
+
+    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#FFB37A"));
+
+    private static void LeftText(DrawingContext ctx, string text, Point leftCenter, double size, IBrush brush)
+    {
+        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush);
+        ctx.DrawText(ft, new Point(leftCenter.X, leftCenter.Y - ft.Height / 2));
     }
 
     private static void Text(DrawingContext ctx, string text, Point center, double size, IBrush brush)

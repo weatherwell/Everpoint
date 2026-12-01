@@ -16,6 +16,7 @@ public sealed class WavPlayer(string name) : IDisposable
 
     public void Play(byte[] wav)
     {
+        if (AudioEngine.IsMuted) return;
         Stop();
         File.WriteAllBytes(_file, wav);
         var process = Process.Start(CreateStartInfo(_file))
