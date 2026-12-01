@@ -150,7 +150,7 @@
 
       <!-- ===== Panels above the neck; the whole block is centred vertically ===== -->
       <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="14">
-        <Grid ColumnDefinitions="3*,2*" Height="292">
+        <Grid ColumnDefinitions="3*,2*" Height="322">
 
           <!-- Builder: modes + Library/Save in one column, options on the right -->
           <Border Classes="glass" Padding="10" Margin="0,0,12,0">
@@ -164,6 +164,7 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
+                <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
                 <Button Classes="nav" Command="{Binding SaveCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="+" />
@@ -328,7 +329,8 @@
                                 SelectedIndex="{Binding SelectedStep}"
                                 PlayingIndex="{Binding PlayingStep}"
                                 StringCount="{Binding Board.StringCount}"
-                                BeatsPerBar="{Binding PhraseBeatsPerBar}"
+                                BarStarts="{Binding PhraseBarStarts}"
+                                Sections="{Binding PhraseSections}"
                                 SelectStepCommand="{Binding SelectStepCommand}" />
           </ScrollViewer>
         </Border>

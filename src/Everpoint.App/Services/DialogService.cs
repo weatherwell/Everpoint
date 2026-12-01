@@ -1,7 +1,9 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using Everpoint.App.ViewModels;
 using Everpoint.App.Views;
 using Everpoint.Core.Contracts;
+using Everpoint.Core.Import;
 using Everpoint.Core.Storage;
 
 namespace Everpoint.App.Services;
@@ -13,4 +15,18 @@ public sealed class DialogService(Window owner, IElementRepository repository) :
 
     public Task<SavedConstruction?> ShowLibraryAsync() =>
         new LibraryWindow(new LibraryViewModel(repository)).ShowDialog<SavedConstruction?>(owner);
+
+    public async Task<string?> PickGuitarProFileAsync()
+    {
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Localization.Strings.Import_Title,
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Guitar Pro 7/8") { Patterns = ["*.gp"] }],
+        });
+        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+    }
+
+    public Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks) =>
+        new TrackPickerWindow(songTitle, tracks).ShowDialog<int?>(owner);
 }

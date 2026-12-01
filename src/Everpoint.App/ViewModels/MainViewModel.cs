@@ -10,6 +10,7 @@ using Everpoint.Core.Contracts;
 using Everpoint.Core.Services;
 using Everpoint.Core.Storage;
 using Everpoint.Core.Sound;
+using Everpoint.Core.Import;
 using Interval = Everpoint.Core.Model.Interval;
 
 namespace Everpoint.App.ViewModels;
@@ -126,6 +127,7 @@ public sealed class MainViewModel : ViewModelBase
         PlayCommand = new RelayCommand(PlayCurrent);
         SaveCommand = new RelayCommand(async () => await SaveAsync());
         LibraryCommand = new RelayCommand(async () => await OpenLibraryAsync());
+        ImportCommand = new RelayCommand(async () => await ImportGuitarProAsync());
 
         _current = Build();
         Refresh();
@@ -148,6 +150,39 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand PlayCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand LibraryCommand { get; }
+    public ICommand ImportCommand { get; }
+
+    /// <summary>Opens a Guitar Pro file, lets the user pick a track and shows it as a phrase.</summary>
+    private async Task ImportGuitarProAsync()
+    {
+        if (_dialogs is null) return;
+        var path = await _dialogs.PickGuitarProFileAsync();
+        if (path is null) return;
+        try
+        {
+            var file = GuitarProFile.Open(path);
+            var playable = file.Tracks.Where(t => t.IsSixStringGuitar).ToList();
+            int? track = playable.Count == 1 ? playable[0].Index : await _dialogs.PickTrackAsync(
+                file.Artist is null ? file.Title : $"{file.Artist} – {file.Title}", file.Tracks);
+            if (track is null) return;
+            ImportPhrase(file.ToPhrase(track.Value));
+        }
+        catch (EverpointException ex)
+        {
+            Logger.Error("Guitar Pro import failed", ex);
+            Status = ex.Message;
+        }
+    }
+
+    /// <summary>Shows an imported phrase: phrase mode, its tempo, first step selected.</summary>
+    public void ImportPhrase(Phrase phrase)
+    {
+        StopPhrase();
+        Bpm = phrase.Tempo;
+        SetPhrase(phrase, phrase.Steps.Count > 0 ? 0 : -1);
+        Status = string.Format(Strings.Status_Imported, phrase.Name, phrase.BarCount, phrase.Tempo);
+        Logger.Info($"Imported {phrase.Name}: {phrase.Steps.Count} steps, {phrase.BarCount} bars");
+    }
 
     /// <summary>Set by the window once it exists (dialogs need an owner window).</summary>
     public void AttachDialogs(IDialogService dialogs) => _dialogs = dialogs;
@@ -302,6 +337,22 @@ public sealed class MainViewModel : ViewModelBase
 
     public int PhraseBeatsPerBar => _phrase.BeatsPerBar;
 
+    /// <summary>Where the bar lines go in the tab strip (own bars from a file, or every BeatsPerBar).</summary>
+    public IReadOnlyList<double> PhraseBarStarts => _phrase.BarStarts(Math.Max(_phrase.Length, 1) + 4);
+
+    /// <summary>Section names ("Intro", "Solo") and where they start.</summary>
+    public IReadOnlyList<(double Start, string Name)> PhraseSections
+    {
+        get
+        {
+            if (_phrase.Bars is not { } bars) return [];
+            var list = new List<(double, string)>();
+            var t = 0.0;
+            foreach (var b in bars) { if (b.Section is { } s) list.Add((t, s)); t += b.Length; }
+            return list;
+        }
+    }
+
     public Phrase Phrase => _phrase;
     public IReadOnlyList<PhraseStep> PhraseSteps => _phrase.Steps;
 
@@ -395,6 +446,8 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Phrase));
         OnPropertyChanged(nameof(PhraseSteps));
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
+        OnPropertyChanged(nameof(PhraseBarStarts));
+        OnPropertyChanged(nameof(PhraseSections));
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
         OnTechniqueChanged();
@@ -893,7 +946,9 @@ public sealed class MainViewModel : ViewModelBase
         var focus = PlayingStep >= 0 ? PlayingStep : SelectedStep;
         var focusNotes = focus >= 0 && focus < phrase.Steps.Count ? phrase.Steps[focus].Notes : [];
         string Label(int pc) => ShowDegrees ? phrase.GetDegreeLabel(pc) : NoteNames.ToName(pc);
-        var ghosts = phrase.Steps.SelectMany(s => s.Notes)
+        // short phrases: show all their notes faintly; long ones (songs): only the next few steps, like a preview
+        var ghostSteps = phrase.Steps.Count <= 32 ? phrase.Steps : phrase.Steps.Skip(Math.Max(0, focus + 1)).Take(6);
+        var ghosts = ghostSteps.SelectMany(s => s.Notes)
             .Where(n => !focusNotes.Any(f => f.StringIndex == n.StringIndex && f.Fret == n.Fret))
             .DistinctBy(n => (n.StringIndex, n.Fret))
             .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Role(n.PitchClass - phrase.Root), IsGhost: true));

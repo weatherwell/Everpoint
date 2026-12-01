@@ -13,14 +13,19 @@ namespace Everpoint.Core.Model;
 /// then the string rests at the note again. It only goes one way — the pitch never drops below the note.
 /// On a bent note it works the other way: the bend is eased off a little and pushed back up.
 /// </param>
-public sealed record Articulation(int BendSemitones = 0, bool Release = false, bool Vibrato = false)
+public sealed record Articulation(int BendSemitones = 0, bool Release = false, bool Vibrato = false,
+    IReadOnlyList<BendPoint>? Curve = null)
 {
     public const double BendStart = 0.04, BendTime = 0.16;
     public const double VibratoStart = 0.1, VibratoRate = 4.5, VibratoDepth = 0.5;
     public const int VibratoCycles = 3;
 
     [JsonIgnore]
-    public bool IsNone => BendSemitones == 0 && !Vibrato;
+    public bool IsNone => BendSemitones == 0 && !Vibrato && Curve is not { Count: > 0 };
+
+    /// <summary>Highest pitch the bend reaches, in semitones.</summary>
+    [JsonIgnore]
+    public double MaxBend => Curve is { Count: > 0 } c ? c.Max(p => p.Semitones) : BendSemitones;
 
     /// <summary>0 → 1 while the string is pushed, back to 0 on release.</summary>
     public double BendProgress(double t, double noteSeconds)
@@ -49,9 +54,23 @@ public sealed record Articulation(int BendSemitones = 0, bool Release = false, b
     /// <summary>Pitch change in semitones at time t (seconds after the pluck).</summary>
     public double ShiftAt(double t, double noteSeconds)
     {
-        var bend = BendSemitones * BendProgress(t, noteSeconds);
+        var bend = Curve is { Count: > 0 } curve ? CurveAt(curve, t / Math.Max(noteSeconds, 0.05)) : BendSemitones * BendProgress(t, noteSeconds);
         var vibrato = VibratoDepth * VibratoWave(t, noteSeconds);
-        return BendSemitones > 0 ? bend - vibrato : bend + vibrato; // on a bend: ease off and back up
+        return MaxBend > 0 ? bend - vibrato : bend + vibrato; // on a bend: ease off and back up
+    }
+
+    /// <summary>Linear interpolation along the curve (positions are fractions of the note).</summary>
+    private static double CurveAt(IReadOnlyList<BendPoint> curve, double position)
+    {
+        if (position <= curve[0].Position) return curve[0].Semitones;
+        for (var i = 1; i < curve.Count; i++)
+            if (position <= curve[i].Position)
+            {
+                var (a, b) = (curve[i - 1], curve[i]);
+                var span = Math.Max(1e-6, b.Position - a.Position);
+                return a.Semitones + (b.Semitones - a.Semitones) * (position - a.Position) / span;
+            }
+        return curve[^1].Semitones;
     }
 
     /// <summary>Short mark for the tab strip: "↑½", "↑full ↓", "~".</summary>
@@ -62,6 +81,12 @@ public sealed record Articulation(int BendSemitones = 0, bool Release = false, b
         {
             var bend = BendSemitones switch { 1 => "↑½", 2 => "↑full", 3 => "↑1½", _ => "" };
             if (Release && bend != "") bend += "↓";
+            if (Curve is { Count: > 0 } c)
+            {
+                var top = c.Max(p => p.Semitones);
+                var amount = top switch { <= 0.75 => "¼", <= 1.25 => "½", <= 2.5 => "full", _ => "1½" };
+                bend = (c[0].Semitones > 0.25 ? "pb " : "↑") + amount + (c[^1].Semitones < top - 0.25 ? "↓" : "");
+            }
             return (bend + (Vibrato ? " ~" : "")).Trim();
         }
     }
@@ -72,3 +97,6 @@ public sealed record Articulation(int BendSemitones = 0, bool Release = false, b
         return x * x * (3 - 2 * x);
     }
 }
+
+/// <summary>A point of a bend curve: when (fraction of the note, 0…1) and how high (semitones).</summary>
+public sealed record BendPoint(double Position, double Semitones);

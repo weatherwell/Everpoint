@@ -1,3 +1,4 @@
+using Everpoint.Core.Import;
 using Everpoint.Core.Storage;
 
 namespace Everpoint.App.Services;
@@ -10,4 +11,10 @@ public interface IDialogService
 
     /// <summary>Shows the library. Returns the item the user chose to open, or null.</summary>
     Task<SavedConstruction?> ShowLibraryAsync();
+
+    /// <summary>File picker for Guitar Pro files. Returns a local path or null.</summary>
+    Task<string?> PickGuitarProFileAsync();
+
+    /// <summary>Lets the user choose one of the tracks. Returns its index or null.</summary>
+    Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks);
 }

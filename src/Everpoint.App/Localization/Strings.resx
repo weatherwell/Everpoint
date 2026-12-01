@@ -92,4 +92,11 @@ Build something and press Save.</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>
+  <data name="Button_Import" xml:space="preserve"><value>Open .gp</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Open a Guitar Pro file</value></data>
+  <data name="Import_PickTrack" xml:space="preserve"><value>Pick a track</value></data>
+  <data name="Import_StandardTuning" xml:space="preserve"><value>standard tuning</value></data>
+  <data name="Import_OtherTuning" xml:space="preserve"><value>other tuning (shown with standard note positions)</value></data>
+  <data name="Import_NotSupported" xml:space="preserve"><value>not supported yet (only 6-string guitars)</value></data>
+  <data name="Status_Imported" xml:space="preserve"><value>Opened {0}: {1} bars, {2} BPM</value></data>
 </root>

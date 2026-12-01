@@ -21,6 +21,8 @@ public class MainViewModelTests
     {
         public Task<string?> AskTitleAsync(string suggested) => Task.FromResult(title);
         public Task<SavedConstruction?> ShowLibraryAsync() => Task.FromResult(toOpen);
+        public Task<string?> PickGuitarProFileAsync() => Task.FromResult<string?>(null);
+        public Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<Everpoint.Core.Import.GpTrack> tracks) => Task.FromResult<int?>(null);
     }
 
     [Fact]

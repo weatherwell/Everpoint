@@ -9,7 +9,9 @@ namespace Everpoint.Core.Model;
 /// A <see cref="Tied"/> step continues the previous step's notes without striking them again.
 /// <see cref="Technique"/> adds a bend and/or vibrato.
 /// </summary>
-public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes, bool Tied = false, Articulation? Technique = null)
+/// <see cref="Marks"/> are tab symbols not played yet (PM, x, h/p, sl, LR, harm.) — shown in the tab strip.
+public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes, bool Tied = false,
+    Articulation? Technique = null, string? Marks = null)
 {
     [JsonIgnore]
     public bool IsRest => Notes.Count == 0;
@@ -38,12 +40,36 @@ public class Phrase : MusicElement
     private readonly List<PhraseStep> _steps;
 
     [JsonConstructor]
-    public Phrase(IReadOnlyList<PhraseStep> steps, int tempo = DefaultTempo, int beatsPerBar = 4) : base(FirstPitchClass(steps))
+    public Phrase(IReadOnlyList<PhraseStep> steps, int tempo = DefaultTempo, int beatsPerBar = 4,
+        IReadOnlyList<PhraseBar>? bars = null, string? title = null) : base(FirstPitchClass(steps))
     {
         _steps = steps.ToList();
         Tempo = tempo;
         BeatsPerBar = beatsPerBar;
+        Bars = bars;
+        Title = title;
         Validate();
+    }
+
+    /// <summary>Bars with their own time signatures (e.g. from a Guitar Pro file); null = all bars are BeatsPerBar/4.</summary>
+    public IReadOnlyList<PhraseBar>? Bars { get; }
+
+    /// <summary>Optional name, e.g. "Enter Sandman — Lead Guitar".</summary>
+    public string? Title { get; }
+
+    /// <summary>Where each bar starts, in whole notes (for bar lines).</summary>
+    public IReadOnlyList<double> BarStarts(double untilLength)
+    {
+        var starts = new List<double>();
+        if (Bars is { Count: > 0 } bars)
+        {
+            var t = 0.0;
+            foreach (var b in bars) { starts.Add(t); t += b.Length; }
+            starts.Add(t);
+            return starts;
+        }
+        for (var t = 0.0; t <= untilLength + 1e-9; t += BarLength) starts.Add(t);
+        return starts;
     }
 
     /// <summary>Quarter-note beats in a bar: 4 (4/4) or 3 (3/4).</summary>
@@ -68,7 +94,7 @@ public class Phrase : MusicElement
     public double Length => _steps.Sum(s => s.Duration.Value);
 
     [JsonIgnore]
-    public int BarCount => (int)Math.Ceiling(Length / BarLength - 1e-9);
+    public int BarCount => Bars is { Count: > 0 } b ? b.Count : (int)Math.Ceiling(Length / BarLength - 1e-9);
 
     /// <summary>When each step starts, in whole notes from the beginning.</summary>
     public IReadOnlyList<double> StepStarts()
@@ -80,7 +106,7 @@ public class Phrase : MusicElement
     }
 
     [JsonIgnore]
-    public override string Name => IsEmpty ? "Empty phrase" : $"Phrase · {BarCount} bar{(BarCount == 1 ? "" : "s")}";
+    public override string Name => Title ?? (IsEmpty ? "Empty phrase" : $"Phrase · {BarCount} bar{(BarCount == 1 ? "" : "s")}");
 
     public override IReadOnlyList<int> GetPitchClasses() =>
         _steps.SelectMany(s => s.Notes).OrderBy(n => n.Midi).Select(n => n.PitchClass).Distinct().ToList();
@@ -123,7 +149,7 @@ public class Phrase : MusicElement
         IsEmpty
             ? "Pick a duration, click the neck to put notes in the step, then add the next step."
             : $"{_steps.Count} steps, {BarCount} bar{(BarCount == 1 ? "" : "s")} of {BeatsPerBar}/4 at {Tempo} BPM: " +
-              string.Join("  ·  ", _steps.Select(s => (s.Tied ? "tie " : "") + (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + (s.Technique is { IsNone: false } t ? " " + t.Mark : "")));
+              string.Join("  ·  ", _steps.Take(16).Select(s => (s.Tied ? "tie " : "") + (s.IsRest ? "rest" : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + (s.Technique is { IsNone: false } t ? " " + t.Mark : ""))) + (_steps.Count > 16 ? "  …" : "");
 
     public override void Validate()
     {
@@ -140,9 +166,9 @@ public class Phrase : MusicElement
 
     // ---- Editing: a phrase is immutable, every edit returns a new one ----
 
-    public Phrase WithTempo(int tempo) => new(_steps, tempo, BeatsPerBar);
+    public Phrase WithTempo(int tempo) => new(_steps, tempo, BeatsPerBar, Bars, Title);
 
-    public Phrase WithMeter(int beatsPerBar) => new(_steps, Tempo, beatsPerBar);
+    public Phrase WithMeter(int beatsPerBar) => new(_steps, Tempo, beatsPerBar, null, Title); // own bars are replaced by a regular meter
 
     /// <summary>Ties a step to the previous one (it takes over its notes) or unties it.</summary>
     public Phrase SetTied(int index, bool tied)
@@ -159,7 +185,7 @@ public class Phrase : MusicElement
     {
         var steps = _steps.ToList();
         steps.Insert(Math.Clamp(index, 0, steps.Count), step);
-        return new Phrase(steps, Tempo, BeatsPerBar);
+        return new Phrase(steps, Tempo, BeatsPerBar, Bars, Title);
     }
 
     public Phrase Replace(int index, PhraseStep step)
@@ -169,14 +195,14 @@ public class Phrase : MusicElement
         // tied steps after it hold the new notes
         for (var i = index + 1; i < steps.Count && steps[i].Tied; i++)
             steps[i] = steps[i] with { Notes = steps[i - 1].Notes };
-        return new Phrase(steps, Tempo, BeatsPerBar);
+        return new Phrase(steps, Tempo, BeatsPerBar, Bars, Title);
     }
 
     public Phrase RemoveAt(int index)
     {
         var steps = _steps.ToList();
         steps.RemoveAt(index);
-        return new Phrase(steps, Tempo, BeatsPerBar);
+        return new Phrase(steps, Tempo, BeatsPerBar, Bars, Title);
     }
 
     /// <summary>Moves the whole phrase up or down by the nearest way (frets shift with it).</summary>
@@ -190,9 +216,18 @@ public class Phrase : MusicElement
         return new Phrase(_steps.Select(s => s with
         {
             Notes = s.Notes.Select(n => n with { Fret = n.Fret + shift, Midi = n.Midi + shift }).ToList(),
-        }).ToList(), Tempo, BeatsPerBar);
+        }).ToList(), Tempo, BeatsPerBar, Bars, Title);
     }
 
     private static int FirstPitchClass(IReadOnlyList<PhraseStep> steps) =>
         steps.SelectMany(s => s.Notes).Select(n => n.PitchClass).DefaultIfEmpty(0).First();
+}
+
+/// <summary>A bar with its own time signature (6/8, 5/4 …) and optional section name ("Intro", "Solo").</summary>
+public sealed record PhraseBar(int Numerator, int Denominator, string? Section = null)
+{
+    [JsonIgnore]
+    public double Length => Numerator / (double)Denominator;
+
+    public override string ToString() => $"{Numerator}/{Denominator}";
 }

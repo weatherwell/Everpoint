@@ -27,8 +27,13 @@ public sealed class PhraseLaneView : Control
     public static readonly StyledProperty<int> StringCountProperty =
         AvaloniaProperty.Register<PhraseLaneView, int>(nameof(StringCount), 6);
 
-    public static readonly StyledProperty<int> BeatsPerBarProperty =
-        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(BeatsPerBar), 4);
+    /// <summary>Bar line positions in whole notes.</summary>
+    public static readonly StyledProperty<IReadOnlyList<double>?> BarStartsProperty =
+        AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<double>?>(nameof(BarStarts));
+
+    /// <summary>Section names and where they start ("Intro", "Solo").</summary>
+    public static readonly StyledProperty<IReadOnlyList<(double Start, string Name)>?> SectionsProperty =
+        AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<(double Start, string Name)>?>(nameof(Sections));
 
     public static readonly StyledProperty<ICommand?> SelectStepCommandProperty =
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
@@ -36,7 +41,7 @@ public sealed class PhraseLaneView : Control
     private const double PxPerWhole = 360;  // a quarter = 90 px, a sixteenth = 22.5 px
     private const double PadX = 16;
     private const double PadTop = 22;       // room for duration symbols
-    private const double PadBottom = 10;
+    private const double PadBottom = 18; // room for section names
     private const double StringGap = 15;
 
     private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#30FFFFFF"));
@@ -52,7 +57,7 @@ public sealed class PhraseLaneView : Control
 
     static PhraseLaneView()
     {
-        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BeatsPerBarProperty);
+        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
     }
 
@@ -62,8 +67,28 @@ public sealed class PhraseLaneView : Control
     public int SelectedIndex { get => GetValue(SelectedIndexProperty); set => SetValue(SelectedIndexProperty, value); }
     public int PlayingIndex { get => GetValue(PlayingIndexProperty); set => SetValue(PlayingIndexProperty, value); }
     public int StringCount { get => GetValue(StringCountProperty); set => SetValue(StringCountProperty, value); }
-    public int BeatsPerBar { get => GetValue(BeatsPerBarProperty); set => SetValue(BeatsPerBarProperty, value); }
-    private double BarLength => Math.Max(2, BeatsPerBar) / 4.0;
+    public IReadOnlyList<double>? BarStarts { get => GetValue(BarStartsProperty); set => SetValue(BarStartsProperty, value); }
+    public IReadOnlyList<(double Start, string Name)>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
+
+    /// <summary>Keeps the playing (or selected) step in view: the strip scrolls along with the song.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if ((change.Property == PlayingIndexProperty || change.Property == SelectedIndexProperty) && change.NewValue is int i && i >= 0)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => ScrollToStep(i), Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void ScrollToStep(int index)
+    {
+        if (Steps is not { } steps || index >= steps.Count) return;
+        var start = steps.Take(index).Sum(s => s.Duration.Value);
+        var x = X(start);
+        if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this) is not { } scroll) return;
+        var left = scroll.Offset.X;
+        var right = left + scroll.Viewport.Width;
+        if (x < left + 40 || x > right - 160)          // keep some context on both sides
+            scroll.Offset = new Vector(Math.Max(0, x - 120), scroll.Offset.Y);
+    }
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
 
     private double TotalWhole => Steps?.Sum(s => s.Duration.Value) ?? 0;
@@ -86,9 +111,14 @@ public sealed class PhraseLaneView : Control
         for (var s = 0; s < StringCount; s++)
             ctx.DrawRectangle(LineBrush, null, new Rect(PadX, Y(s), Bounds.Width - PadX * 2, 1));
 
-        // bar lines (4/4 or 3/4)
-        for (var bar = 0; X(bar * BarLength) <= Bounds.Width - PadX + 0.5; bar++)
-            ctx.DrawLine(BarPen, new Point(X(bar * BarLength), top - 4), new Point(X(bar * BarLength), bottom + 4));
+        // bar lines
+        foreach (var start in BarStarts ?? [])
+        {
+            if (X(start) > Bounds.Width - PadX + 0.5) break;
+            ctx.DrawLine(BarPen, new Point(X(start), top - 4), new Point(X(start), bottom + 4));
+        }
+        foreach (var (start, name) in Sections ?? [])
+            LeftText(ctx, name, new Point(X(start) + 4, bottom + 12), 10, AccentBrush);
 
         if (Steps is not { Count: > 0 } steps)
         {
@@ -105,8 +135,9 @@ public sealed class PhraseLaneView : Control
             ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
 
             Text(ctx, step.Duration.Symbol, new Point(rect.X + 10, PadTop - 12), 12, MutedBrush);
-            if (step.Technique is { IsNone: false } technique)
-                LeftText(ctx, technique.Mark, new Point(rect.X + 20, PadTop - 12), 11, AccentBrush);
+            var marks = string.Join(" ", new[] { step.Technique is { IsNone: false } t2 ? t2.Mark : null, step.Marks }.Where(m => m is not null));
+            if (marks.Length > 0 && rect.Width > 26)
+                LeftText(ctx, marks, new Point(rect.X + 20, PadTop - 12), 10, AccentBrush);
 
             if (step.Tied && i > 0)
             {

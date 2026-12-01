@@ -1,0 +1,240 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Xml.Linq;
+using Everpoint.Core.Exceptions;
+using Everpoint.Core.Model;
+
+namespace Everpoint.Core.Import;
+
+/// <summary>A track in a Guitar Pro file, as offered in the "pick a track" list.</summary>
+public sealed record GpTrack(int Index, string Name, string InstrumentType, IReadOnlyList<int> Tuning)
+{
+    /// <summary>Six-string guitars can be shown on our neck as they are.</summary>
+    public bool IsSixStringGuitar => Tuning.Count == 6 && InstrumentType.Contains("Guitar", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsStandardTuning => Tuning.SequenceEqual(Model.Tuning.Standard.OpenStringsMidi);
+}
+
+/// <summary>
+/// Reads Guitar Pro 7/8 files (.gp): a ZIP archive whose Content/score.gpif is XML.
+/// The XML is a set of tables that point at each other by id:
+/// MasterBars (time signature, one bar id per track) → Bars → Voices → Beats (rhythm + notes) → Notes (string, fret, effects).
+/// We take the first voice of one track and turn it into a <see cref="Phrase"/>.
+/// </summary>
+public sealed class GuitarProFile
+{
+    private readonly XElement _root;
+    private readonly Dictionary<string, XElement> _bars, _voices, _beats, _notes, _rhythms;
+
+    private GuitarProFile(XElement root)
+    {
+        _root = root;
+        _bars = Index("Bars");
+        _voices = Index("Voices");
+        _beats = Index("Beats");
+        _notes = Index("Notes");
+        _rhythms = Index("Rhythms");
+
+        var score = root.Element("Score");
+        Title = Clean(score?.Element("Title")?.Value) ?? "Untitled";
+        Artist = Clean(score?.Element("Artist")?.Value);
+        Tempo = ReadTempo();
+        Tracks = root.Element("Tracks")?.Elements("Track").Select((t, i) => new GpTrack(
+            i,
+            Clean(t.Element("Name")?.Value) ?? $"Track {i + 1}",
+            t.Element("InstrumentSet")?.Element("Type")?.Value ?? "",
+            ReadTuning(t))).ToList() ?? [];
+    }
+
+    public string Title { get; }
+    public string? Artist { get; }
+    public int Tempo { get; }
+    public IReadOnlyList<GpTrack> Tracks { get; }
+
+    public int BarCount => _root.Element("MasterBars")?.Elements("MasterBar").Count() ?? 0;
+
+    /// <summary>Opens a .gp file. Throws <see cref="StorageException"/> if it isn't one we can read.</summary>
+    public static GuitarProFile Open(string path)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(path);
+            var entry = zip.GetEntry("Content/score.gpif")
+                        ?? throw new InvalidDataException("No Content/score.gpif inside — not a Guitar Pro 7/8 file");
+            using var stream = entry.Open();
+            return new GuitarProFile(XDocument.Load(stream).Root!);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException or UnauthorizedAccessException)
+        {
+            throw new StorageException("This file can't be read as a Guitar Pro 7/8 (.gp) file", ex);
+        }
+    }
+
+    /// <summary>For tests: reads the XML directly.</summary>
+    public static GuitarProFile FromXml(string gpif) => new(XDocument.Parse(gpif).Root!);
+
+    /// <summary>The track as a phrase: notes, rests, chords, ties, bends, vibrato; bars with their time signatures.</summary>
+    public Phrase ToPhrase(int trackIndex)
+    {
+        if (trackIndex < 0 || trackIndex >= Tracks.Count)
+            throw new ArgumentOutOfRangeException(nameof(trackIndex));
+
+        var steps = new List<PhraseStep>();
+        var bars = new List<PhraseBar>();
+        foreach (var masterBar in _root.Element("MasterBars")!.Elements("MasterBar"))
+        {
+            var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
+            bars.Add(new PhraseBar(num, den, Clean(masterBar.Element("Section")?.Element("Text")?.Value)));
+
+            var barIds = Ids(masterBar.Element("Bars")?.Value);
+            var barLength = new NoteDuration(num, den);
+            var filled = 0.0;
+            if (trackIndex < barIds.Count && _bars.TryGetValue(barIds[trackIndex], out var bar))
+            {
+                // first voice that exists
+                var voiceId = Ids(bar.Element("Voices")?.Value).FirstOrDefault(v => v != "-1");
+                if (voiceId is not null && _voices.TryGetValue(voiceId, out var voice))
+                    foreach (var beatId in Ids(voice.Element("Beats")?.Value))
+                    {
+                        if (!_beats.TryGetValue(beatId, out var beat) || beat.Element("GraceNotes") is not null) continue; // grace notes take no time
+                        var step = ReadBeat(beat, steps.LastOrDefault());
+                        steps.Add(step);
+                        filled += step.Duration.Value;
+                    }
+            }
+            // an empty or short bar is padded with a rest so bar lines stay in place
+            var missing = barLength.Value - filled;
+            if (missing > 1e-6) steps.Add(PhraseStep.Rest(ToDuration(missing)));
+        }
+
+        var name = Artist is null ? $"{Title} — {Tracks[trackIndex].Name}" : $"{Artist} – {Title} — {Tracks[trackIndex].Name}";
+        return new Phrase(steps, Math.Clamp(Tempo, 20, 300), 4, bars, name);
+    }
+
+    // ---- beats and notes ----
+
+    private PhraseStep ReadBeat(XElement beat, PhraseStep? previous)
+    {
+        var duration = ReadRhythm(beat.Element("Rhythm")?.Attribute("ref")?.Value);
+        var notes = new List<VoicingNote>();
+        var marks = new SortedSet<string>(StringComparer.Ordinal);
+        Articulation? technique = null;
+        var allTiedIn = true;
+
+        foreach (var noteId in Ids(beat.Element("Notes")?.Value))
+        {
+            if (!_notes.TryGetValue(noteId, out var note)) continue;
+            var props = Properties(note);
+            if (!int.TryParse(Prop(props, "String", "String"), out var stringIndex) ||
+                !int.TryParse(Prop(props, "Fret", "Fret"), out var fret) ||
+                !int.TryParse(Prop(props, "Midi", "Number"), out var midi)) continue;
+            if (notes.Any(n => n.StringIndex == stringIndex)) continue; // one note per string
+            notes.Add(new VoicingNote(stringIndex, fret, midi));
+
+            if (note.Element("Tie")?.Attribute("destination")?.Value != "true") allTiedIn = false;
+            technique = Merge(technique, ReadTechnique(note, props));
+
+            if (props.ContainsKey("PalmMuted")) marks.Add("PM");
+            if (props.ContainsKey("Muted")) marks.Add("x");
+            if (props.ContainsKey("HopoOrigin") || props.ContainsKey("HopoDestination")) marks.Add("h/p");
+            if (props.ContainsKey("Slide")) marks.Add("sl");
+            if (props.ContainsKey("Harmonic")) marks.Add("harm.");
+            if (note.Element("LetRing") is not null) marks.Add("LR");
+        }
+
+        var tied = notes.Count > 0 && allTiedIn && previous is { IsRest: false };
+        return new PhraseStep(duration, notes.OrderBy(n => n.StringIndex).ToList(), tied,
+            tied ? null : technique, marks.Count == 0 ? null : string.Join(" ", marks));
+    }
+
+    /// <summary>Bend curve (values: 100 = a whole tone = 2 semitones; offsets: 0…100 % of the note) and vibrato.</summary>
+    private static Articulation? ReadTechnique(XElement note, Dictionary<string, XElement> props)
+    {
+        var vibrato = note.Element("Vibrato") is not null;
+        List<BendPoint>? curve = null;
+        if (props.ContainsKey("Bended"))
+        {
+            curve = [];
+            void Add(string offsetName, string valueName)
+            {
+                if (double.TryParse(Prop(props, offsetName, "Float"), NumberStyles.Float, CultureInfo.InvariantCulture, out var offset) &&
+                    double.TryParse(Prop(props, valueName, "Float"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+                    curve.Add(new BendPoint(offset / 100.0, value / 50.0));
+            }
+            Add("BendOriginOffset", "BendOriginValue");
+            Add("BendMiddleOffset1", "BendMiddleValue");
+            Add("BendMiddleOffset2", "BendMiddleValue");
+            Add("BendDestinationOffset", "BendDestinationValue");
+            curve = curve.OrderBy(p => p.Position).ToList();
+            if (curve.Count == 0) curve = null;
+        }
+        return curve is null && !vibrato ? null : new Articulation(Vibrato: vibrato, Curve: curve);
+    }
+
+    private static Articulation? Merge(Articulation? a, Articulation? b) =>
+        a is null ? b : b is null ? a : a with { Vibrato = a.Vibrato || b.Vibrato, Curve = a.Curve ?? b.Curve };
+
+    private NoteDuration ReadRhythm(string? id)
+    {
+        if (id is null || !_rhythms.TryGetValue(id, out var r)) return NoteDuration.Quarter;
+        var denominator = r.Element("NoteValue")?.Value switch
+        {
+            "Whole" => 1, "Half" => 2, "Quarter" => 4, "Eighth" => 8, "16th" => 16, "32nd" => 32, "64th" => 64, "128th" => 128,
+            _ => 4,
+        };
+        var d = new NoteDuration(1, denominator);
+        var dots = int.TryParse(r.Element("AugmentationDot")?.Attribute("count")?.Value, out var c) ? c : 0;
+        if (dots == 1) d = new NoteDuration(3, denominator * 2);        // ♩. = 3/8
+        else if (dots >= 2) d = new NoteDuration(7, denominator * 4);   // ♩.. = 7/16
+        if (r.Element("PrimaryTuplet") is { } tuplet &&
+            int.TryParse(tuplet.Attribute("num")?.Value, out var num) && int.TryParse(tuplet.Attribute("den")?.Value, out var den) && num > 0)
+            d = new NoteDuration(d.Numerator * den, d.Denominator * num); // num notes in the time of den
+        return d;
+    }
+
+    /// <summary>Rest that fills a gap, from the largest fitting fraction.</summary>
+    private static NoteDuration ToDuration(double whole)
+    {
+        var sixtyFourths = Math.Max(1, (int)Math.Round(whole * 64));
+        return new NoteDuration(sixtyFourths, 64);
+    }
+
+    // ---- small XML helpers ----
+
+    private Dictionary<string, XElement> Index(string table) =>
+        _root.Element(table)?.Elements().Where(e => e.Attribute("id") is not null)
+            .ToDictionary(e => e.Attribute("id")!.Value) ?? [];
+
+    private static List<string> Ids(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? [] : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).ToList();
+
+    private static Dictionary<string, XElement> Properties(XElement note) =>
+        note.Element("Properties")?.Elements("Property")
+            .Where(p => p.Attribute("name") is not null)
+            .GroupBy(p => p.Attribute("name")!.Value)
+            .ToDictionary(g => g.Key, g => g.First()) ?? [];
+
+    private static string? Prop(Dictionary<string, XElement> props, string name, string child) =>
+        props.TryGetValue(name, out var p) ? p.Element(child)?.Value.Trim() : null;
+
+    private int ReadTempo()
+    {
+        var tempo = _root.Element("MasterTrack")?.Element("Automations")?.Elements("Automation")
+            .FirstOrDefault(a => a.Element("Type")?.Value == "Tempo")?.Element("Value")?.Value;
+        var first = tempo?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return double.TryParse(first, NumberStyles.Float, CultureInfo.InvariantCulture, out var bpm) ? (int)Math.Round(bpm) : Phrase.DefaultTempo;
+    }
+
+    private static IReadOnlyList<int> ReadTuning(XElement track) =>
+        track.Descendants("Property").FirstOrDefault(p => p.Attribute("name")?.Value == "Tuning")?.Element("Pitches")?.Value
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList() ?? [];
+
+    private static (int, int) ParseTime(string? time)
+    {
+        var parts = time?.Split('/');
+        return parts is { Length: 2 } && int.TryParse(parts[0], out var n) && int.TryParse(parts[1], out var d) && n > 0 && d > 0
+            ? (n, d) : (4, 4);
+    }
+
+    private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+}

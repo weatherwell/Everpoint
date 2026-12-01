@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Guitar Pro files are personal (often copyrighted tabs) — never commit them
+*.gp
+*.gp5
+*.gpx

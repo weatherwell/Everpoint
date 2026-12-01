@@ -49,6 +49,12 @@ Ordered so that each step builds on the previous one.
 - Sound: Karplus–Strong with a delay line that changes length while the string rings (fractional delay),
   so the pitch really glides; the fretboard draws the string pushed sideways from the fret and rocking.
 
+## 5d. Guitar Pro import — done (first version)
+- Open .gp (Guitar Pro 7/8): pick a six-string guitar track; notes, rests, chords, all rhythms (dots, double dots,
+  tuplets, 32nds/64ths), ties, bend curves, vibrato, bars with their own time signatures and section names, tempo.
+- Palm mute, dead notes, hammer-ons/pull-offs, slides, let ring, harmonics are shown as marks in the tab strip (not played yet).
+- Not yet: repeats/alternate endings, tempo changes during the song, second voices, bass / 7-string tracks, older formats (.gp5/.gpx).
+
 ## 6. Customisation
 - Background gradient and dot colours editable, saved to JSON (settings file next to the library).
 
