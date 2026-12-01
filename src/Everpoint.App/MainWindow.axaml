@@ -406,7 +406,7 @@
             <StackPanel Spacing="4">
               <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
               <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
-                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                <TextBlock Text="{Binding Title}" FontSize="28" LineHeight="32" FontWeight="Medium" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Title}" />
                 <TextBlock Text="{Binding NotesText}" FontSize="14" Classes="muted" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                            ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />

@@ -99,4 +99,12 @@ public class LocalizationTests
         try { check(); }
         finally { CultureInfo.CurrentUICulture = before; }
     }
+
+    [Fact]
+    public void Info_panel_shows_the_mood_without_repeating_name_and_notes()
+    {
+        Assert.Equal("Mood: Blues, rock, a bit sad",
+            MainViewModel.WithoutNameAndNotes(new Scale(9, ScaleType.MinorPentatonic).Describe(), "A minor pentatonic"));
+        Assert.Equal("Note A4, 440 Hz", MainViewModel.WithoutNameAndNotes("Note A4, 440 Hz", "A")); // nothing to cut
+    }
 }

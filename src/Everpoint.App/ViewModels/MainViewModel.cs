@@ -1262,7 +1262,18 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     public string Title => Current.Name;
-    public string Description => Current.Describe();
+    /// <summary>
+    /// The mood text under the name. The title and the notes line above already show "A minor pentatonic" and
+    /// its notes, so the "A minor pentatonic: A, C, D, E, G." part of Describe() is left out here.
+    /// </summary>
+    public string Description => WithoutNameAndNotes(Current.Describe(), Current.Name);
+
+    public static string WithoutNameAndNotes(string description, string name)
+    {
+        if (!description.StartsWith(name + ": ", StringComparison.Ordinal)) return description;
+        var end = description.IndexOf(". ", name.Length, StringComparison.Ordinal);
+        return end < 0 ? description : description[(end + 2)..];
+    }
 
     public string NotesText => string.Join("   ",
         Current.GetPitchClasses().Select(pc => $"{NoteNames.ToName(pc)} ({Current.GetDegreeLabel(pc)})"));

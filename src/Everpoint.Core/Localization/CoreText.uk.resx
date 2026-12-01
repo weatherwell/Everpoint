@@ -85,9 +85,9 @@
   <data name="ScaleMood_MajorBlues" xml:space="preserve"><value>Веселий блюз, кантрі, рок-н-рол</value></data>
   <data name="Scale_WholeTone" xml:space="preserve"><value>цілотонова гама</value></data>
   <data name="ScaleMood_WholeTone" xml:space="preserve"><value>Мрійлива, невагома, як сцена сну</value></data>
-  <data name="Scale_DiminishedHalfWhole" xml:space="preserve"><value>зменшена півтон–тон</value></data>
+  <data name="Scale_DiminishedHalfWhole" xml:space="preserve"><value>зменшена півтон⁠–⁠тон</value></data>
   <data name="ScaleMood_DiminishedHalfWhole" xml:space="preserve"><value>Напружена, для акордів 7♭9</value></data>
-  <data name="Scale_DiminishedWholeHalf" xml:space="preserve"><value>зменшена тон–півтон</value></data>
+  <data name="Scale_DiminishedWholeHalf" xml:space="preserve"><value>зменшена тон⁠–⁠півтон</value></data>
   <data name="ScaleMood_DiminishedWholeHalf" xml:space="preserve"><value>Тривожна, для зменшених акордів</value></data>
   <data name="Scale_Augmented" xml:space="preserve"><value>збільшена гама</value></data>
   <data name="ScaleMood_Augmented" xml:space="preserve"><value>Кутаста, сучасна, науково-фантастична</value></data>
