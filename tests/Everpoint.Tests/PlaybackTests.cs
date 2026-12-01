@@ -194,4 +194,52 @@ public class PlaybackTests
         vm.IsPalmMute = true;                 // ignored, no exception
         Assert.Null(vm.PhraseSteps[1].Notes[0].Style);
     }
+
+    private static Everpoint.Core.Import.GuitarProFile Song(string title, int fret) => Everpoint.Core.Import.GuitarProFile.FromXml($"""
+        <GPIF><Score><Title>{title}</Title></Score>
+          <Tracks><Track id="0"><Name>Gtr</Name><InstrumentSet><Type>electricGuitar</Type></InstrumentSet></Track></Tracks>
+          <MasterBars><MasterBar><Time>4/4</Time><Bars>0</Bars></MasterBar><MasterBar><Time>4/4</Time><Bars>0</Bars></MasterBar></MasterBars>
+          <Bars><Bar id="0"><Voices>0</Voices></Bar></Bars>
+          <Voices><Voice id="0"><Beats>0 0 0 0</Beats></Voice></Voices>
+          <Beats><Beat id="0"><Rhythm ref="0" /><Notes>0</Notes></Beat></Beats>
+          <Notes><Note id="0"><Properties><Property name="String"><String>0</String></Property><Property name="Fret"><Fret>{fret}</Fret></Property><Property name="Midi"><Number>{40 + fret}</Number></Property></Properties></Note></Notes>
+          <Rhythms><Rhythm id="0"><NoteValue>Quarter</NoteValue></Rhythm></Rhythms>
+        </GPIF>
+        """);
+
+    [Fact]
+    public void Pause_clear_open_another_song_play_plays_the_new_song()
+    {
+        var sound = new FakeSound();
+        var vm = new MainViewModel(sound);
+        vm.OpenSong(Song("First", 3), 0);
+        vm.PlayCommand.Execute(null);
+        vm.PlayCommand.Execute(null);               // pause
+        vm.ClearPhraseCommand.Execute(null);
+        Assert.Equal(MainViewModel.PlayState.Stopped, vm.PhraseState); // clearing stops the sound
+
+        vm.OpenSong(Song("Second", 7), 0);
+        vm.SelectStepCommand.Execute(5);            // a step in the second bar
+        sound.Calls.Clear();
+        vm.PlayCommand.Execute(null);
+
+        Assert.Equal("phrase Acoustic 100bpm from 1.25", sound.Calls.Single());
+        Assert.Equal(7, sound.LastPhrase!.Steps[0].Notes[0].Fret);    // the second song, not the paused first one
+    }
+
+    [Fact]
+    public void Editing_a_paused_phrase_stops_it_so_play_starts_fresh()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        vm.PlayCommand.Execute(null);
+        vm.PlayCommand.Execute(null);               // pause
+        vm.SelectStepCommand.Execute(1);
+        vm.FretClickedCommand.Execute((1, 2));      // edit while paused
+        Assert.Equal(MainViewModel.PlayState.Stopped, vm.PhraseState);
+        sound.Calls.Clear();
+        vm.PlayCommand.Execute(null);
+        Assert.StartsWith("phrase", sound.Calls.Single());
+        Assert.Equal(2, sound.LastPhrase!.Steps[1].Notes.Count);       // the edited version
+    }
 }

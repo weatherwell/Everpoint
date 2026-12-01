@@ -120,6 +120,7 @@ public sealed class MainViewModel : ViewModelBase
         DeleteStepCommand = new RelayCommand(DeleteStep);
         ClearPhraseCommand = new RelayCommand(() =>
         {
+            StopPhrase();      // nothing left to play
             _song = null;
             OnPropertyChanged(nameof(HasSong));
             SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1);
@@ -391,6 +392,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsVoicingMode));
             OnPropertyChanged(nameof(IsPhraseMode));
             OnPropertyChanged(nameof(IsNotPhraseMode));
+            OnPropertyChanged(nameof(UsesRoot));
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
@@ -405,6 +407,12 @@ public sealed class MainViewModel : ViewModelBase
     public bool IsVoicingMode => _mode == BuildMode.Voicing;
     public bool IsPhraseMode => _mode == BuildMode.Phrase;
     public bool IsNotPhraseMode => !IsPhraseMode;
+
+    /// <summary>
+    /// The root picker and "Isolate shape" only make sense when the notes are derived from a root
+    /// (note, chord, scale, interval). Voicings and phrases are exact positions you place yourself.
+    /// </summary>
+    public bool UsesRoot => _mode is BuildMode.Note or BuildMode.Chord or BuildMode.Scale or BuildMode.Interval;
 
     // ---- Phrases (melodies with rhythm) ----
 
@@ -668,6 +676,9 @@ public sealed class MainViewModel : ViewModelBase
 
     private void SetPhrase(Phrase phrase, int selectedStep)
     {
+        // A paused sound belongs to the old phrase: after any change, ▶ must start the new one fresh
+        // (otherwise "resume" would play notes that are no longer there).
+        if (!ReferenceEquals(phrase, _phrase) && PhraseState == PlayState.Paused) StopPhrase();
         _phrase = phrase;
         _applying = true;
         try
