@@ -5,15 +5,14 @@ by one set of numbers — `NeckGeometry` — measured on the picture, so they al
 
 ## Current picture
 
-`src/Everpoint.App/Assets/fretboard.png` — 2171 × 248 px, 24 frets, no strings, cropped to the neck
+`src/Everpoint.App/Assets/fretboard.png` — 2172 × 254 px, 24 frets, no strings, cropped to the neck
 (transparent around it). Its measurements are in `src/Everpoint.App/Controls/NeckArtwork.cs`:
 
 - `FretLines` — x of the nut and each of the 24 fret wires, as a fraction of the picture width;
 - `TopAtNut / TopAtEnd / BottomAtNut / BottomAtEnd` — the neck's edges at both ends (it widens towards the body),
   strings are spread between them, so they fan out exactly like on the photo;
 - `StringInset` — gap from the outer strings to the edge;
-- `VerticalStretch = 1.3` — the photo is very flat, so it is stretched a little to give the strings room
-  (inlays become slightly oval; 1.0 keeps the original proportions).
+- `VerticalStretch = 1.0` — shown in its own proportions (no stretching).
 
 ## Showing fewer frets
 

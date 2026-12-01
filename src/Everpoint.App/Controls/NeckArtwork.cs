@@ -8,17 +8,17 @@ public static class NeckArtwork
 {
     public static readonly Uri Image = new("avares://Everpoint.App/Assets/fretboard.png");
 
-    /// <summary>The picture is rather flat (2171 × 248); stretch it this much vertically so strings aren't cramped.</summary>
-    public const double VerticalStretch = 1.3;
+    /// <summary>Shown in its own proportions (2172 × 254), no stretching.</summary>
+    public const double VerticalStretch = 1.0;
 
-    // 2171x248px, nut at 37.5px, 24 frets
+    // 2172x254px, nut at 35.5px, 24 frets
     public static readonly NeckGeometry Geometry = new(
         FretLines:
         [
-            0.0173, 0.0866, 0.1534, 0.2179, 0.2784, 0.3356, 0.3888, 0.4394, 0.4873, 0.5334, 0.5774, 0.6191, 0.6587,
-            0.6960, 0.7315, 0.7651, 0.7971, 0.8263, 0.8544, 0.8807, 0.9056, 0.9295, 0.9516, 0.9726, 0.9924,
+            0.0163, 0.0852, 0.1510, 0.2171, 0.2762, 0.3343, 0.3863, 0.4392, 0.4876, 0.5348, 0.5785, 0.6206, 0.6602,
+            0.6966, 0.7314, 0.7647, 0.7960, 0.8248, 0.8527, 0.8791, 0.9038, 0.9277, 0.9503, 0.9719, 0.9915,
         ],
-        TopAtNut: 0.1139, TopAtEnd: 0.0016,
-        BottomAtNut: 0.8303, BottomAtEnd: 0.9936,
+        TopAtNut: 0.0666, TopAtEnd: 0.0,
+        BottomAtNut: 0.9233, BottomAtEnd: 1.0,
         StringInset: 0.075);
 }
