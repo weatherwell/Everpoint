@@ -103,4 +103,16 @@ public class TempoAndClickTests
         vm.ToggleMetronomeCommand.Execute(null);   // metronome off while playing: the phrase is re-rendered without clicks
         Assert.Equal("phrase", sound.Calls.Last());
     }
+
+    [Fact]
+    public void The_shown_tempo_follows_the_selected_or_playing_bar()
+    {
+        var vm = new MainViewModel(new FakeSound()) { ModeIndex = (int)BuildMode.Phrase };
+        vm.ImportPhrase(SlowingDown());      // 120, then 60 in the last bar
+        Assert.StartsWith("120 BPM", vm.PhraseFacts);
+        vm.SelectStepCommand.Execute(9);
+        Assert.StartsWith("60 BPM", vm.PhraseFacts);
+        Assert.StartsWith("60 BPM", vm.SpeedText);
+        Assert.Contains("60", vm.BpmText);
+    }
 }

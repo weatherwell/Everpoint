@@ -384,7 +384,7 @@ public sealed class MainViewModel : ViewModelBase
                 ? string.Join(", ", bars.Select(b => b.ToString()).Distinct().Take(3))
                 : $"{_phrase.BeatsPerBar}/4";
             var barCount = _phrase.IsEmpty ? 0 : _phrase.BarCount;
-            return string.Format(Strings.Phrase_Facts, (int)Bpm, meters, Loc.Plural(CoreText.Plural_Bar, barCount));
+            return string.Format(Strings.Phrase_Facts, (int)Math.Round(Bpm * TempoScaleHere), meters, Loc.Plural(CoreText.Plural_Bar, barCount));
         }
     }
 
@@ -607,7 +607,12 @@ public sealed class MainViewModel : ViewModelBase
     public int SelectedStep
     {
         get => _selectedStep;
-        private set { if (SetField(ref _selectedStep, value)) OnPropertyChanged(nameof(HasSelectedStep)); }
+        private set
+        {
+            if (!SetField(ref _selectedStep, value)) return;
+            OnPropertyChanged(nameof(HasSelectedStep));
+            OnTempoHereChanged();
+        }
     }
 
     public bool HasSelectedStep => _selectedStep >= 0 && _selectedStep < _phrase.Steps.Count;
@@ -615,7 +620,7 @@ public sealed class MainViewModel : ViewModelBase
     public int PlayingStep
     {
         get => _playingStep;
-        private set => SetField(ref _playingStep, value);
+        private set { if (SetField(ref _playingStep, value)) OnTempoHereChanged(); }
     }
 
     // ---- Techniques on the selected step: bend / release / vibrato ----
@@ -691,7 +696,34 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    public string SpeedText => $"{EffectiveTempo} BPM     {SpeedPercent:0} %";
+    public string SpeedText => $"{(int)Math.Round(EffectiveTempo * TempoScaleHere)} BPM     {SpeedPercent:0} %";
+
+    /// <summary>
+    /// The song's tempo where it is now (the playing step, else the selected one) relative to its first tempo:
+    /// the shown BPM follows tempo changes instead of always showing the opening tempo.
+    /// </summary>
+    private double TempoScaleHere
+    {
+        get
+        {
+            if (_mode != BuildMode.Phrase || _phrase.Bars is not { Count: > 0 } || _phrase.IsEmpty) return 1;
+            var step = PlayingStep >= 0 ? PlayingStep : SelectedStep;
+            if (step < 0 || step >= _phrase.Steps.Count) return _phrase.TempoAt(0) / _phrase.Tempo;
+            return _phrase.TempoAt(_phrase.StepStarts()[step] + 1e-9) / _phrase.Tempo;
+        }
+    }
+
+    private double _shownTempoScale = 1;
+
+    private void OnTempoHereChanged()
+    {
+        var scale = TempoScaleHere;
+        if (Math.Abs(scale - _shownTempoScale) < 1e-9) return; // most steps: same tempo, nothing to redraw
+        _shownTempoScale = scale;
+        OnPropertyChanged(nameof(SpeedText));
+        OnPropertyChanged(nameof(PhraseFacts));
+        OnPropertyChanged(nameof(BpmText));
+    }
 
     private int EffectiveTempo => Math.Clamp((int)Math.Round(Bpm * SpeedPercent / 100), 5, 600);
 
@@ -772,6 +804,8 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanTie));
         OnTechniqueChanged();
         Current = phrase;
+        _shownTempoScale = double.NaN; // another phrase: show its tempo here afresh
+        OnTempoHereChanged();
     }
 
     /// <summary>Adds an empty step (a rest until you click notes into it) after the selected one.</summary>
@@ -1205,7 +1239,7 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    public string BpmText => string.Format(Strings.Metronome_Bpm, (int)_bpm);
+    public string BpmText => string.Format(Strings.Metronome_Bpm, (int)Math.Round(_bpm * TempoScaleHere));
 
     public bool IsMetronomeRunning
     {

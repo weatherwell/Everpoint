@@ -50,8 +50,13 @@ public sealed class PhraseLaneView : Control
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
 
     private const double PxPerWhole = 400;  // a quarter = 100 px, a sixteenth = 25 px
+    private const double MinStepWidth = 24; // a 32nd would be 12 px: too narrow for its fret numbers
     private const double PadX = 16;
-    private const double PadTop = 22;       // room for duration symbols
+    private const double SymbolRow = 22;    // room for duration symbols
+    private const double SpanRow = 13;      // each "P.M. ----|" / "let ring ----|" line above them
+
+    /// <summary>Marks that last over several notes: drawn once with a line to where they end, as in printed tabs.</summary>
+    private static readonly (string Mark, string Label)[] SpanMarks = [("PM", "P.M."), ("LR", "let ring")];
     private const double PadBottom = 18; // room for section names
     private const double StringGap = 18;
 
@@ -96,8 +101,8 @@ public sealed class PhraseLaneView : Control
     private void ScrollToStep(int index)
     {
         if (Steps is not { } steps || index >= steps.Count) return;
-        var start = steps.Take(index).Sum(s => s.Duration.Value);
-        var x = X(start);
+        Layout();
+        var x = _startX[Math.Min(index, _startX.Length - 1)];
         if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this) is not { } scroll) return;
         var left = scroll.Offset.X;
         var right = left + scroll.Viewport.Width;
@@ -111,14 +116,53 @@ public sealed class PhraseLaneView : Control
 
     private double TotalWhole => Steps?.Sum(s => s.Duration.Value) ?? 0;
 
+    // Layout: a block's width follows its duration, but never below MinStepWidth (fast runs get a little wider).
+    private IReadOnlyList<PhraseStep>? _laidOut;
+    private double[] _startWhole = [0];
+    private double[] _startX = [PadX];
+
+    private void Layout()
+    {
+        var steps = Steps ?? [];
+        if (ReferenceEquals(steps, _laidOut)) return;
+        _laidOut = steps;
+        _startWhole = new double[steps.Count + 1];
+        _startX = new double[steps.Count + 1];
+        _startX[0] = PadX;
+        for (var i = 0; i < steps.Count; i++)
+        {
+            _startWhole[i + 1] = _startWhole[i] + steps[i].Duration.Value;
+            _startX[i + 1] = _startX[i] + Math.Max(MinStepWidth, steps[i].Duration.Value * PxPerWhole);
+        }
+    }
+
+    /// <summary>How many span-mark lines (P.M., let ring) the phrase needs above the blocks.</summary>
+    private int SpanRows => SpanMarks.Count(m => Steps?.Any(s => HasMark(s, m.Mark)) == true);
+
+    private double PadTop => SymbolRow + SpanRows * SpanRow;
+
+    private static bool HasMark(PhraseStep step, string mark) =>
+        step.Marks is { } marks && marks.Split(' ').Contains(mark);
+
     protected override Size MeasureOverride(Size availableSize)
     {
-        var needed = PadX * 2 + Math.Max(1, Math.Ceiling(TotalWhole + 0.25)) * PxPerWhole;
+        Layout();
+        var needed = _startX[^1] + 0.25 * PxPerWhole + PadX;
         var width = double.IsInfinity(availableSize.Width) ? needed : Math.Max(availableSize.Width, needed);
         return new Size(width, PadTop + (StringCount - 1) * StringGap + PadBottom + 8);
     }
 
-    private double X(double whole) => PadX + whole * PxPerWhole;
+    /// <summary>x of a position in whole notes (inside a step: proportionally across its block).</summary>
+    private double X(double whole)
+    {
+        Layout();
+        var n = _startWhole.Length - 1;
+        if (whole >= _startWhole[n]) return _startX[n] + (whole - _startWhole[n]) * PxPerWhole;
+        var i = Array.FindLastIndex(_startWhole, w => w <= whole + 1e-9);
+        i = Math.Clamp(i, 0, n - 1);
+        var length = _startWhole[i + 1] - _startWhole[i];
+        return _startX[i] + (length > 0 ? (whole - _startWhole[i]) / length : 0) * (_startX[i + 1] - _startX[i]);
+    }
     /// <summary>High e on top as in tabs — or the low E on top when the neck is flipped, so both match.</summary>
     private double Y(int stringIndex) =>
         PadTop + 4 + (Flipped ? stringIndex : StringCount - 1 - stringIndex) * StringGap;
@@ -162,12 +206,14 @@ public sealed class PhraseLaneView : Control
             Text(ctx, "B", new Point(band.Right - 7, band.Y + 6), 9, RangeTextBrush);
         }
 
+        DrawSpanMarks(ctx, steps);
+
         var t = 0.0;
         var labelsEnd = double.MinValue; // right edge of the last label above the blocks: labels never overlap
         for (var i = 0; i < steps.Count; i++)
         {
             var step = steps[i];
-            var rect = new Rect(X(t) + 2, top - 8, Math.Max(6, step.Duration.Value * PxPerWhole - 4), bottom - top + 16);
+            var rect = new Rect(_startX[i] + 2, top - 8, _startX[i + 1] - _startX[i] - 4, bottom - top + 16);
             var fill = i == PlayingIndex ? PlayingBrush : i == SelectedIndex ? SelectedBrush : BlockBrush;
             ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
 
@@ -179,7 +225,9 @@ public sealed class PhraseLaneView : Control
                 ctx.DrawText(symbol, new Point(symbolLeft, PadTop - 12 - symbol.Height / 2));
                 labelsEnd = symbolLeft + symbol.Width;
             }
-            var marks = string.Join(" ", new[] { step.Technique is { IsNone: false } t2 ? t2.Mark : null, step.Marks }.Where(m => m is not null));
+            // one-note marks (x, h/p, sl, >, bends); P.M. and let ring are drawn as lines above
+            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => SpanMarks.All(sm => sm.Mark != m));
+            var marks = string.Join(" ", new[] { step.Technique is { IsNone: false } t2 ? t2.Mark : null }.Concat(own ?? []).Where(m => m is not null));
             if (marks.Length > 0)
             {
                 var label = Label(marks, 10, AccentBrush);
@@ -226,6 +274,37 @@ public sealed class PhraseLaneView : Control
         }
     }
 
+    /// <summary>"P.M. -------|": the label on the first note of a run, a dashed line to its last note, a tick at the end.</summary>
+    private void DrawSpanMarks(DrawingContext ctx, IReadOnlyList<PhraseStep> steps)
+    {
+        var row = 0;
+        foreach (var (mark, text) in SpanMarks)
+        {
+            if (!steps.Any(s => HasMark(s, mark))) continue;
+            var y = PadTop - SymbolRow - row * SpanRow - 4;
+            row++;
+            for (var i = 0; i < steps.Count; i++)
+            {
+                if (!HasMark(steps[i], mark)) continue;
+                var last = i;
+                while (last + 1 < steps.Count && (HasMark(steps[last + 1], mark) || steps[last + 1].Tied)) last++;
+                var label = Label(text, 10, AccentBrush);
+                var x0 = _startX[i] + 3;
+                ctx.DrawText(label, new Point(x0, y - label.Height / 2));
+                var lineFrom = x0 + label.Width + 3;
+                var lineTo = _startX[last + 1] - 4;
+                if (lineTo > lineFrom + 4)
+                {
+                    ctx.DrawLine(SpanPen, new Point(lineFrom, y), new Point(lineTo, y));
+                    ctx.DrawLine(SpanEndPen, new Point(lineTo, y - 4), new Point(lineTo, y + 4));
+                }
+                i = last;
+            }
+        }
+    }
+
+    private static readonly IPen SpanPen = new Pen(new SolidColorBrush(Color.Parse("#B0FFB37A")), 1, new DashStyle([3, 3], 0));
+    private static readonly IPen SpanEndPen = new Pen(new SolidColorBrush(Color.Parse("#B0FFB37A")), 1.2);
     private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#FFB37A"));
 
     private static FormattedText Label(string text, double size, IBrush brush) =>
@@ -247,12 +326,11 @@ public sealed class PhraseLaneView : Control
     {
         base.OnPointerPressed(e);
         if (Steps is not { Count: > 0 } steps) return;
-        var whole = (e.GetPosition(this).X - PadX) / PxPerWhole;
-        var t = 0.0;
+        Layout();
+        var x = e.GetPosition(this).X;
         for (var i = 0; i < steps.Count; i++)
         {
-            t += steps[i].Duration.Value;
-            if (whole < t)
+            if (x < _startX[i + 1])
             {
                 var command = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? SelectRangeCommand : SelectStepCommand;
                 if (command?.CanExecute(i) == true) command.Execute(i);
