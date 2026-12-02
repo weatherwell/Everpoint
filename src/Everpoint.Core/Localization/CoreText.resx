@@ -233,4 +233,8 @@
   <data name="InstrumentInfo_SteelSampled" xml:space="preserve"><value>A real steel-string acoustic, recorded string by string (Meta Open Sound, CC0)</value></data>
   <data name="Instrument_NylonSampled" xml:space="preserve"><value>Nylon (recorded)</value></data>
   <data name="InstrumentInfo_NylonSampled" xml:space="preserve"><value>A real classical guitar, recorded string by string (Meta Open Sound, CC0)</value></data>
+  <data name="Instrument_CleanSampled" xml:space="preserve"><value>Clean electric (recorded)</value></data>
+  <data name="InstrumentInfo_CleanSampled" xml:space="preserve"><value>A real Gretsch electric guitar, clean (Karoryfer Black And Green Guitars, CC0)</value></data>
+  <data name="Instrument_OverdriveSampled" xml:space="preserve"><value>Overdrive (recorded)</value></data>
+  <data name="InstrumentInfo_OverdriveSampled" xml:space="preserve"><value>A real Fender electric guitar through a driven amp (FreePats FSBS, CC0)</value></data>
 </root>

@@ -20,9 +20,18 @@ synthesised tones are offered.
 
 ## Guitar recordings
 
-Not in git (about 45 MB). The recorded tones look for the [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound)
-instruments (CC0) `meta-steel-guitar` and `meta-nylon-guitar` (the folders from `systems/instruments/`) in:
+Not in git (about 450 MB). All CC0 (free for any use):
+
+| Folder | Tone | Source |
+|---|---|---|
+| `meta-steel-guitar`, `meta-nylon-guitar` | Acoustic / Nylon (recorded) | [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound), `systems/instruments/` |
+| `karoryfer-black-and-green` | Clean electric (recorded) | [Karoryfer Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) release zip: `Programs/`, `Samples/green/ord`, `Samples/green/rel` |
+| `freepats-fsbs-dist2` | Overdrive (recorded) | [FreePats Electric Guitar FSBS dist2](https://github.com/freepats/electric-guitar-FSBS-dist2) |
+
+The app looks for these folders in:
 
 1. `Samples/` next to the app,
 2. `Everpoint.app/Contents/Resources/Samples/` (tools/publish_mac.sh puts them there),
 3. `~/Library/Application Support/Everpoint/Samples/` (Windows: `%LocalAppData%\Everpoint\Samples\`).
+
+A tone whose folder is missing is simply not offered.

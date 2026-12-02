@@ -60,4 +60,23 @@ public class SampledInstrumentTests
         var ringing = tone.Pluck(Note.FrequencyOfMidi(52), new Random(1), null, 0.5, null, 2);
         Assert.True(ringing.Length >= WaveRenderer.SampleRate * 3); // let ring: the recording's tail
     }
+
+    [Fact]
+    public void A_map_without_string_channels_is_used_whole_for_every_string()
+    {
+        const string plain = "<global>\nampeg_release=0.4\n<group>\nlokey=35 hikey=38\n<region>\nsample=a.flac\n";
+        var map = SampledInstrument.StringMap(plain, 4);
+        Assert.Contains("sample=a.flac", map);
+        Assert.Contains("bend_up=1200", map);
+    }
+
+    [Fact]
+    public void Every_installed_recorded_tone_sounds()
+    {
+        foreach (var tone in Instrument.Available.OfType<SampledInstrument>())
+        {
+            var samples = tone.Pluck(Note.FrequencyOfMidi(52), new Random(1), null, 0.4, new PluckOptions(StopsAt: 0.4), 2);
+            Assert.True(samples.Max(Math.Abs) > 0.01f, $"{tone.Name} is silent");
+        }
+    }
 }

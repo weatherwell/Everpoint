@@ -233,4 +233,8 @@
   <data name="InstrumentInfo_SteelSampled" xml:space="preserve"><value>Справжня акустична гітара з металевими струнами, записана струна за струною (Meta Open Sound, CC0)</value></data>
   <data name="Instrument_NylonSampled" xml:space="preserve"><value>Нейлон (запис)</value></data>
   <data name="InstrumentInfo_NylonSampled" xml:space="preserve"><value>Справжня класична гітара, записана струна за струною (Meta Open Sound, CC0)</value></data>
+  <data name="Instrument_CleanSampled" xml:space="preserve"><value>Чистий електро (запис)</value></data>
+  <data name="InstrumentInfo_CleanSampled" xml:space="preserve"><value>Справжня електрогітара Gretsch, чистий звук (Karoryfer Black And Green Guitars, CC0)</value></data>
+  <data name="Instrument_OverdriveSampled" xml:space="preserve"><value>Овердрайв (запис)</value></data>
+  <data name="InstrumentInfo_OverdriveSampled" xml:space="preserve"><value>Справжня електрогітара Fender через перевантажений підсилювач (FreePats FSBS, CC0)</value></data>
 </root>

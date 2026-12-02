@@ -19,10 +19,16 @@ public sealed class SampledInstrument : Instrument
     private readonly IntPtr[] _synths = new IntPtr[7]; // 0 = "any string" map, 1…6 = low E … high E
     private readonly object _sync = new();
 
-    private SampledInstrument(string nameKey, string sfzPath)
+    private readonly bool _byString; // the map gives each string its own MIDI channel (otherwise one map for all strings)
+
+    private readonly float _gain;
+
+    private SampledInstrument(string nameKey, string sfzPath, float gain)
     {
         _nameKey = nameKey;
         _sfzPath = sfzPath;
+        _gain = gain;
+        _byString = File.ReadAllText(sfzPath).Contains("lochan=", StringComparison.Ordinal);
     }
 
     public override string Name => Loc.Get($"Instrument_{_nameKey}");
@@ -31,17 +37,24 @@ public sealed class SampledInstrument : Instrument
     /// <summary>How long a note may ring after its own length (the recordings last 7–8 s; the tail is enough).</summary>
     public override double RingSeconds => 3.5;
 
-    /// <summary>The recordings are quiet next to the synthesised tones; the mix is normalised if it would clip.</summary>
-    public override float Volume => 7f;
+    /// <summary>Recordings differ in level (a driven amp is loud); each tone has its own gain to sit with the others.</summary>
+    public override float Volume => _gain;
 
     /// <summary>The recorded tones that are installed: sampler library present and the sample folders found.</summary>
     public static IReadOnlyList<Instrument> Installed()
     {
         if (!Sfizz.IsAvailable) return [];
         var list = new List<Instrument>();
-        foreach (var (key, folder) in new[] { ("SteelSampled", "meta-steel-guitar"), ("NylonSampled", "meta-nylon-guitar") })
-            if (SampleLibrary.Find(folder, folder + ".sfz") is { } sfz)
-                list.Add(new SampledInstrument(key, sfz));
+        (string Key, string Folder, string Map, float Gain)[] tones =
+        [
+            ("SteelSampled", "meta-steel-guitar", "meta-steel-guitar.sfz", 7f),                       // Meta Open Sound, CC0
+            ("NylonSampled", "meta-nylon-guitar", "meta-nylon-guitar.sfz", 7f),                       // Meta Open Sound, CC0
+            ("CleanSampled", "karoryfer-black-and-green", "Programs/04-green_twang.sfz", 6f),         // Karoryfer, Gretsch, CC0
+            ("OverdriveSampled", "freepats-fsbs-dist2", "EGuitarFSBS-dist2 bridge 20220911.sfz", 2f), // FreePats, Fender, CC0
+        ];
+        foreach (var (key, folder, map, gain) in tones)
+            if (SampleLibrary.Find(folder, map) is { } sfz)
+                list.Add(new SampledInstrument(key, sfz, gain));
         return list;
     }
 
@@ -65,7 +78,7 @@ public sealed class SampledInstrument : Instrument
 
         lock (_sync)
         {
-            var synth = Synth(stringIndex is >= 0 and < 6 ? stringIndex + 1 : 0);
+            var synth = Synth(_byString && stringIndex is >= 0 and < 6 ? stringIndex + 1 : 0);
             Sfizz.AllSoundOff(synth);
             Sfizz.PitchWheel(synth, 0, (float)(detune / 12));
             Sfizz.NoteOn(synth, 0, note, velocity);
@@ -144,12 +157,13 @@ public sealed class SampledInstrument : Instrument
     /// </summary>
     public static string StringMap(string sfz, int channel)
     {
+        var byChannel = sfz.Contains("lochan=", StringComparison.Ordinal); // otherwise one map serves every string
         var output = new StringBuilder();
         var keep = true;
         foreach (var raw in sfz.Split('\n'))
         {
             var line = raw.TrimEnd('\r');
-            if (line.StartsWith("<master>", StringComparison.Ordinal))
+            if (byChannel && line.StartsWith("<master>", StringComparison.Ordinal))
             {
                 keep = line.Contains($"lochan={channel} ", StringComparison.Ordinal) || line.EndsWith($"lochan={channel}", StringComparison.Ordinal)
                        || line.Contains($"lochan={channel}\t", StringComparison.Ordinal);
