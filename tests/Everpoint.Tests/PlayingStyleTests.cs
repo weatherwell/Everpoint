@@ -25,6 +25,15 @@ public class PlayingStyleTests
     }
 
     [Fact]
+    public void A_note_without_a_style_stops_after_its_length_like_a_plain_note()
+    {
+        var unstyled = Render((0, 200, 1000, null));
+        var ringing = Render((0, 200, 1000, new NoteStyle(LetRing: true)));
+        Assert.True(Loudness(unstyled, 0.3, 0.6) < 1);
+        Assert.True(Loudness(ringing, 0.3, 0.6) > 50);
+    }
+
+    [Fact]
     public void A_note_that_does_not_let_ring_stops_after_its_length()
     {
         var held = Render((0, 200, 1000, new NoteStyle()));

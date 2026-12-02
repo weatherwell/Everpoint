@@ -166,7 +166,9 @@ public class PlaybackTests
     {
         var (vm, sound) = PhraseOfFourQuarters();
         vm.SelectStepCommand.Execute(1);
-        Assert.True(vm.IsLetRing);                         // made in Everpoint: rings freely
+        Assert.False(vm.IsLetRing);                        // made in Everpoint: plain, stops at its length
+        vm.IsLetRing = true;
+        Assert.True(vm.PhraseSteps[1].Notes[0].Style!.LetRing);
 
         vm.IsPalmMute = true;
         vm.IsLetRing = false;

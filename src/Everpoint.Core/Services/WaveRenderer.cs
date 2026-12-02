@@ -98,10 +98,10 @@ public sealed class WaveRenderer : IAudioPlayer
             }
 
             var voice = Add(samples, start, note.StringIndex);
-            if (style is not null && !style.LetRing)
+            if (style is not { LetRing: true })
             {
-                // a note that doesn't let ring stops after its length (staccato: half of it)
-                var hold = ToSamples((int)(note.HoldMs * (style.Staccato ? 0.5 : 1.0)));
+                // a note stops after its length (staccato: half of it) unless it is marked "let ring"
+                var hold = ToSamples((int)(note.HoldMs * (style is { Staccato: true } ? 0.5 : 1.0)));
                 voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
             }
         }

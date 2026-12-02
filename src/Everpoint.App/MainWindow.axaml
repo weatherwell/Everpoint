@@ -207,8 +207,8 @@
         </StackPanel>
       </Grid>
 
-      <!-- ===== Everything below the header stacks from the top: panels, neck, transport, tab (free space stays at the bottom) ===== -->
-      <StackPanel Grid.Row="1" Spacing="8">
+      <!-- ===== Below the header: panels, neck and tab strip as one block with fixed gaps, centred in the free space ===== -->
+      <StackPanel Grid.Row="1" Spacing="8" VerticalAlignment="Center">
 
         <!-- Work area: modes | editor | info -->
         <Grid ColumnDefinitions="160,*">
@@ -466,7 +466,7 @@
                            Flipped="{Binding FlipNeck}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
-        <Border Classes="glass" Padding="6,4" CornerRadius="16" IsVisible="{Binding IsPhraseMode}" >
+        <Border Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <ctl:PhraseLaneView Steps="{Binding PhraseSteps}"
                                 SelectedIndex="{Binding SelectedStep}"

@@ -439,6 +439,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));
+            OnPropertyChanged(nameof(PhraseLaneOpacity));
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
@@ -462,6 +463,12 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <summary>Hidden by transparency (not removed), so the header keeps its exact size.</summary>
     public double RootPickerOpacity => UsesRoot ? 1 : 0;
+
+    /// <summary>
+    /// The tab strip keeps its place in every mode (hidden by transparency outside Phrase), so the centred
+    /// panels + neck + tab block doesn't jump when switching modes.
+    /// </summary>
+    public double PhraseLaneOpacity => IsPhraseMode ? 1 : 0;
 
     // ---- Phrases (melodies with rhythm) ----
 
@@ -682,9 +689,9 @@ public sealed class MainViewModel : ViewModelBase
 
     // ---- Playing style of the selected step's notes ----
 
-    /// <summary>Style of the selected step (notes made in Everpoint have none = they let ring).</summary>
+    /// <summary>Style of the selected step (notes made in Everpoint start plain: they stop at their length).</summary>
     private NoteStyle StepStyle =>
-        HasSelectedStep && _phrase.Steps[SelectedStep].Notes.FirstOrDefault() is { } n ? n.Style ?? new NoteStyle(LetRing: true) : new NoteStyle(LetRing: true);
+        HasSelectedStep && _phrase.Steps[SelectedStep].Notes.FirstOrDefault() is { } n ? n.Style ?? new NoteStyle() : new NoteStyle();
 
     public bool IsLetRing { get => StepStyle.LetRing; set => SetStyle(s => s with { LetRing = value }); }
     public bool IsPalmMute { get => StepStyle.PalmMute; set => SetStyle(s => s with { PalmMute = value, Dead = value && s.Dead }); }
@@ -704,7 +711,7 @@ public sealed class MainViewModel : ViewModelBase
         var step = _phrase.Steps[SelectedStep];
         var updated = step with
         {
-            Notes = step.Notes.Select(n => n with { Style = change(n.Style ?? new NoteStyle(LetRing: true)) }).ToList(),
+            Notes = step.Notes.Select(n => n with { Style = change(n.Style ?? new NoteStyle()) }).ToList(),
         };
         var marks = updated.Notes.SelectMany(n => n.Style!.Marks).Distinct().ToList();
         updated = updated with { Marks = marks.Count == 0 ? null : string.Join(" ", marks) };
