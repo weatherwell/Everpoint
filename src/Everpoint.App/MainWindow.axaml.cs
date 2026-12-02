@@ -41,12 +41,28 @@ public partial class MainWindow : Window
 
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
         vm.RestartRequested += (_, _) => Restart();
+        // Root picker exactly in the middle when the sides fit, otherwise between them (nothing cut off)
+        Header.SizeChanged += (_, _) => FitHeader();
+        Opened += (_, _) => FitHeader();
         Closed += (_, _) =>
         {
             _sound.Dispose();
             _metronome.Dispose();
             _audio?.Dispose();
         };
+    }
+
+    /// <summary>
+    /// The root picker spans the whole header and sits in the exact middle of the window while the logo and the
+    /// controls on the right leave it room; in a narrower window it moves into the middle column, between them.
+    /// </summary>
+    private void FitHeader()
+    {
+        var side = Math.Max(HeaderLeft.Bounds.Width + HeaderLeft.Margin.Left + HeaderLeft.Margin.Right,
+                            HeaderRight.Bounds.Width + HeaderRight.Margin.Left + HeaderRight.Margin.Right);
+        var symmetric = RootPicker.Bounds.Width + 2 * side <= Header.Bounds.Width;
+        Grid.SetColumn(RootPicker, symmetric ? 0 : 1);
+        Grid.SetColumnSpan(RootPicker, symmetric ? 3 : 1);
     }
 
     /// <summary>Starts a fresh copy of the application (in the newly chosen language) and closes this one.</summary>
