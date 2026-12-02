@@ -14,6 +14,11 @@
   <Window.KeyBindings>
     <KeyBinding Gesture="Space" Command="{Binding PlayCommand}" />
     <KeyBinding Gesture="Enter" Command="{Binding AddStepCommand}" />
+    <KeyBinding Gesture="Meta+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Meta+Shift+Z" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
   </Window.KeyBindings>
 
   <Panel>
@@ -257,6 +262,8 @@
 
           <!-- Editor: what you build in the current mode -->
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
+            <!-- in a narrow window the rows wrap: the editor scrolls instead of hiding its last rows -->
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="2">
               <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,6,0,0" />
@@ -399,6 +406,7 @@
                 </WrapPanel>
               </Grid>
             </StackPanel>
+            </ScrollViewer>
           </Border>
 
           <!-- Info: what is on the neck -->
@@ -442,13 +450,17 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="120" TextAlignment="Right" />
-                <Slider Width="160" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center" />
-                <TextBlock Text="{x:Static loc:Strings.Header_Speed}" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="105" TextAlignment="Right" />
+                <Slider Width="120" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
+                        ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
+                              IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
                               IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
+                <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+                <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
@@ -479,7 +491,10 @@
                                 BarStarts="{Binding PhraseBarStarts}"
                                 Sections="{Binding PhraseSections}"
                                 Flipped="{Binding FlipNeck}"
-                                SelectStepCommand="{Binding SelectStepCommand}" />
+                                SelectStepCommand="{Binding SelectStepCommand}"
+                                SelectRangeCommand="{Binding SelectRangeCommand}"
+                                RangeStart="{Binding RangeStart}"
+                                RangeEnd="{Binding RangeEnd}" />
           </ScrollViewer>
         </Border>
       </StackPanel>

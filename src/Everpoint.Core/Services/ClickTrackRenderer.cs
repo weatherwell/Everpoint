@@ -23,11 +23,26 @@ public static class ClickTrackRenderer
         return RenderSamples(bpm, length, beatsPerBar);
     }
 
+    /// <summary>
+    /// A count-in before playing: <paramref name="beats"/> clicks at any tempo (practising at 10 % speed is slow),
+    /// the first one accented.
+    /// </summary>
+    public static short[] RenderCountIn(double bpm, int beats)
+    {
+        if (bpm <= 0 || beats <= 0) return [];
+        var length = (int)Math.Round(beats * 60.0 / bpm * WaveRenderer.SampleRate);
+        return Clicks(bpm, length, beats);
+    }
+
     private static short[] RenderSamples(int bpm, int total, int beatsPerBar)
     {
         if (bpm is < MinBpm or > MaxBpm)
             throw new ArgumentOutOfRangeException(nameof(bpm), bpm, $"Tempo must be {MinBpm}–{MaxBpm} BPM");
+        return Clicks(bpm, total, beatsPerBar);
+    }
 
+    private static short[] Clicks(double bpm, int total, int beatsPerBar)
+    {
         const int rate = WaveRenderer.SampleRate;
         var samples = new short[total];
         var beatLength = rate * 60.0 / bpm;

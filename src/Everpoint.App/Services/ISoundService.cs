@@ -18,6 +18,9 @@ public interface ISoundService
     void StopPhrase();
     void SeekPhrase(double whole);
 
+    /// <summary>Plays a count-in (clicks) and completes exactly when it is over, so the phrase can start on the beat.</summary>
+    Task PlayCountInAsync(double bpm, int beats);
+
     bool IsPhrasePlaying { get; }
     bool IsPhrasePaused { get; }
 

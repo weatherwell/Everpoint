@@ -98,7 +98,7 @@
   <data name="Tie" xml:space="preserve"><value>Ліга</value></data>
   <data name="Tip_Tie" xml:space="preserve"><value>Тримати ноти попереднього кроку, а не грати їх знову</value></data>
   <data name="Loop" xml:space="preserve"><value>Повтор</value></data>
-  <data name="Tip_Loop" xml:space="preserve"><value>Після останнього кроку одразу повернутися до першого</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>Після останнього кроку одразу повернутися до першого. Shift+клік по кроку в табулатурі — повторювати лише частину (A–B)</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Тембр</value></data>
   <data name="Release" xml:space="preserve"><value>Відпускання</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Підтягнути, потримати й повернути струну назад</value></data>
@@ -133,7 +133,7 @@
   <data name="Tip_Ghost" xml:space="preserve"><value>Примарна нота: тихіше</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Гра</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Підтяжка</value></data>
-  <data name="Hint_Keys" xml:space="preserve"><value>Enter — наступний крок · Пробіл — відтворення / пауза</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter — наступний крок · Пробіл — відтворення / пауза · Shift+клік — повтор частини · ⌘Z — скасувати</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>Ноти та їхні ступені в акорді / гамі (1 — тоніка, ♭3 — мала терція, 5 — квінта …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Наступні ноти (бліді)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Перевернути гриф (низька E вгорі)</value></data>
@@ -165,4 +165,8 @@
   <data name="Language_Restart" xml:space="preserve"><value>Нова мова запрацює після перезапуску</value></data>
   <data name="Button_RestartNow" xml:space="preserve"><value>Перезапустити</value></data>
   <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro 7/8</value></data>
+  <data name="CountIn" xml:space="preserve"><value>Відлік</value></data>
+  <data name="Tip_CountIn" xml:space="preserve"><value>Один такт метронома перед початком фрази</value></data>
+  <data name="Tip_Undo" xml:space="preserve"><value>Скасувати (⌘Z / Ctrl+Z)</value></data>
+  <data name="Tip_Redo" xml:space="preserve"><value>Повторити (⇧⌘Z / Ctrl+Y)</value></data>
 </root>

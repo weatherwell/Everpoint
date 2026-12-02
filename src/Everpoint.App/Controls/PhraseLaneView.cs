@@ -35,6 +35,17 @@ public sealed class PhraseLaneView : Control
     public static readonly StyledProperty<IReadOnlyList<(double Start, string Name)>?> SectionsProperty =
         AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<(double Start, string Name)>?>(nameof(Sections));
 
+    /// <summary>First and last step of the practice range (−1 = none), drawn as a band with A and B.</summary>
+    public static readonly StyledProperty<int> RangeStartProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(RangeStart), -1);
+
+    public static readonly StyledProperty<int> RangeEndProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(RangeEnd), -1);
+
+    /// <summary>Shift+click: executed with the step index to make a range from the selected step to it.</summary>
+    public static readonly StyledProperty<ICommand?> SelectRangeCommandProperty =
+        AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectRangeCommand));
+
     public static readonly StyledProperty<ICommand?> SelectStepCommandProperty =
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
 
@@ -49,6 +60,9 @@ public sealed class PhraseLaneView : Control
     private static readonly IBrush BlockBrush = new SolidColorBrush(Color.Parse("#14FFFFFF"));
     private static readonly IBrush SelectedBrush = new SolidColorBrush(Color.Parse("#405B7CFF"));
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.Parse("#AA5B7CFF")), 1.2);
+    private static readonly IBrush RangeBrush = new SolidColorBrush(Color.Parse("#268B6BFF"));
+    private static readonly IPen RangePen = new Pen(new SolidColorBrush(Color.Parse("#B08B6BFF")), 1.2);
+    private static readonly IBrush RangeTextBrush = new SolidColorBrush(Color.Parse("#B6A8FF"));
     private static readonly IBrush PlayingBrush = new SolidColorBrush(Color.Parse("#70FFB37A"));
     private static readonly IBrush FretBg = new SolidColorBrush(Color.Parse("#E6101116"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#ECEEF3"));
@@ -57,7 +71,8 @@ public sealed class PhraseLaneView : Control
 
     static PhraseLaneView()
     {
-        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty);
+        AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
+            RangeStartProperty, RangeEndProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
     }
 
@@ -90,6 +105,9 @@ public sealed class PhraseLaneView : Control
             scroll.Offset = new Vector(Math.Max(0, x - 120), scroll.Offset.Y);
     }
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
+    public ICommand? SelectRangeCommand { get => GetValue(SelectRangeCommandProperty); set => SetValue(SelectRangeCommandProperty, value); }
+    public int RangeStart { get => GetValue(RangeStartProperty); set => SetValue(RangeStartProperty, value); }
+    public int RangeEnd { get => GetValue(RangeEndProperty); set => SetValue(RangeEndProperty, value); }
 
     private double TotalWhole => Steps?.Sum(s => s.Duration.Value) ?? 0;
 
@@ -131,6 +149,17 @@ public sealed class PhraseLaneView : Control
         {
             Text(ctx, Localization.Strings.Lane_Empty, new Point(X(0.5), (top + bottom) / 2), 12, MutedBrush);
             return;
+        }
+
+        // practice range (A–B): a band behind its steps
+        if (RangeStart >= 0 && RangeEnd >= RangeStart && RangeEnd < steps.Count)
+        {
+            var a = steps.Take(RangeStart).Sum(st => st.Duration.Value);
+            var b = steps.Take(RangeEnd + 1).Sum(st => st.Duration.Value);
+            var band = new Rect(X(a) - 1, top - 14, X(b) - X(a) + 2, bottom - top + 28);
+            ctx.DrawRectangle(RangeBrush, RangePen, band, 8, 8);
+            LeftText(ctx, "A", new Point(band.X + 5, band.Y + 6), 9, RangeTextBrush);   // top corners, above the strings
+            Text(ctx, "B", new Point(band.Right - 7, band.Y + 6), 9, RangeTextBrush);
         }
 
         var t = 0.0;
@@ -206,7 +235,8 @@ public sealed class PhraseLaneView : Control
             t += steps[i].Duration.Value;
             if (whole < t)
             {
-                if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i);
+                var command = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? SelectRangeCommand : SelectStepCommand;
+                if (command?.CanExecute(i) == true) command.Execute(i);
                 e.Handled = true;
                 return;
             }

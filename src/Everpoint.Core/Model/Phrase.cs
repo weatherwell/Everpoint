@@ -194,6 +194,19 @@ public class Phrase : MusicElement
         return new Phrase(steps, Tempo, BeatsPerBar, Bars, Title);
     }
 
+    /// <summary>
+    /// Steps <paramref name="first"/>…<paramref name="last"/> as a phrase of their own (for practising a part in a loop).
+    /// A tie at the start is dropped: the slice starts with a fresh pluck.
+    /// </summary>
+    public Phrase Range(int first, int last)
+    {
+        first = Math.Clamp(first, 0, Math.Max(0, _steps.Count - 1));
+        last = Math.Clamp(last, first, Math.Max(0, _steps.Count - 1));
+        var steps = _steps.Skip(first).Take(last - first + 1).ToList();
+        if (steps.Count > 0 && steps[0].Tied) steps[0] = steps[0] with { Tied = false };
+        return new Phrase(steps, Tempo, BeatsPerBar, null, Title);
+    }
+
     public Phrase RemoveAt(int index)
     {
         var steps = _steps.ToList();

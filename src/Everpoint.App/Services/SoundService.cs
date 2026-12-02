@@ -83,6 +83,20 @@ public sealed class SoundService : ISoundService, IDisposable
     {
         _phraseChannel?.Stop();
         _fallback.Stop();
+        _engine?.StopOneShots(); // a count-in that is still clicking
+    }
+
+    public async Task PlayCountInAsync(double bpm, int beats)
+    {
+        if (_engine is null) return; // the system player can't keep time with the phrase: no count-in
+        var clicks = ClickTrackRenderer.RenderCountIn(bpm, beats);
+        var length = TimeSpan.FromSeconds(clicks.Length / (double)WaveRenderer.SampleRate);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        _engine.PlayOneShot(clicks);
+        // sleep most of it, then wait the last few milliseconds precisely so the phrase starts on the beat
+        var sleep = length - TimeSpan.FromMilliseconds(25);
+        if (sleep > TimeSpan.Zero) await Task.Delay(sleep);
+        while (clock.Elapsed < length) Thread.SpinWait(200);
     }
 
     public void SetPhraseLooping(bool loop) => _phraseChannel?.SetLooping(loop);

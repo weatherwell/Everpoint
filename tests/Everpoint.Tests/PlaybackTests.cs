@@ -30,6 +30,11 @@ public class PlaybackTests
         public void PausePhrase() => Calls.Add("pause");
         public void ResumePhrase() => Calls.Add("resume");
         public void StopPhrase() => Calls.Add("stop");
+        public Task PlayCountInAsync(double bpm, int beats)
+        {
+            Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"count-in {beats} at {bpm:0}"));
+            return Task.CompletedTask;
+        }
         public void SeekPhrase(double whole) => Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"seek {whole:0.###}"));
         public bool IsPhrasePlaying => true;
         public bool IsPhrasePaused => false;

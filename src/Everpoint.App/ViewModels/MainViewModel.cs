@@ -120,9 +120,12 @@ public sealed class MainViewModel : ViewModelBase
             StopPhrase();      // nothing left to play
             _song = null;
             OnPropertyChanged(nameof(HasSong));
-            SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1);
+            SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1); // undoable: ⌘Z brings it back
         });
         SelectStepCommand = new RelayCommand(SelectStep);
+        SelectRangeCommand = new RelayCommand(SelectRange);
+        UndoCommand = new RelayCommand(Undo);
+        RedoCommand = new RelayCommand(Redo);
         StopPhraseCommand = new RelayCommand(StopPhrase);
         _selectedDuration = Durations[2]; // quarter
         _selectedMeter = Meters[0];
@@ -346,7 +349,10 @@ public sealed class MainViewModel : ViewModelBase
             var phrase = _song.ToPhrase((int)value.Value);
             var selected = SelectedStep;
             SetPhrase(phrase, Math.Min(selected, phrase.Steps.Count - 1));
+            ResetPhraseHistory();
             Status = string.Format(Strings.Status_Imported, phrase.Name, phrase.BarCount, phrase.Tempo);
+            ClearRange();
+            _playOffset = 0;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(phrase.WithTempo((int)Bpm));
         }
     }
@@ -395,6 +401,7 @@ public sealed class MainViewModel : ViewModelBase
         StopPhrase();
         Bpm = phrase.Tempo;
         SetPhrase(phrase, phrase.Steps.Count > 0 ? 0 : -1);
+        ResetPhraseHistory();
         Status = string.Format(Strings.Status_Imported, phrase.Name, phrase.BarCount, phrase.Tempo);
         Logger.Info($"Imported {phrase.Name}: {phrase.Steps.Count} steps, {phrase.BarCount} bars");
     }
@@ -732,6 +739,14 @@ public sealed class MainViewModel : ViewModelBase
 
     private void SetPhrase(Phrase phrase, int selectedStep)
     {
+        if (!ReferenceEquals(phrase, _phrase) && !_restoringHistory)
+        {
+            _undo.Push((_phrase, SelectedStep));
+            if (_undo.Count > MaxHistory) _undo = new Stack<(Phrase, int)>(_undo.Take(MaxHistory).Reverse());
+            _redo.Clear();
+            OnHistoryChanged();
+        }
+        if (phrase.Steps.Count != _phrase.Steps.Count) ClearRange(); // steps moved: the range would point elsewhere
         // A paused sound belongs to the old phrase: after any change, ▶ must start the new one fresh
         // (otherwise "resume" would play notes that are no longer there).
         if (!ReferenceEquals(phrase, _phrase) && PhraseState == PlayState.Paused) StopPhrase();
@@ -775,11 +790,24 @@ public sealed class MainViewModel : ViewModelBase
     private void SelectStep(object? p)
     {
         if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
+        var outsideRange = HasRange && (index < RangeStart || index > RangeEnd);
+        if (outsideRange) ClearRange();
         SelectedStep = index;
         if (PhraseState != PlayState.Stopped && _playingPhrase is not null)
         {
-            _sound?.SeekPhrase(StepStart(_playingPhrase, index)); // click in the tab strip = jump there
-            PlayingStep = -1;
+            if (outsideRange)
+            {
+                // the loop was a part of the phrase: carry on with the whole phrase from the clicked step
+                var wasPlaying = PhraseState == PlayState.Playing;
+                StopPhrase();
+                SelectedStep = index;
+                if (wasPlaying) TogglePhrasePlayback(_phrase);
+            }
+            else
+            {
+                _sound?.SeekPhrase(StepStart(_playingPhrase, index - _playOffset)); // click in the tab strip = jump there
+                PlayingStep = -1;
+            }
         }
         // show the step's duration in the picker without changing anything
         var d = _phrase.Steps[index].Duration;
@@ -905,18 +933,31 @@ public sealed class MainViewModel : ViewModelBase
         }
 
         if (phrase.IsEmpty) return;
-        _playingPhrase = phrase.WithTempo(EffectiveTempo); // the metronome's tempo × speed
+        // a selected range (Shift+click in the tab strip) plays on its own; otherwise the whole phrase
+        _playOffset = HasRange ? RangeStart : 0;
+        var part = HasRange ? phrase.Range(RangeStart, RangeEnd) : phrase;
+        _playingPhrase = part.WithTempo(EffectiveTempo); // the metronome's tempo × speed
         PhraseState = PlayState.Playing;
-        _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, Math.Max(0, SelectedStep))); // from the selected step
+        var from = HasRange && (SelectedStep < RangeStart || SelectedStep > RangeEnd) ? 0 : Math.Max(0, SelectedStep - _playOffset);
+        _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, from), countIn: IsCountIn); // from the selected step
     }
 
-    private async Task StartPhraseAsync(Phrase phrase, double startWhole)
+    private async Task StartPhraseAsync(Phrase phrase, double startWhole, bool countIn = false)
     {
         if (_sound is null) return;
+        countIn &= _sound.IsLowLatency;  // the fallback player can't hold the phrase until the clicks end
         if (phrase.Length > 8) Status = Strings.Status_Preparing; // a whole song takes a moment to render
         try
         {
-            await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole);
+            // with a count-in the phrase is rendered first and waits paused, so the clicks and the first note line up
+            await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole, paused: countIn);
+            if (countIn && ReferenceEquals(phrase, _playingPhrase) && PhraseState == PlayState.Playing)
+            {
+                if (phrase.Length > 8) Status = Strings.Status_Ready;
+                await _sound.PlayCountInAsync(phrase.Tempo, CountInBeats(phrase));
+                if (!ReferenceEquals(phrase, _playingPhrase) || PhraseState != PlayState.Playing) return; // stopped meanwhile
+                _sound.ResumePhrase();
+            }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -928,7 +969,7 @@ public sealed class MainViewModel : ViewModelBase
         if (!ReferenceEquals(phrase, _playingPhrase)) return;           // something else started meanwhile
         if (PhraseState == PlayState.Stopped) { _sound.StopPhrase(); return; }
         if (PhraseState == PlayState.Paused) { _sound.PausePhrase(); return; }
-        if (phrase.Length > 8) Status = Strings.Status_Ready;
+        if (phrase.Length > 8 && !countIn) Status = Strings.Status_Ready;
         Logger.Info($"Playing phrase: {phrase.Steps.Count} steps at {phrase.Tempo} BPM{(IsLooping ? ", looped" : "")}");
         StartPhraseCursor();
     }
@@ -938,6 +979,7 @@ public sealed class MainViewModel : ViewModelBase
         _sound?.StopPhrase();
         _cursorTimer?.Stop();
         _playingPhrase = null;
+        _playOffset = 0;
         PhraseState = PlayState.Stopped;
         PlayingStep = -1;
         Refresh();
@@ -972,8 +1014,8 @@ public sealed class MainViewModel : ViewModelBase
             }
 
             var index = starts.ToList().FindLastIndex(s => s <= position + 1e-9);
-            if (index < 0 || index == PlayingStep) return;
-            PlayingStep = index;
+            if (index < 0 || index + _playOffset == PlayingStep) return;
+            PlayingStep = index + _playOffset;
             var step = phrase.Steps[index];
             if (step.Notes.Count > 0 && !step.Tied) // a tie keeps ringing, no new pluck
                 Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
@@ -981,6 +1023,98 @@ public sealed class MainViewModel : ViewModelBase
             Refresh();
         };
         _cursorTimer.Start();
+    }
+
+    // ---- Practising: a range of steps (A–B), count-in ----
+
+    private int _rangeStart = -1, _rangeEnd = -1;
+    private int _playOffset;   // index of the playing part's first step in the whole phrase
+    private bool _isCountIn;
+
+    public ICommand SelectRangeCommand { get; private set; } = null!;
+
+    /// <summary>First and last step of the selected range (Shift+click in the tab strip); −1 = none.</summary>
+    public int RangeStart => _rangeStart;
+    public int RangeEnd => _rangeEnd;
+    public bool HasRange => _rangeStart >= 0 && _rangeEnd >= _rangeStart && _rangeEnd < _phrase.Steps.Count;
+
+    /// <summary>Shift+click: a range from the selected step to this one; playing then repeats only that part.</summary>
+    private void SelectRange(object? p)
+    {
+        if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
+        var anchor = HasSelectedStep ? SelectedStep : index;
+        (_rangeStart, _rangeEnd) = (Math.Min(anchor, index), Math.Max(anchor, index));
+        OnRangeChanged();
+        if (PhraseState != PlayState.Stopped)
+        {
+            var wasPlaying = PhraseState == PlayState.Playing;
+            StopPhrase();
+            if (wasPlaying) TogglePhrasePlayback(_phrase); // straight into the new part
+        }
+    }
+
+    private void ClearRange()
+    {
+        if (_rangeStart < 0 && _rangeEnd < 0) return;
+        (_rangeStart, _rangeEnd) = (-1, -1);
+        OnRangeChanged();
+    }
+
+    private void OnRangeChanged()
+    {
+        OnPropertyChanged(nameof(RangeStart));
+        OnPropertyChanged(nameof(RangeEnd));
+        OnPropertyChanged(nameof(HasRange));
+    }
+
+    /// <summary>One bar of clicks before the phrase starts (not when continuing after a pause).</summary>
+    public bool IsCountIn
+    {
+        get => _isCountIn;
+        set => SetField(ref _isCountIn, value);
+    }
+
+    private int CountInBeats(Phrase phrase) => MetronomeAccent > 0 ? MetronomeAccent : Math.Max(2, phrase.BeatsPerBar);
+
+    // ---- Undo / redo of phrase edits (⌘Z / ⇧⌘Z) ----
+
+    private const int MaxHistory = 200;
+    private Stack<(Phrase Phrase, int Selected)> _undo = new();
+    private readonly Stack<(Phrase Phrase, int Selected)> _redo = new();
+    private bool _restoringHistory;
+
+    public ICommand UndoCommand { get; private set; } = null!;
+    public ICommand RedoCommand { get; private set; } = null!;
+    public bool CanUndo => _undo.Count > 0;
+    public bool CanRedo => _redo.Count > 0;
+
+    private void Undo() => Restore(_undo, _redo);
+    private void Redo() => Restore(_redo, _undo);
+
+    private void Restore(Stack<(Phrase Phrase, int Selected)> from, Stack<(Phrase Phrase, int Selected)> to)
+    {
+        if (_mode != BuildMode.Phrase || from.Count == 0) return;
+        var (phrase, selected) = from.Pop();
+        to.Push((_phrase, SelectedStep));
+        if (PhraseState != PlayState.Stopped) StopPhrase();
+        _restoringHistory = true;
+        try { SetPhrase(phrase, selected); }
+        finally { _restoringHistory = false; }
+        OnHistoryChanged();
+    }
+
+    /// <summary>A song or a saved phrase was opened: its edits start from scratch.</summary>
+    private void ResetPhraseHistory()
+    {
+        _undo.Clear();
+        _redo.Clear();
+        OnHistoryChanged();
+    }
+
+    private void OnHistoryChanged()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
     }
 
     // ---- Voicings (several notes at once) ----
@@ -1630,6 +1764,7 @@ public sealed class MainViewModel : ViewModelBase
             _selectedMeter = Meters.FirstOrDefault(m => (int)m.Value == phrase.BeatsPerBar) ?? _selectedMeter;
             OnPropertyChanged(nameof(SelectedMeter));
             SetPhrase(phrase, -1);
+            ResetPhraseHistory();
             return;
         }
         _applying = true;

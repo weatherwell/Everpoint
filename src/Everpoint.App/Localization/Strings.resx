@@ -98,7 +98,7 @@ Build something and press Save.</value></data>
   <data name="Tie" xml:space="preserve"><value>Tie</value></data>
   <data name="Tip_Tie" xml:space="preserve"><value>Hold the previous step's notes instead of playing them again</value></data>
   <data name="Loop" xml:space="preserve"><value>Loop</value></data>
-  <data name="Tip_Loop" xml:space="preserve"><value>After the last step go straight back to the first</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>After the last step go straight back to the first. Shift+click a step in the tab to loop only a part (A–B)</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Tone</value></data>
   <data name="Release" xml:space="preserve"><value>Release</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
@@ -133,7 +133,7 @@ Build something and press Save.</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
-  <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause · Shift+click — loop a part · ⌘Z — undo</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Upcoming notes (faint)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Flip the neck (low E on top)</value></data>
@@ -165,4 +165,8 @@ Build something and press Save.</value></data>
   <data name="Language_Restart" xml:space="preserve"><value>The new language is used after a restart</value></data>
   <data name="Button_RestartNow" xml:space="preserve"><value>Restart now</value></data>
   <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro 7/8</value></data>
+  <data name="CountIn" xml:space="preserve"><value>Count-in</value></data>
+  <data name="Tip_CountIn" xml:space="preserve"><value>One bar of metronome clicks before the phrase starts</value></data>
+  <data name="Tip_Undo" xml:space="preserve"><value>Undo (⌘Z / Ctrl+Z)</value></data>
+  <data name="Tip_Redo" xml:space="preserve"><value>Redo (⇧⌘Z / Ctrl+Y)</value></data>
 </root>
