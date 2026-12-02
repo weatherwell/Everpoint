@@ -71,7 +71,7 @@ public readonly record struct NoteDuration
     {
         get
         {
-            var basic = Base.Denominator switch { 1 => "1", 2 => "½", 4 => "♩", 8 => "♪", 16 => "♬", _ => ToString() };
+            var basic = Base.Denominator switch { 1 => "1", 2 => "½", 4 => "♩", 8 => "♪", 16 => "♬", 32 => "32", 64 => "64", _ => ToString() };
             return IsDotted ? basic + "." : IsTriplet ? basic + "³" : basic;
         }
     }

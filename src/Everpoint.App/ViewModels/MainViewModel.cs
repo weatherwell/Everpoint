@@ -564,7 +564,8 @@ public sealed class MainViewModel : ViewModelBase
         set
         {
             if (value is null || !SetField(ref _selectedMeter, value)) return;
-            if (IsMetronomeRunning) _metronome?.Start((int)Bpm, (int)value.Value);
+            if (IsMetronomeRunning && PhraseActive) _ = RestartPhraseAsync(_playingPhrase); // clicks inside the phrase change
+            else SyncMetronome();
             // bars of the phrase follow 4/4 or 3/4; "Even" leaves them as they are
             if ((int)value.Value > 0 && _phrase.BeatsPerBar != (int)value.Value)
                 SetPhraseQuietly(_phrase.WithMeter((int)value.Value));
@@ -896,7 +897,7 @@ public sealed class MainViewModel : ViewModelBase
         _playingPhrase = phrase;
         try
         {
-            await _sound.PlayPhraseAsync(phrase, IsLooping, position, paused);
+            await _sound.PlayPhraseAsync(phrase, IsLooping, position, paused, PhraseClicks);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -950,11 +951,12 @@ public sealed class MainViewModel : ViewModelBase
         try
         {
             // with a count-in the phrase is rendered first and waits paused, so the clicks and the first note line up
-            await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole, paused: countIn);
+            _metronome?.Stop(); // from now on the clicks come with the phrase
+            await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole, paused: countIn, clicks: PhraseClicks);
             if (countIn && ReferenceEquals(phrase, _playingPhrase) && PhraseState == PlayState.Playing)
             {
                 if (phrase.Length > 8) Status = Strings.Status_Ready;
-                await _sound.PlayCountInAsync(phrase.Tempo, CountInBeats(phrase));
+                await _sound.PlayCountInAsync(phrase.TempoAt(startWhole), CountInBeats(phrase));
                 if (!ReferenceEquals(phrase, _playingPhrase) || PhraseState != PlayState.Playing) return; // stopped meanwhile
                 _sound.ResumePhrase();
             }
@@ -980,6 +982,7 @@ public sealed class MainViewModel : ViewModelBase
         _cursorTimer?.Stop();
         _playingPhrase = null;
         _playOffset = 0;
+        SyncMetronome(); // back to the free-running metronome if it is on
         PhraseState = PlayState.Stopped;
         PlayingStep = -1;
         Refresh();
@@ -1005,7 +1008,7 @@ public sealed class MainViewModel : ViewModelBase
             }
             else
             {
-                position = _fallbackClock.Elapsed.TotalSeconds * phrase.Tempo / 60.0 / 4;
+                position = phrase.WholeAt(_fallbackClock.Elapsed.TotalSeconds);
                 if (position >= phrase.Length)
                 {
                     if (!IsLooping) { StopPhrase(); return; }
@@ -1019,7 +1022,7 @@ public sealed class MainViewModel : ViewModelBase
             var step = phrase.Steps[index];
             if (step.Notes.Count > 0 && !step.Tied) // a tie keeps ringing, no new pluck
                 Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
-                    step.Technique, step.Duration.ToMilliseconds(phrase.Tempo) / 1000.0);
+                    step.Technique, phrase.SecondsAt(starts[index] + step.Duration.Value) - phrase.SecondsAt(starts[index]));
             Refresh();
         };
         _cursorTimer.Start();
@@ -1198,7 +1201,7 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(BpmText));
             OnPropertyChanged(nameof(PhraseFacts));
             OnPropertyChanged(nameof(SpeedText));
-            if (IsMetronomeRunning) _metronome?.Start((int)bpm, MetronomeAccent); // change tempo on the fly
+            SyncMetronome(); // change tempo on the fly
         }
     }
 
@@ -1216,15 +1219,32 @@ public sealed class MainViewModel : ViewModelBase
     {
         try
         {
-            if (IsMetronomeRunning) _metronome?.Stop();
-            else _metronome?.Start((int)Bpm, MetronomeAccent);
             IsMetronomeRunning = !IsMetronomeRunning;
+            if (PhraseActive) _ = RestartPhraseAsync(_playingPhrase); // the clicks live inside the phrase's sound
+            else SyncMetronome();
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Logger.Error("Metronome failed", ex);
             Status = Strings.Error_Sound;
         }
+    }
+
+    /// <summary>A phrase is playing or paused (its sound carries the metronome clicks, in time with the music).</summary>
+    private bool PhraseActive => PhraseState != PlayState.Stopped && _playingPhrase is not null;
+
+    /// <summary>Clicks to mix into the phrase: none, even, or with the first beat of every bar accented.</summary>
+    private bool? PhraseClicks => IsMetronomeRunning ? MetronomeAccent > 0 : null;
+
+    /// <summary>
+    /// The free-running metronome only ticks while no phrase plays; during playback the clicks are rendered into the
+    /// phrase so they follow its bars, tempo changes and time signatures.
+    /// </summary>
+    private void SyncMetronome()
+    {
+        if (_metronome is null) return;
+        if (IsMetronomeRunning && !PhraseActive) _metronome.Start((int)Bpm, MetronomeAccent);
+        else _metronome.Stop();
     }
 
     // ---- Isolated shapes ----

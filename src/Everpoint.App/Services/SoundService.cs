@@ -42,13 +42,14 @@ public sealed class SoundService : ISoundService, IDisposable
     /// Renders the phrase in the background (a whole song takes a second or so) and starts it at a position
     /// (whole notes from the start). Optionally stays paused there.
     /// </summary>
-    public async Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false)
+    public async Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false, bool? clicks = null)
     {
         var instrument = Instrument;
         var samples = await Task.Run(() =>
         {
             var renderer = new WaveRenderer(Environment.TickCount, instrument);
             phrase.Play(renderer);
+            if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
             return renderer.ToSamples(loop);
         });
         _phrase = phrase;
@@ -69,7 +70,7 @@ public sealed class SoundService : ISoundService, IDisposable
     }
 
     private int ToSample(double whole) =>
-        _phrase is null ? 0 : (int)(whole * 4 * 60.0 / _phrase.Tempo * WaveRenderer.SampleRate);
+        _phrase is null ? 0 : (int)(_phrase.SecondsAt(whole) * WaveRenderer.SampleRate); // follows tempo changes
 
     public void PausePhrase()
     {
@@ -111,7 +112,7 @@ public sealed class SoundService : ISoundService, IDisposable
         {
             if (_phraseChannel is null || _phrase is null) return null;
             var seconds = _phraseChannel.Position / (double)WaveRenderer.SampleRate;
-            return seconds * _phrase.Tempo / 60.0 / 4;
+            return _phrase.WholeAt(seconds);
         }
     }
 

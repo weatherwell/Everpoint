@@ -163,6 +163,7 @@ public sealed class PhraseLaneView : Control
         }
 
         var t = 0.0;
+        var labelsEnd = double.MinValue; // right edge of the last label above the blocks: labels never overlap
         for (var i = 0; i < steps.Count; i++)
         {
             var step = steps[i];
@@ -170,10 +171,25 @@ public sealed class PhraseLaneView : Control
             var fill = i == PlayingIndex ? PlayingBrush : i == SelectedIndex ? SelectedBrush : BlockBrush;
             ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
 
-            Text(ctx, step.Duration.Symbol, new Point(rect.X + 10, PadTop - 12), 12, MutedBrush);
+            // duration above the block; in a fast run of short notes only where there is room (the first of a run)
+            var symbol = Label(step.Duration.Symbol, 12, MutedBrush);
+            var symbolLeft = rect.X + 10 - symbol.Width / 2;
+            if (symbolLeft > labelsEnd + 3)
+            {
+                ctx.DrawText(symbol, new Point(symbolLeft, PadTop - 12 - symbol.Height / 2));
+                labelsEnd = symbolLeft + symbol.Width;
+            }
             var marks = string.Join(" ", new[] { step.Technique is { IsNone: false } t2 ? t2.Mark : null, step.Marks }.Where(m => m is not null));
-            if (marks.Length > 0 && rect.Width > 26)
-                LeftText(ctx, marks, new Point(rect.X + 20, PadTop - 12), 10, AccentBrush);
+            if (marks.Length > 0)
+            {
+                var label = Label(marks, 10, AccentBrush);
+                var left = Math.Max(rect.X + 20, labelsEnd + 4);
+                if (left + label.Width <= rect.Right + 2) // only inside its own block
+                {
+                    ctx.DrawText(label, new Point(left, PadTop - 12 - label.Height / 2));
+                    labelsEnd = left + label.Width;
+                }
+            }
 
             if (step.Tied && i > 0)
             {
@@ -211,6 +227,9 @@ public sealed class PhraseLaneView : Control
     }
 
     private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#FFB37A"));
+
+    private static FormattedText Label(string text, double size, IBrush brush) =>
+        new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush);
 
     private static void LeftText(DrawingContext ctx, string text, Point leftCenter, double size, IBrush brush)
     {

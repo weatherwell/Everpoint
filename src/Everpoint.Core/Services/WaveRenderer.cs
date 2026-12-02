@@ -32,6 +32,7 @@ public sealed class WaveRenderer : IAudioPlayer
     }
 
     private readonly List<Voice> _voices = [];
+    private readonly List<(float[] Samples, int Start)> _overlays = []; // metronome clicks: not through the amp
     private readonly Dictionary<int, Voice> _ringing = []; // the latest note on each string
     private int _cursor; // where the next note starts, in samples
     private readonly Random _random;
@@ -179,6 +180,9 @@ public sealed class WaveRenderer : IAudioPlayer
     {
         var full = Mix();
         Instrument.Process(full); // the "amp": drive, cabinet… on all notes together
+        foreach (var (overlay, start) in _overlays)
+            for (var i = 0; i < overlay.Length && start + i < full.Length; i++)
+                if (start + i >= 0) full[start + i] += overlay[i];
 
         float[] mix;
         if (loop && _cursor > 0)
@@ -200,6 +204,9 @@ public sealed class WaveRenderer : IAudioPlayer
     }
 
     public byte[] ToWav() => Wav.Encode(ToSamples());
+
+    /// <summary>A sound mixed in after the instrument's effects (metronome clicks), at a sample position.</summary>
+    public void AddOverlay(float[] samples, int startSample) => _overlays.Add((samples, startSample));
 
     private static int ToSamples(int ms) => (int)(ms * (long)SampleRate / 1000);
 }

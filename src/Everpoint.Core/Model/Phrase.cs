@@ -97,6 +97,57 @@ public class Phrase : MusicElement
     [JsonIgnore]
     public int BarCount => Bars is { Count: > 0 } b ? b.Count : (int)Math.Ceiling(Length / BarLength - 1e-9);
 
+    // ---- Time: whole notes ↔ seconds, following tempo changes between bars ----
+
+    /// <summary>Tempo (quarter notes per minute) at a position in whole notes.</summary>
+    public double TempoAt(double whole)
+    {
+        if (Bars is not { Count: > 0 } bars) return Tempo;
+        var t = 0.0;
+        foreach (var bar in bars)
+        {
+            if (whole < t + bar.Length - 1e-9) return Tempo * bar.TempoScale;
+            t += bar.Length;
+        }
+        return Tempo * bars[^1].TempoScale;
+    }
+
+    /// <summary>Seconds from the start to a position in whole notes.</summary>
+    public double SecondsAt(double whole)
+    {
+        if (Bars is not { Count: > 0 } bars) return whole * 240.0 / Tempo;
+        var seconds = 0.0;
+        var t = 0.0;
+        foreach (var bar in bars)
+        {
+            var part = Math.Min(bar.Length, whole - t);
+            if (part <= 0) return seconds;
+            seconds += part * 240.0 / (Tempo * bar.TempoScale);
+            t += bar.Length;
+        }
+        return seconds + Math.Max(0, whole - t) * 240.0 / (Tempo * bars[^1].TempoScale);
+    }
+
+    /// <summary>Position in whole notes after some seconds (the inverse of <see cref="SecondsAt"/>).</summary>
+    public double WholeAt(double seconds)
+    {
+        if (Bars is not { Count: > 0 } bars) return seconds * Tempo / 240.0;
+        var t = 0.0;
+        var elapsed = 0.0;
+        foreach (var bar in bars)
+        {
+            var barSeconds = bar.Length * 240.0 / (Tempo * bar.TempoScale);
+            if (seconds < elapsed + barSeconds) return t + (seconds - elapsed) * Tempo * bar.TempoScale / 240.0;
+            elapsed += barSeconds;
+            t += bar.Length;
+        }
+        return t + (seconds - elapsed) * Tempo * bars[^1].TempoScale / 240.0;
+    }
+
+    /// <summary>Milliseconds between two positions (rounded on the timeline, so long songs don't drift).</summary>
+    private int MsBetween(double from, double to) =>
+        (int)Math.Round(SecondsAt(to) * 1000) - (int)Math.Round(SecondsAt(from) * 1000);
+
     /// <summary>When each step starts, in whole notes from the beginning.</summary>
     public IReadOnlyList<double> StepStarts()
     {
@@ -122,18 +173,20 @@ public class Phrase : MusicElement
     /// <summary>Plays step after step in time: single notes, chords (strummed) and rests.</summary>
     public override void Play(IAudioPlayer player)
     {
+        var starts = StepStarts();
         for (var i = 0; i < _steps.Count; i++)
         {
             var step = _steps[i];
-            var ms = step.Duration.ToMilliseconds(Tempo);
+            var ms = MsBetween(starts[i], starts[i] + step.Duration.Value);
             if (step.Tied || step.IsRest)
             {
                 player.Rest(ms); // a rest, or a tie: the previous notes keep ringing
                 continue;
             }
             // a note is held for its own length plus any steps tied to it
-            var hold = ms;
-            for (var j = i + 1; j < _steps.Count && _steps[j].Tied; j++) hold += _steps[j].Duration.ToMilliseconds(Tempo);
+            var last = i;
+            while (last + 1 < _steps.Count && _steps[last + 1].Tied) last++;
+            var hold = MsBetween(starts[i], starts[last] + _steps[last].Duration.Value);
             var notes = step.Notes.OrderBy(n => n.StringIndex)
                 .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style))
                 .ToList();
@@ -204,7 +257,8 @@ public class Phrase : MusicElement
         last = Math.Clamp(last, first, Math.Max(0, _steps.Count - 1));
         var steps = _steps.Skip(first).Take(last - first + 1).ToList();
         if (steps.Count > 0 && steps[0].Tied) steps[0] = steps[0] with { Tied = false };
-        return new Phrase(steps, Tempo, BeatsPerBar, null, Title);
+        var tempo = (int)Math.Round(TempoAt(StepStarts()[first])); // the part keeps the tempo it has in the song
+        return new Phrase(steps, Math.Clamp(tempo, 5, 600), BeatsPerBar, null, Title);
     }
 
     public Phrase RemoveAt(int index)
@@ -232,8 +286,11 @@ public class Phrase : MusicElement
         steps.SelectMany(s => s.Notes).Select(n => n.PitchClass).DefaultIfEmpty(0).First();
 }
 
-/// <summary>A bar with its own time signature (6/8, 5/4 …) and optional section name ("Intro", "Solo").</summary>
-public sealed record PhraseBar(int Numerator, int Denominator, string? Section = null)
+/// <summary>
+/// A bar with its own time signature (6/8, 5/4 …), optional section name ("Intro", "Solo") and tempo:
+/// <see cref="TempoScale"/> × the phrase's tempo, so a song that speeds up keeps doing so at any practice speed.
+/// </summary>
+public sealed record PhraseBar(int Numerator, int Denominator, string? Section = null, double TempoScale = 1)
 {
     [JsonIgnore]
     public double Length => Numerator / (double)Denominator;

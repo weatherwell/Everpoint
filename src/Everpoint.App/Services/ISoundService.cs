@@ -12,7 +12,8 @@ public interface ISoundService
 
     void Play(IPlayable element);
 
-    Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false);
+    /// <param name="clicks">Metronome inside the phrase: null = none, false = even clicks, true = first beat accented.</param>
+    Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false, bool? clicks = null);
     void PausePhrase();
     void ResumePhrase();
     void StopPhrase();

@@ -20,10 +20,10 @@ public class PracticeTests
         public double Position { get; set; }
 
         public void Play(IPlayable element) => Calls.Add("play");
-        public Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false)
+        public Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false, bool? clicks = null)
         {
             LastPhrase = phrase;
-            Calls.Add(string.Create(CultureInfo.InvariantCulture, $"phrase {phrase.Steps.Count} steps from {startWhole:0.###}{(loop ? " loop" : "")}{(paused ? " paused" : "")}"));
+            Calls.Add(string.Create(CultureInfo.InvariantCulture, $"phrase {phrase.Steps.Count} steps from {startWhole:0.###}{(loop ? " loop" : "")}{(paused ? " paused" : "")}{(clicks is { } c ? (c ? " clicks" : " even clicks") : "")}"));
             return Task.CompletedTask;
         }
         public Task PlayCountInAsync(double bpm, int beats)

@@ -89,6 +89,15 @@ public sealed class SampledInstrument : Instrument
             Sfizz.AllSoundOff(synth);
         }
 
+        // The recordings start with a little "pre-noise" before the pluck: start the note right at its attack,
+        // so it sounds on the beat and very short notes (fast legato runs) aren't swallowed.
+        var onset = Onset(output, rate);
+        if (onset > 0)
+        {
+            Array.Copy(output, onset, output, 0, frames - onset);
+            Array.Clear(output, frames - onset, onset);
+        }
+
         // palm mute and soft styles: darker and shorter than the plain recording
         if (o.Brightness < 0.99) LowPass(output, 800 + 6000 * o.Brightness);
         if (o.MaxFeedback < 0.999)
@@ -101,6 +110,18 @@ public sealed class SampledInstrument : Instrument
         for (var i = 0; i < fade; i++) output[frames - 1 - i] *= i / (float)fade;
         for (var i = 0; i < frames; i++) output[i] *= Volume;
         return output;
+    }
+
+    /// <summary>Where the attack starts: the first sample above a fifth of the early peak (within 80 ms), minus 1 ms.</summary>
+    private static int Onset(float[] samples, int rate)
+    {
+        var window = Math.Min(samples.Length, rate * 80 / 1000);
+        var peak = 0f;
+        for (var i = 0; i < window; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
+        if (peak <= 0) return 0;
+        for (var i = 0; i < window; i++)
+            if (Math.Abs(samples[i]) > peak * 0.2f) return Math.Max(0, i - rate / 1000);
+        return 0;
     }
 
     /// <summary>The sampler for one string (loaded on first use and kept), or for "any string" (index 0).</summary>

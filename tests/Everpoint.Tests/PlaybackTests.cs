@@ -20,10 +20,10 @@ public class PlaybackTests
 
         public void Play(IPlayable element) => Calls.Add("play " + element.GetType().Name);
 
-        public Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false)
+        public Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false, bool? clicks = null)
         {
             (LastPhrase, LastStart) = (phrase, startWhole);
-            Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"phrase {Instrument.Name} {phrase.Tempo}bpm from {startWhole:0.###}{(loop ? " loop" : "")}{(paused ? " paused" : "")}"));
+            Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"phrase {Instrument.Name} {phrase.Tempo}bpm from {startWhole:0.###}{(loop ? " loop" : "")}{(paused ? " paused" : "")}{(clicks is { } c ? (c ? " clicks" : " even clicks") : "")}"));
             return Task.CompletedTask;
         }
 

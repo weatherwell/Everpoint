@@ -16,7 +16,7 @@ public class GuitarProTests
     private const string Gpif = """
         <GPIF>
           <Score><Title> Practice Riff </Title><Artist> Everpoint </Artist></Score>
-          <MasterTrack><Automations><Automation><Type>Tempo</Type><Bar>0</Bar><Value>96 2</Value></Automation></Automations></MasterTrack>
+          <MasterTrack><Automations><Automation><Type>Tempo</Type><Bar>0</Bar><Value>96 2</Value></Automation><Automation><Type>Tempo</Type><Bar>1</Bar><Value>120 1</Value></Automation><Automation><Type>Tempo</Type><Bar>2</Bar><Value>144 2</Value></Automation></Automations></MasterTrack>
           <Tracks>
             <Track id="0"><Name> Guitar </Name><InstrumentSet><Type>electricGuitar</Type></InstrumentSet>
               <Staves><Staff><Properties><Property name="Tuning"><Pitches>40 45 50 55 59 64</Pitches></Property></Properties></Staff></Staves></Track>
@@ -154,5 +154,15 @@ public class GuitarProTests
         Assert.Equal(0, vm.SelectedStep);
         Assert.Equal(4, vm.PhraseBarStarts.Count);
         Assert.Single(vm.PhraseSections);
+    }
+
+    [Fact]
+    public void Tempo_changes_become_a_tempo_map_over_the_bars()
+    {
+        var phrase = _file.ToPhrase(0);
+        Assert.Equal(96, phrase.Tempo);
+        Assert.Equal([1.0, 60 / 96.0, 144 / 96.0], phrase.Bars!.Select(b => b.TempoScale));  // "120 1" = 120 eighths = 60 quarters
+        Assert.Equal(60, phrase.TempoAt(1.1), 6);
+        Assert.Equal(144, phrase.TempoAt(1.8), 6);
     }
 }

@@ -1,3 +1,5 @@
+using Everpoint.Core.Model;
+
 namespace Everpoint.Core.Services;
 
 /// <summary>Renders a metronome click track to a WAV file (16-bit mono), so timing is sample-exact.</summary>
@@ -32,6 +34,44 @@ public static class ClickTrackRenderer
         if (bpm <= 0 || beats <= 0) return [];
         var length = (int)Math.Round(beats * 60.0 / bpm * WaveRenderer.SampleRate);
         return Clicks(bpm, length, beats);
+    }
+
+    /// <summary>One click: higher and louder on the first beat of a bar.</summary>
+    public static float[] Click(bool accent)
+    {
+        const int rate = WaveRenderer.SampleRate;
+        var length = rate * 30 / 1000;
+        var freq = accent ? 2000.0 : 1400.0;
+        var volume = accent ? 0.8 : 0.55;
+        var click = new float[length];
+        for (var i = 0; i < length; i++)
+            click[i] = (float)(Math.Sin(2 * Math.PI * freq * i / rate) * Math.Exp(-i / (length / 6.0)) * volume);
+        return click;
+    }
+
+    /// <summary>
+    /// The metronome inside a phrase's sound: a click on every beat of every bar (its own time signature, so 6/8 clicks
+    /// eighths) at the tempo in force there — it stays with the music through tempo and meter changes.
+    /// </summary>
+    /// <param name="accents">Accent the first beat of each bar.</param>
+    public static void AddPhraseClicks(WaveRenderer renderer, Phrase phrase, bool accents)
+    {
+        var bars = phrase.Bars is { Count: > 0 } own
+            ? own.Select(b => (b.Numerator, b.Denominator)).ToList()
+            : Enumerable.Repeat((phrase.BeatsPerBar, 4), Math.Max(1, phrase.BarCount)).ToList();
+        var accent = Click(true);
+        var plain = Click(false);
+        var t = 0.0;
+        foreach (var (beats, unit) in bars)
+        {
+            for (var b = 0; b < beats; b++)
+            {
+                var whole = t + b / (double)unit;
+                if (whole >= phrase.Length - 1e-9) return;
+                renderer.AddOverlay(accents && b == 0 ? accent : plain, (int)Math.Round(phrase.SecondsAt(whole) * WaveRenderer.SampleRate));
+            }
+            t += beats / (double)unit;
+        }
     }
 
     private static short[] RenderSamples(int bpm, int total, int beatsPerBar)
