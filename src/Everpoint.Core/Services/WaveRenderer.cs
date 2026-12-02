@@ -94,7 +94,10 @@ public sealed class WaveRenderer : IAudioPlayer
             {
                 var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
                 var technique = WithSlide(articulation, style, seconds);
-                samples = Instrument.Pluck(frequency, _random, technique, seconds, Options(style));
+                var options = Options(style);
+                if (style is not { LetRing: true }) // it will be damped at its length: tell the instrument
+                    options = (options ?? PluckOptions.Normal) with { StopsAt = seconds * (style is { Staccato: true } ? 0.5 : 1.0) };
+                samples = Instrument.Pluck(frequency, _random, technique, seconds, options, note.StringIndex);
             }
 
             var voice = Add(samples, start, note.StringIndex);

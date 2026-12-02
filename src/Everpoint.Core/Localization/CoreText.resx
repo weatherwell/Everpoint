@@ -229,4 +229,8 @@
   <data name="InstrumentInfo_Overdrive" xml:space="preserve"><value>Electric guitar, driven amp: thick, sustaining, rock</value></data>
   <data name="Instrument_Synth" xml:space="preserve"><value>Synth</value></data>
   <data name="InstrumentInfo_Synth" xml:space="preserve"><value>Synthesiser: warm detuned saws with a sweeping filter</value></data>
+  <data name="Instrument_SteelSampled" xml:space="preserve"><value>Acoustic (recorded)</value></data>
+  <data name="InstrumentInfo_SteelSampled" xml:space="preserve"><value>A real steel-string acoustic, recorded string by string (Meta Open Sound, CC0)</value></data>
+  <data name="Instrument_NylonSampled" xml:space="preserve"><value>Nylon (recorded)</value></data>
+  <data name="InstrumentInfo_NylonSampled" xml:space="preserve"><value>A real classical guitar, recorded string by string (Meta Open Sound, CC0)</value></data>
 </root>

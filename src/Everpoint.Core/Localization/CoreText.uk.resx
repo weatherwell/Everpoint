@@ -229,4 +229,8 @@
   <data name="InstrumentInfo_Overdrive" xml:space="preserve"><value>Електрогітара з перевантаженням: щільно, тягуче, рок</value></data>
   <data name="Instrument_Synth" xml:space="preserve"><value>Синтезатор</value></data>
   <data name="InstrumentInfo_Synth" xml:space="preserve"><value>Синтезатор: теплі розстроєні пилки з фільтром, що пливе</value></data>
+  <data name="Instrument_SteelSampled" xml:space="preserve"><value>Акустика (запис)</value></data>
+  <data name="InstrumentInfo_SteelSampled" xml:space="preserve"><value>Справжня акустична гітара з металевими струнами, записана струна за струною (Meta Open Sound, CC0)</value></data>
+  <data name="Instrument_NylonSampled" xml:space="preserve"><value>Нейлон (запис)</value></data>
+  <data name="InstrumentInfo_NylonSampled" xml:space="preserve"><value>Справжня класична гітара, записана струна за струною (Meta Open Sound, CC0)</value></data>
 </root>

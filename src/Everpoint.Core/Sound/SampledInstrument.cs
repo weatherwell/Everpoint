@@ -1,0 +1,167 @@
+using System.Text;
+using Everpoint.Core.Localization;
+using Everpoint.Core.Model;
+using Everpoint.Core.Services;
+
+namespace Everpoint.Core.Sound;
+
+/// <summary>
+/// A real guitar: recordings of every string at every fret, played by the sfizz sampler.
+/// The SFZ map gives each string its own MIDI channel; sfizz takes one channel, so every string gets its own
+/// sampler loaded with only that string's regions — a note sounds with the timbre of the string it is played on.
+/// Bends and vibrato move the pitch wheel (the map is loaded with a ±1 octave bend range).
+/// </summary>
+public sealed class SampledInstrument : Instrument
+{
+    private const int Block = 128;
+    private readonly string _nameKey;
+    private readonly string _sfzPath;
+    private readonly IntPtr[] _synths = new IntPtr[7]; // 0 = "any string" map, 1…6 = low E … high E
+    private readonly object _sync = new();
+
+    private SampledInstrument(string nameKey, string sfzPath)
+    {
+        _nameKey = nameKey;
+        _sfzPath = sfzPath;
+    }
+
+    public override string Name => Loc.Get($"Instrument_{_nameKey}");
+    public override string Description => Loc.Get($"InstrumentInfo_{_nameKey}");
+
+    /// <summary>How long a note may ring after its own length (the recordings last 7–8 s; the tail is enough).</summary>
+    public override double RingSeconds => 3.5;
+
+    /// <summary>The recordings are quiet next to the synthesised tones; the mix is normalised if it would clip.</summary>
+    public override float Volume => 7f;
+
+    /// <summary>The recorded tones that are installed: sampler library present and the sample folders found.</summary>
+    public static IReadOnlyList<Instrument> Installed()
+    {
+        if (!Sfizz.IsAvailable) return [];
+        var list = new List<Instrument>();
+        foreach (var (key, folder) in new[] { ("SteelSampled", "meta-steel-guitar"), ("NylonSampled", "meta-nylon-guitar") })
+            if (SampleLibrary.Find(folder, folder + ".sfz") is { } sfz)
+                list.Add(new SampledInstrument(key, sfz));
+        return list;
+    }
+
+    public override float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
+        PluckOptions? options = null) => Pluck(frequency, random, articulation, noteSeconds, options, -1);
+
+    public override float[] Pluck(double frequency, Random random, Articulation? articulation, double noteSeconds,
+        PluckOptions? options, int stringIndex)
+    {
+        var o = options ?? PluckOptions.Normal;
+        var exact = 69 + 12 * Math.Log2(frequency / 440.0);
+        var note = (int)Math.Round(exact);
+        var detune = exact - note; // harmonics and odd tunings: the rest goes to the pitch wheel
+        var velocity = Math.Clamp((int)Math.Round(88 * o.Volume), 1, 127);
+        var rate = WaveRenderer.SampleRate;
+        var seconds = o.StopsAt is { } stop
+            ? Math.Max(stop, 0.05) + 0.05                       // damped at its length: render just past it
+            : Math.Max(RingSeconds, noteSeconds + 0.3);          // rings out
+        var frames = (int)(rate * seconds);
+        var output = new float[frames];
+
+        lock (_sync)
+        {
+            var synth = Synth(stringIndex is >= 0 and < 6 ? stringIndex + 1 : 0);
+            Sfizz.AllSoundOff(synth);
+            Sfizz.PitchWheel(synth, 0, (float)(detune / 12));
+            Sfizz.NoteOn(synth, 0, note, velocity);
+            var left = new float[Block];
+            var right = new float[Block];
+            unsafe
+            {
+                fixed (float* l = left, r = right)
+                {
+                    var channels = stackalloc float*[2] { l, r };
+                    for (var start = 0; start < frames; start += Block)
+                    {
+                        if (articulation is { IsNone: false })
+                            Sfizz.PitchWheel(synth, 0, (float)((detune + articulation.ShiftAt(start / (double)rate, noteSeconds)) / 12));
+                        Sfizz.RenderBlock(synth, channels, 2, Block);
+                        var n = Math.Min(Block, frames - start);
+                        for (var i = 0; i < n; i++) output[start + i] = (left[i] + right[i]) * 0.5f;
+                    }
+                }
+            }
+            Sfizz.AllSoundOff(synth);
+        }
+
+        // palm mute and soft styles: darker and shorter than the plain recording
+        if (o.Brightness < 0.99) LowPass(output, 800 + 6000 * o.Brightness);
+        if (o.MaxFeedback < 0.999)
+        {
+            var decay = 1 - (1 - o.MaxFeedback) * 0.02; // the stronger the damping, the faster it dies away
+            var g = 1f;
+            for (var i = 0; i < frames; i++) { output[i] *= g; g *= (float)decay; }
+        }
+        var fade = Math.Min(frames, rate / 20); // the cut-off tail fades instead of clicking
+        for (var i = 0; i < fade; i++) output[frames - 1 - i] *= i / (float)fade;
+        for (var i = 0; i < frames; i++) output[i] *= Volume;
+        return output;
+    }
+
+    /// <summary>The sampler for one string (loaded on first use and kept), or for "any string" (index 0).</summary>
+    private IntPtr Synth(int index)
+    {
+        if (_synths[index] != IntPtr.Zero) return _synths[index];
+        var synth = Sfizz.CreateSynth();
+        Sfizz.SetSampleRate(synth, WaveRenderer.SampleRate);
+        Sfizz.SetSamplesPerBlock(synth, Block);
+        Sfizz.EnableFreewheeling(synth); // offline rendering: load samples fully instead of streaming them
+        var text = StringMap(File.ReadAllText(_sfzPath), index + 1);
+        if (!Sfizz.LoadString(synth, _sfzPath, text) || Sfizz.RegionCount(synth) == 0)
+            Logger.Warn($"Sampler: nothing loaded for channel {index + 1} of {_sfzPath}");
+        return _synths[index] = synth;
+    }
+
+    /// <summary>
+    /// The SFZ text with only the regions of one MIDI channel (one string), its channel limits removed, and a
+    /// ±1 octave pitch-bend range so bends of up to 1½ tones and vibrato fit.
+    /// </summary>
+    public static string StringMap(string sfz, int channel)
+    {
+        var output = new StringBuilder();
+        var keep = true;
+        foreach (var raw in sfz.Split('\n'))
+        {
+            var line = raw.TrimEnd('\r');
+            if (line.StartsWith("<master>", StringComparison.Ordinal))
+            {
+                keep = line.Contains($"lochan={channel} ", StringComparison.Ordinal) || line.EndsWith($"lochan={channel}", StringComparison.Ordinal)
+                       || line.Contains($"lochan={channel}\t", StringComparison.Ordinal);
+                if (keep) output.AppendLine("<master>");
+                continue;
+            }
+            if (line.StartsWith("<global>", StringComparison.Ordinal))
+            {
+                output.AppendLine(line);
+                output.AppendLine("bend_up=1200 bend_down=-1200");
+                continue;
+            }
+            if (keep) output.AppendLine(line);
+        }
+        return output.ToString();
+    }
+}
+
+/// <summary>Where recorded instruments are installed: next to the app, inside a macOS bundle, or in the user's data folder.</summary>
+public static class SampleLibrary
+{
+    public static IEnumerable<string> Folders
+    {
+        get
+        {
+            var app = AppContext.BaseDirectory;
+            yield return Path.Combine(app, "Samples");
+            yield return Path.GetFullPath(Path.Combine(app, "..", "Resources", "Samples")); // Everpoint.app/Contents/Resources
+            yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Everpoint", "Samples");
+        }
+    }
+
+    /// <summary>Full path of an instrument's SFZ map, or null when it is not installed anywhere.</summary>
+    public static string? Find(string folder, string sfzFile) =>
+        Folders.Select(f => Path.Combine(f, folder, sfzFile)).FirstOrDefault(File.Exists);
+}

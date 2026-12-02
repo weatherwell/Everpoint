@@ -75,6 +75,13 @@ public abstract class Instrument
         return output;
     }
 
+    /// <summary>
+    /// A note on a known string (0 = low E … 5 = high E; −1 = unknown). Synthesised tones sound the same on every
+    /// string; a sampled guitar uses the recording of that very string.
+    /// </summary>
+    public virtual float[] Pluck(double frequency, Random random, Articulation? articulation, double noteSeconds,
+        PluckOptions? options, int stringIndex) => Pluck(frequency, random, articulation, noteSeconds, options);
+
     /// <summary>A dead ("x") note: a short muted click of string noise, no pitch.</summary>
     public float[] Thump(Random random, double volumeScale = 1)
     {
@@ -137,6 +144,10 @@ public abstract class Instrument
     /// <summary>All tones, in the order shown in the menu.</summary>
     public static IReadOnlyList<Instrument> All { get; } =
         [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric(), new SynthLead()];
+
+    /// <summary>The tones offered in the app: the synthesised ones, then real recorded guitars if they are installed.</summary>
+    public static IReadOnlyList<Instrument> Available => _available ??= [.. All, .. SampledInstrument.Installed()];
+    private static IReadOnlyList<Instrument>? _available;
 
     /// <summary>One-pole low-pass filter (a speaker cabinet cuts the fizzy top end).</summary>
     protected static void LowPass(float[] mix, double cutoffHz)
@@ -202,7 +213,9 @@ public sealed class OverdriveElectric : Instrument
 }
 
 /// <summary>Per-note changes to a pluck: softer (legato), darker and shorter (palm mute), louder (accent)…</summary>
-public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null)
+/// <param name="StopsAt">Seconds after which the note will be damped anyway (not let ring): nothing later needs rendering.</param>
+public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null,
+    double? StopsAt = null)
 {
     public static PluckOptions Normal { get; } = new();
 }

@@ -1165,7 +1165,7 @@ public sealed class MainViewModel : ViewModelBase
     // ---- Tone ----
 
     public IReadOnlyList<Choice> Tones { get; } =
-        Instrument.All.Select(i => new Choice(i, i.Name, i.Description)).ToList();
+        Instrument.Available.Select(i => new Choice(i, i.Name, i.Description)).ToList();
 
     private Choice? _selectedTone;
 
