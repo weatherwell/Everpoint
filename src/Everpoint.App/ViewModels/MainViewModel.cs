@@ -1286,6 +1286,18 @@ public sealed class MainViewModel : ViewModelBase
         else _metronome.Stop();
     }
 
+    /// <summary>
+    /// The notes of an isolated shape. A chord around its root (6th…3rd string) is shown as a chord you can play —
+    /// one note per string, picked the way "Edit as voicing" picks them — not as every chord tone in the area.
+    /// </summary>
+    private IReadOnlyList<FretPosition> ShapePositions(FretboardShape shape)
+    {
+        var positions = shape.Positions(Board, Current);
+        if (Current is not Chord chord || shape is not RootWindowShape) return positions;
+        var playable = Voicing.FromShape(Board, chord, shape).Notes.Select(n => (n.StringIndex, n.Fret)).ToHashSet();
+        return positions.Where(p => playable.Contains((p.StringIndex, p.Fret))).ToList();
+    }
+
     // ---- Isolated shapes ----
 
     /// <summary>Show one shape (a 3NPS pattern, a pentatonic box, the area around one root) instead of the whole neck.</summary>
@@ -1523,7 +1535,7 @@ public sealed class MainViewModel : ViewModelBase
 
         UpdateShapeOptions();
         var positions = IsolateShape && SelectedShape is { } shape
-            ? shape.Shape.Positions(Board, Current)
+            ? ShapePositions(shape.Shape)
             : Current.GetPositions(Board);
 
         SyncPreset();

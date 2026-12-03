@@ -87,4 +87,18 @@ public class ShapeTests
         Assert.Equal("3NPS pattern", ShapeCatalog.Title(new Scale(0, ScaleType.Major)));
         Assert.Empty(ShapeCatalog.For(new Note("A")));
     }
+
+    [Fact]
+    public void A_chord_shape_on_the_neck_has_one_note_per_string()
+    {
+        var vm = new Everpoint.App.ViewModels.MainViewModel();
+        vm.BuildFrom(9, Everpoint.App.ViewModels.BuildMode.Chord, ChordQuality.Major);
+        vm.Extensions.First(c => c.Extension == ChordExtension.MajorSeventh).IsChecked = true;
+        vm.IsolateShape = true;
+        vm.SelectedShape = vm.ShapeOptions[1];   // root on the 5th string
+
+        var dots = vm.Dots.Select(d => (d.StringIndex, d.Fret)).OrderBy(d => d.StringIndex).ToList();
+        Assert.Equal(dots.Count, dots.Select(d => d.StringIndex).Distinct().Count());   // never two notes on one string
+        Assert.Equal([(1, 0), (2, 2), (3, 1), (4, 2), (5, 0)], dots);                     // Amaj7: x02120
+    }
 }
