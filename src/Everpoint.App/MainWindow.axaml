@@ -208,6 +208,10 @@
                   <!-- Neck orientation -->
                   <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
                                 OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,8,0,0" />
+
+                  <!-- Experimental: open strings as named strings that light up whole -->
+                  <ToggleSwitch IsChecked="{Binding OpenStringsAsLines}" OnContent="{x:Static loc:Strings.Settings_OpenStrings}"
+                                OffContent="{x:Static loc:Strings.Settings_OpenStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenStrings}" />
                 </StackPanel>
                 </ScrollViewer>
               </Flyout>
@@ -480,6 +484,8 @@
                            Sounding="{Binding Sounding}"
                            VisibleFrets="{Binding VisibleFrets}"
                            Flipped="{Binding FlipNeck}"
+                           OpenStringsAsLines="{Binding OpenStringsAsLines}"
+                           OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">

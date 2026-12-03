@@ -169,4 +169,6 @@ Build something and press Save.</value></data>
   <data name="Tip_CountIn" xml:space="preserve"><value>One bar of metronome clicks before the phrase starts</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Undo (⌘Z / Ctrl+Z)</value></data>
   <data name="Tip_Redo" xml:space="preserve"><value>Redo (⇧⌘Z / Ctrl+Y)</value></data>
+  <data name="Settings_OpenStrings" xml:space="preserve"><value>Open strings: name + whole string lights up</value></data>
+  <data name="Tip_OpenStrings" xml:space="preserve"><value>Experimental. Open notes are written left of the nut instead of dots on it; a plucked open string lights up along its whole length in its degree colour</value></data>
 </root>

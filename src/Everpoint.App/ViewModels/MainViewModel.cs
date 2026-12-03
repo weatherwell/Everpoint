@@ -221,8 +221,13 @@ public sealed class MainViewModel : ViewModelBase
         return true;
     }
 
+    /// <summary>Open-string note names, low string first (written left of the nut in the "whole string" mode).</summary>
+    public IReadOnlyList<string> OpenStringNames =>
+        Board.Tuning.OpenStringsMidi.Select(m => NoteNames.ToName(m % 12)).ToList();
+
     private void RefreshTuningStrings()
     {
+        OnPropertyChanged(nameof(OpenStringNames));
         TuningStrings.Clear();
         var offsets = Board.Tuning.OffsetsFromStandard;
         for (var s = 0; s < Board.StringCount; s++)
@@ -1653,6 +1658,15 @@ public sealed class MainViewModel : ViewModelBase
     {
         get => _flipNeck;
         set => SetField(ref _flipNeck, value);
+    }
+
+    private bool _openStringsAsLines;
+
+    /// <summary>Experimental: open strings shown as named strings that light up whole, not as dots on the nut.</summary>
+    public bool OpenStringsAsLines
+    {
+        get => _openStringsAsLines;
+        set => SetField(ref _openStringsAsLines, value);
     }
 
     private void OnExtensionToggled(ExtensionChipViewModel chip)

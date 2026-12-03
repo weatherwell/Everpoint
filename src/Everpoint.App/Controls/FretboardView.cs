@@ -56,6 +56,18 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<SoundingString?> SoundingProperty =
         AvaloniaProperty.Register<FretboardView, SoundingString?>(nameof(Sounding));
 
+    /// <summary>
+    /// Experimental: open strings are not dots on the nut. The open notes of the tuning are written left of the nut
+    /// (coloured when they belong to what is shown), and a plucked open string lights up along its whole length
+    /// in its degree colour.
+    /// </summary>
+    public static readonly StyledProperty<bool> OpenStringsAsLinesProperty =
+        AvaloniaProperty.Register<FretboardView, bool>(nameof(OpenStringsAsLines));
+
+    /// <summary>Note names of the open strings, low string first (for the labels left of the nut).</summary>
+    public static readonly StyledProperty<IReadOnlyList<string>?> OpenStringNamesProperty =
+        AvaloniaProperty.Register<FretboardView, IReadOnlyList<string>?>(nameof(OpenStringNames));
+
     // ---- Look ----
     private const double OpenZone = 46;   // room left of the neck for open-string dots
     private const double PadRight = 4;
@@ -90,7 +102,8 @@ public sealed class FretboardView : Control
 
     static FretboardView()
     {
-        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty, FlippedProperty);
+        AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty, FlippedProperty,
+            OpenStringsAsLinesProperty, OpenStringNamesProperty);
         AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty);
     }
 
@@ -113,6 +126,8 @@ public sealed class FretboardView : Control
     public SoundingString? Sounding { get => GetValue(SoundingProperty); set => SetValue(SoundingProperty, value); }
     public int VisibleFrets { get => GetValue(VisibleFretsProperty); set => SetValue(VisibleFretsProperty, value); }
     public bool Flipped { get => GetValue(FlippedProperty); set => SetValue(FlippedProperty, value); }
+    public bool OpenStringsAsLines { get => GetValue(OpenStringsAsLinesProperty); set => SetValue(OpenStringsAsLinesProperty, value); }
+    public IReadOnlyList<string>? OpenStringNames { get => GetValue(OpenStringNamesProperty); set => SetValue(OpenStringNamesProperty, value); }
 
     /// <summary>Mirrors a y coordinate inside the neck when the view is flipped — every position goes through it.</summary>
     private double Mirror(double y) => Flipped ? 2 * Neck.Y + Neck.Height - y : y;
@@ -257,6 +272,7 @@ public sealed class FretboardView : Control
         DrawNeck(ctx);
         DrawStrings(ctx);
         DrawDots(ctx);
+        if (OpenStringsAsLines) DrawOpenStringNames(ctx);
     }
 
     private void DrawNeck(DrawingContext ctx)
@@ -317,7 +333,8 @@ public sealed class FretboardView : Control
             var wound = s < StringCount / 2;
             var pen = new Pen(new SolidColorBrush(wound ? Color.Parse("#C9BBA8") : Color.Parse("#D6DAE0"), 0.6), gauge);
             var yNut = StringY(s, nutX);
-            ctx.DrawLine(pen, new Point(OpenZone / 2 + 8, yNut), new Point(nutX, yNut));      // open part, left of the nut
+            var openFrom = OpenStringsAsLines ? OpenZone / 2 + 2 : OpenZone / 2 + 8; // the names sit left of it
+            ctx.DrawLine(pen, new Point(openFrom, yNut), new Point(nutX, yNut));      // open part, left of the nut
 
             // a bent string is drawn bent: straight up to the fret, then pushed sideways (see DrawSoundingLength)
             var bentAt = ring > 0 && Sounding is { } b
@@ -346,7 +363,11 @@ public sealed class FretboardView : Control
     /// <summary>Lights up the part of the string that vibrates: from the pressed fret to the bridge side.</summary>
     private void DrawSoundingLength(DrawingContext ctx, int stringIndex, int fret, double gauge, double level)
     {
-        var x0 = FretX(fret);
+        // an open string in the "whole string" mode: lit from its name to the bridge, in its degree colour
+        var openLine = fret == 0 && OpenStringsAsLines;
+        var glow = openLine && OpenDot(stringIndex) is { } d ? ColorFor(d.Degree) : GlowColor;
+        var core = openLine && OpenDot(stringIndex) is { } d2 ? Lighter(ColorFor(d2.Degree)) : Colors.White;
+        var x0 = openLine ? OpenZone / 2 + 2 : FretX(fret);
         var x1 = Neck.Right;
         var y0 = StringY(stringIndex, x0);
         var y1 = StringY(stringIndex, x1);
@@ -369,9 +390,33 @@ public sealed class FretboardView : Control
             g.EndFigure(false);
         }
 
-        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(GlowColor, 0.18 * level), gauge + 10, lineCap: PenLineCap.Round), geometry);
-        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(GlowColor, 0.35 * level), gauge + 4, lineCap: PenLineCap.Round), geometry);
-        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Colors.White, 0.85 * level), gauge + 0.6, lineCap: PenLineCap.Round), geometry);
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(glow, (openLine ? 0.3 : 0.18) * level), gauge + 10, lineCap: PenLineCap.Round), geometry);
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(glow, (openLine ? 0.55 : 0.35) * level), gauge + 4, lineCap: PenLineCap.Round), geometry);
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(core, 0.85 * level), gauge + 0.6, lineCap: PenLineCap.Round), geometry);
+    }
+
+    private FretDot? OpenDot(int stringIndex) => Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == 0 && !d.IsGhost)
+                                                ?? Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == 0);
+
+    private static Color Lighter(Color c) => Color.FromRgb((byte)((c.R + 255) / 2), (byte)((c.G + 255) / 2), (byte)((c.B + 255) / 2));
+
+    /// <summary>
+    /// The tuning's open notes left of the nut: in the degree colour when the open string belongs to what is shown
+    /// (or is in the step being played), otherwise faint — names of strings, not places to press.
+    /// </summary>
+    private void DrawOpenStringNames(DrawingContext ctx)
+    {
+        if (OpenStringNames is not { } names) return;
+        var x = OpenZone / 2 - 9;
+        for (var s = 0; s < StringCount && s < names.Count; s++)
+        {
+            var y = StringY(s, FretX(0));
+            var dot = OpenDot(s);
+            IBrush brush = dot is null
+                ? new SolidColorBrush(Colors.White, 0.35)
+                : new SolidColorBrush(ColorFor(dot.Degree), dot.IsGhost ? 0.45 : 1);
+            DrawText(ctx, names[s], new Point(x, y), 12, brush, FontWeight.SemiBold);
+        }
     }
 
     private void DrawDots(DrawingContext ctx)
@@ -380,6 +425,7 @@ public sealed class FretboardView : Control
         foreach (var dot in Dots)
         {
             if (dot.StringIndex >= StringCount || dot.Fret > FretCount) continue;
+            if (dot.Fret == 0 && OpenStringsAsLines) continue; // shown as the coloured string name instead
             var x = CellX(dot.Fret);
             var c = new Point(x, StringY(dot.StringIndex, x) + BendOffset(dot.StringIndex, dot.Fret)); // the finger moves with the bend
             var radius = DotRadius(dot.Fret, x);
