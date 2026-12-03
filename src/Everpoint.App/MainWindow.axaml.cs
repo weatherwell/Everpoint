@@ -7,23 +7,27 @@ using Everpoint.App.ViewModels;
 using Everpoint.Core.Model;
 using Everpoint.Core.Services;
 using Everpoint.Core.Storage;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Everpoint.App;
 
 public partial class MainWindow : Window
 {
-    private readonly AudioEngine? _audio = AudioEngine.TryCreate();
-    private readonly SoundService _sound;
-    private readonly MetronomeService _metronome;
+    /// <summary>For the designer and screenshots: a window with its own silent services.</summary>
+    public MainWindow() : this(Composition.Build(silent: true))
+    {
+    }
 
-    public MainWindow()
+    private MainWindow(IServiceProvider services)
+        : this(services.GetRequiredService<MainViewModel>(), services.GetRequiredService<Func<Window, IDialogService>>())
+    {
+    }
+
+    /// <summary>Created by the DI container: the view model and a dialog factory come in through the constructor.</summary>
+    public MainWindow(MainViewModel vm, Func<Window, IDialogService> dialogs)
     {
         InitializeComponent();
-        _sound = new SoundService(_audio);
-        _metronome = new MetronomeService(_audio);
-        var repository = new JsonElementRepository(JsonElementRepository.DefaultPath);
-        var vm = new MainViewModel(_sound, repository, _metronome);
-        vm.AttachDialogs(new DialogService(this, repository));
+        vm.AttachDialogs(dialogs(this));
         vm.BuildFrom(9, BuildMode.Scale, Core.Model.ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
         DataContext = vm;
 
@@ -44,12 +48,6 @@ public partial class MainWindow : Window
         // Root picker exactly in the middle when the sides fit, otherwise between them (nothing cut off)
         Header.SizeChanged += (_, _) => FitHeader();
         Opened += (_, _) => FitHeader();
-        Closed += (_, _) =>
-        {
-            _sound.Dispose();
-            _metronome.Dispose();
-            _audio?.Dispose();
-        };
     }
 
     /// <summary>

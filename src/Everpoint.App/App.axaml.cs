@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Everpoint.App.Services;
 using Everpoint.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Everpoint.App;
 
@@ -22,12 +23,15 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new MainWindow();
+            // Everything the app needs comes from the DI container (see Services/Composition.cs)
+            var services = Composition.Build();
+            var window = services.GetRequiredService<MainWindow>();
             desktop.MainWindow = window;
-            var tray = new TrayService(this, desktop, window);
+            var tray = ActivatorUtilities.CreateInstance<TrayService>(services, this, desktop, window);
             desktop.Exit += (_, _) =>
             {
                 tray.Dispose();
+                services.Dispose(); // disposes the sound, metronome and audio device
                 Logger.Info("Application closed");
             };
         }
