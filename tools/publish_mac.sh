@@ -7,7 +7,11 @@ RID="${1:-osx-arm64}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/dist"
 PUB="$OUT/publish-$RID"
-APP="$OUT/Everpoint.app"
+FINAL="$OUT/Everpoint.app"
+# The bundle is assembled and signed outside iCloud Drive: iCloud keeps adding Finder info that codesign refuses.
+STAGE="$(mktemp -d)"
+APP="$STAGE/Everpoint.app"
+trap 'rm -rf "$STAGE"' EXIT
 VERSION="1.0"
 
 # 1. Compile in Release with the .NET runtime included (the user doesn't need .NET installed).
@@ -16,7 +20,7 @@ dotnet publish "$ROOT/src/Everpoint.App/Everpoint.App.csproj" -c Release -r "$RI
 # 2. Wrap it in the .app folder structure macOS expects.
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp -R "$PUB"/. "$APP/Contents/MacOS/"
+ditto --norsrc --noextattr --noqtn "$PUB" "$APP/Contents/MacOS"
 cp "$ROOT/branding/everpoint.icns" "$APP/Contents/Resources/everpoint.icns"
 # recorded guitar tones (not in git): bundle them if they are installed on this Mac
 SAMPLES="$HOME/Library/Application Support/Everpoint/Samples"
@@ -46,7 +50,11 @@ PLIST
 xattr -cr "$APP"
 codesign --force --deep --sign - "$APP"
 
-# 4. A zip that keeps the bundle intact, for sending.
+codesign --verify --deep "$APP"
+
+# 4. A zip that keeps the bundle intact, for sending; then the signed bundle goes to dist/.
 rm -f "$OUT/Everpoint-mac-$RID.zip"
 ditto -c -k --keepParent "$APP" "$OUT/Everpoint-mac-$RID.zip"
-echo "Done: $APP"
+rm -rf "$FINAL"
+ditto "$APP" "$FINAL"
+echo "Done: $FINAL"
