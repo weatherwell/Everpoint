@@ -25,7 +25,7 @@
 
   <ItemGroup>
     <!-- sfizz sampler (BSD-2) for the recorded guitar tones; without it only the synthesised tones are offered -->
-    <None Include="..\..\native\osx\libsfizz.dylib" Link="libsfizz.dylib" CopyToOutputDirectory="PreserveNewest" Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
+    <None Include="..\..\native\osx\libsfizz.dylib" Link="libsfizz.dylib" CopyToOutputDirectory="PreserveNewest" Condition="('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX'))) Or $(RuntimeIdentifier.StartsWith('osx'))" />
   </ItemGroup>
 
   <ItemGroup>

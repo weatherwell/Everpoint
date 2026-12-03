@@ -71,7 +71,7 @@ public partial class MainWindow : Window
         var args = Environment.GetCommandLineArgs().Skip(1).ToList();
         // started as "dotnet Everpoint.App.dll": the dll has to be passed again
         if (Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
-            args.Insert(0, typeof(MainWindow).Assembly.Location);
+            args.Insert(0, Path.Combine(AppContext.BaseDirectory, "Everpoint.App.dll"));
         Logger.Info("Restarting to change the language");
         System.Diagnostics.Process.Start(exe, args);
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
