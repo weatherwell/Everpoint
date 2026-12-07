@@ -136,8 +136,14 @@ public abstract class Instrument
         return y;
     }
 
-    /// <summary>Effects on the finished mix (all notes together, like an amplifier). Default: none.</summary>
-    public virtual void Process(float[] mix) { }
+    /// <summary>Effects on the finished mix (all notes together, like an amplifier).</summary>
+    public void Process(float[] mix) => Process(mix, new AmpState());
+
+    /// <summary>
+    /// The same on one piece of a longer sound: <paramref name="state"/> carries the filters from the previous piece
+    /// over to this one, so a sound processed piece by piece (while it plays) is the same as processed whole. Default: none.
+    /// </summary>
+    public virtual void Process(Span<float> mix, AmpState state) { }
 
     public override string ToString() => Name;
 
@@ -152,8 +158,14 @@ public abstract class Instrument
     /// <summary>One-pole low-pass filter (a speaker cabinet cuts the fizzy top end).</summary>
     protected static void LowPass(float[] mix, double cutoffHz)
     {
-        var a = (float)(1 - Math.Exp(-2 * Math.PI * cutoffHz / WaveRenderer.SampleRate));
         var y = 0f;
+        LowPass(mix, cutoffHz, ref y);
+    }
+
+    /// <summary>The same filter continuing from its last output <paramref name="y"/>.</summary>
+    protected static void LowPass(Span<float> mix, double cutoffHz, ref float y)
+    {
+        var a = (float)(1 - Math.Exp(-2 * Math.PI * cutoffHz / WaveRenderer.SampleRate));
         for (var i = 0; i < mix.Length; i++) mix[i] = y += a * (mix[i] - y);
     }
 }
@@ -186,10 +198,10 @@ public sealed class CleanElectric : Instrument
     protected override double Brightness => 0.6;
     protected override double PluckPosition => 0.12;
 
-    public override void Process(float[] mix)
+    public override void Process(Span<float> mix, AmpState state)
     {
         for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.5f) / 1.5f; // valve warmth
-        LowPass(mix, 6000);
+        LowPass(mix, 6000, ref state.Filters[0]);
     }
 }
 
@@ -203,13 +215,19 @@ public sealed class OverdriveElectric : Instrument
     protected override double Brightness => 0.75;
     protected override double PluckPosition => 0.1;
 
-    public override void Process(float[] mix)
+    public override void Process(Span<float> mix, AmpState state)
     {
-        LowPass(mix, 3500);                                                  // tame pick noise before the drive
+        LowPass(mix, 3500, ref state.Filters[0]);                            // tame pick noise before the drive
         for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 9f); // soft clipping = distortion
-        LowPass(mix, 4200);                                                  // speaker cabinet
+        LowPass(mix, 4200, ref state.Filters[1]);                            // speaker cabinet
         for (var i = 0; i < mix.Length; i++) mix[i] *= 0.55f;
     }
+}
+
+/// <summary>What an amp remembers between two pieces of sound: the last output of each of its filters.</summary>
+public sealed class AmpState
+{
+    public float[] Filters { get; } = new float[4];
 }
 
 /// <summary>Per-note changes to a pluck: softer (legato), darker and shorter (palm mute), louder (accent)…</summary>
@@ -274,7 +292,7 @@ public sealed class SynthLead : Instrument
         return output;
     }
 
-    public override void Process(float[] mix)
+    public override void Process(Span<float> mix, AmpState state)
     {
         for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.3f) / 1.3f; // gentle warmth
     }

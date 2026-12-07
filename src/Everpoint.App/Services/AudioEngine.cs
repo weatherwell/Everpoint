@@ -77,6 +77,8 @@ public sealed unsafe class AudioEngine : IDisposable
 
     public Channel CreateChannel() => new(this);
 
+    public StreamChannel CreateStreamChannel() => new(this);
+
     internal uint CreateBuffer(short[] samples)
     {
         var buffer = _al.GenBuffer();
@@ -167,6 +169,223 @@ public sealed unsafe class AudioEngine : IDisposable
             al.SourceStop(_source);
             al.DeleteSource(_source);
             if (_buffer != 0) al.DeleteBuffer(_buffer);
+        }
+    }
+
+    /// <summary>
+    /// A sound made while it plays: a <see cref="WaveStream"/> is read in pieces of 1024 samples (23 ms) and only
+    /// three pieces wait in the sound card's queue. So a change (another tempo, another tone) is heard after
+    /// about 70 ms, without waiting for a whole song to be rendered. A background thread keeps the queue
+    /// full and synthesises upcoming notes ahead of time.
+    /// </summary>
+    public sealed class StreamChannel : IDisposable
+    {
+        public const int PieceSamples = 1024;
+        private const int Depth = 3;
+        private const int PrefetchAhead = WaveRenderer.SampleRate * 3 / 2;
+
+        private readonly record struct Piece(uint Buffer, long Start, int Count, object? Tag);
+
+        private readonly AudioEngine _engine;
+        private readonly uint _source;
+        private readonly object _sync = new();
+        private readonly Queue<Piece> _queue = new();
+        private readonly Stack<uint> _free = new();
+        private readonly float[] _mix = new float[PieceSamples];
+        private readonly float[] _old = new float[PieceSamples];
+        private readonly short[] _pcm = new short[PieceSamples];
+        private readonly Thread _thread;
+        private readonly AutoResetEvent _wake = new(false);
+        private WaveStream? _stream;
+        private object? _tag;
+        private WaveStream? _fadeFrom; // the sound being replaced: faded out over the next piece
+        private bool _active, _paused, _disposed;
+        private (object? Tag, long Sample) _last;
+
+        internal StreamChannel(AudioEngine engine)
+        {
+            _engine = engine;
+            _source = engine.Al.GenSource();
+            _thread = new Thread(Feed) { IsBackground = true, Name = "Everpoint audio stream", Priority = ThreadPriority.Highest };
+            _thread.Start();
+        }
+
+        /// <summary>Plays a stream from its position (or holds it paused there). <paramref name="tag"/> comes back with the position.</summary>
+        public void Start(WaveStream stream, object? tag, bool paused)
+        {
+            lock (_sync)
+            {
+                Flush();
+                _stream = stream;
+                _tag = tag;
+                _fadeFrom = null;
+                _paused = paused;
+                _active = true;
+                _last = (tag, stream.Position);
+                while (_queue.Count < Depth && QueuePiece()) { }
+                if (!paused && _queue.Count > 0) _engine.Al.SourcePlay(_source);
+            }
+            _wake.Set();
+        }
+
+        /// <summary>
+        /// Carries on with another stream right after what is already queued (~70 ms), crossfading into it.
+        /// <paramref name="next"/> gets the stream being replaced (its position is where the new one should start)
+        /// and its tag; null = keep the old one. False if nothing is playing.
+        /// </summary>
+        public bool Replace(Func<WaveStream, object?, (WaveStream Stream, object? Tag)?> next)
+        {
+            lock (_sync)
+            {
+                if (!_active || _stream is null) return false;
+                if (next(_stream, _tag) is not { } replacement) return false;
+                _fadeFrom = _stream;
+                (_stream, _tag) = replacement;
+                return true;
+            }
+        }
+
+        public void Pause()
+        {
+            lock (_sync) { _paused = true; _engine.Al.SourcePause(_source); }
+        }
+
+        public void Resume()
+        {
+            lock (_sync)
+            {
+                _paused = false;
+                if (_queue.Count > 0) _engine.Al.SourcePlay(_source);
+            }
+            _wake.Set();
+        }
+
+        public void Stop()
+        {
+            lock (_sync)
+            {
+                Flush();
+                _stream = _fadeFrom = null;
+                _active = false;
+            }
+        }
+
+        public void SetLooping(bool loop)
+        {
+            lock (_sync) { if (_stream is not null) _stream.Loop = loop; }
+        }
+
+        public bool IsPlaying { get { lock (_sync) return _active && !_paused; } }
+        public bool IsPaused { get { lock (_sync) return _active && _paused; } }
+
+        /// <summary>The sample being heard now (straight from the sound card's clock) and the tag of its stream.</summary>
+        public (object? Tag, long Sample) Position
+        {
+            get
+            {
+                lock (_sync)
+                {
+                    Reclaim();
+                    _engine.Al.GetSourceProperty(_source, GetSourceInteger.SampleOffset, out int offset);
+                    foreach (var piece in _queue)
+                    {
+                        if (offset < piece.Count) return (piece.Tag, piece.Start + offset);
+                        offset -= piece.Count;
+                    }
+                    return _last;
+                }
+            }
+        }
+
+        private void Feed()
+        {
+            while (!_disposed)
+            {
+                _wake.WaitOne(5);
+                lock (_sync)
+                {
+                    if (_disposed || !_active || _stream is null) continue;
+                    Reclaim();
+                    while (_queue.Count < Depth && QueuePiece()) { }
+                    if (!_paused && State != SourceState.Playing)
+                    {
+                        if (_queue.Count > 0) _engine.Al.SourcePlay(_source);    // ran dry for a moment: go on
+                        else if (_stream.IsFinished) _active = false;           // played to the end
+                    }
+                    _stream.Prefetch(PrefetchAhead, 2); // a couple of upcoming notes at a time: the lock stays short
+                }
+            }
+        }
+
+        /// <summary>Mixes the next piece and queues it; false when the stream has nothing more.</summary>
+        private bool QueuePiece()
+        {
+            if (_stream is null) return false;
+            var start = _stream.Position;
+            if (_stream.Read(_mix) == 0) return false;
+            if (_fadeFrom is not null)
+            {
+                Array.Clear(_old);
+                _fadeFrom.Read(_old);
+                for (var i = 0; i < PieceSamples; i++)
+                {
+                    var w = i / (float)PieceSamples;
+                    _mix[i] = _mix[i] * w + _old[i] * (1 - w);
+                }
+                _fadeFrom = null;
+            }
+            for (var i = 0; i < PieceSamples; i++) _pcm[i] = (short)Math.Clamp(_mix[i] * short.MaxValue, short.MinValue, short.MaxValue);
+
+            var al = _engine.Al;
+            var buffer = _free.Count > 0 ? _free.Pop() : al.GenBuffer();
+            fixed (short* p = _pcm)
+                al.BufferData(buffer, BufferFormat.Mono16, p, PieceSamples * sizeof(short), WaveRenderer.SampleRate);
+            al.SourceQueueBuffers(_source, 1, &buffer);
+            _queue.Enqueue(new Piece(buffer, start, PieceSamples, _tag));
+            return true;
+        }
+
+        /// <summary>Takes back the pieces that have been heard.</summary>
+        private void Reclaim()
+        {
+            var al = _engine.Al;
+            al.GetSourceProperty(_source, GetSourceInteger.BuffersProcessed, out int done);
+            for (var i = 0; i < done && _queue.Count > 0; i++)
+            {
+                uint buffer;
+                al.SourceUnqueueBuffers(_source, 1, &buffer);
+                var piece = _queue.Dequeue();
+                _last = (piece.Tag, piece.Start + piece.Count);
+                _free.Push(buffer);
+            }
+        }
+
+        private void Flush()
+        {
+            var al = _engine.Al;
+            al.SourceStop(_source);
+            al.SetSourceProperty(_source, SourceInteger.Buffer, 0); // drops everything queued
+            while (_queue.Count > 0) _free.Push(_queue.Dequeue().Buffer);
+        }
+
+        private SourceState State
+        {
+            get
+            {
+                _engine.Al.GetSourceProperty(_source, GetSourceInteger.SourceState, out int state);
+                return (SourceState)state;
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_sync) { _disposed = true; Flush(); }
+            _wake.Set();
+            _thread.Join(500);
+            var al = _engine.Al;
+            al.DeleteSource(_source);
+            while (_free.Count > 0) al.DeleteBuffer(_free.Pop());
+            _wake.Dispose();
         }
     }
 }

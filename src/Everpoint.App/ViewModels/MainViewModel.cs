@@ -931,12 +931,11 @@ public sealed class MainViewModel : ViewModelBase
     private async Task RestartPhraseAsync(Phrase? phrase)
     {
         if (phrase is null || _sound is null || PhraseState == PlayState.Stopped) return;
-        var position = (_sound.PhrasePositionWhole ?? 0) % Math.Max(phrase.Length, 1e-6);
         var paused = PhraseState == PlayState.Paused;
         _playingPhrase = phrase;
         try
         {
-            await _sound.PlayPhraseAsync(phrase, IsLooping, position, paused, PhraseClicks);
+            await _sound.ChangePhraseAsync(phrase, IsLooping, paused, PhraseClicks);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -986,7 +985,8 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (_sound is null) return;
         countIn &= _sound.IsLowLatency;  // the fallback player can't hold the phrase until the clicks end
-        if (phrase.Length > 8) Status = Strings.Status_Preparing; // a whole song takes a moment to render
+        var slowStart = phrase.Length > 8 && !_sound.IsLowLatency; // the system player renders a whole song first
+        if (slowStart) Status = Strings.Status_Preparing;
         try
         {
             // with a count-in the phrase is rendered first and waits paused, so the clicks and the first note line up
@@ -994,7 +994,7 @@ public sealed class MainViewModel : ViewModelBase
             await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole, paused: countIn, clicks: PhraseClicks);
             if (countIn && ReferenceEquals(phrase, _playingPhrase) && PhraseState == PlayState.Playing)
             {
-                if (phrase.Length > 8) Status = Strings.Status_Ready;
+                if (slowStart) Status = Strings.Status_Ready;
                 await _sound.PlayCountInAsync(phrase.TempoAt(startWhole), CountInBeats(phrase));
                 if (!ReferenceEquals(phrase, _playingPhrase) || PhraseState != PlayState.Playing) return; // stopped meanwhile
                 _sound.ResumePhrase();
@@ -1010,7 +1010,7 @@ public sealed class MainViewModel : ViewModelBase
         if (!ReferenceEquals(phrase, _playingPhrase)) return;           // something else started meanwhile
         if (PhraseState == PlayState.Stopped) { _sound.StopPhrase(); return; }
         if (PhraseState == PlayState.Paused) { _sound.PausePhrase(); return; }
-        if (phrase.Length > 8 && !countIn) Status = Strings.Status_Ready;
+        if (slowStart && !countIn) Status = Strings.Status_Ready;
         Logger.Info($"Playing phrase: {phrase.Steps.Count} steps at {phrase.Tempo} BPM{(IsLooping ? ", looped" : "")}");
         StartPhraseCursor();
     }

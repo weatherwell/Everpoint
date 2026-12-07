@@ -14,6 +14,13 @@ public interface ISoundService
 
     /// <param name="clicks">Metronome inside the phrase: null = none, false = even clicks, true = first beat accented.</param>
     Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false, bool? clicks = null);
+    /// <summary>
+    /// Carries on with a changed phrase (another tempo or tone) from the same place in the music.
+    /// By default it simply starts the new phrase where the old one is.
+    /// </summary>
+    Task ChangePhraseAsync(Phrase phrase, bool loop, bool paused, bool? clicks) =>
+        PlayPhraseAsync(phrase, loop, (PhrasePositionWhole ?? 0) % Math.Max(phrase.Length, 1e-6), paused, clicks);
+
     void PausePhrase();
     void ResumePhrase();
     void StopPhrase();

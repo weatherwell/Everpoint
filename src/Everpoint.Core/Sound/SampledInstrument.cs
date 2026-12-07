@@ -138,6 +138,19 @@ public sealed class SampledInstrument : Instrument
     }
 
     /// <summary>The sampler for one string (loaded on first use and kept), or for "any string" (index 0).</summary>
+    /// <summary>
+    /// Loads the recordings of every string now (a fraction of a second each) instead of on the first note,
+    /// so the first notes of a phrase being played don't make the sound stutter.
+    /// </summary>
+    public void Preload()
+    {
+        lock (_sync)
+        {
+            if (_byString) for (var i = 1; i <= 6; i++) Synth(i);
+            else Synth(0);
+        }
+    }
+
     private IntPtr Synth(int index)
     {
         if (_synths[index] != IntPtr.Zero) return _synths[index];

@@ -12,20 +12,41 @@ namespace Everpoint.App.Services;
 public sealed class SoundService : ISoundService, IDisposable
 {
     private readonly AudioEngine? _engine;
-    private readonly AudioEngine.Channel? _phraseChannel;
+    private readonly AudioEngine.StreamChannel? _stream;
     private readonly WavPlayer _fallback = new("notes");
     private Phrase? _phrase;
+    private WaveRenderer? _renderer; // the playing phrase's notes: a seek reuses what is already synthesised
+    private bool? _clicks;
+    private bool _loop;
+    private int _change;             // the latest tempo/tone change wins when several overlap (dragging a slider)
+
+    /// <summary>What a stream is playing, handed back with its position.</summary>
+    private sealed record PhraseTag(Phrase Phrase, int Length);
 
     public SoundService(AudioEngine? engine)
     {
         _engine = engine;
-        _phraseChannel = engine?.CreateChannel();
+        _stream = engine?.CreateStreamChannel();
     }
 
     public bool IsLowLatency => _engine is not null;
 
     /// <summary>The guitar tone used for everything that is played.</summary>
-    public Instrument Instrument { get; set; } = new SteelAcoustic();
+    public Instrument Instrument
+    {
+        get => _instrument;
+        set
+        {
+            _instrument = value;
+            if (value is SampledInstrument sampled) // load its recordings in the background before they are needed
+                _ = Task.Run(() =>
+                {
+                    try { sampled.Preload(); }
+                    catch (Exception ex) { Logger.Error("Sampler preload failed", ex); }
+                });
+        }
+    }
+    private Instrument _instrument = new SteelAcoustic();
 
     /// <summary>A short sound: rings together with what is already ringing.</summary>
     public void Play(IPlayable element)
@@ -39,50 +60,96 @@ public sealed class SoundService : ISoundService, IDisposable
     // ---- Phrase playback: play / pause / resume / loop, position from the audio clock ----
 
     /// <summary>
-    /// Renders the phrase in the background (a whole song takes a second or so) and starts it at a position
-    /// (whole notes from the start). Optionally stays paused there.
+    /// Starts the phrase at a position (whole notes from the start), optionally paused there. With the audio engine
+    /// it is streamed: mixed a few milliseconds ahead while it plays, so it starts at once even for a whole song.
+    /// The system player needs the whole song rendered first.
     /// </summary>
     public async Task PlayPhraseAsync(Phrase phrase, bool loop, double startWhole = 0, bool paused = false, bool? clicks = null)
     {
         var instrument = Instrument;
-        var samples = await Task.Run(() =>
+        if (_stream is null)
         {
-            var renderer = new WaveRenderer(Environment.TickCount, instrument);
-            phrase.Play(renderer);
-            if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
-            return renderer.ToSamples(loop);
-        });
-        _phrase = phrase;
-        if (_phraseChannel is null)
-        {
+            var samples = await Task.Run(() => Record(phrase, instrument, clicks).ToSamples(loop));
+            _phrase = phrase;
             if (!paused) _fallback.Play(Wav.Encode(samples));
             return;
         }
-        _phraseChannel.Play(samples, loop, ToSample(startWhole));
-        if (paused) _phraseChannel.Pause();
+        Interlocked.Increment(ref _change);
+        var renderer = await Task.Run(() =>
+        {
+            var r = Record(phrase, instrument, clicks);
+            var stream = new WaveStream(r, loop, ToSample(phrase, startWhole));
+            _stream.Start(stream, new PhraseTag(phrase, stream.Length), paused);
+            return r;
+        });
+        (_phrase, _renderer, _clicks, _loop) = (phrase, renderer, clicks, loop);
     }
 
-    /// <summary>Jumps to a position (whole notes) without re-rendering — works while playing or paused.</summary>
+    /// <summary>
+    /// Carries on with a changed phrase (another tempo or tone) from the same place in the music, about 0.07 s
+    /// after the call, crossfading into it; paused stays paused.
+    /// </summary>
+    public async Task ChangePhraseAsync(Phrase phrase, bool loop, bool paused, bool? clicks)
+    {
+        if (_stream is null || !(_stream.IsPlaying || _stream.IsPaused))
+        {
+            await PlayPhraseAsync(phrase, loop, (PhrasePositionWhole ?? 0) % Math.Max(phrase.Length, 1e-6), paused, clicks);
+            return;
+        }
+        var change = Interlocked.Increment(ref _change);
+        var instrument = Instrument;
+        var renderer = await Task.Run(() =>
+        {
+            var r = Record(phrase, instrument, clicks); // just the notes' timing: quick, nothing synthesised yet
+            var replaced = _stream.Replace((old, tag) =>
+            {
+                if (change != Volatile.Read(ref _change) || tag is not PhraseTag was) return null; // a newer change is coming
+                var whole = was.Phrase.WholeAt(Wrap(old.Position, was.Length, old.Loop) / (double)WaveRenderer.SampleRate);
+                if (whole >= was.Phrase.Length && !loop) return null; // only the last notes ringing out
+                var stream = new WaveStream(r, loop, ToSample(phrase, whole % Math.Max(phrase.Length, 1e-6)));
+                return (stream, new PhraseTag(phrase, stream.Length));
+            });
+            return replaced ? r : null;
+        });
+        if (renderer is not null) (_phrase, _renderer, _clicks, _loop) = (phrase, renderer, clicks, loop);
+    }
+
+    private static WaveRenderer Record(Phrase phrase, Instrument instrument, bool? clicks)
+    {
+        var renderer = new WaveRenderer(Environment.TickCount, instrument);
+        phrase.Play(renderer);
+        if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
+        return renderer;
+    }
+
+    /// <summary>Jumps to a position (whole notes): right away, playing or paused.</summary>
     public void SeekPhrase(double whole)
     {
-        if (_phraseChannel is null || _phrase is null) return;
-        _phraseChannel.Seek(ToSample(whole));
+        if (_stream is null || _phrase is null || _renderer is null || !(_stream.IsPlaying || _stream.IsPaused)) return;
+        Interlocked.Increment(ref _change);
+        var stream = new WaveStream(_renderer, _loop, ToSample(_phrase, whole));
+        _stream.Start(stream, new PhraseTag(_phrase, stream.Length), _stream.IsPaused);
     }
 
-    private int ToSample(double whole) =>
-        _phrase is null ? 0 : (int)(_phrase.SecondsAt(whole) * WaveRenderer.SampleRate); // follows tempo changes
+    private static int ToSample(Phrase phrase, double whole) =>
+        (int)(phrase.SecondsAt(whole) * WaveRenderer.SampleRate); // follows tempo changes
+
+    /// <summary>A timeline position within one time round: looping wraps, otherwise it stays at the end.</summary>
+    private static long Wrap(long sample, int length, bool loop) =>
+        length <= 0 || sample < length ? sample : loop ? sample % length : length;
 
     public void PausePhrase()
     {
-        if (_phraseChannel is not null) _phraseChannel.Pause();
+        if (_stream is not null) _stream.Pause();
         else _fallback.Stop(); // the system player can't pause
     }
 
-    public void ResumePhrase() => _phraseChannel?.Resume();
+    public void ResumePhrase() => _stream?.Resume();
 
     public void StopPhrase()
     {
-        _phraseChannel?.Stop();
+        Interlocked.Increment(ref _change);
+        _stream?.Stop();
         _fallback.Stop();
         _engine?.StopOneShots(); // a count-in that is still clicking
     }
@@ -100,25 +167,30 @@ public sealed class SoundService : ISoundService, IDisposable
         while (clock.Elapsed < length) Thread.SpinWait(200);
     }
 
-    public void SetPhraseLooping(bool loop) => _phraseChannel?.SetLooping(loop);
+    public void SetPhraseLooping(bool loop)
+    {
+        _loop = loop;
+        _stream?.SetLooping(loop);
+    }
 
-    public bool IsPhrasePlaying => _phraseChannel?.IsPlaying ?? false;
-    public bool IsPhrasePaused => _phraseChannel?.IsPaused ?? false;
+    public bool IsPhrasePlaying => _stream?.IsPlaying ?? false;
+    public bool IsPhrasePaused => _stream?.IsPaused ?? false;
 
     /// <summary>Where the phrase is now, in whole notes from its start (wraps when looping).</summary>
     public double? PhrasePositionWhole
     {
         get
         {
-            if (_phraseChannel is null || _phrase is null) return null;
-            var seconds = _phraseChannel.Position / (double)WaveRenderer.SampleRate;
-            return _phrase.WholeAt(seconds);
+            if (_stream is null) return null;
+            var (tag, sample) = _stream.Position;
+            if (tag is not PhraseTag t) return null;
+            return t.Phrase.WholeAt(Wrap(sample, t.Length, _loop) / (double)WaveRenderer.SampleRate);
         }
     }
 
     public void Dispose()
     {
-        _phraseChannel?.Dispose();
+        _stream?.Dispose();
         _fallback.Dispose();
     }
 }
