@@ -15,6 +15,9 @@ public abstract class Instrument
 {
     public abstract string Name { get; }
 
+    /// <summary>A name that never changes with the language: remembers the chosen tone between runs.</summary>
+    public virtual string Id => GetType().Name;
+
     /// <summary>One-line description for a tooltip.</summary>
     public abstract string Description { get; }
 

@@ -5,7 +5,7 @@ using Everpoint.Core.Services;
 namespace Everpoint.App.Services;
 
 /// <summary>
-/// The few settings that must be known before the window is built — for now the interface language.
+/// The interface language (needed before the window is built) and the user's other preferences.
 /// Kept in settings.json next to the library; a missing or broken file simply means "defaults".
 /// </summary>
 public sealed class AppSettings
@@ -18,6 +18,11 @@ public sealed class AppSettings
 
     /// <summary>"en" or "uk"; null = follow the system language.</summary>
     public string? Language { get; set; }
+
+    /// <summary>Tone, colours, tuning, metronome… (see <see cref="Services.Preferences"/>); null = all defaults.</summary>
+    public Preferences? Preferences { get; set; }
+
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     public static AppSettings Load(string? path = null)
     {
@@ -39,7 +44,7 @@ public sealed class AppSettings
         {
             var file = path ?? DefaultPath;
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllText(file, JsonSerializer.Serialize(this));
+            File.WriteAllText(file, JsonSerializer.Serialize(this, Indented));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

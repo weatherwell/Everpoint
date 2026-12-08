@@ -20,7 +20,7 @@ namespace Everpoint.App.ViewModels;
 /// <summary>What is being built. The sidebar shows Phrase on top, then Scale, Chord, Voicing, Interval, Note.</summary>
 public enum BuildMode { Note, Interval, Chord, Scale, Voicing, Phrase }
 
-public sealed class MainViewModel : ViewModelBase
+public sealed partial class MainViewModel : ViewModelBase
 {
     private int _root = 9; // A
     private BuildMode _mode = BuildMode.Chord;
@@ -62,8 +62,10 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <param name="sound">Null = silent (design time, tests).</param>
     /// <param name="repository">Null = no library.</param>
-    public MainViewModel(ISoundService? sound = null, IElementRepository? repository = null, MetronomeService? metronome = null)
+    public MainViewModel(ISoundService? sound = null, IElementRepository? repository = null, MetronomeService? metronome = null,
+        PreferencesStore? preferences = null)
     {
+        _preferences = preferences;
         _sound = sound;
         _metronome = metronome;
         _repository = repository;
@@ -140,6 +142,7 @@ public sealed class MainViewModel : ViewModelBase
         _current = Build();
         RefreshTuningStrings();
         Refresh();
+        LoadPreferences();
     }
 
     /// <summary>
@@ -1221,7 +1224,7 @@ public sealed class MainViewModel : ViewModelBase
             if (_sound is null) return;
             _sound.Instrument = (Instrument)value.Value;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase); // the song carries on in the new tone
-            else Play(new Chord(4, ChordQuality.Major));
+            else if (!_loadingPreferences) Play(new Chord(4, ChordQuality.Major)); // not when restoring last time's tone
             Logger.Info($"Tone: {value.Label}");
         }
     }

@@ -31,6 +31,7 @@ public sealed class SampledInstrument : Instrument
         _byString = File.ReadAllText(sfzPath).Contains("lochan=", StringComparison.Ordinal);
     }
 
+    public override string Id => _nameKey;
     public override string Name => Loc.Get($"Instrument_{_nameKey}");
     public override string Description => Loc.Get($"InstrumentInfo_{_nameKey}");
 

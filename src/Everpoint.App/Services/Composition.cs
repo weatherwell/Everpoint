@@ -28,6 +28,7 @@ public static class Composition
         services.AddSingleton(_ => new AudioDevice(silent ? null : AudioEngine.TryCreate()));
         services.AddSingleton<ISoundService>(sp => new SoundService(sp.GetRequiredService<AudioDevice>().Engine));
         services.AddSingleton(sp => new MetronomeService(sp.GetRequiredService<AudioDevice>().Engine));
+        services.AddSingleton(_ => new PreferencesStore(enabled: !silent)); // screenshots and tests leave the real settings alone
         services.AddSingleton<IElementRepository>(_ => new JsonElementRepository(JsonElementRepository.DefaultPath));
 
         // dialogs need the window that owns them, so the container hands out a factory
