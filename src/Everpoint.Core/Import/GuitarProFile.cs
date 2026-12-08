@@ -83,11 +83,13 @@ public sealed class GuitarProFile
         var steps = new List<PhraseStep>();
         var bars = new List<PhraseBar>();
         _pendingSlides.Clear();
-        foreach (var masterBar in _root.Element("MasterBars")!.Elements("MasterBar"))
+        var masterBars = _root.Element("MasterBars")!.Elements("MasterBar").ToList();
+        foreach (var index in PlayOrder(masterBars))
         {
+            var masterBar = masterBars[index];
             var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
             bars.Add(new PhraseBar(num, den, Clean(masterBar.Element("Section")?.Element("Text")?.Value),
-                TempoAtBar(bars.Count) / Tempo));
+                TempoAtBar(index) / Tempo));
 
             var barIds = Ids(masterBar.Element("Bars")?.Value);
             var barLength = new NoteDuration(num, den);
@@ -112,6 +114,43 @@ public sealed class GuitarProFile
 
         var name = Artist is null ? $"{Title} — {Tracks[trackIndex].Name}" : $"{Artist} – {Title} — {Tracks[trackIndex].Name}";
         return new Phrase(steps, Math.Clamp(Tempo, 20, 300), 4, bars, name);
+    }
+
+    /// <summary>
+    /// The order the bars are played in, with repeats written out: |: … :| plays the part as many times as its
+    /// count says (twice by default), and alternate endings ("1.", "2.") are played only on their pass.
+    /// A closing repeat without an opening one goes back to the start, or to just after the previous repeat.
+    /// (D.C. / D.S. / coda jumps are not followed yet.)
+    /// </summary>
+    public static IReadOnlyList<int> PlayOrder(IReadOnlyList<XElement> masterBars)
+    {
+        var bars = masterBars.Select(b =>
+        {
+            var repeat = b.Element("Repeat");
+            var endings = (b.Element("AlternateEndings")?.Value ?? "")
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(e => int.TryParse(e, out var n) && n is >= 1 and <= 30 ? 1 << (n - 1) : 0)
+                .Aggregate(0, (x, y) => x | y);
+            return (Start: repeat?.Attribute("start")?.Value == "true",
+                    End: repeat?.Attribute("end")?.Value == "true",
+                    Count: int.TryParse(repeat?.Attribute("count")?.Value, out var c) && c >= 2 ? c : 2,
+                    Endings: endings);
+        }).ToList();
+
+        var order = new List<int>();
+        var groupStart = 0; // where the current repeated part begins
+        var pass = 1;       // which time through it this is
+        for (var i = 0; i < bars.Count && order.Count < 20_000;)
+        {
+            var bar = bars[i];
+            if (bar.Start && i != groupStart) { groupStart = i; pass = 1; }
+            if (bar.Endings != 0 && (bar.Endings & (1 << Math.Min(pass - 1, 30))) == 0) { i++; continue; } // another pass's ending
+            order.Add(i);
+            if (bar.End && pass < bar.Count) { pass++; i = groupStart; continue; }
+            if (bar.End) { groupStart = i + 1; pass = 1; }
+            i++;
+        }
+        return order;
     }
 
     // ---- beats and notes ----
