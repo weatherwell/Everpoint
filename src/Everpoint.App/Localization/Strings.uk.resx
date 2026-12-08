@@ -169,8 +169,6 @@
   <data name="Tip_CountIn" xml:space="preserve"><value>Один такт метронома перед початком фрази</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Скасувати (⌘Z / Ctrl+Z)</value></data>
   <data name="Tip_Redo" xml:space="preserve"><value>Повторити (⇧⌘Z / Ctrl+Y)</value></data>
-  <data name="Settings_OpenStrings" xml:space="preserve"><value>Відкриті струни: назва + підсвічення всієї струни</value></data>
-  <data name="Tip_OpenStrings" xml:space="preserve"><value>Експериментально. Відкриті ноти підписані зліва від порожка замість кружечків на ньому; відкрита струна при ударі підсвічується на всю довжину кольором свого ступеня</value></data>
   <data name="About_Menu" xml:space="preserve"><value>Про Everpoint</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Інтерактивний гриф гітари: гами, акорди, фрази й табулатури Guitar Pro</value></data>
   <data name="About_Version" xml:space="preserve"><value>Версія {0}</value></data>
@@ -200,4 +198,6 @@
   <data name="Export_Working" xml:space="preserve"><value>Експортую…</value></data>
   <data name="Export_Done" xml:space="preserve"><value>Експортовано: {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Не вдалося записати файл</value></data>
+  <data name="Settings_ColoredStrings" xml:space="preserve"><value>Кольорові струни</value></data>
+  <data name="Tip_ColoredStrings" xml:space="preserve"><value>Струна при ударі світиться кольором ступеня своєї ноти, а не білим</value></data>
 </root>

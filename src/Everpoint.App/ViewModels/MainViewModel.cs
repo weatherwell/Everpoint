@@ -1739,13 +1739,13 @@ public sealed partial class MainViewModel : ViewModelBase
         set => SetField(ref _flipNeck, value);
     }
 
-    private bool _openStringsAsLines;
+    private bool _coloredStrings = true;
 
-    /// <summary>Experimental: open strings shown as named strings that light up whole, not as dots on the nut.</summary>
-    public bool OpenStringsAsLines
+    /// <summary>A plucked string lights up in the degree colour of its note instead of white.</summary>
+    public bool ColoredStrings
     {
-        get => _openStringsAsLines;
-        set => SetField(ref _openStringsAsLines, value);
+        get => _coloredStrings;
+        set => SetField(ref _coloredStrings, value);
     }
 
     private void OnExtensionToggled(ExtensionChipViewModel chip)

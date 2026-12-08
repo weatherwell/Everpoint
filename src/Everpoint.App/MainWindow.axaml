@@ -211,6 +211,10 @@
                     </ListBox.ItemTemplate>
                   </ListBox>
 
+                  <!-- A plucked string lights up in its note's degree colour -->
+                  <ToggleSwitch IsChecked="{Binding ColoredStrings}" OnContent="{x:Static loc:Strings.Settings_ColoredStrings}"
+                                OffContent="{x:Static loc:Strings.Settings_ColoredStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_ColoredStrings}" Margin="0,8,0,0" />
+
                   <!-- Interface language: used from the next start -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Language}" Margin="0,8,0,0" />
                   <ListBox Classes="pills" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
@@ -228,10 +232,6 @@
                   <!-- Neck orientation -->
                   <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
                                 OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,8,0,0" />
-
-                  <!-- Experimental: open strings as named strings that light up whole -->
-                  <ToggleSwitch IsChecked="{Binding OpenStringsAsLines}" OnContent="{x:Static loc:Strings.Settings_OpenStrings}"
-                                OffContent="{x:Static loc:Strings.Settings_OpenStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenStrings}" />
 
                   <Button Classes="ghost" Content="{x:Static loc:Strings.About_Menu}" Command="{Binding AboutCommand}" Margin="0,8,0,0" />
                 </StackPanel>
@@ -531,7 +531,7 @@
                            Sounding="{Binding Sounding}"
                            VisibleFrets="{Binding VisibleFrets}"
                            Flipped="{Binding FlipNeck}"
-                           OpenStringsAsLines="{Binding OpenStringsAsLines}"
+                           ColoredStrings="{Binding ColoredStrings}"
                            OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->

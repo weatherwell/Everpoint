@@ -169,8 +169,6 @@ Build something and press Save.</value></data>
   <data name="Tip_CountIn" xml:space="preserve"><value>One bar of metronome clicks before the phrase starts</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Undo (⌘Z / Ctrl+Z)</value></data>
   <data name="Tip_Redo" xml:space="preserve"><value>Redo (⇧⌘Z / Ctrl+Y)</value></data>
-  <data name="Settings_OpenStrings" xml:space="preserve"><value>Open strings: name + whole string lights up</value></data>
-  <data name="Tip_OpenStrings" xml:space="preserve"><value>Experimental. Open notes are written left of the nut instead of dots on it; a plucked open string lights up along its whole length in its degree colour</value></data>
   <data name="About_Menu" xml:space="preserve"><value>About Everpoint</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>An interactive guitar fretboard: scales, chords, phrases and Guitar Pro tabs</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
@@ -200,4 +198,6 @@ Build something and press Save.</value></data>
   <data name="Export_Working" xml:space="preserve"><value>Exporting…</value></data>
   <data name="Export_Done" xml:space="preserve"><value>Exported: {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Couldn't write the file</value></data>
+  <data name="Settings_ColoredStrings" xml:space="preserve"><value>Coloured strings</value></data>
+  <data name="Tip_ColoredStrings" xml:space="preserve"><value>A plucked string lights up in the colour of its note’s degree instead of white</value></data>
 </root>

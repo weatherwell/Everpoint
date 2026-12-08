@@ -15,7 +15,7 @@ public sealed class Preferences
     /// <summary>Semitones from standard tuning, low E first.</summary>
     public List<int>? Tuning { get; set; }
     public bool? FlipNeck { get; set; }
-    public bool? OpenStringsAsLines { get; set; }
+    public bool? ColoredStrings { get; set; }
     public bool? ShowDegrees { get; set; }
     public int? Bpm { get; set; }
     /// <summary>Metronome accent: 4, 3 or 0 (even clicks).</summary>
