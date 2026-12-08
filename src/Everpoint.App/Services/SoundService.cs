@@ -135,6 +135,28 @@ public sealed class SoundService : ISoundService, IDisposable
         return new Recording(renderer, parts);
     }
 
+    public Task<byte[]> RenderWavAsync(MusicElement element, BackingPart? backing = null)
+    {
+        var instrument = Instrument;
+        return Task.Run(() =>
+        {
+            if (element is not Phrase phrase)
+            {
+                var renderer = new WaveRenderer(Environment.TickCount, instrument);
+                element.Play(renderer);
+                return renderer.ToWav();
+            }
+            // mixed exactly like playback, just as fast as it can go, until the last note has died away
+            var stream = Record(phrase, instrument, null, backing).Stream(loop: false, 0);
+            var samples = new List<short>(stream.Length + WaveRenderer.SampleRate);
+            var piece = new float[8192];
+            int read;
+            while ((read = stream.Read(piece)) > 0)
+                for (var i = 0; i < read; i++) samples.Add((short)Math.Clamp(piece[i] * short.MaxValue, short.MinValue, short.MaxValue));
+            return Wav.Encode([.. samples]);
+        });
+    }
+
     /// <summary>The other tracks of the song to play along with the next phrase started (null = none).</summary>
     public void SetBacking(BackingPart? backing) => _backing = backing;
 

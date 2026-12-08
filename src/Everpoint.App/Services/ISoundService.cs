@@ -32,6 +32,12 @@ public interface ISoundService
     /// <summary>Other tracks of the song that play along with the phrases started from now on (null = none).</summary>
     void SetBacking(BackingPart? backing) { }
 
+    /// <summary>
+    /// The element as a WAV file, rendered off-line with the current tone; a phrase with the band given
+    /// (and without your part when <see cref="BackingPart.MainMuted"/>), as it would be heard.
+    /// </summary>
+    Task<byte[]> RenderWavAsync(MusicElement element, BackingPart? backing = null) => Task.FromResult(Array.Empty<byte>());
+
     void PausePhrase();
     void ResumePhrase();
     void StopPhrase();

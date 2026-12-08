@@ -31,6 +31,24 @@ public sealed class DialogService(Window owner, IElementRepository repository) :
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
 
+    public async Task<string?> PickExportFileAsync(string suggestedName, IReadOnlyList<string> formats)
+    {
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Localization.Strings.Export_Title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = formats[0],
+            ShowOverwritePrompt = true,
+            FileTypeChoices = formats.Select(f => new FilePickerFileType(f switch
+            {
+                "wav" => Localization.Strings.Export_Wav,
+                "mid" => Localization.Strings.Export_Midi,
+                _ => Localization.Strings.Export_Text,
+            }) { Patterns = [$"*.{f}"] }).ToList(),
+        });
+        return file?.TryGetLocalPath();
+    }
+
     public Task ShowAboutAsync() => new AboutWindow().ShowDialog(owner);
 
     public Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks) =>

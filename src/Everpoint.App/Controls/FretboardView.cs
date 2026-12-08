@@ -438,27 +438,37 @@ public sealed class FretboardView : Control
             var fade = dot.IsGhost ? 0.3 : 1.0;
             Color A(byte alpha) => Color.FromArgb((byte)(alpha * fade), color.R, color.G, color.B);
 
-            // A glass bead: a soft glow of its colour around it, a body that is lighter at the top and deeper at
-            // the bottom, a thin bright rim that catches the light, a highlight on top, and a bold label.
+            // A glass bead: smoky see-through glass like the panels, its colour glowing softly from inside, a soft glow
+            // around it, a thin rim that catches the light at the top, a highlight on top, and a bold label.
             var light = Lighter(color);
             Color L(byte alpha) => Color.FromArgb((byte)(alpha * fade), light.R, light.G, light.B);
-            var deep = Color.FromRgb((byte)(color.R * 0.55), (byte)(color.G * 0.55), (byte)(color.B * 0.55));
-            Color D(byte alpha) => Color.FromArgb((byte)(alpha * fade), deep.R, deep.G, deep.B);
 
             ctx.DrawEllipse(new RadialGradientBrush
             {
-                GradientStops = { new GradientStop(A(110), 0.45), new GradientStop(A(35), 0.72), new GradientStop(A(0), 1) },
-            }, null, c, radius * 1.9, radius * 1.9);
+                GradientStops = { new GradientStop(A(70), 0.5), new GradientStop(A(20), 0.75), new GradientStop(A(0), 1) },
+            }, null, c, radius * 1.8, radius * 1.8);
 
+            // the glass itself: smoky and see-through, like the panels
             ctx.DrawEllipse(new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+                StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
                 GradientStops =
                 {
-                    new GradientStop(L(225), 0),
-                    new GradientStop(A(185), 0.45),
-                    new GradientStop(D(215), 1),
+                    new GradientStop(Color.FromArgb((byte)(120 * fade), 70, 74, 86), 0),
+                    new GradientStop(Color.FromArgb((byte)(105 * fade), 34, 36, 44), 1),
+                },
+            }, null, c, radius, radius);
+
+            // its colour glowing from inside, softly
+            ctx.DrawEllipse(new RadialGradientBrush
+            {
+                GradientStops =
+                {
+                    new GradientStop(L(170), 0),
+                    new GradientStop(A(150), 0.35),
+                    new GradientStop(A(70), 0.75),
+                    new GradientStop(A(25), 1),
                 },
             }, new Pen(new LinearGradientBrush
             {
@@ -466,18 +476,18 @@ public sealed class FretboardView : Control
                 EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
                 GradientStops =
                 {
-                    new GradientStop(Color.FromArgb((byte)(240 * fade), 255, 255, 255), 0),
-                    new GradientStop(L(170), 0.5),
-                    new GradientStop(L(120), 1),
+                    new GradientStop(Color.FromArgb((byte)(210 * fade), 255, 255, 255), 0),
+                    new GradientStop(L(160), 0.45),
+                    new GradientStop(A(110), 1),
                 },
-            }, 1.3), c, radius, radius);
+            }, 1.2), c, radius, radius);
 
             if (!dot.IsGhost)
             {
                 // the light on top of the glass
                 ctx.DrawEllipse(new RadialGradientBrush
                 {
-                    GradientStops = { new GradientStop(Color.FromArgb(150, 255, 255, 255), 0), new GradientStop(Color.FromArgb(0, 255, 255, 255), 1) },
+                    GradientStops = { new GradientStop(Color.FromArgb(110, 255, 255, 255), 0), new GradientStop(Color.FromArgb(0, 255, 255, 255), 1) },
                 }, null, new Point(c.X, c.Y - radius * 0.52), radius * 0.62, radius * 0.32);
             }
 
