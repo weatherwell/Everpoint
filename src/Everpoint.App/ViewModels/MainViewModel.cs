@@ -125,7 +125,6 @@ public sealed partial class MainViewModel : ViewModelBase
             SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1); // undoable: ⌘Z brings it back
         });
         SelectStepCommand = new RelayCommand(SelectStep);
-        SelectRangeCommand = new RelayCommand(SelectRange);
         UndoCommand = new RelayCommand(Undo);
         RedoCommand = new RelayCommand(Redo);
         StopPhraseCommand = new RelayCommand(StopPhrase);
@@ -923,15 +922,64 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public string PlayButtonText => IsPhraseMode && PhraseState == PlayState.Playing ? "❚❚" : "▶";
 
-    /// <summary>Loop the phrase: after the last step it goes straight back to the first.</summary>
+    /// <summary>
+    /// Loop, as in Songsterr: switching it on puts a loop over the bar being played (or selected); both its edges
+    /// can then be dragged in the tab strip, a whole bar at a time. Switching it off plays the whole phrase again.
+    /// </summary>
     public bool IsLooping
     {
         get => _isLooping;
         set
         {
             if (!SetField(ref _isLooping, value)) return;
-            _ = RestartPhraseAsync(_playingPhrase); // re-render with or without the tail folded back, same spot
+            if (value && !_phrase.IsEmpty && LoopBar(CurrentStepForLoop()) is var (first, last))
+                SetRange(first, last);
+            else if (!value && HasRange)
+                SetRange(-1, -1);
+            else
+                _ = RestartPhraseAsync(_playingPhrase); // re-render with or without the tail folded back, same spot
         }
+    }
+
+    /// <summary>Where playback is, or the selected step when stopped.</summary>
+    private int CurrentStepForLoop() =>
+        PlayingStep >= 0 ? PlayingStep : HasSelectedStep ? SelectedStep : 0;
+
+    /// <summary>The first and last step of the bar a step is in.</summary>
+    private (int First, int Last)? LoopBar(int step)
+    {
+        if (step < 0 || step >= _phrase.Steps.Count) return null;
+        var starts = _phrase.StepStarts();
+        var bars = _phrase.BarStarts(_phrase.Length + 1);
+        var barStart = bars.LastOrDefault(b => b <= starts[step] + 1e-9);
+        var barEnd = bars.FirstOrDefault(b => b > barStart + 1e-9, double.MaxValue);
+        var first = Enumerable.Range(0, _phrase.Steps.Count).First(i => starts[i] >= barStart - 1e-9);
+        var last = Enumerable.Range(0, _phrase.Steps.Count).Last(i => starts[i] < barEnd - 1e-9);
+        return (Math.Min(first, step), Math.Max(last, step));
+    }
+
+    /// <summary>Dragging an edge of the loop in the tab strip: the new first and last step (whole bars).</summary>
+    public ICommand SetLoopCommand => _setLoopCommand ??= new RelayCommand(p =>
+    {
+        if (p is not ValueTuple<int, int> (var first, var last) || first < 0 || last < first || last >= _phrase.Steps.Count) return;
+        if (first == RangeStart && last == RangeEnd) return;
+        if (!_isLooping) { _isLooping = true; OnPropertyChanged(nameof(IsLooping)); }
+        SetRange(first, last);
+    });
+
+    private ICommand? _setLoopCommand;
+
+    /// <summary>A new loop (or none): playback carries on from where it is, inside the new loop.</summary>
+    private void SetRange(int first, int last)
+    {
+        var at = CurrentStepForLoop();
+        (_rangeStart, _rangeEnd) = (first, last);
+        OnRangeChanged();
+        if (PhraseState == PlayState.Stopped) return;
+        var wasPlaying = PhraseState == PlayState.Playing;
+        StopPhrase();
+        SelectedStep = HasRange && (at < first || at > last) ? first : at;
+        if (wasPlaying) TogglePhrasePlayback(_phrase);
     }
 
     /// <summary>
@@ -983,7 +1031,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
 
         if (phrase.IsEmpty) return;
-        // a selected range (Shift+click in the tab strip) plays on its own; otherwise the whole phrase
+        // a loop (whole bars) plays on its own; otherwise the whole phrase
         _playOffset = HasRange ? RangeStart : 0;
         var part = HasRange ? phrase.Range(RangeStart, RangeEnd) : phrase;
         _playingPhrase = part.WithTempo(EffectiveTempo); // the metronome's tempo × speed
@@ -1085,33 +1133,17 @@ public sealed partial class MainViewModel : ViewModelBase
     private int _playOffset;   // index of the playing part's first step in the whole phrase
     private bool _isCountIn;
 
-    public ICommand SelectRangeCommand { get; private set; } = null!;
-
-    /// <summary>First and last step of the selected range (Shift+click in the tab strip); −1 = none.</summary>
+    /// <summary>First and last step of the loop (whole bars); −1 = none.</summary>
     public int RangeStart => _rangeStart;
     public int RangeEnd => _rangeEnd;
     public bool HasRange => _rangeStart >= 0 && _rangeEnd >= _rangeStart && _rangeEnd < _phrase.Steps.Count;
-
-    /// <summary>Shift+click: a range from the selected step to this one; playing then repeats only that part.</summary>
-    private void SelectRange(object? p)
-    {
-        if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
-        var anchor = HasSelectedStep ? SelectedStep : index;
-        (_rangeStart, _rangeEnd) = (Math.Min(anchor, index), Math.Max(anchor, index));
-        OnRangeChanged();
-        if (PhraseState != PlayState.Stopped)
-        {
-            var wasPlaying = PhraseState == PlayState.Playing;
-            StopPhrase();
-            if (wasPlaying) TogglePhrasePlayback(_phrase); // straight into the new part
-        }
-    }
 
     private void ClearRange()
     {
         if (_rangeStart < 0 && _rangeEnd < 0) return;
         (_rangeStart, _rangeEnd) = (-1, -1);
         OnRangeChanged();
+        if (_isLooping) { _isLooping = false; OnPropertyChanged(nameof(IsLooping)); } // the loop was that range
     }
 
     private void OnRangeChanged()

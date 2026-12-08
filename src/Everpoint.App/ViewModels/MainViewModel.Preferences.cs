@@ -18,7 +18,7 @@ public sealed partial class MainViewModel
     [
         nameof(SelectedTone), nameof(DotColors), nameof(VisibleFrets), nameof(SelectedTuning), nameof(FlipNeck),
         nameof(OpenStringsAsLines), nameof(ShowDegrees), nameof(Bpm), nameof(SelectedMeter), nameof(SelectedGhostMode),
-        nameof(IsCountIn), nameof(IsLooping), nameof(IsBandOn),
+        nameof(IsCountIn), nameof(IsBandOn), nameof(IsBackingTrack),
     ];
 
     private void LoadPreferences()
@@ -43,8 +43,8 @@ public sealed partial class MainViewModel
             if (Meters.FirstOrDefault(m => (int)m.Value == p.Meter) is { } meter) SelectedMeter = meter;
             if (GhostModes.FirstOrDefault(g => g.Value.ToString() == p.UpcomingNotes) is { } ghost) SelectedGhostMode = ghost;
             if (p.CountIn is { } countIn) IsCountIn = countIn;
-            if (p.Loop is { } loop) IsLooping = loop;
             if (p.Band is { } band) IsBandOn = band;
+            if (p.BackingTrack is { } backing) IsBackingTrack = backing;
             Status = Strings.Status_Ready;
         }
         catch (Exception ex) when (ex is ArgumentException or FormatException)
@@ -74,8 +74,8 @@ public sealed partial class MainViewModel
         Meter = (int)SelectedMeter.Value,
         UpcomingNotes = SelectedGhostMode.Value.ToString(),
         CountIn = IsCountIn,
-        Loop = IsLooping,
         Band = IsBandOn,
+        BackingTrack = IsBackingTrack,
     };
 
     public System.Windows.Input.ICommand AboutCommand => _aboutCommand ??= new RelayCommand(() => _ = _dialogs?.ShowAboutAsync());

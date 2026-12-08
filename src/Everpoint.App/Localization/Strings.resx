@@ -98,7 +98,7 @@ Build something and press Save.</value></data>
   <data name="Tie" xml:space="preserve"><value>Tie</value></data>
   <data name="Tip_Tie" xml:space="preserve"><value>Hold the previous step's notes instead of playing them again</value></data>
   <data name="Loop" xml:space="preserve"><value>Loop</value></data>
-  <data name="Tip_Loop" xml:space="preserve"><value>After the last step go straight back to the first. Shift+click a step in the tab to loop only a part (A–B)</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>Loop the bar being played (or selected); drag the loop's edges in the tab to stretch it over more bars</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Tone</value></data>
   <data name="Release" xml:space="preserve"><value>Release</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
@@ -133,11 +133,11 @@ Build something and press Save.</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
-  <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause · Shift+click — loop a part · ⌘Z — undo</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause · ⌘Z — undo</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Upcoming notes (faint)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Flip the neck (low E on top)</value></data>
-  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM  ·  {1}  ·  {2}</value></data>
+  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM      {1}      {2}</value></data>
   <data name="Tuning_FromFile" xml:space="preserve"><value>From file</value></data>
   <data name="DurationHint_1" xml:space="preserve"><value>Whole note: a full bar of 4/4</value></data>
   <data name="DurationHint_2" xml:space="preserve"><value>Half note: two beats</value></data>
@@ -178,5 +178,7 @@ Build something and press Save.</value></data>
   <data name="About_Libraries" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft and sfizz.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="Band" xml:space="preserve"><value>Band</value></data>
+  <data name="BackingTrack" xml:space="preserve"><value>Backing</value></data>
+  <data name="Tip_BackingTrack" xml:space="preserve"><value>Backing track: every other track of the song at full level and yours silent, so you play it yourself; the neck and the tab still follow your part</value></data>
   <data name="Tip_Band" xml:space="preserve"><value>The other tracks of the song (bass, drums, other guitars, melody) play quietly along with yours</value></data>
 </root>

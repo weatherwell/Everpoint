@@ -98,7 +98,7 @@
   <data name="Tie" xml:space="preserve"><value>Ліга</value></data>
   <data name="Tip_Tie" xml:space="preserve"><value>Тримати ноти попереднього кроку, а не грати їх знову</value></data>
   <data name="Loop" xml:space="preserve"><value>Повтор</value></data>
-  <data name="Tip_Loop" xml:space="preserve"><value>Після останнього кроку одразу повернутися до першого. Shift+клік по кроку в табулатурі — повторювати лише частину (A–B)</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>Повторювати такт, що грає (або вибраний); потягніть краї петлі в табулатурі, щоб охопити більше тактів</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Тембр</value></data>
   <data name="Release" xml:space="preserve"><value>Відпускання</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Підтягнути, потримати й повернути струну назад</value></data>
@@ -133,11 +133,11 @@
   <data name="Tip_Ghost" xml:space="preserve"><value>Примарна нота: тихіше</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Гра</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Підтяжка</value></data>
-  <data name="Hint_Keys" xml:space="preserve"><value>Enter — наступний крок · Пробіл — відтворення / пауза · Shift+клік — повтор частини · ⌘Z — скасувати</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter — наступний крок · Пробіл — відтворення / пауза · ⌘Z — скасувати</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>Ноти та їхні ступені в акорді / гамі (1 — тоніка, ♭3 — мала терція, 5 — квінта …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Наступні ноти (бліді)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Перевернути гриф (низька E вгорі)</value></data>
-  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM  ·  {1}  ·  {2}</value></data>
+  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM      {1}      {2}</value></data>
   <data name="Tuning_FromFile" xml:space="preserve"><value>З файлу</value></data>
   <data name="DurationHint_1" xml:space="preserve"><value>Ціла нота: цілий такт 4/4</value></data>
   <data name="DurationHint_2" xml:space="preserve"><value>Половинна: дві долі</value></data>
@@ -178,5 +178,7 @@
   <data name="About_Libraries" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft і sfizz.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Ліцензії сторонніх компонентів</value></data>
   <data name="Band" xml:space="preserve"><value>Гурт</value></data>
+  <data name="BackingTrack" xml:space="preserve"><value>Мінус</value></data>
+  <data name="Tip_BackingTrack" xml:space="preserve"><value>Мінусовка: усі інші доріжки пісні на повну гучність, а твоя мовчить, щоб ти зіграв її сам; гриф і табулатура й далі йдуть за твоєю партією</value></data>
   <data name="Tip_Band" xml:space="preserve"><value>Інші доріжки пісні (бас, барабани, інші гітари, мелодія) тихо звучать разом із твоєю</value></data>
 </root>

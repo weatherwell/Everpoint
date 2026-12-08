@@ -125,14 +125,14 @@ public class PlaybackTests
     }
 
     [Fact]
-    public void Loop_toggle_re_renders_at_the_same_place()
+    public void Loop_on_while_playing_loops_the_bar_being_played()
     {
-        var (vm, sound) = PhraseOfFourQuarters();
-        vm.SelectStepCommand.Execute(0);
+        var (vm, sound) = PhraseOfFourQuarters();   // one bar of 4/4
+        vm.SelectStepCommand.Execute(1);
         vm.PlayCommand.Execute(null);
-        sound.Position = 0.3;
         vm.IsLooping = true;
-        Assert.Equal("phrase Acoustic 100bpm from 0.3 loop", sound.Calls.Last());
+        Assert.Equal((0, 3), (vm.RangeStart, vm.RangeEnd));
+        Assert.EndsWith("loop", sound.Calls.Last());
     }
 
     [Fact]

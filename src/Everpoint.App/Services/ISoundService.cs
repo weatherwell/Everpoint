@@ -8,7 +8,9 @@ namespace Everpoint.App.Services;
 /// The band playing along: other tracks of the song, from which point of the song the played part starts
 /// (in whole notes, for a part chosen with A–B) and how loud they are (0…1).
 /// </summary>
-public sealed record BackingPart(IReadOnlyList<Everpoint.Core.Import.BackingTrack> Tracks, double FromWhole, float Volume = 1);
+/// <param name="MainMuted">Backing track: the part on the neck is not heard (you play it), only the others.</param>
+public sealed record BackingPart(IReadOnlyList<Everpoint.Core.Import.BackingTrack> Tracks, double FromWhole, float Volume = 1,
+    bool MainMuted = false);
 
 /// <summary>What the view model needs from sound — so tests can check playback logic with a fake.</summary>
 public interface ISoundService

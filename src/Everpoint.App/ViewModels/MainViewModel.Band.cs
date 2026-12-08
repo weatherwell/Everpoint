@@ -20,6 +20,22 @@ public sealed partial class MainViewModel
         }
     }
 
+    private bool _isBackingTrack;
+
+    /// <summary>
+    /// Backing track: everything but your part, at full level — you play the part yourself, while the neck and
+    /// the tab strip still follow it.
+    /// </summary>
+    public bool IsBackingTrack
+    {
+        get => _isBackingTrack;
+        set
+        {
+            if (!SetField(ref _isBackingTrack, value) || !HasSong) return;
+            if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase);
+        }
+    }
+
     /// <summary>The song's other tracks, read once per song and track.</summary>
     private IReadOnlyList<BackingTrack> BandParts()
     {
@@ -36,9 +52,14 @@ public sealed partial class MainViewModel
     private void SyncBand()
     {
         if (_sound is null) return;
-        var parts = IsBandOn ? BandParts() : [];
+        var parts = IsBandOn || IsBackingTrack ? BandParts() : [];
         var starts = _phrase.StepStarts();
         var from = _playOffset > 0 && _playOffset < starts.Count ? starts[_playOffset] : 0;
-        _sound.SetBacking(parts.Count > 0 ? new BackingPart(parts, from) : null);
+        _sound.SetBacking(parts.Count > 0
+            ? new BackingPart(parts, from, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack)
+            : null);
     }
+
+    /// <summary>The band on its own is no longer "under" a guitar: about as loud as the guitar part would be.</summary>
+    private const float BackingTrackVolume = 1.6f;
 }

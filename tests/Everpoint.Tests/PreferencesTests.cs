@@ -26,7 +26,6 @@ public class PreferencesTests : IDisposable
             vm.Bpm = 137;
             vm.SelectedMeter = vm.Meters.First(m => (int)m.Value == 3);
             vm.IsCountIn = true;
-            vm.IsLooping = true;
         } // closing the app writes what is still waiting
 
         var again = new MainViewModel(preferences: new PreferencesStore(_path));
@@ -38,7 +37,6 @@ public class PreferencesTests : IDisposable
         Assert.Equal(137, again.Bpm);
         Assert.Equal(3, (int)again.SelectedMeter.Value);
         Assert.True(again.IsCountIn);
-        Assert.True(again.IsLooping);
     }
 
     [Fact]

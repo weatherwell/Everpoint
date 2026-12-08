@@ -68,15 +68,15 @@ public class PracticeTests
     }
 
     [Fact]
-    public void Shift_click_selects_a_part_and_only_that_part_plays()
+    public void A_dragged_loop_plays_only_that_part()
     {
         var (vm, sound) = SixQuarters();
         vm.SelectStepCommand.Execute(1);
-        vm.SelectRangeCommand.Execute(3);     // Shift+click on step 3: range 1…3
+        vm.SetLoopCommand.Execute((1, 3));    // edges dragged to steps 1…3
         Assert.True(vm.HasRange);
+        Assert.True(vm.IsLooping);
         Assert.Equal((1, 3), (vm.RangeStart, vm.RangeEnd));
 
-        vm.IsLooping = true;
         vm.PlayCommand.Execute(null);
         Assert.Equal("phrase 3 steps from 0 loop", sound.Calls.Last());
         Assert.Equal(1, sound.LastPhrase!.Steps[0].Notes[0].Fret); // the part starts at fret 1
@@ -87,11 +87,25 @@ public class PracticeTests
     }
 
     [Fact]
+    public void Loop_on_loops_the_bar_of_the_selected_step_and_off_plays_the_whole_phrase()
+    {
+        var (vm, sound) = SixQuarters();     // 4/4: bar 1 = steps 0…3, bar 2 = steps 4…5
+        vm.SelectStepCommand.Execute(5);
+        vm.IsLooping = true;
+        Assert.Equal((4, 5), (vm.RangeStart, vm.RangeEnd));
+        vm.SelectStepCommand.Execute(2);
+        vm.IsLooping = false;
+        Assert.False(vm.HasRange);
+        vm.IsLooping = true;
+        Assert.Equal((0, 3), (vm.RangeStart, vm.RangeEnd));
+    }
+
+    [Fact]
     public void A_click_outside_the_part_goes_back_to_the_whole_phrase()
     {
         var (vm, sound) = SixQuarters();
         vm.SelectStepCommand.Execute(0);
-        vm.SelectRangeCommand.Execute(1);
+        vm.SetLoopCommand.Execute((0, 1));
         vm.PlayCommand.Execute(null);
         sound.Calls.Clear();
 
@@ -105,7 +119,7 @@ public class PracticeTests
     {
         var (vm, _) = SixQuarters();
         vm.SelectStepCommand.Execute(1);
-        vm.SelectRangeCommand.Execute(2);
+        vm.SetLoopCommand.Execute((1, 2));
         vm.DeleteStepCommand.Execute(null);
         Assert.False(vm.HasRange);
     }

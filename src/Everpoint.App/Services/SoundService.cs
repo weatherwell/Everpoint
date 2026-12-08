@@ -126,7 +126,8 @@ public sealed class SoundService : ISoundService, IDisposable
     private static Recording Record(Phrase phrase, Instrument instrument, bool? clicks, BackingPart? backing)
     {
         var renderer = new WaveRenderer(Environment.TickCount, instrument);
-        phrase.Play(renderer);
+        if (backing is { MainMuted: true }) renderer.ExtendTo(phrase.SecondsAt(phrase.Length)); // silent, same length
+        else phrase.Play(renderer);
         if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
         var parts = backing is null
             ? []

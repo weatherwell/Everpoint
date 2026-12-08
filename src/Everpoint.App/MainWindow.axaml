@@ -5,7 +5,7 @@
         xmlns:ctl="using:Everpoint.App.Controls"
         x:Class="Everpoint.App.MainWindow"
         x:DataType="vm:MainViewModel"
-        Width="1440" Height="860" MinWidth="1180" MinHeight="770"
+        Width="1440" Height="860" MinWidth="1270" MinHeight="770"
         WindowStartupLocation="CenterScreen"
         Icon="avares://Everpoint.App/Assets/everpoint.png"
         Background="#050507"
@@ -41,6 +41,23 @@
       </Border.Background>
     </Border>
 
+    <!-- soft coloured light behind the glass, so the panels show what lies under them -->
+    <Border>
+      <Border.Background>
+        <RadialGradientBrush Center="88%,8%" GradientOrigin="88%,8%" RadiusX="38%" RadiusY="45%">
+          <GradientStop Color="#2E7A4BD8" Offset="0" />
+          <GradientStop Color="#00050507" Offset="1" />
+        </RadialGradientBrush>
+      </Border.Background>
+    </Border>
+    <Border>
+      <Border.Background>
+        <RadialGradientBrush Center="6%,62%" GradientOrigin="6%,62%" RadiusX="30%" RadiusY="40%">
+          <GradientStop Color="#2219A3A0" Offset="0" />
+          <GradientStop Color="#00050507" Offset="1" />
+        </RadialGradientBrush>
+      </Border.Background>
+    </Border>
     <Grid RowDefinitions="Auto,*" Margin="14">
 
       <!-- ===== Top bar: logo, root notes, label switch, settings ===== -->
@@ -222,8 +239,9 @@
         </StackPanel>
       </Grid>
 
-      <!-- ===== Below the header: panels, neck and tab strip as one block with fixed gaps, centred in the free space ===== -->
-      <StackPanel Grid.Row="1" Spacing="8" VerticalAlignment="Center">
+      <!-- ===== Below the header: panels, neck and tab strip as one block with fixed gaps, centred in the free space;
+           in a wide but low window the neck gives up some height so the tab strip always fits ===== -->
+      <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" RowSpacing="8" VerticalAlignment="Center">
 
         <!-- Work area: modes | editor | info -->
         <Grid ColumnDefinitions="160,*">
@@ -237,7 +255,6 @@
                     <Border Classes="featured" Margin="-6,-3" Padding="6,3">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{Binding Label}" />
-                        <TextBlock Text="✦" FontSize="10" VerticalAlignment="Center" Foreground="#C9B8FF" />
                       </StackPanel>
                     </Border>
                   </DataTemplate>
@@ -463,6 +480,8 @@
                         ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
                               IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding HasSong}"
+                              IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
                               IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
@@ -483,7 +502,7 @@
 
 
         <!-- Fretboard: fixed size, right under the panels -->
-        <ctl:FretboardView x:Name="Board" Margin="0,2"
+        <ctl:FretboardView x:Name="Board" Grid.Row="1" Margin="0,2"
                            StringCount="{Binding Board.StringCount}"
                            Dots="{Binding Dots}"
                            DotColors="{Binding DotColors}"
@@ -494,7 +513,7 @@
                            OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
-        <Border Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">
+        <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…): click to jump there; a long list scrolls sideways -->
             <ListBox DockPanel.Dock="Bottom" IsVisible="{Binding HasSongParts}" Margin="8,6,8,2"
@@ -520,13 +539,13 @@
                                 Sections="{Binding PhraseSections}"
                                 Flipped="{Binding FlipNeck}"
                                 SelectStepCommand="{Binding SelectStepCommand}"
-                                SelectRangeCommand="{Binding SelectRangeCommand}"
+                                SetLoopCommand="{Binding SetLoopCommand}"
                                 RangeStart="{Binding RangeStart}"
                                 RangeEnd="{Binding RangeEnd}" />
           </ScrollViewer>
           </DockPanel>
         </Border>
-      </StackPanel>
+      </Grid>
     </Grid>
   </Panel>
 </Window>

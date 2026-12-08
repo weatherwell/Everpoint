@@ -25,6 +25,7 @@ public sealed class Preferences
     public bool? Loop { get; set; }
     /// <summary>Other tracks of an opened song play along.</summary>
     public bool? Band { get; set; }
+    public bool? BackingTrack { get; set; }
 }
 
 /// <summary>

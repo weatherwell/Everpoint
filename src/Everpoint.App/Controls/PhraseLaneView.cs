@@ -43,8 +43,8 @@ public sealed class PhraseLaneView : Control
         AvaloniaProperty.Register<PhraseLaneView, int>(nameof(RangeEnd), -1);
 
     /// <summary>Shift+click: executed with the step index to make a range from the selected step to it.</summary>
-    public static readonly StyledProperty<ICommand?> SelectRangeCommandProperty =
-        AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectRangeCommand));
+    public static readonly StyledProperty<ICommand?> SetLoopCommandProperty =
+        AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SetLoopCommand));
 
     public static readonly StyledProperty<ICommand?> SelectStepCommandProperty =
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
@@ -130,7 +130,7 @@ public sealed class PhraseLaneView : Control
             scroll.Offset = new Vector(Math.Max(0, x - 120), scroll.Offset.Y);
     }
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
-    public ICommand? SelectRangeCommand { get => GetValue(SelectRangeCommandProperty); set => SetValue(SelectRangeCommandProperty, value); }
+    public ICommand? SetLoopCommand { get => GetValue(SetLoopCommandProperty); set => SetValue(SetLoopCommandProperty, value); }
     public int RangeStart { get => GetValue(RangeStartProperty); set => SetValue(RangeStartProperty, value); }
     public int RangeEnd { get => GetValue(RangeEndProperty); set => SetValue(RangeEndProperty, value); }
 
@@ -226,14 +226,15 @@ public sealed class PhraseLaneView : Control
         }
 
         // practice range (A–B): a band behind its steps
-        if (RangeStart >= 0 && RangeEnd >= RangeStart && RangeEnd < steps.Count)
+        if (ShownStart >= 0 && ShownEnd >= ShownStart && ShownEnd < steps.Count)
         {
-            var a = steps.Take(RangeStart).Sum(st => st.Duration.Value);
-            var b = steps.Take(RangeEnd + 1).Sum(st => st.Duration.Value);
+            var a = steps.Take(ShownStart).Sum(st => st.Duration.Value);
+            var b = steps.Take(ShownEnd + 1).Sum(st => st.Duration.Value);
             var band = new Rect(X(a) - 1, top - 14, X(b) - X(a) + 2, bottom - top + 28);
             ctx.DrawRectangle(RangeBrush, RangePen, band, 8, 8);
-            LeftText(ctx, "A", new Point(band.X + 5, band.Y + 6), 9, RangeTextBrush);   // top corners, above the strings
-            Text(ctx, "B", new Point(band.Right - 7, band.Y + 6), 9, RangeTextBrush);
+            // grips on both edges: drag them to move the loop's start or end by whole bars
+            foreach (var gx in new[] { band.X, band.Right })
+                ctx.DrawRectangle(RangeTextBrush, null, new Rect(gx - 2, band.Center.Y - 12, 4, 24), 2, 2);
         }
 
         DrawSpanMarks(ctx, steps);
@@ -352,18 +353,91 @@ public sealed class PhraseLaneView : Control
         ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
     }
 
+    // ---- The loop's edges: drag them a whole bar at a time (at least one bar) ----
+
+    private enum Edge { None, Start, End }
+    private Edge _dragging;
+    private (int First, int Last)? _preview; // while dragging: the loop as it will be
+
+    private int ShownStart => _preview?.First ?? RangeStart;
+    private int ShownEnd => _preview?.Last ?? RangeEnd;
+
+    /// <summary>The loop's edge under the pointer, if any (a few pixels either side of the band).</summary>
+    private Edge EdgeAt(Point p)
+    {
+        if (Steps is not { } steps || RangeStart < 0 || RangeEnd < RangeStart || RangeEnd >= steps.Count) return Edge.None;
+        Layout();
+        double left = _startX[RangeStart], right = _startX[RangeEnd + 1];
+        if (Math.Abs(p.X - left) <= 8) return Edge.Start;
+        if (Math.Abs(p.X - right) <= 8) return Edge.End;
+        return Edge.None;
+    }
+
+    /// <summary>The bar line (in whole notes) nearest to x, within the phrase.</summary>
+    private double NearestBar(double x, IReadOnlyList<double> bars)
+    {
+        var best = bars[0];
+        foreach (var b in bars) if (Math.Abs(X(b) - x) < Math.Abs(X(best) - x)) best = b;
+        return best;
+    }
+
+    private int StepAtWhole(double whole) =>
+        Math.Clamp(Array.FindIndex(_startWhole, w => w >= whole - 1e-9), 0, _startWhole.Length - 1);
+
+    private void Drag(Point p)
+    {
+        if (Steps is not { Count: > 0 } steps) return;
+        Layout();
+        var total = _startWhole[^1];
+        var bars = (BarStarts ?? []).Where(b => b <= total + 1e-9).Append(total).Distinct().OrderBy(b => b).ToList();
+        if (bars.Count < 2) return;
+        var startWhole = _startWhole[RangeStart];
+        var endWhole = _startWhole[RangeEnd + 1];
+        var bar = NearestBar(p.X, bars);
+        if (_dragging == Edge.Start) startWhole = Math.Min(bar, bars.Last(b => b < endWhole - 1e-9));   // at least one bar
+        else endWhole = Math.Max(bar, bars.First(b => b > startWhole + 1e-9));
+        var first = StepAtWhole(startWhole);
+        var last = Math.Max(first, StepAtWhole(endWhole) - 1);
+        if (_preview != (first, last)) { _preview = (first, last); InvalidateVisual(); }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var p = e.GetPosition(this);
+        if (_dragging != Edge.None) { Drag(p); e.Handled = true; return; }
+        Cursor = EdgeAt(p) != Edge.None ? new Cursor(StandardCursorType.SizeWestEast) : Cursor.Default;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (_dragging == Edge.None) return;
+        _dragging = Edge.None;
+        if (_preview is { } loop && SetLoopCommand?.CanExecute(loop) == true) SetLoopCommand.Execute(loop);
+        _preview = null;
+        InvalidateVisual();
+        e.Handled = true;
+    }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         if (Steps is not { Count: > 0 } steps) return;
         Layout();
+        if (EdgeAt(e.GetPosition(this)) is var edge and not Edge.None)
+        {
+            _dragging = edge;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
         var x = e.GetPosition(this).X;
         for (var i = 0; i < steps.Count; i++)
         {
             if (x < _startX[i + 1])
             {
-                var command = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? SelectRangeCommand : SelectStepCommand;
-                if (command?.CanExecute(i) == true) command.Execute(i);
+                if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i);
                 e.Handled = true;
                 return;
             }
