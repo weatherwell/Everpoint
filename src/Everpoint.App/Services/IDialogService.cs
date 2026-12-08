@@ -6,8 +6,11 @@ namespace Everpoint.App.Services;
 /// <summary>Lets view models open windows without knowing about them.</summary>
 public interface IDialogService
 {
-    /// <summary>Asks for a title. Returns null if the user cancelled.</summary>
+    /// <summary>The library with a title field under it. Returns the title to save under, or null if cancelled.</summary>
     Task<string?> AskTitleAsync(string suggested);
+
+    /// <summary>"Something called … is already in the library — overwrite it?"</summary>
+    Task<bool> ConfirmOverwriteAsync(string title) => Task.FromResult(true);
 
     /// <summary>Shows the library. Returns the item the user chose to open, or null.</summary>
     Task<SavedConstruction?> ShowLibraryAsync();

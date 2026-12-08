@@ -336,7 +336,18 @@ public sealed class PhraseLaneView : Control
 
     private static readonly IPen SpanPen = new Pen(new SolidColorBrush(Color.Parse("#B0FFB37A")), 1, new DashStyle([3, 3], 0));
     private static readonly IPen SpanEndPen = new Pen(new SolidColorBrush(Color.Parse("#B0FFB37A")), 1.2);
-    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#FFB37A"));
+    /// <summary>Marks and part names: a soft blend of the logo's colours, orange → pink → violet across each label.</summary>
+    private static readonly IBrush AccentBrush = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.Parse("#FFB37A"), 0),
+            new GradientStop(Color.Parse("#FF8FB8"), 0.55),
+            new GradientStop(Color.Parse("#BE9BFF"), 1),
+        },
+    };
 
     private static FormattedText Label(string text, double size, IBrush brush) =>
         new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush);

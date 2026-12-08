@@ -44,16 +44,16 @@
     <!-- soft coloured light behind the glass, so the panels show what lies under them -->
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="88%,8%" GradientOrigin="88%,8%" RadiusX="38%" RadiusY="45%">
-          <GradientStop Color="#2E7A4BD8" Offset="0" />
+        <RadialGradientBrush Center="88%,8%" GradientOrigin="88%,8%" RadiusX="42%" RadiusY="50%">
+          <GradientStop Color="#447A4BD8" Offset="0" />
           <GradientStop Color="#00050507" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="6%,62%" GradientOrigin="6%,62%" RadiusX="30%" RadiusY="40%">
-          <GradientStop Color="#2219A3A0" Offset="0" />
+        <RadialGradientBrush Center="6%,62%" GradientOrigin="6%,62%" RadiusX="34%" RadiusY="45%">
+          <GradientStop Color="#3419A3A0" Offset="0" />
           <GradientStop Color="#00050507" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
@@ -523,7 +523,7 @@
 
 
         <!-- Fretboard: fixed size, right under the panels -->
-        <ctl:FretboardView x:Name="Board" Grid.Row="1" Margin="0,2"
+        <ctl:FretboardView x:Name="Board" Grid.Row="1" Margin="0,2" HorizontalAlignment="Center"
                            StringCount="{Binding Board.StringCount}"
                            Dots="{Binding Dots}"
                            DotColors="{Binding DotColors}"

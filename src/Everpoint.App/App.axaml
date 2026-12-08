@@ -15,14 +15,14 @@
     <!-- Glass: a translucent tint with a sheen falling from the top-left corner, a rim that catches the light
          on top and fades towards the bottom, and (in the style) a thin inner highlight under the top edge -->
     <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#4A3A3D48" Offset="0" />
+      <GradientStop Color="#523F4350" Offset="0" />
       <GradientStop Color="#3A24262D" Offset="0.35" />
       <GradientStop Color="#40191A20" Offset="0.7" />
       <GradientStop Color="#4A15161B" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0%,0%" EndPoint="30%,100%">
-      <GradientStop Color="#5CFFFFFF" Offset="0" />
-      <GradientStop Color="#1FFFFFFF" Offset="0.35" />
+      <GradientStop Color="#75FFFFFF" Offset="0" />
+      <GradientStop Color="#26FFFFFF" Offset="0.35" />
       <GradientStop Color="#0DFFFFFF" Offset="0.75" />
       <GradientStop Color="#1AFFFFFF" Offset="1" />
     </LinearGradientBrush>
@@ -41,7 +41,7 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="22" />
       <Setter Property="Padding" Value="14" />
-      <Setter Property="BoxShadow" Value="0 18 48 0 #50000000, inset 0 1 0 0 #2EFFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 24 0 #0CFFFFFF" />
+      <Setter Property="BoxShadow" Value="0 18 48 0 #50000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
     </Style>
 
     <Style Selector="TextBlock.section">
@@ -310,7 +310,13 @@
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Margin" Value="0" />
       <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Foreground" Value="#FFB46A" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFB37A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="0.55" />
+          <GradientStop Color="#BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
       <Setter Property="Background" Value="#10FFFFFF" />
       <Setter Property="BorderBrush" Value="#22FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
@@ -320,8 +326,14 @@
       <Setter Property="Background" Value="#22FFFFFF" />
     </Style>
     <Style Selector="ListBox.parts ListBoxItem:selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="#FFB46A" />
-      <Setter Property="BorderBrush" Value="#FFB46A" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFB37A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="0.6" />
+          <GradientStop Color="#BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
     </Style>
     <Style Selector="ListBox.parts ListBoxItem:selected">
       <Setter Property="Foreground" Value="#1A1206" />

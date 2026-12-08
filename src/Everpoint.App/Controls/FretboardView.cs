@@ -174,7 +174,11 @@ public sealed class FretboardView : Control
             ? neckWidth * img.Size.Height / (img.Size.Width * CropEnd) * VerticalStretch   // follow the (cropped) picture
             : StringCount * Math.Clamp(width / 22, 32, 52);
         var height = PadTop + neckHeight + PadBottom;
-        return new Size(width, double.IsInfinity(availableSize.Height) ? height : Math.Min(height, availableSize.Height));
+        if (double.IsInfinity(availableSize.Height) || height <= availableSize.Height) return new Size(width, height);
+        // not enough height (a wide but low window): the whole neck gets smaller, keeping its proportions —
+        // never squashed; it stays centred
+        var scale = Math.Max(0.1, (availableSize.Height - PadTop - PadBottom) / neckHeight);
+        return new Size(OpenZone + PadRight + neckWidth * scale, availableSize.Height);
     }
 
     // ---- Geometry (shared by drawing and hit-testing) ----

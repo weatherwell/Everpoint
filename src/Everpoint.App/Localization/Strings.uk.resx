@@ -188,4 +188,7 @@
   <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Повторювати арпеджіо без паузи, доки не натиснете ▶ ще раз; змініть акорд тим часом — і воно продовжиться з новим</value></data>
   <data name="Explore" xml:space="preserve"><value>Дослідження</value></data>
   <data name="Tip_Explore" xml:space="preserve"><value>Пробуйте ноти, не змінюючи написане: табулатура приглушується, ваші ноти лишаються на грифі напівпрозорими, кожен клік звучить, а прийоми (стакато, глушіння, підтяжка…) застосовуються до нот, які ви пробуєте</value></data>
+  <data name="Save_OverwriteQuestion" xml:space="preserve"><value>«{0}» вже є в бібліотеці. Перезаписати?</value></data>
+  <data name="Button_Overwrite" xml:space="preserve"><value>Перезаписати</value></data>
+  <data name="Status_ImportedToLibrary" xml:space="preserve"><value>{0} — додано до бібліотеки</value></data>
 </root>

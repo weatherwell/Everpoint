@@ -17,9 +17,12 @@ public class MainViewModelTests
         public void Delete(Guid id) => Items.RemoveAll(i => i.Id == id);
     }
 
-    private sealed class FakeDialogs(string? title, SavedConstruction? toOpen) : IDialogService
+    private sealed class FakeDialogs(string? title, SavedConstruction? toOpen, bool overwrite = true) : IDialogService
     {
-        public Task<string?> AskTitleAsync(string suggested) => Task.FromResult(title);
+        public string? Suggested { get; private set; }
+        public int Questions { get; private set; }
+        public Task<string?> AskTitleAsync(string suggested) { Suggested = suggested; return Task.FromResult(title ?? suggested); }
+        public Task<bool> ConfirmOverwriteAsync(string t) { Questions++; return Task.FromResult(overwrite); }
         public Task<SavedConstruction?> ShowLibraryAsync() => Task.FromResult(toOpen);
         public Task<string?> PickGuitarProFileAsync() => Task.FromResult<string?>(null);
         public Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<Everpoint.Core.Import.GpTrack> tracks) => Task.FromResult<int?>(null);
@@ -120,6 +123,33 @@ public class MainViewModelTests
         var saved = Assert.Single(repo.Items);
         Assert.Equal("My chord", saved.Title);
         Assert.Equal("Am", saved.Element.Name);
+    }
+
+    [Fact]
+    public void Saving_under_a_name_already_in_the_library_asks_and_overwrites_it()
+    {
+        var repo = new MemoryRepository();
+        var vm = new MainViewModel(repository: repo);
+        var dialogs = new FakeDialogs("My chord", null);
+        vm.AttachDialogs(dialogs);
+        vm.SaveCommand.Execute(null);
+        vm.SelectRootCommand.Execute(0);           // now Cm
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(1, dialogs.Questions);
+        Assert.Equal("My chord", dialogs.Suggested); // what came from the library is offered under its own name
+        Assert.Equal("Cm", Assert.Single(repo.Items).Element.Name);
+    }
+
+    [Fact]
+    public void Saving_over_an_item_can_be_cancelled()
+    {
+        var repo = new MemoryRepository();
+        repo.Items.Add(new SavedConstruction("My chord", new Chord(0, ChordQuality.Major)));
+        var vm = new MainViewModel(repository: repo);
+        vm.AttachDialogs(new FakeDialogs("My chord", null, overwrite: false));
+        vm.SaveCommand.Execute(null);
+        Assert.Equal("C", Assert.Single(repo.Items).Element.Name);
     }
 
     [Fact]

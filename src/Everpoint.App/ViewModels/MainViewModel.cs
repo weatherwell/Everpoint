@@ -120,6 +120,7 @@ public sealed partial class MainViewModel : ViewModelBase
         ClearPhraseCommand = new RelayCommand(() =>
         {
             if (Exploring) return;
+            _origin = null;    // a new phrase from scratch
             StopPhrase();      // nothing left to play
             _song = null;
             OnPropertyChanged(nameof(HasSong));
@@ -318,6 +319,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 file.Artist is null ? file.Title : $"{file.Artist} – {file.Title}", file.Tracks);
             if (track is null) return;
             OpenSong(file, track.Value);
+            AddSongToLibrary(path, track.Value);
         }
         catch (EverpointException ex)
         {
@@ -1912,11 +1914,24 @@ public sealed partial class MainViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         if (_dialogs is null || _repository is null) return;
-        var title = await _dialogs.AskTitleAsync(Current.Name);
+        // what came from the library (or a song just imported) is offered under its own name
+        var origin = _origin is { } o && o.Mode == _mode ? o : null;
+        var title = await _dialogs.AskTitleAsync(origin?.Title ?? Current.Name);
         if (title is null) return;
         try
         {
-            _repository.Save(new SavedConstruction(title, Current));
+            var existing = _repository.LoadAll().FirstOrDefault(i => string.Equals(i.Title, title, StringComparison.CurrentCultureIgnoreCase));
+            if (existing is not null && !await _dialogs.ConfirmOverwriteAsync(existing.Title)) return;
+            var song = Current is Phrase && _song is not null ? origin?.SongFile : null; // a song keeps its file and track
+            var item = new SavedConstruction(title, Current)
+            {
+                Id = existing?.Id ?? Guid.NewGuid(),
+                SongFile = song,
+                Track = song is null ? null : SelectedTrack?.Value as int?,
+            };
+            if (existing is not null) _repository.Replace(item);
+            else _repository.Save(item);
+            _origin = new Origin(title, song, _mode);
             Status = string.Format(Strings.Status_Saved, title);
         }
         catch (EverpointException ex)
@@ -1931,7 +1946,13 @@ public sealed partial class MainViewModel : ViewModelBase
         if (_dialogs is null) return;
         var chosen = await _dialogs.ShowLibraryAsync();
         if (chosen is null) return;
-        Apply(chosen.Element);
+        if (chosen.SongFile is { } songFile && _repository?.SongPath(songFile) is { } path && TryOpenSongCopy(path, chosen.Track))
+            _origin = new Origin(chosen.Title, songFile, BuildMode.Phrase);
+        else
+        {
+            Apply(chosen.Element);
+            _origin = new Origin(chosen.Title, null, _mode);
+        }
         Status = string.Format(Strings.Status_Opened, chosen.Title);
         Logger.Info($"Opened from library: {chosen.Title}");
     }

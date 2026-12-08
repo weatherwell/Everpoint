@@ -51,7 +51,61 @@ public sealed class JsonElementRepository(string path) : IElementRepository
 
     public void Save(SavedConstruction item) => WriteAll([.. LoadAll(), item]);
 
-    public void Delete(Guid id) => WriteAll(LoadAll().Where(i => i.Id != id).ToList());
+    public void Replace(SavedConstruction item)
+    {
+        var items = LoadAll().ToList();
+        var at = items.FindIndex(i => i.Id == item.Id);
+        if (at < 0) items.Add(item);
+        else
+        {
+            var old = items[at].SongFile;
+            items[at] = item;
+            WriteAll(items);
+            if (old is not null && old != item.SongFile) ForgetSong(old, items);
+            return;
+        }
+        WriteAll(items);
+    }
+
+    public void Delete(Guid id)
+    {
+        var items = LoadAll();
+        var left = items.Where(i => i.Id != id).ToList();
+        WriteAll(left);
+        if (items.FirstOrDefault(i => i.Id == id)?.SongFile is { } song) ForgetSong(song, left);
+    }
+
+    /// <summary>Imported songs are copied here, next to the library file.</summary>
+    public string SongsFolder => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(FilePath))!, "Songs");
+
+    public string AddSong(string sourcePath)
+    {
+        try
+        {
+            Directory.CreateDirectory(SongsFolder);
+            var name = $"{Guid.NewGuid():N}{Path.GetExtension(sourcePath)}";
+            File.Copy(sourcePath, Path.Combine(SongsFolder, name));
+            return name;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new StorageException(CoreText.Error_LibrarySave, ex);
+        }
+    }
+
+    public string? SongPath(string songFile)
+    {
+        var path = Path.Combine(SongsFolder, Path.GetFileName(songFile)); // only inside the folder
+        return File.Exists(path) ? path : null;
+    }
+
+    /// <summary>Deletes a song copy nothing in the library points to any more.</summary>
+    private void ForgetSong(string songFile, IEnumerable<SavedConstruction> left)
+    {
+        if (left.Any(i => i.SongFile == songFile) || SongPath(songFile) is not { } path) return;
+        try { File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Logger.Error("Couldn't delete a song copy", ex); }
+    }
 
     private void WriteAll(List<SavedConstruction> items)
     {

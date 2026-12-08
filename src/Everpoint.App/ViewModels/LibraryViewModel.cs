@@ -35,9 +35,12 @@ public sealed class LibraryViewModel : ViewModelBase
     private LibraryItemViewModel? _selected;
     private string _status = "";
 
-    public LibraryViewModel(IElementRepository repository)
+    /// <param name="saveTitle">Saving: the list is shown with a title field under it, filled with this.</param>
+    public LibraryViewModel(IElementRepository repository, string? saveTitle = null)
     {
         _repository = repository;
+        IsSaving = saveTitle is not null;
+        _title = saveTitle ?? "";
         DeleteCommand = new RelayCommand(Delete);
         Reload();
     }
@@ -49,11 +52,27 @@ public sealed class LibraryViewModel : ViewModelBase
         get => _selected;
         set
         {
-            if (SetField(ref _selected, value)) OnPropertyChanged(nameof(HasSelection));
+            if (!SetField(ref _selected, value)) return;
+            OnPropertyChanged(nameof(HasSelection));
+            if (IsSaving && value is not null) Title = value.Title; // saving over an item: pick it in the list
         }
     }
 
     public bool HasSelection => Selected is not null;
+
+    /// <summary>Opened from Save: a title field and a Save button instead of Open.</summary>
+    public bool IsSaving { get; }
+    public bool IsBrowsing => !IsSaving;
+
+    private string _title;
+
+    public string Title
+    {
+        get => _title;
+        set { if (SetField(ref _title, value)) OnPropertyChanged(nameof(CanSave)); }
+    }
+
+    public bool CanSave => !string.IsNullOrWhiteSpace(Title);
     public bool IsEmpty => Items.Count == 0;
 
     public string Status

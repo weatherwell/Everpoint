@@ -183,7 +183,8 @@ public class SpecTableTests : IDisposable
     [InlineData("   ")]
     public void T20_Save_button_is_disabled_for_an_empty_title(string title)
     {
-        var dialog = new App.ViewModels.SaveDialogViewModel("Am7");
+        var repository = new Core.Storage.JsonElementRepository(Path.Combine(Path.GetTempPath(), $"ep-{Guid.NewGuid():N}.json"));
+        var dialog = new App.ViewModels.LibraryViewModel(repository, saveTitle: "Am7"); // Save: the library with a title field
         Assert.True(dialog.CanSave);
         dialog.Title = title;
         Assert.False(dialog.CanSave);

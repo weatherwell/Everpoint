@@ -22,4 +22,11 @@ public sealed class SavedConstruction
     public string Title { get; }
     public DateTime CreatedAt { get; }
     public MusicElement Element { get; }
+
+    /// <summary>
+    /// An imported song: its own copy of the Guitar Pro file in the library's song folder (not the original,
+    /// which may move or disappear), and the track shown. <see cref="Element"/> then holds that track as a phrase.
+    /// </summary>
+    public string? SongFile { get; init; }
+    public int? Track { get; init; }
 }

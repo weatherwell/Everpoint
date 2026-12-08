@@ -188,4 +188,7 @@ Build something and press Save.</value></data>
   <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Repeat the arpeggio without a gap until ▶ is pressed again; change the chord meanwhile and it carries on with the new one</value></data>
   <data name="Explore" xml:space="preserve"><value>Explore</value></data>
   <data name="Tip_Explore" xml:space="preserve"><value>Try notes out without changing what you wrote: the tab dims, your notes stay on the neck faintly, every click is heard, and the style chips (staccato, palm mute, a bend…) shape the notes you try</value></data>
+  <data name="Save_OverwriteQuestion" xml:space="preserve"><value>“{0}” is already in the library. Overwrite it?</value></data>
+  <data name="Button_Overwrite" xml:space="preserve"><value>Overwrite</value></data>
+  <data name="Status_ImportedToLibrary" xml:space="preserve"><value>{0} — added to the library</value></data>
 </root>

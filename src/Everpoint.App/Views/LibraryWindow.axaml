@@ -21,7 +21,7 @@
       <Setter Property="BorderThickness" Value="1" />
     </Style>
   </Window.Styles>
-  <Grid RowDefinitions="*,Auto,Auto" Margin="20">
+  <Grid RowDefinitions="*,Auto,Auto,Auto" Margin="20">
     <Grid>
       <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" DoubleTapped="OnOpen">
         <ListBox.ItemTemplate>
@@ -43,12 +43,20 @@
     </Grid>
     <TextBlock Grid.Row="1" Text="{Binding Status}" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
                TextWrapping="Wrap" />
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+    <!-- saving: the name to save under (pick an item above to save over it) -->
+    <StackPanel Grid.Row="2" Spacing="6" Margin="0,12,0,0" IsVisible="{Binding IsSaving}">
+      <TextBlock Text="{x:Static loc:Strings.Save_Prompt}" />
+      <TextBox x:Name="TitleBox" Text="{Binding Title}" />
+    </StackPanel>
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Content="{x:Static loc:Strings.Button_Delete}" Command="{Binding DeleteCommand}"
               IsEnabled="{Binding HasSelection}" />
-      <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" />
-      <Button Classes="primary" Content="{x:Static loc:Strings.Button_Open}" IsDefault="True"
-              IsEnabled="{Binding HasSelection}" Click="OnOpen" />
+      <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" IsVisible="{Binding IsBrowsing}" />
+      <Button Classes="primary" Content="{x:Static loc:Strings.Button_Open}" IsDefault="{Binding IsBrowsing}"
+              IsEnabled="{Binding HasSelection}" Click="OnOpen" IsVisible="{Binding IsBrowsing}" />
+      <Button Content="{x:Static loc:Strings.Button_Cancel}" Click="OnClose" IsVisible="{Binding IsSaving}" />
+      <Button Classes="primary" Content="{x:Static loc:Strings.Button_Save}" IsDefault="{Binding IsSaving}"
+              IsEnabled="{Binding CanSave}" Click="OnSave" IsVisible="{Binding IsSaving}" />
     </StackPanel>
   </Grid>
 </Window>
