@@ -96,6 +96,7 @@ public sealed class FretboardView : Control
     private static readonly IBrush InlayBrush = new SolidColorBrush(Color.Parse("#1EFFFFFF"));
     private static readonly IBrush NumberBrush = new SolidColorBrush(Color.Parse("#66FFFFFF"));
     private static readonly Typeface LabelFont = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
+    private static readonly Typeface DotFont = new(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
 
     private readonly DispatcherTimer _ringTimer;
     private DateTime _ringStart;
@@ -192,7 +193,7 @@ public sealed class FretboardView : Control
     private double DotRadius(int fret, double x)
     {
         var cellWidth = fret == 0 ? OpenZone : FretX(fret) - FretX(fret - 1);
-        return Math.Clamp(Math.Min(StringGapAt(x) * 0.42, cellWidth * 0.40), 7, 15);
+        return Math.Clamp(Math.Min(StringGapAt(x) * 0.48, cellWidth * 0.44), 8, 17);
     }
 
     /// <summary>
@@ -437,26 +438,59 @@ public sealed class FretboardView : Control
             var fade = dot.IsGhost ? 0.3 : 1.0;
             Color A(byte alpha) => Color.FromArgb((byte)(alpha * fade), color.R, color.G, color.B);
 
-            // Soft frosted glass: a faint halo, a translucent body that is a little denser at the edge,
-            // no specular highlight and no hard outline.
-            ctx.DrawEllipse(new RadialGradientBrush
-            {
-                GradientStops = { new GradientStop(A(55), 0.5), new GradientStop(A(0), 1) },
-            }, null, c, radius * 1.7, radius * 1.7);
+            // A glass bead: a soft glow of its colour around it, a body that is lighter at the top and deeper at
+            // the bottom, a thin bright rim that catches the light, a highlight on top, and a bold label.
+            var light = Lighter(color);
+            Color L(byte alpha) => Color.FromArgb((byte)(alpha * fade), light.R, light.G, light.B);
+            var deep = Color.FromRgb((byte)(color.R * 0.55), (byte)(color.G * 0.55), (byte)(color.B * 0.55));
+            Color D(byte alpha) => Color.FromArgb((byte)(alpha * fade), deep.R, deep.G, deep.B);
 
             ctx.DrawEllipse(new RadialGradientBrush
             {
+                GradientStops = { new GradientStop(A(110), 0.45), new GradientStop(A(35), 0.72), new GradientStop(A(0), 1) },
+            }, null, c, radius * 1.9, radius * 1.9);
+
+            ctx.DrawEllipse(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
                 GradientStops =
                 {
-                    new GradientStop(A(150), 0),
-                    new GradientStop(A(175), 0.7),
-                    new GradientStop(A(215), 0.93),
-                    new GradientStop(A(120), 1),
+                    new GradientStop(L(225), 0),
+                    new GradientStop(A(185), 0.45),
+                    new GradientStop(D(215), 1),
                 },
-            }, null, c, radius, radius);
+            }, new Pen(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb((byte)(240 * fade), 255, 255, 255), 0),
+                    new GradientStop(L(170), 0.5),
+                    new GradientStop(L(120), 1),
+                },
+            }, 1.3), c, radius, radius);
 
-            DrawText(ctx, dot.Label, c, radius * 0.8, dot.IsGhost ? new SolidColorBrush(Colors.White, 0.4) : Brushes.White, FontWeight.SemiBold);
+            if (!dot.IsGhost)
+            {
+                // the light on top of the glass
+                ctx.DrawEllipse(new RadialGradientBrush
+                {
+                    GradientStops = { new GradientStop(Color.FromArgb(150, 255, 255, 255), 0), new GradientStop(Color.FromArgb(0, 255, 255, 255), 1) },
+                }, null, new Point(c.X, c.Y - radius * 0.52), radius * 0.62, radius * 0.32);
+            }
+
+            var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
+            if (!dot.IsGhost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)));
+            DrawDotText(ctx, dot.Label, c, size, dot.IsGhost ? new SolidColorBrush(Colors.White, 0.45) : Brushes.White);
         }
+    }
+
+    private static void DrawDotText(DrawingContext ctx, string text, Point center, double size, IBrush brush)
+    {
+        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, DotFont, size, brush);
+        ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
     }
 
     private static void DrawText(DrawingContext ctx, string text, Point center, double size, IBrush brush, FontWeight weight)
