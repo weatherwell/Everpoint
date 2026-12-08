@@ -237,4 +237,8 @@
   <data name="InstrumentInfo_CleanSampled" xml:space="preserve"><value>A real Gretsch electric guitar, clean (Karoryfer Black And Green Guitars, CC0)</value></data>
   <data name="Instrument_OverdriveSampled" xml:space="preserve"><value>Overdrive (recorded)</value></data>
   <data name="InstrumentInfo_OverdriveSampled" xml:space="preserve"><value>A real Fender electric guitar through a driven amp (FreePats FSBS, CC0)</value></data>
+  <data name="Instrument_Bass" xml:space="preserve"><value>Bass</value></data>
+  <data name="InstrumentInfo_Bass" xml:space="preserve"><value>Electric bass for the backing band</value></data>
+  <data name="Instrument_Drums" xml:space="preserve"><value>Drums</value></data>
+  <data name="InstrumentInfo_Drums" xml:space="preserve"><value>Synthesised drum kit for the backing band</value></data>
 </root>

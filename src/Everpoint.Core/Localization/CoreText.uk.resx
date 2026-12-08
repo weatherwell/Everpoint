@@ -237,4 +237,8 @@
   <data name="InstrumentInfo_CleanSampled" xml:space="preserve"><value>Справжня електрогітара Gretsch, чистий звук (Karoryfer Black And Green Guitars, CC0)</value></data>
   <data name="Instrument_OverdriveSampled" xml:space="preserve"><value>Овердрайв (запис)</value></data>
   <data name="InstrumentInfo_OverdriveSampled" xml:space="preserve"><value>Справжня електрогітара Fender через перевантажений підсилювач (FreePats FSBS, CC0)</value></data>
+  <data name="Instrument_Bass" xml:space="preserve"><value>Бас</value></data>
+  <data name="InstrumentInfo_Bass" xml:space="preserve"><value>Бас-гітара для акомпанементу</value></data>
+  <data name="Instrument_Drums" xml:space="preserve"><value>Барабани</value></data>
+  <data name="InstrumentInfo_Drums" xml:space="preserve"><value>Синтезовані барабани для акомпанементу</value></data>
 </root>

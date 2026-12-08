@@ -23,6 +23,8 @@ public sealed class Preferences
     public string? UpcomingNotes { get; set; }
     public bool? CountIn { get; set; }
     public bool? Loop { get; set; }
+    /// <summary>Other tracks of an opened song play along.</summary>
+    public bool? Band { get; set; }
 }
 
 /// <summary>

@@ -938,6 +938,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _playingPhrase = phrase;
         try
         {
+            SyncBand();
             await _sound.ChangePhraseAsync(phrase, IsLooping, paused, PhraseClicks);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -994,6 +995,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             // with a count-in the phrase is rendered first and waits paused, so the clicks and the first note line up
             _metronome?.Stop(); // from now on the clicks come with the phrase
+            SyncBand();
             await _sound.PlayPhraseAsync(phrase, IsLooping, startWhole, paused: countIn, clicks: PhraseClicks);
             if (countIn && ReferenceEquals(phrase, _playingPhrase) && PhraseState == PlayState.Playing)
             {

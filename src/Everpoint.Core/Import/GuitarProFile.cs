@@ -117,6 +117,70 @@ public sealed class GuitarProFile
     }
 
     /// <summary>
+    /// Every other track of the song as a backing part (guitars, bass, drums, melodies), with repeats written out
+    /// like the main part. All voices of a bar are read (drums often use two); grace notes are left out;
+    /// a tied note just sounds longer. Tracks without any note are skipped.
+    /// </summary>
+    public IReadOnlyList<BackingTrack> BackingTracks(int exceptTrack)
+    {
+        var masterBars = _root.Element("MasterBars")!.Elements("MasterBar").ToList();
+        var order = PlayOrder(masterBars);
+        var result = new List<BackingTrack>();
+        foreach (var track in Tracks)
+        {
+            if (track.Index == exceptTrack) continue;
+            var hits = new List<BackingHit>();
+            var ringing = new Dictionary<(int String, int Midi), int>(); // where a tie continues: index in hits
+            var barStart = 0.0;
+            foreach (var index in order)
+            {
+                var masterBar = masterBars[index];
+                var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
+                var barIds = Ids(masterBar.Element("Bars")?.Value);
+                if (track.Index < barIds.Count && _bars.TryGetValue(barIds[track.Index], out var bar))
+                    foreach (var voiceId in Ids(bar.Element("Voices")?.Value).Where(v => v != "-1"))
+                    {
+                        if (!_voices.TryGetValue(voiceId, out var voice)) continue;
+                        var at = barStart;
+                        foreach (var beatId in Ids(voice.Element("Beats")?.Value))
+                        {
+                            if (!_beats.TryGetValue(beatId, out var beat) || beat.Element("GraceNotes") is not null) continue;
+                            var length = ReadRhythm(beat.Element("Rhythm")?.Attribute("ref")?.Value).Value;
+                            foreach (var noteId in Ids(beat.Element("Notes")?.Value))
+                            {
+                                if (!_notes.TryGetValue(noteId, out var note)) continue;
+                                var props = Properties(note);
+                                if (!int.TryParse(Prop(props, "Midi", "Number"), out var midi)) continue;
+                                var stringIndex = int.TryParse(Prop(props, "String", "String"), out var s) ? s : -1;
+                                var key = (stringIndex, midi);
+                                if (note.Element("Tie")?.Attribute("destination")?.Value == "true" && ringing.TryGetValue(key, out var tied))
+                                {
+                                    hits[tied] = hits[tied] with { LengthWhole = at + length - hits[tied].StartWhole };
+                                    continue;
+                                }
+                                var style = new NoteStyle(LetRing: note.Element("LetRing") is not null,
+                                    PalmMute: props.ContainsKey("PalmMuted"), Dead: props.ContainsKey("Muted"),
+                                    Accent: note.Element("AntiAccent") is not null ? -1 : 0);
+                                ringing[key] = hits.Count;
+                                hits.Add(new BackingHit(at, length, midi, stringIndex, style));
+                            }
+                            at += length;
+                        }
+                    }
+                barStart += num / (double)den;
+            }
+            if (hits.Count == 0) continue;
+            var type = track.InstrumentType;
+            var kind = type.Contains("drum", StringComparison.OrdinalIgnoreCase) || type.Contains("percussion", StringComparison.OrdinalIgnoreCase) ? BackingKind.Drums
+                : type.Contains("bass", StringComparison.OrdinalIgnoreCase) ? BackingKind.Bass
+                : type.Contains("guitar", StringComparison.OrdinalIgnoreCase) ? BackingKind.Guitar
+                : BackingKind.Other;
+            result.Add(new BackingTrack(track.Name, kind, [.. hits.OrderBy(h => h.StartWhole)]));
+        }
+        return result;
+    }
+
+    /// <summary>
     /// The order the bars are played in, with repeats written out: |: … :| plays the part as many times as its
     /// count says (twice by default), and alternate endings ("1.", "2.") are played only on their pass.
     /// A closing repeat without an opening one goes back to the start, or to just after the previous repeat.

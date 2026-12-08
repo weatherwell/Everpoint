@@ -4,6 +4,12 @@ using Everpoint.Core.Sound;
 
 namespace Everpoint.App.Services;
 
+/// <summary>
+/// The band playing along: other tracks of the song, from which point of the song the played part starts
+/// (in whole notes, for a part chosen with A–B) and how loud they are (0…1).
+/// </summary>
+public sealed record BackingPart(IReadOnlyList<Everpoint.Core.Import.BackingTrack> Tracks, double FromWhole, float Volume = 1);
+
 /// <summary>What the view model needs from sound — so tests can check playback logic with a fake.</summary>
 public interface ISoundService
 {
@@ -20,6 +26,9 @@ public interface ISoundService
     /// </summary>
     Task ChangePhraseAsync(Phrase phrase, bool loop, bool paused, bool? clicks) =>
         PlayPhraseAsync(phrase, loop, (PhrasePositionWhole ?? 0) % Math.Max(phrase.Length, 1e-6), paused, clicks);
+
+    /// <summary>Other tracks of the song that play along with the phrases started from now on (null = none).</summary>
+    void SetBacking(BackingPart? backing) { }
 
     void PausePhrase();
     void ResumePhrase();

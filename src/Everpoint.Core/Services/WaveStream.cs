@@ -19,8 +19,15 @@ public sealed class WaveStream
     private readonly Lane _clicks; // metronome: after the amp
     private readonly Instrument _instrument;
     private readonly AmpState _amp = new();
+    private readonly List<Part> _parts = []; // other tracks playing along, each through its own amp
+    private float[] _scratch = [];
 
-    public WaveStream(WaveRenderer renderer, bool loop, int startSample = 0)
+    /// <summary>A backing part: its notes, its instrument's amp, how loud it sits.</summary>
+    private sealed record Part(Lane Notes, Instrument Instrument, AmpState Amp, float Gain);
+
+    /// <param name="backing">Other parts that play along (e.g. bass and drums of the song), each with its gain.</param>
+    public WaveStream(WaveRenderer renderer, bool loop, int startSample = 0,
+        IReadOnlyList<(WaveRenderer Renderer, float Gain)>? backing = null)
     {
         _instrument = renderer.Instrument;
         Length = renderer.TimelineSamples;
@@ -30,6 +37,12 @@ public sealed class WaveStream
         Position = Math.Clamp(startSample, 0, Math.Max(Length - 1, 0));
         _notes.Seek(Position);
         _clicks.Seek(Position);
+        foreach (var (part, gain) in backing ?? [])
+        {
+            var lane = new Lane(this, part.Voices.Select(v => new Item(v.Start, v.End, v, null)));
+            lane.Seek(Position);
+            _parts.Add(new Part(lane, part.Instrument, new AmpState(), gain));
+        }
     }
 
     /// <summary>Length of the timeline in samples (one time round when looping).</summary>
@@ -42,7 +55,7 @@ public sealed class WaveStream
     public long Position { get; private set; }
 
     /// <summary>Nothing more to play: past the end and every note has died away.</summary>
-    public bool IsFinished => !(Loop && Length > 0) && Position >= Length && _notes.IsIdle && _clicks.IsIdle;
+    public bool IsFinished => !(Loop && Length > 0) && Position >= Length && _notes.IsIdle && _clicks.IsIdle && _parts.All(p => p.Notes.IsIdle);
 
     /// <summary>
     /// Mixes the next piece into <paramref name="output"/>: notes, amp, metronome, then a soft limiter (instead of
@@ -54,6 +67,18 @@ public sealed class WaveStream
         output.Clear();
         _notes.Mix(output, Position);
         _instrument.Process(output, _amp);
+        if (_parts.Count > 0)
+        {
+            if (_scratch.Length < output.Length) _scratch = new float[output.Length];
+            var piece = _scratch.AsSpan(0, output.Length);
+            foreach (var part in _parts)
+            {
+                piece.Clear();
+                part.Notes.Mix(piece, Position);
+                part.Instrument.Process(piece, part.Amp);
+                for (var i = 0; i < output.Length; i++) output[i] += piece[i] * part.Gain;
+            }
+        }
         _clicks.Mix(output, Position);
         for (var i = 0; i < output.Length; i++) output[i] = Limit(output[i]);
         Position += output.Length;
@@ -61,7 +86,13 @@ public sealed class WaveStream
     }
 
     /// <summary>Synthesises up to <paramref name="count"/> notes that start within <paramref name="ahead"/> samples, so later reads are quick.</summary>
-    public int Prefetch(int ahead, int count) => _notes.Prefetch(Position + ahead, count);
+    public int Prefetch(int ahead, int count)
+    {
+        var made = _notes.Prefetch(Position + ahead, count);
+        foreach (var part in _parts)
+            if (made < count) made += part.Notes.Prefetch(Position + ahead, count - made);
+        return made;
+    }
 
     /// <summary>Unchanged up to 0.6, then bends smoothly towards 0.9: loud chords are tamed without clipping.</summary>
     public static float Limit(float x)

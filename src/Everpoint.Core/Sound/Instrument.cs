@@ -300,3 +300,119 @@ public sealed class SynthLead : Instrument
         for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.3f) / 1.3f; // gentle warmth
     }
 }
+
+/// <summary>
+/// Electric bass for the backing band: a darker, longer-sustaining string with the fundamental kept strong
+/// (plucked further from the bridge), through a gentle amp. Not offered as a tone of its own.
+/// </summary>
+public sealed class BassGuitar : Instrument
+{
+    public override string Name => CoreText.Instrument_Bass;
+    public override string Description => CoreText.InstrumentInfo_Bass;
+    public override double RingSeconds => 2.2;
+    protected override double Feedback => 0.9985;
+    protected override double Brightness => 0.35;
+    protected override double PluckPosition => 0.3;
+    public override float Volume => 0.5f;
+
+    public override void Process(Span<float> mix, AmpState state)
+    {
+        for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.4f) / 1.4f;
+        LowPass(mix, 2500, ref state.Filters[0]);
+    }
+}
+
+/// <summary>
+/// A synthesised drum kit for the backing band. The "frequency" a note asks for is turned back into its
+/// General MIDI drum number (36 kick, 38 snare, 42 closed hi-hat, 49 crash…), and that drum is synthesised:
+/// a pitch-dropping sine for kick and toms, a tone plus noise for the snare, filtered noise for cymbals.
+/// </summary>
+public sealed class DrumKit : Instrument
+{
+    public override string Name => CoreText.Instrument_Drums;
+    public override string Description => CoreText.InstrumentInfo_Drums;
+    public override float Volume => 0.5f;
+
+    public override float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
+        PluckOptions? options = null)
+    {
+        var drum = (int)Math.Round(69 + 12 * Math.Log2(frequency / 440.0));
+        var volume = Volume * (float)(options?.Volume ?? 1);
+        return drum switch
+        {
+            35 or 36 => Drop(random, 120, 45, 0.35, volume * 1.3f, click: 0.4),                  // kick
+            37 => Noise(random, 0.05, 2500, 8000, volume * 0.5f),                                     // side stick
+            38 or 40 => Snare(random, volume),                                                       // snare
+            39 => Noise(random, 0.15, 1200, 6000, volume * 0.8f),                                    // clap
+            41 or 43 or 45 or 47 or 48 or 50 => Drop(random, TomPitch(drum) * 1.4, TomPitch(drum), 0.45, volume),
+            42 or 44 or 92 => Noise(random, drum == 44 ? 0.04 : 0.06, 7000, 0, volume * 0.45f),  // closed / pedal hi-hat
+            46 or 93 => Noise(random, 0.35, 7000, 0, volume * 0.4f),                                  // open hi-hat
+            49 or 52 or 55 or 57 => Noise(random, 1.6, 4500, 0, volume * 0.5f),                      // crash, china, splash
+            51 or 53 or 59 => Ride(random, volume * 0.35f),                                          // ride
+            _ => Noise(random, 0.1, 3000, 0, volume * 0.4f),                                          // anything else: a short tick
+        };
+    }
+
+    private static double TomPitch(int drum) => drum switch { 41 => 80, 43 => 95, 45 => 110, 47 => 130, 48 => 150, _ => 175 };
+
+    /// <summary>A sine whose pitch falls quickly (kick, toms), with an optional click on the attack.</summary>
+    private static float[] Drop(Random random, double from, double to, double seconds, float volume, double click = 0)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var output = new float[(int)(rate * seconds)];
+        var phase = 0.0;
+        for (var n = 0; n < output.Length; n++)
+        {
+            var t = n / (double)rate;
+            var f = to + (from - to) * Math.Exp(-t / 0.04);
+            phase += 2 * Math.PI * f / rate;
+            var level = Math.Exp(-t / (seconds / 4));
+            var tick = t < 0.004 ? click * (random.NextDouble() * 2 - 1) : 0;
+            output[n] = (float)((Math.Sin(phase) * level + tick) * volume);
+        }
+        return output;
+    }
+
+    /// <summary>Noise through a high-pass (and optional low-pass), fading out over its length.</summary>
+    private static float[] Noise(Random random, double seconds, double highPass, double lowPass, float volume)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var output = new float[(int)(rate * seconds)];
+        var hp = (float)Math.Exp(-2 * Math.PI * highPass / rate);
+        var lp = lowPass > 0 ? (float)(1 - Math.Exp(-2 * Math.PI * lowPass / rate)) : 1f;
+        float last = 0, high = 0, low = 0;
+        for (var n = 0; n < output.Length; n++)
+        {
+            var x = (float)(random.NextDouble() * 2 - 1);
+            high = hp * (high + x - last); // one-pole high-pass
+            last = x;
+            low += lp * (high - low);
+            var t = n / (double)rate;
+            output[n] = low * (float)Math.Exp(-t / (seconds / 4)) * volume;
+        }
+        return output;
+    }
+
+    private static float[] Snare(Random random, float volume)
+    {
+        var body = Drop(random, 260, 185, 0.2, volume * 0.6f);
+        var wires = Noise(random, 0.22, 1500, 9000, volume * 0.9f);
+        for (var i = 0; i < body.Length; i++) wires[i] += body[i];
+        return wires;
+    }
+
+    /// <summary>A ride: a bell-like ping of a few inharmonic partials over a quiet wash of noise.</summary>
+    private static float[] Ride(Random random, float volume)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var output = Noise(random, 1.2, 6000, 0, volume * 0.6f);
+        double[] partials = [520, 1240, 2010, 3150];
+        for (var n = 0; n < output.Length; n++)
+        {
+            var t = n / (double)rate;
+            var ping = partials.Sum(f => Math.Sin(2 * Math.PI * f * t)) / partials.Length;
+            output[n] += (float)(ping * Math.Exp(-t / 0.3) * volume);
+        }
+        return output;
+    }
+}

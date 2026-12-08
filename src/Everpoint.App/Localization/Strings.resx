@@ -177,4 +177,6 @@ Build something and press Save.</value></data>
   <data name="About_Sounds" xml:space="preserve"><value>Recorded guitars: Meta Open Sound, Karoryfer Black And Green Guitars and FreePats Electric Guitar FSBS — public domain (CC0). Thank you to their authors.</value></data>
   <data name="About_Libraries" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft and sfizz.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Third-party licences</value></data>
+  <data name="Band" xml:space="preserve"><value>Band</value></data>
+  <data name="Tip_Band" xml:space="preserve"><value>The other tracks of the song (bass, drums, other guitars, melody) play quietly along with yours</value></data>
 </root>

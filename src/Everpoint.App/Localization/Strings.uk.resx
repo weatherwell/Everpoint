@@ -177,4 +177,6 @@
   <data name="About_Sounds" xml:space="preserve"><value>Записані гітари: Meta Open Sound, Karoryfer Black And Green Guitars і FreePats Electric Guitar FSBS — суспільне надбання (CC0). Дякуємо їхнім авторам.</value></data>
   <data name="About_Libraries" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft і sfizz.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Ліцензії сторонніх компонентів</value></data>
+  <data name="Band" xml:space="preserve"><value>Гурт</value></data>
+  <data name="Tip_Band" xml:space="preserve"><value>Інші доріжки пісні (бас, барабани, інші гітари, мелодія) тихо звучать разом із твоєю</value></data>
 </root>

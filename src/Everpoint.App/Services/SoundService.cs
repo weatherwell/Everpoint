@@ -15,10 +15,17 @@ public sealed class SoundService : ISoundService, IDisposable
     private readonly AudioEngine.StreamChannel? _stream;
     private readonly WavPlayer _fallback = new("notes");
     private Phrase? _phrase;
-    private WaveRenderer? _renderer; // the playing phrase's notes: a seek reuses what is already synthesised
+    private Recording? _recording; // the playing phrase's notes: a seek reuses what is already synthesised
+    private BackingPart? _backing;
     private bool? _clicks;
     private bool _loop;
     private int _change;             // the latest tempo/tone change wins when several overlap (dragging a slider)
+
+    /// <summary>The phrase's notes and those of the parts playing along with it, ready to stream.</summary>
+    private sealed record Recording(WaveRenderer Main, IReadOnlyList<(WaveRenderer Renderer, float Gain)> Backing)
+    {
+        public WaveStream Stream(bool loop, int startSample) => new(Main, loop, startSample, Backing);
+    }
 
     /// <summary>What a stream is playing, handed back with its position.</summary>
     private sealed record PhraseTag(Phrase Phrase, int Length);
@@ -69,20 +76,21 @@ public sealed class SoundService : ISoundService, IDisposable
         var instrument = Instrument;
         if (_stream is null)
         {
-            var samples = await Task.Run(() => Record(phrase, instrument, clicks).ToSamples(loop));
+            var samples = await Task.Run(() => Record(phrase, instrument, clicks, null).Main.ToSamples(loop));
             _phrase = phrase;
             if (!paused) _fallback.Play(Wav.Encode(samples));
             return;
         }
         Interlocked.Increment(ref _change);
-        var renderer = await Task.Run(() =>
+        var backing = _backing;
+        var recording = await Task.Run(() =>
         {
-            var r = Record(phrase, instrument, clicks);
-            var stream = new WaveStream(r, loop, ToSample(phrase, startWhole));
+            var r = Record(phrase, instrument, clicks, backing);
+            var stream = r.Stream(loop, ToSample(phrase, startWhole));
             _stream.Start(stream, new PhraseTag(phrase, stream.Length), paused);
             return r;
         });
-        (_phrase, _renderer, _clicks, _loop) = (phrase, renderer, clicks, loop);
+        (_phrase, _recording, _clicks, _loop) = (phrase, recording, clicks, loop);
     }
 
     /// <summary>
@@ -98,36 +106,43 @@ public sealed class SoundService : ISoundService, IDisposable
         }
         var change = Interlocked.Increment(ref _change);
         var instrument = Instrument;
-        var renderer = await Task.Run(() =>
+        var backing = _backing;
+        var recording = await Task.Run(() =>
         {
-            var r = Record(phrase, instrument, clicks); // just the notes' timing: quick, nothing synthesised yet
+            var r = Record(phrase, instrument, clicks, backing); // just the notes' timing: quick, nothing synthesised yet
             var replaced = _stream.Replace((old, tag) =>
             {
                 if (change != Volatile.Read(ref _change) || tag is not PhraseTag was) return null; // a newer change is coming
                 var whole = was.Phrase.WholeAt(Wrap(old.Position, was.Length, old.Loop) / (double)WaveRenderer.SampleRate);
                 if (whole >= was.Phrase.Length && !loop) return null; // only the last notes ringing out
-                var stream = new WaveStream(r, loop, ToSample(phrase, whole % Math.Max(phrase.Length, 1e-6)));
+                var stream = r.Stream(loop, ToSample(phrase, whole % Math.Max(phrase.Length, 1e-6)));
                 return (stream, new PhraseTag(phrase, stream.Length));
             });
             return replaced ? r : null;
         });
-        if (renderer is not null) (_phrase, _renderer, _clicks, _loop) = (phrase, renderer, clicks, loop);
+        if (recording is not null) (_phrase, _recording, _clicks, _loop) = (phrase, recording, clicks, loop);
     }
 
-    private static WaveRenderer Record(Phrase phrase, Instrument instrument, bool? clicks)
+    private static Recording Record(Phrase phrase, Instrument instrument, bool? clicks, BackingPart? backing)
     {
         var renderer = new WaveRenderer(Environment.TickCount, instrument);
         phrase.Play(renderer);
         if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
-        return renderer;
+        var parts = backing is null
+            ? []
+            : backing.Tracks.Select((t, i) => (t.Record(phrase, backing.FromWhole, instrument, Environment.TickCount + i), t.Gain * backing.Volume)).ToList();
+        return new Recording(renderer, parts);
     }
+
+    /// <summary>The other tracks of the song to play along with the next phrase started (null = none).</summary>
+    public void SetBacking(BackingPart? backing) => _backing = backing;
 
     /// <summary>Jumps to a position (whole notes): right away, playing or paused.</summary>
     public void SeekPhrase(double whole)
     {
-        if (_stream is null || _phrase is null || _renderer is null || !(_stream.IsPlaying || _stream.IsPaused)) return;
+        if (_stream is null || _phrase is null || _recording is null || !(_stream.IsPlaying || _stream.IsPaused)) return;
         Interlocked.Increment(ref _change);
-        var stream = new WaveStream(_renderer, _loop, ToSample(_phrase, whole));
+        var stream = _recording.Stream(_loop, ToSample(_phrase, whole));
         _stream.Start(stream, new PhraseTag(_phrase, stream.Length), _stream.IsPaused);
     }
 

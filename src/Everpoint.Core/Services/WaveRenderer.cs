@@ -97,38 +97,56 @@ public sealed class WaveRenderer : IAudioPlayer
         var offset = 0;
         foreach (var note in notes)
         {
-            var start = _cursor + offset;
+            AddNote(_cursor + offset, note, articulation);
             offset += strum;
-            var style = note.Style;
-            var seconds = note.HoldMs / 1000.0;
-
-            var rng = NextRandom();
-            Func<float[]> samples;
-            if (style is { Dead: true })
-            {
-                var scale = style.Accent < 0 ? 0.5 : 1;
-                samples = () => Instrument.Thump(rng, scale);
-            }
-            else
-            {
-                var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
-                var technique = WithSlide(articulation, style, seconds);
-                var options = Options(style);
-                if (style is not { LetRing: true }) // it will be damped at its length: tell the instrument
-                    options = (options ?? PluckOptions.Normal) with { StopsAt = seconds * (style is { Staccato: true } ? 0.5 : 1.0) };
-                var stringIndex = note.StringIndex;
-                samples = () => Instrument.Pluck(frequency, rng, technique, seconds, options, stringIndex);
-            }
-
-            var voice = Add(samples, start, note.StringIndex);
-            if (style is not { LetRing: true })
-            {
-                // a note stops after its length (staccato: half of it) unless it is marked "let ring"
-                var hold = ToSamples((int)(note.HoldMs * (style is { Staccato: true } ? 0.5 : 1.0)));
-                voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
-            }
         }
         _cursor += ToSamples(durationMs);
+    }
+
+    /// <summary>
+    /// A note at a moment of its own (seconds from the start) instead of after the previous one — for parts read
+    /// from a score note by note, like the other tracks of a song. The timeline grows to include it.
+    /// </summary>
+    public void PlayAt(double seconds, PlayedNote note, Articulation? articulation = null)
+    {
+        var start = (int)Math.Round(seconds * SampleRate);
+        AddNote(start, note, articulation);
+        _cursor = Math.Max(_cursor, start);
+    }
+
+    /// <summary>Makes the timeline at least this long (a part that must loop together with another one).</summary>
+    public void ExtendTo(double seconds) => _cursor = Math.Max(_cursor, (int)Math.Round(seconds * SampleRate));
+
+    private void AddNote(int start, PlayedNote note, Articulation? articulation)
+    {
+        var style = note.Style;
+        var seconds = note.HoldMs / 1000.0;
+
+        var rng = NextRandom();
+        Func<float[]> samples;
+        if (style is { Dead: true })
+        {
+            var scale = style.Accent < 0 ? 0.5 : 1;
+            samples = () => Instrument.Thump(rng, scale);
+        }
+        else
+        {
+            var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
+            var technique = WithSlide(articulation, style, seconds);
+            var options = Options(style);
+            if (style is not { LetRing: true }) // it will be damped at its length: tell the instrument
+                options = (options ?? PluckOptions.Normal) with { StopsAt = seconds * (style is { Staccato: true } ? 0.5 : 1.0) };
+            var stringIndex = note.StringIndex;
+            samples = () => Instrument.Pluck(frequency, rng, technique, seconds, options, stringIndex);
+        }
+
+        var voice = Add(samples, start, note.StringIndex);
+        if (style is not { LetRing: true })
+        {
+            // a note stops after its length (staccato: half of it) unless it is marked "let ring"
+            var hold = ToSamples((int)(note.HoldMs * (style is { Staccato: true } ? 0.5 : 1.0)));
+            voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
+        }
     }
 
     public void Rest(int durationMs) => _cursor += ToSamples(durationMs);

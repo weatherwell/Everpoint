@@ -432,7 +432,15 @@
               <!-- phrase / song: just what it is -->
               <StackPanel Spacing="4" IsVisible="{Binding IsPhraseMode}">
                 <TextBlock Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
-                <TextBlock Text="{Binding TrackName}" FontSize="14" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackName}" />
+                <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
+                          HorizontalAlignment="Stretch" MinHeight="30" FontSize="14" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock IsVisible="{Binding !HasSong}" Text="{Binding TrackName}" FontSize="14" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackName}" />
                 <TextBlock Text="{Binding PhraseFacts}" FontSize="15" Margin="0,6,0,0" />
               </StackPanel>
               <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
@@ -448,17 +456,11 @@
                       ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,0,14,0"
                           IsVisible="{Binding IsPhraseMode}">
-                <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
-                          Width="260" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
                 <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="105" TextAlignment="Right" />
                 <Slider Width="120" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
                         ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
+                              IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
                               IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
