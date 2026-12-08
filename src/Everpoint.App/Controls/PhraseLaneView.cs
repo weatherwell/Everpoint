@@ -91,9 +91,29 @@ public sealed class PhraseLaneView : Control
     public IReadOnlyList<(double Start, string Name)>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
 
     /// <summary>Keeps the playing (or selected) step in view: the strip scrolls along with the song.</summary>
+    /// <summary>Set to a step to show it at the left edge of the strip (a part picked, a track that starts later).</summary>
+    public static readonly StyledProperty<int> AnchorProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(Anchor), -1);
+
+    public int Anchor { get => GetValue(AnchorProperty); set => SetValue(AnchorProperty, value); }
+
+    private void ScrollToLeft(int index)
+    {
+        if (Steps is not { } steps || index >= steps.Count) return;
+        Layout();
+        if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this) is not { } scroll) return;
+        scroll.Offset = new Vector(Math.Max(0, _startX[index] - PadX), scroll.Offset.Y);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == AnchorProperty && change.NewValue is int anchor && anchor >= 0)
+        {
+            // after the new steps are laid out and measured
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => ScrollToLeft(anchor), Avalonia.Threading.DispatcherPriority.Background);
+            return;
+        }
         if ((change.Property == PlayingIndexProperty || change.Property == SelectedIndexProperty) && change.NewValue is int i && i >= 0)
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ScrollToStep(i), Avalonia.Threading.DispatcherPriority.Background);
     }
@@ -180,14 +200,24 @@ public sealed class PhraseLaneView : Control
         for (var s = 0; s < StringCount; s++)
             ctx.DrawRectangle(LineBrush, null, new Rect(PadX, Y(s), Bounds.Width - PadX * 2, 1));
 
-        // bar lines
+        // bar lines, each bar's number under its line, and the part's name after the number
+        var sections = (Sections ?? []).GroupBy(x => Math.Round(x.Start, 6)).ToDictionary(g => g.Key, g => g.First().Name);
+        var bar = 0;
+        var songEnd = TotalWhole;
         foreach (var start in BarStarts ?? [])
         {
             if (X(start) > Bounds.Width - PadX + 0.5) break;
             ctx.DrawLine(BarPen, new Point(X(start), top - 4), new Point(X(start), bottom + 4));
+            bar++;
+            if (start >= songEnd - 1e-9) continue; // the empty bars after the end get no number
+            var number = Label(bar.ToString(CultureInfo.InvariantCulture), 9, MutedBrush);
+            ctx.DrawText(number, new Point(X(start) + 3, bottom + 12 - number.Height / 2));
+            if (sections.TryGetValue(Math.Round(start, 6), out var name))
+                LeftText(ctx, name, new Point(X(start) + 3 + number.Width + 5, bottom + 12), 10, AccentBrush);
         }
-        foreach (var (start, name) in Sections ?? [])
-            LeftText(ctx, name, new Point(X(start) + 4, bottom + 12), 10, AccentBrush);
+        foreach (var (start, name) in Sections ?? []) // a part that starts inside a bar
+            if (!(BarStarts ?? []).Any(b => Math.Abs(b - start) < 1e-6))
+                LeftText(ctx, name, new Point(X(start) + 4, bottom + 12), 10, AccentBrush);
 
         if (Steps is not { Count: > 0 } steps)
         {

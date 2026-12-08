@@ -24,10 +24,10 @@ public sealed class BackingTrack(string name, BackingKind kind, IReadOnlyList<Ba
     /// <summary>How loud the part sits under the main one.</summary>
     public float Gain => Kind switch
     {
-        BackingKind.Bass => 1.2f,
-        BackingKind.Drums => 0.6f,
-        BackingKind.Guitar => 0.45f,
-        _ => 0.3f,
+        BackingKind.Bass => 2.2f,
+        BackingKind.Drums => 1.1f,
+        BackingKind.Guitar => 0.75f,
+        _ => 0.5f,
     };
 
     /// <summary>The sound of the part: the bass and the drums have their own; guitars use the chosen tone.</summary>

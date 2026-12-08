@@ -61,9 +61,12 @@ public abstract class Instrument
         for (var i = 0; i < period; i++) buffer[i] = excitation[i] - 0.9f * excitation[(i + shift) % period];
 
         if (articulation is { IsNone: false })
-            return PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume);
+        {
+            var moving = PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume);
+            return o.Muted ? Mute(moving, frequency) : moving;
+        }
 
-        var total = (int)(rate * RingSeconds);
+        var total = (int)(rate * (o.Muted ? Math.Min(RingSeconds, MutedSeconds) : RingSeconds));
         var output = new float[total];
         var feedback = (float)feedbackValue;
         var fadeFrom = total - rate / 10; // fade the very end so the tail stops cleanly
@@ -75,7 +78,34 @@ public abstract class Instrument
             var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
             output[n] = sample * volume * fade;
         }
-        return output;
+        return o.Muted ? Mute(output, frequency) : output;
+    }
+
+    /// <summary>How long a palm-muted note is heard at all.</summary>
+    protected const double MutedSeconds = 0.45;
+
+    /// <summary>
+    /// Palm mute: the side of the hand on the strings by the bridge kills the overtones at once and the note itself
+    /// within a fraction of a second, leaving a dark "chug". A two-pole low-pass just above the lowest harmonics and
+    /// a fast decay.
+    /// </summary>
+    private static float[] Mute(float[] output, double frequency)
+    {
+        var rate = WaveRenderer.SampleRate;
+        var length = Math.Min(output.Length, (int)(rate * MutedSeconds));
+        var cutoff = Math.Max(500, frequency * 2.2);
+        var k = (float)(1 - Math.Exp(-2 * Math.PI * cutoff / rate));
+        float low1 = 0, low2 = 0;
+        var muted = new float[length];
+        for (var n = 0; n < length; n++)
+        {
+            low1 += k * (output[n] - low1);
+            low2 += k * (low1 - low2);
+            var t = n / (double)rate;
+            var envelope = Math.Exp(-t / 0.085) * (n > length - rate / 50 ? (length - n) / (rate / 50.0) : 1);
+            muted[n] = (float)(low2 * envelope * 3.5); // the filter takes the bright attack out: a chug is still played hard
+        }
+        return muted;
     }
 
     /// <summary>
@@ -235,8 +265,9 @@ public sealed class AmpState
 
 /// <summary>Per-note changes to a pluck: softer (legato), darker and shorter (palm mute), louder (accent)…</summary>
 /// <param name="StopsAt">Seconds after which the note will be damped anyway (not let ring): nothing later needs rendering.</param>
+/// <param name="Muted">Palm-muted: dark and dying away within a fraction of a second.</param>
 public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null,
-    double? StopsAt = null)
+    double? StopsAt = null, bool Muted = false)
 {
     public static PluckOptions Normal { get; } = new();
 }
@@ -259,7 +290,7 @@ public sealed class SynthLead : Instrument
     {
         var o = options ?? PluckOptions.Normal;
         var rate = WaveRenderer.SampleRate;
-        var seconds = Math.Max(RingSeconds, noteSeconds + 0.3);
+        var seconds = o.Muted ? MutedSeconds : Math.Max(RingSeconds, noteSeconds + 0.3);
         var total = (int)(rate * seconds);
         var output = new float[total];
 

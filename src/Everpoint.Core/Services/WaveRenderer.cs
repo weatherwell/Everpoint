@@ -17,7 +17,7 @@ public sealed class WaveRenderer : IAudioPlayer
     public const int SampleRate = 44_100;
 
     /// <summary>Delay between strings when a chord is strummed.</summary>
-    private const int StrumMs = 30;
+    public const int StrumMs = 30;
 
     /// <summary>How quickly a damped note fades out (a hard cut would click).</summary>
     internal const int DampSamples = SampleRate * 12 / 1000;
@@ -165,7 +165,7 @@ public sealed class WaveRenderer : IAudioPlayer
         if (style is null) return null;
         var volume = style.Accent > 0 ? 1.35 : style.Accent < 0 ? 0.55 : 1.0;
         if (style.HarmonicShift != 0) return new PluckOptions(volume * 0.8, Brightness: 0.25, PluckPosition: 0.5); // bell-like
-        if (style.PalmMute) return new PluckOptions(volume * 0.9, Brightness: 0.3, MaxFeedback: 0.975);           // "chug"
+        if (style.PalmMute) return new PluckOptions(volume * 0.9, Brightness: 0.3, MaxFeedback: 0.975, Muted: true); // "chug"
         if (style.Legato) return new PluckOptions(volume * 0.6, Brightness: 0.45);                                // no pick attack
         return new PluckOptions(volume);
     }

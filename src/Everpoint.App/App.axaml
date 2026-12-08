@@ -287,5 +287,12 @@
       <Setter Property="BorderBrush" Value="#22FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- a song part under the tab strip ("Intro", "Chorus 2") -->
+    <Style Selector="Button.part">
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#FFB46A" />
+    </Style>
   </Application.Styles>
 </Application>

@@ -157,7 +157,7 @@
   <data name="Ghost_Auto" xml:space="preserve"><value>Авто</value></data>
   <data name="Ghost_Always" xml:space="preserve"><value>Завжди</value></data>
   <data name="Ghost_Off" xml:space="preserve"><value>Вимк.</value></data>
-  <data name="GhostHint_Auto" xml:space="preserve"><value>Видно в повільних місцях (рифи, арпеджіо), сховано в швидких (соло)</value></data>
+  <data name="GhostHint_Auto" xml:space="preserve"><value>Під час гри: видно в повільних місцях (рифи, арпеджіо) від 100 BPM; сховано в швидких (соло) і в темпі нижче 100 BPM</value></data>
   <data name="GhostHint_Always" xml:space="preserve"><value>Завжди бліда підказка наступних нот</value></data>
   <data name="GhostHint_Off" xml:space="preserve"><value>Лише ноти, що звучать зараз</value></data>
   <data name="Lane_Empty" xml:space="preserve"><value>Оберіть тривалість і клацніть по грифу</value></data>

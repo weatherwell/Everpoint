@@ -493,8 +493,25 @@
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">
+          <DockPanel>
+          <!-- the song's parts (Intro, Chorus…): click to jump there; a long list scrolls sideways -->
+          <ScrollViewer DockPanel.Dock="Bottom" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                        IsVisible="{Binding HasSongParts}" Margin="8,0,8,2">
+            <ItemsControl ItemsSource="{Binding SongParts}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:Choice">
+                  <Button Classes="ghost part" Content="{Binding Label}" CommandParameter="{Binding Value}"
+                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).GoToPartCommand}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <ctl:PhraseLaneView Steps="{Binding PhraseSteps}"
+                                Anchor="{Binding LaneAnchor}"
                                 SelectedIndex="{Binding SelectedStep}"
                                 PlayingIndex="{Binding PlayingStep}"
                                 StringCount="{Binding Board.StringCount}"
@@ -506,6 +523,7 @@
                                 RangeStart="{Binding RangeStart}"
                                 RangeEnd="{Binding RangeEnd}" />
           </ScrollViewer>
+          </DockPanel>
         </Border>
       </StackPanel>
     </Grid>

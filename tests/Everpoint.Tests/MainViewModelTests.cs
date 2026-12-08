@@ -216,7 +216,10 @@ public class MainViewModelTests
         Assert.Equal("A E", vm.Title);
 
         vm.PlayCommand.Execute(null);
-        Assert.Equal(4, vm.Sounding!.Strings.Count);     // every ringing string lights up
+        Assert.Single(vm.Sounding!.Strings);              // strummed: the thickest string first…
+        var deadline = DateTime.Now.AddSeconds(2);
+        while (vm.Sounding!.Strings.Count < 4 && DateTime.Now < deadline) Thread.Sleep(10);
+        Assert.Equal(4, vm.Sounding!.Strings.Count);     // …then every ringing string lights up
 
         vm.ClearVoicingCommand.Execute(null);
         Assert.Empty(vm.Dots);

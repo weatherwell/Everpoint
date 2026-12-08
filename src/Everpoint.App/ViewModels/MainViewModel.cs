@@ -344,6 +344,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedTrack));
         OnPropertyChanged(nameof(HasSong));
         ImportPhrase(file.ToPhrase(track));
+        RevealFirstNotes();
     }
 
     /// <summary>Another track of the same song: same bars, so playback carries on from the same place.</summary>
@@ -362,6 +363,7 @@ public sealed partial class MainViewModel : ViewModelBase
             ClearRange();
             _playOffset = 0;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(phrase.WithTempo((int)Bpm));
+            else RevealFirstNotes();
         }
     }
 
@@ -807,6 +809,8 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
         OnPropertyChanged(nameof(PhraseBarStarts));
         OnPropertyChanged(nameof(PhraseSections));
+        OnPropertyChanged(nameof(SongParts));
+        OnPropertyChanged(nameof(HasSongParts));
         OnPhraseInfoChanged();
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
@@ -1632,6 +1636,9 @@ public sealed partial class MainViewModel : ViewModelBase
         set { if (value is not null && SetField(ref _ghostMode, value)) Refresh(); }
     }
 
+    /// <summary>Below this tempo Auto shows no upcoming notes while playing (practising slowly: just the note being played).</summary>
+    public const int AutoPreviewMinBpm = 100;
+
     /// <summary>A step shorter than this (in seconds) counts as "fast": no preview while playing in Auto.</summary>
     public const double FastStepSeconds = 0.22;
 
@@ -1655,6 +1662,8 @@ public sealed partial class MainViewModel : ViewModelBase
                 : Enumerable.Range(Math.Max(0, focus + 1), Math.Max(0, Math.Min(6, phrase.Steps.Count - focus - 1))).ToList();
 
         if (focus < 0 || focus >= phrase.Steps.Count) return [];
+        var here = tempo * phrase.TempoAt(phrase.StepStarts()[focus] + 1e-9) / phrase.Tempo; // follows tempo changes
+        if (here < AutoPreviewMinBpm) return [];                                                  // slow playing: no preview
         if (phrase.Steps[focus].Duration.ToMilliseconds(tempo) / 1000.0 < FastStepSeconds) return []; // a fast run: no preview
         var ahead = new List<int>();
         var seconds = 0.0;
@@ -1787,10 +1796,43 @@ public sealed partial class MainViewModel : ViewModelBase
             TogglePhrasePlayback(phrase);
             return;
         }
-        // A voicing lights up every string it rings on.
-        if (Current is Voicing { IsEmpty: false } v)
-            Sounding = new SoundingString(v.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial);
-        Play(Current);
+        // played the way a guitarist would on the neck shown, every note lighting up as it sounds
+        var route = NeckRoute.For(Board, Current, ShownPositions());
+        if (route.IsEmpty) { Play(Current); return; }
+        Play(route);
+        _ = LightRouteAsync(route);
+    }
+
+    /// <summary>The dots on the neck now: the isolated shape, or everything.</summary>
+    private IReadOnlyList<FretPosition> ShownPositions() =>
+        IsolateShape && SelectedShape is { } shape ? ShapePositions(shape.Shape) : Current.GetPositions(Board);
+
+    private int _routeSerial;
+
+    /// <summary>
+    /// Lights up each note of a route on the neck the moment it sounds, as if it were plucked by hand; the strings of
+    /// a chord one after another from the thickest, with the renderer's strum delay. Pressing ▶ again starts over.
+    /// </summary>
+    private async Task LightRouteAsync(Phrase route)
+    {
+        var serial = ++_routeSerial;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var starts = route.StepStarts();
+        for (var i = 0; i < route.Steps.Count; i++)
+        {
+            var step = route.Steps[i];
+            var at = route.SecondsAt(starts[i]);
+            var hold = route.SecondsAt(starts[i] + step.Duration.Value) - at;
+            var strings = step.Notes.OrderBy(n => n.StringIndex).Select(n => (n.StringIndex, n.Fret)).ToList();
+            for (var k = 0; k < strings.Count; k++)
+            {
+                var when = at + k * WaveRenderer.StrumMs / 1000.0;
+                var wait = when - clock.Elapsed.TotalSeconds;
+                if (wait > 0.002) await Task.Delay(TimeSpan.FromSeconds(wait));
+                if (serial != _routeSerial) return; // played again or something else
+                Sounding = new SoundingString(strings.Take(k + 1).ToList(), ++_pluckSerial, null, hold - (when - at));
+            }
+        }
     }
 
     private void Play(MusicElement element)

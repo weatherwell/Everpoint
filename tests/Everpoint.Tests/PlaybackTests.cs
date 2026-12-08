@@ -262,8 +262,11 @@ public class PlaybackTests
         var fast = Run(NoteDuration.Sixteenth, 40);      // 16ths at 120 BPM = 125 ms each
         Assert.Empty(MainViewModel.UpcomingSteps(fast, 10, playing: true, MainViewModel.GhostMode.Auto, 120));
 
-        var slow = Run(NoteDuration.Eighth, 40);         // 8ths at 54 BPM ≈ 555 ms each
-        Assert.Equal([11, 12], MainViewModel.UpcomingSteps(slow, 10, playing: true, MainViewModel.GhostMode.Auto, 54));
+        var slow = Run(NoteDuration.Quarter, 40);        // quarters at 100 BPM = 600 ms each
+        Assert.Equal([11, 12], MainViewModel.UpcomingSteps(slow, 10, playing: true, MainViewModel.GhostMode.Auto, 100));
+
+        // below 100 BPM Auto shows nothing ahead, however long the notes are
+        Assert.Empty(MainViewModel.UpcomingSteps(slow, 10, playing: true, MainViewModel.GhostMode.Auto, 99));
 
         // editing (not playing) and "Always" keep the preview; "Off" never shows it
         Assert.Equal(6, MainViewModel.UpcomingSteps(fast, 10, playing: false, MainViewModel.GhostMode.Auto, 120).Count);

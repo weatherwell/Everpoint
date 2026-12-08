@@ -157,7 +157,7 @@ Build something and press Save.</value></data>
   <data name="Ghost_Auto" xml:space="preserve"><value>Auto</value></data>
   <data name="Ghost_Always" xml:space="preserve"><value>Always</value></data>
   <data name="Ghost_Off" xml:space="preserve"><value>Off</value></data>
-  <data name="GhostHint_Auto" xml:space="preserve"><value>Shown in slow passages (riffs, arpeggios), hidden in fast ones (solos)</value></data>
+  <data name="GhostHint_Auto" xml:space="preserve"><value>While playing: shown in slow passages (riffs, arpeggios) from 100 BPM up; hidden in fast runs (solos) and at tempos below 100 BPM</value></data>
   <data name="GhostHint_Always" xml:space="preserve"><value>Always show the next notes faintly</value></data>
   <data name="GhostHint_Off" xml:space="preserve"><value>Only the notes being played</value></data>
   <data name="Lane_Empty" xml:space="preserve"><value>Pick a duration and click the neck</value></data>
