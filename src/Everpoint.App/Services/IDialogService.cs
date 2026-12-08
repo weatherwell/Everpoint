@@ -17,4 +17,7 @@ public interface IDialogService
 
     /// <summary>Lets the user choose one of the tracks. Returns its index or null.</summary>
     Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks);
+
+    /// <summary>Name, version, thanks and third-party licences.</summary>
+    Task ShowAboutAsync();
 }

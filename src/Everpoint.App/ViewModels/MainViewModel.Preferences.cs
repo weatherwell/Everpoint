@@ -75,4 +75,7 @@ public sealed partial class MainViewModel
         CountIn = IsCountIn,
         Loop = IsLooping,
     };
+
+    public System.Windows.Input.ICommand AboutCommand => _aboutCommand ??= new RelayCommand(() => _ = _dialogs?.ShowAboutAsync());
+    private System.Windows.Input.ICommand? _aboutCommand;
 }

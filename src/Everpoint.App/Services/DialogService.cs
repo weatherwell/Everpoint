@@ -27,6 +27,8 @@ public sealed class DialogService(Window owner, IElementRepository repository) :
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
 
+    public Task ShowAboutAsync() => new AboutWindow().ShowDialog(owner);
+
     public Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks) =>
         new TrackPickerWindow(songTitle, tracks).ShowDialog<int?>(owner);
 }

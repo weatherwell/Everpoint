@@ -212,6 +212,8 @@
                   <!-- Experimental: open strings as named strings that light up whole -->
                   <ToggleSwitch IsChecked="{Binding OpenStringsAsLines}" OnContent="{x:Static loc:Strings.Settings_OpenStrings}"
                                 OffContent="{x:Static loc:Strings.Settings_OpenStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenStrings}" />
+
+                  <Button Classes="ghost" Content="{x:Static loc:Strings.About_Menu}" Command="{Binding AboutCommand}" Margin="0,8,0,0" />
                 </StackPanel>
                 </ScrollViewer>
               </Flyout>

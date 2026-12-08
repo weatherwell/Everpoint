@@ -171,4 +171,10 @@
   <data name="Tip_Redo" xml:space="preserve"><value>Повторити (⇧⌘Z / Ctrl+Y)</value></data>
   <data name="Settings_OpenStrings" xml:space="preserve"><value>Відкриті струни: назва + підсвічення всієї струни</value></data>
   <data name="Tip_OpenStrings" xml:space="preserve"><value>Експериментально. Відкриті ноти підписані зліва від порожка замість кружечків на ньому; відкрита струна при ударі підсвічується на всю довжину кольором свого ступеня</value></data>
+  <data name="About_Menu" xml:space="preserve"><value>Про Everpoint</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Інтерактивний гриф гітари: гами, акорди, фрази й табулатури Guitar Pro</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Версія {0}</value></data>
+  <data name="About_Sounds" xml:space="preserve"><value>Записані гітари: Meta Open Sound, Karoryfer Black And Green Guitars і FreePats Electric Guitar FSBS — суспільне надбання (CC0). Дякуємо їхнім авторам.</value></data>
+  <data name="About_Libraries" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft і sfizz.</value></data>
+  <data name="About_Licenses" xml:space="preserve"><value>Ліцензії сторонніх компонентів</value></data>
 </root>
