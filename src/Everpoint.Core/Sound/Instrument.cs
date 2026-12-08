@@ -66,7 +66,10 @@ public abstract class Instrument
             return o.Muted ? Mute(moving, frequency) : moving;
         }
 
-        var total = (int)(rate * (o.Muted ? Math.Min(RingSeconds, MutedSeconds) : RingSeconds));
+        // a long note (a whole note, or one tied over the bar line) keeps sounding for as long as it is held,
+        // dying away naturally, instead of being cut off after the usual ring time
+        var held = Math.Min(o.StopsAt ?? noteSeconds, 16);
+        var total = (int)(rate * (o.Muted ? Math.Min(RingSeconds, MutedSeconds) : Math.Max(RingSeconds, held + 0.15)));
         var output = new float[total];
         var feedback = (float)feedbackValue;
         var fadeFrom = total - rate / 10; // fade the very end so the tail stops cleanly

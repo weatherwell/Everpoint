@@ -29,4 +29,19 @@ public class NeckRouteTests
         Assert.Equal(step.Notes.Select(n => n.StringIndex).Distinct().Count(), step.Notes.Count);
         Assert.Equal(step.Notes.Select(n => n.StringIndex).OrderBy(i => i), step.Notes.Select(n => n.StringIndex));
     }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(7)]
+    public void An_interval_puts_its_two_notes_on_different_strings_so_both_ring_together(int semitones)
+    {
+        var interval = new Interval(NoteNames.Parse("A"), semitones);
+        var route = NeckRoute.For(Board, interval, interval.GetPositions(Board));
+        Assert.Equal(3, route.Steps.Count);
+        var together = route.Steps[2].Notes;
+        Assert.Equal(2, together.Count);
+        Assert.Equal(semitones, together.Max(n => n.Midi) - together.Min(n => n.Midi));
+    }
 }

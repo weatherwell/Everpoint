@@ -12,7 +12,7 @@ public static class NeckRoute
     public static Phrase For(Fretboard board, MusicElement element, IReadOnlyList<FretPosition> shown) => element switch
     {
         Scale scale => Melody(board, shown, scale.Root, [.. scale.Formula, 12], Scale.NoteDurationMs),
-        Interval interval => WithTogether(Melody(board, shown, interval.Root, [0, interval.Semitones], Interval.NoteDurationMs)),
+        Interval interval => WithTogether(Melody(board, shown, interval.Root, [0, interval.Semitones], Interval.NoteDurationMs, otherString: true)),
         Chord chord => Strum(ChordShape(board, chord, shown), Chord.DurationMs),
         Voicing voicing => Strum(voicing.Notes, Chord.DurationMs),
         Note note => Melody(board, shown, note.Root, [0], Note.DurationMs, Note.ToMidi(note.Root, note.Octave)),
@@ -24,8 +24,9 @@ public static class NeckRoute
         new([.. steps], Math.Clamp((int)Math.Round(60000.0 / ms), 5, 600));
 
     /// <summary>Notes one after another, each a quarter: from the lowest root shown, then upwards by the offsets.</summary>
+    /// <param name="otherString">Every note on its own string (an interval is then played together: both must ring).</param>
     private static Phrase Melody(Fretboard board, IReadOnlyList<FretPosition> shown, int root, IReadOnlyList<int> offsets, int ms,
-        int? preferredMidi = null)
+        int? preferredMidi = null, bool otherString = false)
     {
         var candidates = shown.Count > 0 ? shown : [.. board.FindPositions(root)];
         var roots = candidates.Where(p => p.PitchClass == NoteNames.Mod12(root)).ToList();
@@ -39,7 +40,9 @@ public static class NeckRoute
         foreach (var offset in offsets)
         {
             var midi = rootMidi + offset;
-            if ((Nearest(board, candidates, midi, previous) ?? Nearest(board, AllPositions(board), midi, previous)) is not { } next) continue;
+            var used = otherString ? steps.SelectMany(st => st.Notes).Select(n => n.StringIndex).ToHashSet() : [];
+            bool Free(FretPosition p) => !used.Contains(p.StringIndex);
+            if ((Nearest(board, candidates.Where(Free), midi, previous) ?? Nearest(board, AllPositions(board).Where(Free), midi, previous)) is not { } next) continue;
             steps.Add(new PhraseStep(NoteDuration.Quarter, [new VoicingNote(next.StringIndex, next.Fret, midi)]));
             previous = next;
         }

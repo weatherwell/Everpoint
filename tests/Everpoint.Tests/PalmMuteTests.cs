@@ -32,3 +32,16 @@ public class PalmMuteTests
         Assert.True(muted.Length < open.Length);
     }
 }
+
+public class LongNoteTests
+{
+    [Fact]
+    public void A_note_held_over_the_bar_line_keeps_sounding_past_the_usual_ring_time()
+    {
+        var tone = new Everpoint.Core.Sound.OverdriveElectric();
+        var held = tone.Pluck(110, new Random(1), null, 5.0, new Everpoint.Core.Sound.PluckOptions(StopsAt: 5.0));
+        Assert.True(held.Length >= 5.0 * Everpoint.Core.Services.WaveRenderer.SampleRate);
+        var at = (int)(4.0 * Everpoint.Core.Services.WaveRenderer.SampleRate);
+        Assert.Contains(held.Skip(at).Take(4410), s => Math.Abs(s) > 1e-4); // still audible after 4 s
+    }
+}
