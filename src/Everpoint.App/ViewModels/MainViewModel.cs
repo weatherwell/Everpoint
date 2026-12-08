@@ -622,6 +622,7 @@ public sealed partial class MainViewModel : ViewModelBase
             if (!SetField(ref _selectedStep, value)) return;
             OnPropertyChanged(nameof(HasSelectedStep));
             OnTempoHereChanged();
+            OnCurrentPartChanged();
         }
     }
 
@@ -630,7 +631,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public int PlayingStep
     {
         get => _playingStep;
-        private set { if (SetField(ref _playingStep, value)) OnTempoHereChanged(); }
+        private set { if (SetField(ref _playingStep, value)) { OnTempoHereChanged(); OnCurrentPartChanged(); } }
     }
 
     // ---- Techniques on the selected step: bend / release / vibrato ----
@@ -811,6 +812,8 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseSections));
         OnPropertyChanged(nameof(SongParts));
         OnPropertyChanged(nameof(HasSongParts));
+        _shownPart = null;
+        OnCurrentPartChanged();
         OnPhraseInfoChanged();
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));

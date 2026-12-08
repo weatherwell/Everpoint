@@ -57,7 +57,7 @@ public sealed class PhraseLaneView : Control
 
     /// <summary>Marks that last over several notes: drawn once with a line to where they end, as in printed tabs.</summary>
     private static readonly (string Mark, string Label)[] SpanMarks = [("PM", "P.M."), ("LR", "let ring")];
-    private const double PadBottom = 18; // room for section names
+    private const double PadBottom = 24; // room for bar numbers and section names
     private const double StringGap = 18;
 
     private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#30FFFFFF"));

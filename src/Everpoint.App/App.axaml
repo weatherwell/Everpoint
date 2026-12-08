@@ -14,10 +14,10 @@
 
     <!-- Glass: translucent dark grey with a faint top highlight and a thin light edge -->
     <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-      <GradientStop Color="#A6222327" Offset="0" />
-      <GradientStop Color="#8C18191C" Offset="1" />
+      <GradientStop Color="#6626282E" Offset="0" />
+      <GradientStop Color="#4D18191D" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="GlassBorderBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#2AFFFFFF" />
   </Application.Resources>
 
   <Application.Styles>
@@ -33,7 +33,7 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="22" />
       <Setter Property="Padding" Value="14" />
-      <Setter Property="BoxShadow" Value="0 18 48 0 #66000000" />
+      <Setter Property="BoxShadow" Value="0 18 48 0 #40000000" />
     </Style>
 
     <Style Selector="TextBlock.section">
@@ -287,12 +287,27 @@
       <Setter Property="BorderBrush" Value="#22FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
-    <!-- a song part under the tab strip ("Intro", "Chorus 2") -->
-    <Style Selector="Button.part">
+    <!-- the song's parts under the tab strip ("Intro", "Chorus 2"); the one playing (or selected) is lit -->
+    <Style Selector="ListBox.parts ListBoxItem">
       <Setter Property="Padding" Value="10,3" />
       <Setter Property="CornerRadius" Value="10" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
       <Setter Property="Foreground" Value="#FFB46A" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#22FFFFFF" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#FFB46A" />
+      <Setter Property="BorderBrush" Value="#FFB46A" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:selected">
+      <Setter Property="Foreground" Value="#1A1206" />
     </Style>
   </Application.Styles>
 </Application>

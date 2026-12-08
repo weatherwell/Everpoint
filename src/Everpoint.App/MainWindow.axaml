@@ -5,7 +5,7 @@
         xmlns:ctl="using:Everpoint.App.Controls"
         x:Class="Everpoint.App.MainWindow"
         x:DataType="vm:MainViewModel"
-        Width="1440" Height="860" MinWidth="1180" MinHeight="700"
+        Width="1440" Height="860" MinWidth="1180" MinHeight="770"
         WindowStartupLocation="CenterScreen"
         Icon="avares://Everpoint.App/Assets/everpoint.png"
         Background="#050507"
@@ -421,17 +421,19 @@
             <!-- outside Phrase the play button lives here, bottom left -->
             <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Classes="play" Content="{Binding PlayButtonText}"
                     Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" IsVisible="{Binding IsNotPhraseMode}" />
-            <StackPanel Spacing="4">
+            <Grid RowDefinitions="Auto,*,Auto">
               <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
               <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
                 <TextBlock Text="{Binding Title}" FontSize="28" LineHeight="32" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Title}" />
                 <TextBlock Text="{Binding NotesText}" FontSize="14" Classes="muted" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                            ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
               </StackPanel>
-              <!-- phrase / song: just what it is -->
-              <StackPanel Spacing="4" IsVisible="{Binding IsPhraseMode}">
-                <TextBlock Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
+              <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
+              <TextBlock IsVisible="{Binding IsPhraseMode}" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
+              <StackPanel Grid.Row="2" Spacing="4" IsVisible="{Binding IsPhraseMode}">
                 <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
                           HorizontalAlignment="Stretch" MinHeight="30" FontSize="14" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
                   <ComboBox.ItemTemplate>
@@ -441,10 +443,10 @@
                   </ComboBox.ItemTemplate>
                 </ComboBox>
                 <TextBlock IsVisible="{Binding !HasSong}" Text="{Binding TrackName}" FontSize="14" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackName}" />
-                <TextBlock Text="{Binding PhraseFacts}" FontSize="15" Margin="0,6,0,0" />
+                <TextBlock Text="{Binding PhraseFacts}" FontSize="15" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" MaxLines="3" />
               </StackPanel>
-              <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
-            </StackPanel>
+            </Grid>
             </DockPanel>
           </Border>
           <!-- Transport row, under the editor and info (right of the modes rail).
@@ -456,8 +458,8 @@
                       ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,0,14,0"
                           IsVisible="{Binding IsPhraseMode}">
-                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="105" TextAlignment="Right" />
-                <Slider Width="120" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
+                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
+                <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
                         ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
                               IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
@@ -495,20 +497,19 @@
         <Border Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…): click to jump there; a long list scrolls sideways -->
-          <ScrollViewer DockPanel.Dock="Bottom" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                        IsVisible="{Binding HasSongParts}" Margin="8,0,8,2">
-            <ItemsControl ItemsSource="{Binding SongParts}">
-              <ItemsControl.ItemsPanel>
+            <ListBox DockPanel.Dock="Bottom" IsVisible="{Binding HasSongParts}" Margin="8,6,8,2"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     Classes="parts" ItemsSource="{Binding SongParts}" SelectedItem="{Binding CurrentPart}" SelectionMode="Single"
+                     Background="Transparent" Padding="0">
+              <ListBox.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:Choice">
-                  <Button Classes="ghost part" Content="{Binding Label}" CommandParameter="{Binding Value}"
-                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).GoToPartCommand}" />
+                  <TextBlock Text="{Binding Label}" FontSize="12" />
                 </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
+              </ListBox.ItemTemplate>
+            </ListBox>
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <ctl:PhraseLaneView Steps="{Binding PhraseSteps}"
                                 Anchor="{Binding LaneAnchor}"

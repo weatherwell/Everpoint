@@ -8,9 +8,50 @@ public partial class MainViewModel
 {
     private ICommand? _goToPartCommand;
 
+    private Phrase? _partsOf;
+    private IReadOnlyList<Choice> _parts = [];
+
     /// <summary>The parts named in the file, each with the step it starts on (Value).</summary>
-    public IReadOnlyList<Choice> SongParts =>
-        PartStarts(_phrase).Select(p => new Choice(p.Step, p.Name, "")).ToList();
+    public IReadOnlyList<Choice> SongParts
+    {
+        get
+        {
+            if (!ReferenceEquals(_partsOf, _phrase))
+            {
+                _partsOf = _phrase;
+                _parts = PartStarts(_phrase).Select(p => new Choice(p.Step, p.Name, "")).ToList();
+            }
+            return _parts;
+        }
+    }
+
+    private Choice? _shownPart;
+
+    /// <summary>
+    /// The part being played (or, when stopped, the one with the selected step): highlighted in the row of parts.
+    /// Picking another one there jumps to it.
+    /// </summary>
+    public Choice? CurrentPart
+    {
+        get
+        {
+            var at = PlayingStep >= 0 ? PlayingStep : SelectedStep;
+            return at < 0 ? null : SongParts.LastOrDefault(p => (int)p.Value <= at);
+        }
+        set
+        {
+            if (value is null || ReferenceEquals(value, CurrentPart)) return;
+            GoToPartCommand.Execute(value.Value);
+        }
+    }
+
+    private void OnCurrentPartChanged()
+    {
+        var part = CurrentPart;
+        if (ReferenceEquals(part, _shownPart)) return;
+        _shownPart = part;
+        OnPropertyChanged(nameof(CurrentPart));
+    }
 
     public bool HasSongParts => _song is not null && SongParts.Count > 0;
 
