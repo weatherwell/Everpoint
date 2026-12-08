@@ -41,6 +41,47 @@ public class PlaybackTests
         public double? PhrasePositionWhole => Position;
     }
 
+    [Fact]
+    public void Explore_plays_clicked_notes_with_the_chosen_style_and_leaves_the_phrase_alone()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        var before = vm.Phrase;
+        vm.IsExploring = true;
+        Assert.True(vm.IsExploring);
+        Assert.False(vm.IsLaneActive);
+        Assert.All(vm.Dots, d => Assert.True(d.IsGhost));    // your notes stay, faintly
+
+        vm.IsStaccato = true;                                   // shapes the notes you try, not the step
+        vm.FretClickedCommand.Execute((1, 3));
+        vm.AddStepCommand.Execute(null);
+        vm.DeleteStepCommand.Execute(null);
+        Assert.Same(before, vm.Phrase);
+        Assert.Equal("play Phrase", sound.Calls.Last());
+
+        vm.IsExploring = false;
+        Assert.False(vm.IsStaccato);                            // back to the selected step's own style
+        Assert.True(vm.IsLaneActive);
+    }
+
+    [Fact]
+    public void Arpeggio_loops_the_chord_string_by_string_until_play_is_pressed_again()
+    {
+        var sound = new FakeSound();
+        var vm = new MainViewModel(sound) { ModeIndex = (int)BuildMode.Chord };
+        vm.IsArpeggio = true;
+        vm.IsArpeggioLooped = true;
+        vm.ArpeggioBpm = 90;
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("phrase Acoustic 90bpm from 0 loop", sound.Calls.Last());
+        var strings = sound.LastPhrase!.Steps.Select(s => Assert.Single(s.Notes).StringIndex).ToList();
+        Assert.Equal(strings.OrderBy(i => i), strings);         // thick to thin
+        Assert.Equal("■", vm.PlayButtonText);
+
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("stop", sound.Calls.Last());
+        Assert.Equal("▶", vm.PlayButtonText);
+    }
+
     private static (MainViewModel vm, FakeSound sound) PhraseOfFourQuarters()
     {
         var sound = new FakeSound();

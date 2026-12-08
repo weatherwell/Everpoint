@@ -90,6 +90,9 @@
                         Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding UsesRoot}"
                         OffContent="{x:Static loc:Strings.Whole_Neck}"
                         OnContent="{x:Static loc:Strings.Isolate_Shape}" />
+          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsExploring}" IsVisible="{Binding IsExploreAvailable}"
+                        ToolTip.Tip="{x:Static loc:Strings.Tip_Explore}"
+                        OffContent="{x:Static loc:Strings.Explore}" OnContent="{x:Static loc:Strings.Explore}" />
           <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
                         OffContent="{x:Static loc:Strings.Labels_Notes}"
                         OnContent="{x:Static loc:Strings.Labels_Degrees}" />
@@ -436,8 +439,26 @@
           <Border Grid.Column="1" Classes="glass" Padding="20,14,16,14" ClipToBounds="True">
             <DockPanel>
             <!-- outside Phrase the play button lives here, bottom left -->
-            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Classes="play" Content="{Binding PlayButtonText}"
-                    Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" IsVisible="{Binding IsNotPhraseMode}" />
+            <DockPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}">
+              <Button DockPanel.Dock="Left" VerticalAlignment="Bottom" Classes="play" Content="{Binding PlayButtonText}"
+                      Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+              <!-- chord / custom chord: play it as an arpeggio, reversed, looped, at its own tempo -->
+              <StackPanel IsVisible="{Binding IsArpeggioAvailable}" Margin="12,0,0,0" Spacing="4" VerticalAlignment="Bottom">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.Arpeggio}" IsChecked="{Binding IsArpeggio}"
+                                ToolTip.Tip="{x:Static loc:Strings.Tip_Arpeggio}" />
+                  <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.ArpeggioReversed}" IsChecked="{Binding IsArpeggioReversed}"
+                                IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioReversed}" />
+                  <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsArpeggioLooped}"
+                                IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioLoop}" />
+                </StackPanel>
+                <DockPanel IsEnabled="{Binding IsArpeggio}" Opacity="{Binding ArpeggioTempoOpacity}">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding ArpeggioBpmText}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="58" />
+                  <Slider Minimum="40" Maximum="240" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ArpeggioBpm}"
+                          VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
+                </DockPanel>
+              </StackPanel>
+            </DockPanel>
             <Grid RowDefinitions="Auto,*,Auto">
               <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
               <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
@@ -513,7 +534,7 @@
                            OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
-        <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsPhraseMode}">
+        <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…): click to jump there; a long list scrolls sideways -->
             <ListBox DockPanel.Dock="Bottom" IsVisible="{Binding HasSongParts}" Margin="8,6,8,2"

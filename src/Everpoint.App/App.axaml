@@ -254,6 +254,15 @@
       <Setter Property="BorderBrush" Value="#24FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <Style Selector="ToggleButton.chip.mini">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="11" />
+    </Style>
+    <Style Selector="ToggleButton.chip:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
     <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
       <Setter Property="Background" Value="#335B7CFF" />
       <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />

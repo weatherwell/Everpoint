@@ -19,6 +19,23 @@ public static class NeckRoute
         _ => Phrase.Empty,
     };
 
+    /// <summary>
+    /// A chord (or custom chord) as an arpeggio: its strings one after another in eighth notes at a tempo,
+    /// from the thickest string to the thinnest — or back from the thinnest. Empty for anything else.
+    /// </summary>
+    public static Phrase Arpeggio(Fretboard board, MusicElement element, IReadOnlyList<FretPosition> shown, bool reversed, int bpm)
+    {
+        IReadOnlyList<VoicingNote> notes = element switch
+        {
+            Chord chord => ChordShape(board, chord, shown),
+            Voicing voicing => voicing.Notes,
+            _ => [],
+        };
+        if (notes.Count == 0) return Phrase.Empty;
+        var order = reversed ? notes.OrderByDescending(n => n.StringIndex) : notes.OrderBy(n => n.StringIndex);
+        return new Phrase([.. order.Select(n => new PhraseStep(NoteDuration.Eighth, [n]))], Math.Clamp(bpm, 5, 600));
+    }
+
     /// <summary>A phrase whose quarter note lasts <paramref name="ms"/>.</summary>
     private static Phrase Steps(IEnumerable<PhraseStep> steps, int ms) =>
         new([.. steps], Math.Clamp((int)Math.Round(60000.0 / ms), 5, 600));

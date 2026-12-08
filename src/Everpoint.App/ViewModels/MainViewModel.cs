@@ -119,6 +119,7 @@ public sealed partial class MainViewModel : ViewModelBase
         DeleteStepCommand = new RelayCommand(DeleteStep);
         ClearPhraseCommand = new RelayCommand(() =>
         {
+            if (Exploring) return;
             StopPhrase();      // nothing left to play
             _song = null;
             OnPropertyChanged(nameof(HasSong));
@@ -459,6 +460,9 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
+            OnPropertyChanged(nameof(IsArpeggioAvailable));
+            OnExploringChanged();
+            if (!IsArpeggioAvailable) StopArpeggio();
             Rebuild();
         }
     }
@@ -484,7 +488,8 @@ public sealed partial class MainViewModel : ViewModelBase
     /// The tab strip keeps its place in every mode (hidden by transparency outside Phrase), so the centred
     /// panels + neck + tab block doesn't jump when switching modes.
     /// </summary>
-    public double PhraseLaneOpacity => IsPhraseMode ? 1 : 0;
+    public double PhraseLaneOpacity => IsPhraseMode ? (Exploring ? 0.35 : 1) : 0;
+    public bool IsLaneActive => IsPhraseMode && !Exploring;
 
     // ---- Phrases (melodies with rhythm) ----
 
@@ -550,7 +555,7 @@ public sealed partial class MainViewModel : ViewModelBase
         get => HasSelectedStep && _phrase.Steps[SelectedStep].Tied;
         set
         {
-            if (!HasSelectedStep || value == IsTied) return;
+            if (Exploring || !HasSelectedStep || value == IsTied) return;
             SetPhrase(_phrase.SetTied(SelectedStep, value), SelectedStep);
             OnPropertyChanged();
         }
@@ -644,6 +649,7 @@ public sealed partial class MainViewModel : ViewModelBase
     ];
 
     private Articulation SelectedTechnique =>
+        Exploring ? _exploreTechnique :
         HasSelectedStep ? _phrase.Steps[SelectedStep].Technique ?? new Articulation() : new Articulation();
 
     public Choice SelectedBend
@@ -664,11 +670,19 @@ public sealed partial class MainViewModel : ViewModelBase
         set => SetTechnique(SelectedTechnique with { Vibrato = value });
     }
 
-    public bool CanUseTechnique => HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
+    public bool CanUseTechnique => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
 
     /// <summary>Puts a technique on the selected step and plays that step so you hear and see it.</summary>
     private void SetTechnique(Articulation technique)
     {
+        if (Exploring)
+        {
+            _exploreTechnique = technique;
+            OnPropertyChanged(nameof(SelectedBend));
+            OnPropertyChanged(nameof(IsRelease));
+            OnPropertyChanged(nameof(IsVibrato));
+            return;
+        }
         if (!CanUseTechnique || technique == SelectedTechnique) return;
         var step = _phrase.Steps[SelectedStep] with { Technique = technique.IsNone ? null : technique };
         SetPhrase(_phrase.Replace(SelectedStep, step), SelectedStep);
@@ -741,6 +755,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Style of the selected step (notes made in Everpoint start plain: they stop at their length).</summary>
     private NoteStyle StepStyle =>
+        Exploring ? _exploreStyle :
         HasSelectedStep && _phrase.Steps[SelectedStep].Notes.FirstOrDefault() is { } n ? n.Style ?? new NoteStyle() : new NoteStyle();
 
     public bool IsLetRing { get => StepStyle.LetRing; set => SetStyle(s => s with { LetRing = value }); }
@@ -752,11 +767,12 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool IsGhost { get => StepStyle.Accent < 0; set => SetStyle(s => s with { Accent = value ? -1 : 0 }); }
 
     /// <summary>Notes to style: not a rest, and not a tie (a tie only holds the previous step's notes).</summary>
-    public bool CanStyle => HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
+    public bool CanStyle => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
 
     /// <summary>Changes how every note of the selected step is played, then plays the step.</summary>
     private void SetStyle(Func<NoteStyle, NoteStyle> change)
     {
+        if (Exploring) { _exploreStyle = change(_exploreStyle); OnStyleChanged(); return; } // only for the notes you try out
         if (!CanStyle) return;
         var step = _phrase.Steps[SelectedStep];
         var updated = step with
@@ -825,14 +841,14 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Adds an empty step (a rest until you click notes into it) after the selected one.</summary>
     private void AddStep()
     {
-        if (_mode != BuildMode.Phrase) return;
+        if (_mode != BuildMode.Phrase || Exploring) return;
         var at = HasSelectedStep ? SelectedStep + 1 : _phrase.Steps.Count;
         SetPhrase(_phrase.Insert(at, PhraseStep.Rest(CurrentDuration)), at);
     }
 
     private void DeleteStep()
     {
-        if (!HasSelectedStep) return;
+        if (!HasSelectedStep || Exploring) return;
         SetPhrase(_phrase.RemoveAt(SelectedStep), SelectedStep - 1 >= 0 ? SelectedStep - 1 : 0);
     }
 
@@ -883,7 +899,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void ApplyDurationToSelectedStep()
     {
-        if (_mode != BuildMode.Phrase || !HasSelectedStep) return;
+        if (_mode != BuildMode.Phrase || !HasSelectedStep || Exploring) return;
         var step = _phrase.Steps[SelectedStep];
         if (step.Duration == CurrentDuration) return;
         SetPhrase(_phrase.Replace(SelectedStep, step with { Duration = CurrentDuration }), SelectedStep);
@@ -920,7 +936,7 @@ public sealed partial class MainViewModel : ViewModelBase
         private set { if (SetField(ref _phraseState, value)) OnPropertyChanged(nameof(PlayButtonText)); }
     }
 
-    public string PlayButtonText => IsPhraseMode && PhraseState == PlayState.Playing ? "❚❚" : "▶";
+    public string PlayButtonText => IsPhraseMode && PhraseState == PlayState.Playing ? "❚❚" : !IsPhraseMode && _arpeggioPlaying ? "■" : "▶";
 
     /// <summary>
     /// Loop, as in Songsterr: switching it on puts a loop over the bar being played (or selected); both its edges
@@ -1514,7 +1530,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public MusicElement Current
     {
         get => _current;
-        private set { _current = value; OnPropertyChanged(); Refresh(); }
+        private set { _current = value; OnPropertyChanged(); Refresh(); UpdateArpeggio(); }
     }
 
     public string Title => Current.Name;
@@ -1585,7 +1601,7 @@ public sealed partial class MainViewModel : ViewModelBase
         SyncPreset();
         if (Current is Phrase phrase)
         {
-            Dots = PhraseDots(phrase);
+            Dots = Exploring ? AsGhosts(PhraseDots(phrase)) : PhraseDots(phrase);
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(Description));
             OnPropertyChanged(nameof(NotesText));
@@ -1595,7 +1611,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
-                Degrees.Number(p.Degree ?? "", p.PitchClass - Current.Root)))
+                Degrees.Number(p.Degree ?? "", p.PitchClass - Current.Root), IsGhost: Exploring))
             .ToList();
 
         OnPropertyChanged(nameof(Title));
@@ -1754,6 +1770,13 @@ public sealed partial class MainViewModel : ViewModelBase
             var pitchClass = Board.GetNoteAt(stringIndex, fret);
             var stringNumber = Board.StringCount - stringIndex; // guitarists count strings from the thinnest
             var name = NoteNames.ToName(pitchClass);
+            if (Exploring)
+            {
+                // trying notes out: heard and lit with the chosen style, nothing written
+                Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
+                PlayExplored(stringIndex, fret);
+                return;
+            }
 
             // Note mode: the clicked note becomes the root. Voicing mode: the note is put on / taken off
             // that string. Other modes: the construction stays, so you can walk around it and listen.
@@ -1831,6 +1854,7 @@ public sealed partial class MainViewModel : ViewModelBase
             TogglePhrasePlayback(phrase);
             return;
         }
+        if (PlayArpeggio()) return;
         // played the way a guitarist would on the neck shown, every note lighting up as it sounds
         var route = NeckRoute.For(Board, Current, ShownPositions());
         if (route.IsEmpty) { Play(Current); return; }

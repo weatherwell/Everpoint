@@ -178,11 +178,11 @@
   <data name="Phrase_Rest" xml:space="preserve"><value>rest</value></data>
   <data name="Error_FirstStepTied" xml:space="preserve"><value>The first step can't be tied: there is nothing before it</value></data>
   <data name="Error_StepOneNotePerString" xml:space="preserve"><value>A step can have only one note per string</value></data>
-  <data name="Voicing_Empty" xml:space="preserve"><value>Empty voicing</value></data>
+  <data name="Voicing_Empty" xml:space="preserve"><value>Empty chord</value></data>
   <data name="Voicing_HintEmpty" xml:space="preserve"><value>Click the neck to put notes on the strings (one per string).</value></data>
   <data name="Voicing_Chord" xml:space="preserve"><value>{0} voicing {1}: {2}</value></data>
-  <data name="Voicing_Plain" xml:space="preserve"><value>Voicing {0}: {1}</value></data>
-  <data name="Error_VoicingOneNotePerString" xml:space="preserve"><value>A voicing can have only one note per string</value></data>
+  <data name="Voicing_Plain" xml:space="preserve"><value>Custom chord {0}: {1}</value></data>
+  <data name="Error_VoicingOneNotePerString" xml:space="preserve"><value>A chord can have only one note per string</value></data>
   <data name="Error_NegativeFret" xml:space="preserve"><value>Fret can't be negative</value></data>
   <data name="Error_StringOutside" xml:space="preserve"><value>String {0} is outside 0–{1}</value></data>
   <data name="Error_FretOutside" xml:space="preserve"><value>Fret {0} is outside 0–{1}</value></data>

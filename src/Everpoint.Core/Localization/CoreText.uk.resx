@@ -178,11 +178,11 @@
   <data name="Phrase_Rest" xml:space="preserve"><value>пауза</value></data>
   <data name="Error_FirstStepTied" xml:space="preserve"><value>Перший крок не можна зв'язати лігою: перед ним нічого немає</value></data>
   <data name="Error_StepOneNotePerString" xml:space="preserve"><value>У кроці може бути лише одна нота на струні</value></data>
-  <data name="Voicing_Empty" xml:space="preserve"><value>Порожня аплікатура</value></data>
+  <data name="Voicing_Empty" xml:space="preserve"><value>Порожній акорд</value></data>
   <data name="Voicing_HintEmpty" xml:space="preserve"><value>Клацайте по грифу, щоб ставити ноти на струни (по одній на струну).</value></data>
   <data name="Voicing_Chord" xml:space="preserve"><value>{0}, аплікатура {1}: {2}</value></data>
-  <data name="Voicing_Plain" xml:space="preserve"><value>Аплікатура {0}: {1}</value></data>
-  <data name="Error_VoicingOneNotePerString" xml:space="preserve"><value>В аплікатурі може бути лише одна нота на струні</value></data>
+  <data name="Voicing_Plain" xml:space="preserve"><value>Власний акорд {0}: {1}</value></data>
+  <data name="Error_VoicingOneNotePerString" xml:space="preserve"><value>В акорді може бути лише одна нота на струні</value></data>
   <data name="Error_NegativeFret" xml:space="preserve"><value>Лад не може бути від'ємним</value></data>
   <data name="Error_StringOutside" xml:space="preserve"><value>Струна {0} поза межами 0–{1}</value></data>
   <data name="Error_FretOutside" xml:space="preserve"><value>Лад {0} поза межами 0–{1}</value></data>

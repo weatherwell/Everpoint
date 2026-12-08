@@ -80,12 +80,12 @@
   <data name="Metronome_Bpm" xml:space="preserve"><value>{0} BPM</value></data>
   <data name="Isolate_Shape" xml:space="preserve"><value>Лише позиція</value></data>
   <data name="Whole_Neck" xml:space="preserve"><value>Увесь гриф</value></data>
-  <data name="Tab_Voicing" xml:space="preserve"><value>Аплікатура</value></data>
+  <data name="Tab_Voicing" xml:space="preserve"><value>Власний акорд</value></data>
   <data name="Hint_VoicingMode" xml:space="preserve"><value>Клацніть по грифу, щоб поставити ноту на струну, клацніть ще раз — щоб прибрати. Одна нота на струну; назву акорду визначено автоматично.</value></data>
   <data name="Button_Clear" xml:space="preserve"><value>Очистити</value></data>
-  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Редагувати як аплікатуру</value></data>
-  <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Перетворити цю позицію на аплікатуру (одна нота на струну), яку можна змінювати</value></data>
-  <data name="Status_VoicingFromShape" xml:space="preserve"><value>Аплікатуру зроблено з позиції «{0}» — клацайте по грифу, щоб її змінити</value></data>
+  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Редагувати як власний</value></data>
+  <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Перетворити цю позицію на власний акорд (одна нота на струну), який можна змінювати</value></data>
+  <data name="Status_VoicingFromShape" xml:space="preserve"><value>Власний акорд зроблено з позиції «{0}» — клацайте по грифу, щоб його змінити</value></data>
   <data name="Tab_Phrase" xml:space="preserve"><value>Фраза</value></data>
   <data name="Hint_PhraseMode" xml:space="preserve"><value>Клацайте ноти на грифі, щоб додати їх у виділений крок (кілька нот — акорд); повторний клік прибирає ноту. Enter додає наступний крок; крок без нот — пауза. Тривалість, прийоми гри й підтяжки застосовуються до виділеного кроку. Клацніть крок у табулатурі, щоб виділити його, — під час відтворення гра перескочить туди. Фраза звучить у темпі метронома × Швидкість; пробіл — відтворення і пауза.</value></data>
   <data name="Header_Duration" xml:space="preserve"><value>Тривалість</value></data>
@@ -181,4 +181,11 @@
   <data name="BackingTrack" xml:space="preserve"><value>Мінус</value></data>
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Мінусовка: усі інші доріжки пісні на повну гучність, а твоя мовчить, щоб ти зіграв її сам; гриф і табулатура й далі йдуть за твоєю партією</value></data>
   <data name="Tip_Band" xml:space="preserve"><value>Інші доріжки пісні (бас, барабани, інші гітари, мелодія) тихо звучать разом із твоєю</value></data>
+  <data name="Arpeggio" xml:space="preserve"><value>Арпеджіо</value></data>
+  <data name="Tip_Arpeggio" xml:space="preserve"><value>Зіграти акорд по струнах, від найтовщої до найтоншої</value></data>
+  <data name="ArpeggioReversed" xml:space="preserve"><value>Навпаки</value></data>
+  <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>Від найтоншої струни до найтовщої</value></data>
+  <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Повторювати арпеджіо без паузи, доки не натиснете ▶ ще раз; змініть акорд тим часом — і воно продовжиться з новим</value></data>
+  <data name="Explore" xml:space="preserve"><value>Дослідження</value></data>
+  <data name="Tip_Explore" xml:space="preserve"><value>Пробуйте ноти, не змінюючи написане: табулатура приглушується, ваші ноти лишаються на грифі напівпрозорими, кожен клік звучить, а прийоми (стакато, глушіння, підтяжка…) застосовуються до нот, які ви пробуєте</value></data>
 </root>
