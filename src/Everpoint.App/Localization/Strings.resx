@@ -204,4 +204,5 @@ Build something and press Save.</value></data>
   <data name="Header_Section" xml:space="preserve"><value>Section</value></data>
   <data name="Tab_Editor" xml:space="preserve"><value>Editor</value></data>
   <data name="Button_AllChords" xml:space="preserve"><value>All ▾</value></data>
+  <data name="Header_CommonChords" xml:space="preserve"><value>Common chords</value></data>
 </root>

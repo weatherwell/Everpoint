@@ -70,6 +70,7 @@
         </StackPanel>
         <Border x:Name="RootPicker" Grid.Column="0" Grid.ColumnSpan="3" Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Center"
                 Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding UsesRoot}">
+          <ctl:SlidingHighlight>
           <ItemsControl ItemsSource="{Binding Notes}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -84,6 +85,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          </ctl:SlidingHighlight>
         </Border>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="24,0,0,0">
           <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsolateShape}"
@@ -284,58 +286,48 @@
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
             <!-- in a narrow window the rows wrap: the editor scrolls instead of hiding its last rows -->
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="2">
-              <!-- Theory: which section -->
-              <Grid IsVisible="{Binding IsNotPhraseMode}" ColumnDefinitions="96,*" Margin="0,4,0,2">
-                <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Section}" />
-                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
+            <StackPanel Spacing="8">
+              <!-- Theory: which section, a switch like the note picker on top, the light gliding between choices -->
+              <Border IsVisible="{Binding IsNotPhraseMode}" Classes="segments" HorizontalAlignment="Left">
+                <ctl:SlidingHighlight>
+                <ListBox Classes="segments" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:ModeItem">
                       <TextBlock Text="{Binding Label}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-              </Grid>
-              <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
-                         Classes="muted" TextWrapping="Wrap" Margin="2,6,0,0" />
+                </ctl:SlidingHighlight>
+              </Border>
+              <!-- Theory: every section is laid out in the same cell, only the chosen one shown, so the panels are always
+                   as tall as the tallest (chords) and nothing jumps when switching -->
+              <Panel IsVisible="{Binding IsNotPhraseMode}">
+              <TextBlock Classes.unchosen="{Binding !IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
+                         Classes="muted" TextWrapping="Wrap" Margin="2,0,0,0" />
 
               <!-- Chord: quick picks, or build it yourself from a type and extensions -->
-              <Grid IsVisible="{Binding IsChordMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
-                <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Common}" />
-                <!-- one row of quick picks; the rest open from "All" so the section stays as low as the others -->
-                <DockPanel Grid.Row="0" Grid.Column="1">
-                  <Button DockPanel.Dock="Right" Classes="ghost" Padding="12,4" Margin="6,0,0,6" VerticalAlignment="Top"
-                          Content="{x:Static loc:Strings.Button_AllChords}">
-                    <Button.Flyout>
-                      <Flyout Placement="BottomEdgeAlignedRight">
-                        <ListBox Classes="pills" Width="560" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
-                          <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:Choice">
-                              <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                            </DataTemplate>
-                          </ListBox.ItemTemplate>
-                        </ListBox>
-                      </Flyout>
-                    </Button.Flyout>
-                  </Button>
-                  <ListBox Classes="pills" MaxHeight="34" ClipToBounds="True" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:Choice">
-                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-                </DockPanel>
-                <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Type}" />
-                <ListBox Grid.Row="1" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
+              <StackPanel Classes.unchosen="{Binding !IsChordMode}" Spacing="8">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="presets" Text="{x:Static loc:Strings.Header_CommonChords}" />
+                <ListBox Classes="pills" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock Grid.Row="2" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Extensions}" />
-                <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Extensions}">
+              </StackPanel>
+              <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                <TextBlock Grid.Row="0" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Type}" />
+                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Extensions}" />
+                <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Extensions}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <WrapPanel />
@@ -348,9 +340,10 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </Grid>
+              </StackPanel>
 
               <!-- Scale: a family first, then a scale of that family -->
-              <Grid IsVisible="{Binding IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
+              <Grid Classes.unchosen="{Binding !IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
                 <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Family}" />
                 <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ScaleFamilies}" SelectedItem="{Binding SelectedScaleFamily}">
                   <ListBox.ItemTemplate>
@@ -369,24 +362,25 @@
                 </ListBox>
               </Grid>
 
-              <StackPanel IsVisible="{Binding IsIntervalMode}">
-                <TextBlock Classes="section" Text="{x:Static loc:Strings.Header_Size}" />
-                <ListBox Classes="pills" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
+              <Grid Classes.unchosen="{Binding !IsIntervalMode}" ColumnDefinitions="96,*">
+                <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Size}" />
+                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-              </StackPanel>
+              </Grid>
 
-              <StackPanel IsVisible="{Binding IsVoicingMode}" Spacing="10" Margin="2,6,0,0">
+              <StackPanel Classes.unchosen="{Binding !IsVoicingMode}" Spacing="10" Margin="2,0,0,0">
                 <TextBlock Text="{x:Static loc:Strings.Hint_VoicingMode}" Classes="muted" TextWrapping="Wrap" />
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearVoicingCommand}" />
               </StackPanel>
+              </Panel>
 
               <!-- Phrase: everything here is about the SELECTED STEP; the whole phrase is controlled in the transport bar -->
-              <Grid IsVisible="{Binding IsPhraseMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,2,0,0">
+              <Grid IsVisible="{Binding IsPhraseMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2">
                 <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" Margin="2,0,0,6">
                   <TextBlock Classes="muted" FontSize="12" Margin="0,4,0,0" Text="{x:Static loc:Strings.Hint_Keys}" />
                   <Button Classes="info" Content="i">
@@ -438,20 +432,15 @@
               </Grid>
 
               <!-- Shape picker (only with "Isolate shape" on) -->
-              <Grid IsVisible="{Binding IsShapePickerVisible}" ColumnDefinitions="96,*">
+              <Grid IsVisible="{Binding IsShapeRowLaidOut}" Classes.unchosen="{Binding !IsShapePickerVisible}" ColumnDefinitions="96,*" MinHeight="34">
                 <TextBlock Classes="rowlabel" Text="{Binding ShapeTitle}" TextWrapping="Wrap" />
-                <WrapPanel Grid.Column="1">
-                  <ListBox Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:ShapeChoice">
-                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-                  <Button Classes="ghost" IsVisible="{Binding CanEditAsVoicing}" VerticalAlignment="Top"
-                          Content="{x:Static loc:Strings.Button_EditAsVoicing}" ToolTip.Tip="{x:Static loc:Strings.Tip_EditAsVoicing}"
-                          Command="{Binding EditAsVoicingCommand}" />
-                </WrapPanel>
+                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ShapeChoice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
               </Grid>
             </StackPanel>
             </ScrollViewer>
@@ -465,7 +454,7 @@
               <Button DockPanel.Dock="Left" VerticalAlignment="Bottom" Classes="play" Content="{Binding PlayButtonText}"
                       Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
               <!-- chord / custom chord: play it as an arpeggio, reversed, looped, at its own tempo -->
-              <StackPanel IsVisible="{Binding IsArpeggioAvailable}" Margin="12,0,0,0" Spacing="4" VerticalAlignment="Bottom">
+              <StackPanel Classes.unchosen="{Binding !IsArpeggioAvailable}" Margin="12,0,0,0" Spacing="4" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.Arpeggio}" IsChecked="{Binding IsArpeggio}"
                                 ToolTip.Tip="{x:Static loc:Strings.Tip_Arpeggio}" />
@@ -489,6 +478,10 @@
                            ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
+                <!-- a chord shape on the neck can be taken over as a custom chord to change it note by note -->
+                <Button Classes="ghost" IsVisible="{Binding CanEditAsVoicing}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        Content="{x:Static loc:Strings.Button_EditAsVoicing}" ToolTip.Tip="{x:Static loc:Strings.Tip_EditAsVoicing}"
+                        Command="{Binding EditAsVoicingCommand}" />
               </StackPanel>
               <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
               <TextBlock IsVisible="{Binding IsPhraseMode}" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"

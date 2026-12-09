@@ -137,6 +137,23 @@ public sealed class RootWindowShape : FretboardShape
 
     protected override IEnumerable<FretPosition> Find(Fretboard board, MusicElement element)
     {
+        if (element is Chord { Quality: ChordQuality.Power } && RootString + 2 < board.StringCount)
+            return PowerChord(board, element.Root);
+        return Window(board, element);
+    }
+
+    /// <summary>
+    /// A power chord is the three-note grip: root, the fifth on the next string, the octave on the one after
+    /// (shifted a fret up across the B string) — not every root and fifth within reach.
+    /// </summary>
+    private IEnumerable<FretPosition> PowerChord(Fretboard board, int root)
+    {
+        var rootMidi = board.Tuning.OpenStringsMidi[RootString] + LowestFret(board, RootString, root);
+        return [At(board, RootString, rootMidi), At(board, RootString + 1, rootMidi + 7), At(board, RootString + 2, rootMidi + 12)];
+    }
+
+    private IEnumerable<FretPosition> Window(Fretboard board, MusicElement element)
+    {
         var rootFret = LowestFret(board, RootString, element.Root);
         var low = Math.Max(0, rootFret - FretsBelow);
         var high = rootFret + FretsAbove;

@@ -45,3 +45,18 @@ public class NeckRouteTests
         Assert.Equal(semitones, together.Max(n => n.Midi) - together.Min(n => n.Midi));
     }
 }
+
+public class PowerChordShapeTests
+{
+    [Theory]
+    [InlineData(0, 8)]  // G#5 from the 6th string, 4th fret
+    [InlineData(2, 9)]  // A5 from the 4th string: the octave crosses to the B string
+    public void A_power_chord_shape_is_root_fifth_and_octave_on_three_strings(int rootString, int root)
+    {
+        var board = new Fretboard();
+        var positions = new RootWindowShape(rootString).Positions(board, new Chord(root, ChordQuality.Power));
+        Assert.Equal([rootString, rootString + 1, rootString + 2], positions.Select(p => p.StringIndex));
+        var midis = positions.Select(p => board.GetMidiAt(p.StringIndex, p.Fret)).ToList();
+        Assert.Equal([7, 12], [midis[1] - midis[0], midis[2] - midis[0]]);
+    }
+}

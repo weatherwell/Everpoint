@@ -179,6 +179,56 @@
       <Setter Property="Foreground" Value="#0B0C10" />
     </Style>
 
+    <!-- a theory section that is not chosen: still laid out (it keeps the panel's height), but not seen or clicked -->
+    <Style Selector=":is(Control).unchosen">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <!-- Theory sections: a switch like the note picker, the light pill drawn (and gliding) behind the choice -->
+    <Style Selector="Border.segments">
+      <Setter Property="Background" Value="#0CFFFFFF" />
+      <Setter Property="BorderBrush" Value="#1EFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="21" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Margin" Value="0,2,0,6" />
+    </Style>
+    <Style Selector="ListBox.segments">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="2" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem">
+      <Setter Property="Padding" Value="16,7" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Transitions">
+        <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.18" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter, ListBox.segments ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected">
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <!-- "Common chords": a ready-made preset, not a setting, so it reads as a heading -->
+    <Style Selector="TextBlock.presets">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="2,4,0,0" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#FFFFFF" Offset="0" />
+          <GradientStop Color="#C9D4FF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
     <!-- the modes rail is compact so the whole window fits without scrolling -->
     <Style Selector="Border.rail ListBoxItem">
       <Setter Property="Padding" Value="10,5" />
@@ -240,8 +290,8 @@
     <Style Selector="Button.note:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{StaticResource HoverBrush}" />
     </Style>
-    <Style Selector="Button.note.selected /template/ ContentPresenter">
-      <Setter Property="Background" Value="#E8ECF5" />
+    <Style Selector="Button.note.selected /template/ ContentPresenter, Button.note.selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="#0B0C10" />
     </Style>
 

@@ -282,7 +282,13 @@ public sealed partial class MainViewModel : ViewModelBase
     /// The panels fit what a section shows; the theory sections all share the height of the tallest one (chords,
     /// with their quick picks) so the neck stays put when switching between them.
     /// </summary>
-    public double WorkAreaMinHeight => _mode == BuildMode.Phrase ? 0 : 285;
+    public double WorkAreaMinHeight => 0;
+
+    /// <summary>
+    /// In Theory the shape row always keeps its place (empty in a section without shapes or with "Isolate shape"
+    /// off), so the panels keep one height.
+    /// </summary>
+    public bool IsShapeRowLaidOut => IsNotPhraseMode;
 
     /// <summary>Selection among the theory sections (null while Phrase is on).</summary>
     public ModeItem? SelectedMode
@@ -472,6 +478,7 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(SelectedMode));
             OnPropertyChanged(nameof(WorkAreaMinHeight));
+            OnPropertyChanged(nameof(IsShapeRowLaidOut));
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));
