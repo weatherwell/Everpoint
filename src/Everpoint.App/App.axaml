@@ -338,5 +338,12 @@
     <Style Selector="ListBox.parts ListBoxItem:selected">
       <Setter Property="Foreground" Value="#1A1206" />
     </Style>
+    <!-- dark text on the bright gradient (the theme would make it white) -->
+    <Style Selector="ListBox.parts ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#1A1206" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#1A1206" />
+    </Style>
   </Application.Styles>
 </Application>

@@ -104,7 +104,7 @@ Build something and press Save.</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>
-  <data name="Button_Import" xml:space="preserve"><value>Open .gp</value></data>
+  <data name="Button_Import" xml:space="preserve"><value>Import</value></data>
   <data name="Import_Title" xml:space="preserve"><value>Open a Guitar Pro file</value></data>
   <data name="Import_PickTrack" xml:space="preserve"><value>Pick a track</value></data>
   <data name="Import_StandardTuning" xml:space="preserve"><value>standard tuning</value></data>
@@ -189,7 +189,7 @@ Build something and press Save.</value></data>
   <data name="Save_OverwriteQuestion" xml:space="preserve"><value>“{0}” is already in the library. Overwrite it?</value></data>
   <data name="Button_Overwrite" xml:space="preserve"><value>Overwrite</value></data>
   <data name="Status_ImportedToLibrary" xml:space="preserve"><value>{0} — added to the library</value></data>
-  <data name="Button_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Button_Export" xml:space="preserve"><value>Export</value></data>
   <data name="Export_Title" xml:space="preserve"><value>Export</value></data>
   <data name="Export_Wav" xml:space="preserve"><value>Audio (WAV)</value></data>
   <data name="Export_Midi" xml:space="preserve"><value>MIDI</value></data>
@@ -202,4 +202,5 @@ Build something and press Save.</value></data>
   <data name="Tip_ColoredStrings" xml:space="preserve"><value>A plucked string lights up in the colour of its note’s degree instead of white</value></data>
   <data name="Tab_Theory" xml:space="preserve"><value>Theory</value></data>
   <data name="Header_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Tab_Editor" xml:space="preserve"><value>Editor</value></data>
 </root>

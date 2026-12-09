@@ -83,7 +83,8 @@ public sealed partial class MainViewModel : ViewModelBase
             .Select(n => new Interval(0, n))
             .Select(i => new Choice(i.Semitones, TitleCase(i.IntervalName),
                 $"{string.Format(Strings.Hint_Semitones, i.Semitones)}. {i.Mood}")).ToList();
-        FeaturedModes = [new ModeItem(BuildMode.Phrase, Strings.Tab_Phrase, IsFeatured: true), _theory];
+        EditorModes = [new ModeItem(BuildMode.Phrase, Strings.Tab_Editor, IsFeatured: true)];
+        TheoryModes = [_theory];
         Modes =
         [
             new ModeItem(BuildMode.Scale, Strings.Tab_Scale),
@@ -256,8 +257,9 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
     public ObservableCollection<NoteButtonViewModel> Notes { get; }
-    /// <summary>The sidebar: Phrase, and Theory, which holds the five reference sections.</summary>
-    public IReadOnlyList<ModeItem> FeaturedModes { get; }
+    /// <summary>The sidebar: the editor (phrases and songs), a line, and Theory, which holds the five reference sections.</summary>
+    public IReadOnlyList<ModeItem> EditorModes { get; }
+    public IReadOnlyList<ModeItem> TheoryModes { get; }
 
     /// <summary>The theory sections (scale, chord, custom chord, interval, note): a row of pills in the editor.</summary>
     public IReadOnlyList<ModeItem> Modes { get; }
@@ -268,7 +270,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Selection in the sidebar: Phrase, or Theory for any of its sections (back to the one used last).</summary>
     public ModeItem? SelectedFeaturedMode
     {
-        get => _mode == BuildMode.Phrase ? FeaturedModes[0] : _theory;
+        get => _mode == BuildMode.Phrase ? EditorModes[0] : _theory;
         set
         {
             if (value is null) return;
@@ -277,10 +279,10 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The panels fit what a section shows; the theory sections share one height (that of scales) so the neck
-    /// stays put when switching between them. Chords, with their many quick picks, are taller.
+    /// The panels fit what a section shows; the theory sections all share the height of the tallest one (chords,
+    /// with their quick picks) so the neck stays put when switching between them.
     /// </summary>
-    public double WorkAreaMinHeight => _mode == BuildMode.Phrase ? 0 : 244;
+    public double WorkAreaMinHeight => _mode == BuildMode.Phrase ? 0 : 353;
 
     /// <summary>Selection among the theory sections (null while Phrase is on).</summary>
     public ModeItem? SelectedMode
