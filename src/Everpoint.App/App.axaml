@@ -221,7 +221,7 @@
     <Style Selector="TextBlock.presets">
       <Setter Property="FontSize" Value="15" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="2,4,0,0" />
+      <Setter Property="Margin" Value="2,6,12,0" />
       <Setter Property="Foreground">
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
           <GradientStop Color="#FFFFFF" Offset="0" />
@@ -257,7 +257,7 @@
       <Setter Property="BoxShadow" Value="0 0 16 0 #455B7CFF" />
     </Style>
     <Style Selector="Border.rail Button.nav">
-      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Padding" Value="10,8" />
     </Style>
 
     <!-- Flat sidebar buttons (Library / Save) -->
@@ -353,6 +353,13 @@
       <Setter Property="Background" Value="#10FFFFFF" />
       <Setter Property="BorderBrush" Value="#22FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- a pair of equal buttons in the info panel -->
+    <Style Selector="Button.ghost.action">
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <!-- the song's parts under the tab strip ("Intro", "Chorus 2"); the one playing (or selected) is lit -->
     <Style Selector="ListBox.parts ListBoxItem">

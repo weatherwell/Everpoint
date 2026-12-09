@@ -280,7 +280,7 @@
           </Border>
 
           <!-- Editor + info (+ transport in Phrase): as tall as what the section shows, no empty space; the rail follows -->
-          <Grid Grid.Column="1" ColumnDefinitions="*,340" RowDefinitions="*,Auto" MaxHeight="380" MinHeight="{Binding WorkAreaMinHeight}">
+          <Grid Grid.Column="1" ColumnDefinitions="*,340" RowDefinitions="*,Auto" MaxHeight="380">
 
           <!-- Editor: what you build in the current mode -->
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
@@ -301,22 +301,27 @@
               </Border>
               <!-- Theory: every section is laid out in the same cell, only the chosen one shown, so the panels are always
                    as tall as the tallest (chords) and nothing jumps when switching -->
-              <Panel IsVisible="{Binding IsNotPhraseMode}">
-              <TextBlock Classes.unchosen="{Binding !IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
+              <ctl:SectionPanel IsVisible="{Binding IsNotPhraseMode}">
+              <TextBlock ctl:SectionPanel.IsChosen="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,0,0,0" />
 
               <!-- Chord: quick picks, or build it yourself from a type and extensions -->
-              <StackPanel Classes.unchosen="{Binding !IsChordMode}" Spacing="8">
-              <StackPanel Spacing="8">
-                <TextBlock Classes="presets" Text="{x:Static loc:Strings.Header_CommonChords}" />
-                <ListBox Classes="pills" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
+              <StackPanel ctl:SectionPanel.IsChosen="{Binding IsChordMode}">
+              <!-- one row to the end of the panel, scrolling sideways, its scroll bar in the gap below -->
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Classes="presets" Text="{x:Static loc:Strings.Header_CommonChords}" />
+                <ListBox Classes="pills row" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Margin="0,0,0,14" /></ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-              </StackPanel>
+              </DockPanel>
               <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
                 <TextBlock Grid.Row="0" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Type}" />
                 <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
@@ -343,7 +348,7 @@
               </StackPanel>
 
               <!-- Scale: a family first, then a scale of that family -->
-              <Grid Classes.unchosen="{Binding !IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+              <Grid ctl:SectionPanel.IsChosen="{Binding IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
                 <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Family}" />
                 <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ScaleFamilies}" SelectedItem="{Binding SelectedScaleFamily}">
                   <ListBox.ItemTemplate>
@@ -362,7 +367,7 @@
                 </ListBox>
               </Grid>
 
-              <Grid Classes.unchosen="{Binding !IsIntervalMode}" ColumnDefinitions="96,*">
+              <Grid ctl:SectionPanel.IsChosen="{Binding IsIntervalMode}" ColumnDefinitions="96,*">
                 <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Size}" />
                 <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
                   <ListBox.ItemTemplate>
@@ -373,11 +378,27 @@
                 </ListBox>
               </Grid>
 
-              <StackPanel Classes.unchosen="{Binding !IsVoicingMode}" Spacing="10" Margin="2,0,0,0">
+              <StackPanel ctl:SectionPanel.IsChosen="{Binding IsVoicingMode}" Spacing="10" Margin="2,0,0,0">
                 <TextBlock Text="{x:Static loc:Strings.Hint_VoicingMode}" Classes="muted" TextWrapping="Wrap" />
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearVoicingCommand}" />
               </StackPanel>
-              </Panel>
+
+              <!-- shared by the sections: the shape picker (only with "Isolate shape" on), right under the chosen section -->
+              <Grid ctl:SectionPanel.IsChosen="{Binding IsShapePickerVisible}" ColumnDefinitions="96,*">
+                <TextBlock Classes="rowlabel" Text="{Binding ShapeTitle}" TextWrapping="Wrap" />
+                <!-- keeps the row's height while there are no shapes to pick -->
+                <ListBox Grid.Column="1" Classes="pills" Opacity="0" IsHitTestVisible="False" Focusable="False">
+                  <ListBoxItem Content="1" Focusable="False" />
+                </ListBox>
+                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ShapeChoice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+              </ctl:SectionPanel>
 
               <!-- Phrase: everything here is about the SELECTED STEP; the whole phrase is controlled in the transport bar -->
               <Grid IsVisible="{Binding IsPhraseMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2">
@@ -430,47 +451,44 @@
                   <ToggleButton Classes="chip" Content="{x:Static loc:Strings.Vibrato}" IsChecked="{Binding IsVibrato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Vibrato}" />
                 </WrapPanel>
               </Grid>
-
-              <!-- Shape picker (only with "Isolate shape" on) -->
-              <Grid IsVisible="{Binding IsShapeRowLaidOut}" Classes.unchosen="{Binding !IsShapePickerVisible}" ColumnDefinitions="96,*" MinHeight="34">
-                <TextBlock Classes="rowlabel" Text="{Binding ShapeTitle}" TextWrapping="Wrap" />
-                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ShapeChoice">
-                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </Grid>
             </StackPanel>
             </ScrollViewer>
           </Border>
 
           <!-- Info: what is on the neck -->
-          <Border Grid.Column="1" Classes="glass" Padding="20,14,16,14" ClipToBounds="True">
+          <ctl:FollowHeight Grid.Column="1" IsActive="{Binding IsNotPhraseMode}">
+          <Border Classes="glass" Padding="20,14,16,14" ClipToBounds="True">
             <DockPanel>
-            <!-- outside Phrase the play button lives here, bottom left -->
-            <DockPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}">
-              <Button DockPanel.Dock="Left" VerticalAlignment="Bottom" Classes="play" Content="{Binding PlayButtonText}"
-                      Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-              <!-- chord / custom chord: play it as an arpeggio, reversed, looped, at its own tempo -->
-              <StackPanel Classes.unchosen="{Binding !IsArpeggioAvailable}" Margin="12,0,0,0" Spacing="4" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                  <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.Arpeggio}" IsChecked="{Binding IsArpeggio}"
-                                ToolTip.Tip="{x:Static loc:Strings.Tip_Arpeggio}" />
-                  <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.ArpeggioReversed}" IsChecked="{Binding IsArpeggioReversed}"
-                                IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioReversed}" />
-                  <ToggleButton Classes="chip mini" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsArpeggioLooped}"
-                                IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioLoop}" />
+            <!-- Theory: what you can do with it (take it into the editor, change it), then how it plays -->
+            <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}" Spacing="10" Margin="0,8,0,0">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Classes="ghost action" Grid.ColumnSpan="{Binding AddButtonSpan}" Content="{x:Static loc:Strings.Button_AddToEditor}"
+                        ToolTip.Tip="{x:Static loc:Strings.Tip_AddToEditor}" Command="{Binding AddToEditorCommand}" IsEnabled="{Binding CanAddToEditor}" />
+                <Button Classes="ghost action" Grid.Column="1" IsVisible="{Binding CanEditAsVoicing}" Content="{x:Static loc:Strings.Button_EditAsVoicing}"
+                        ToolTip.Tip="{x:Static loc:Strings.Tip_EditAsVoicing}" Command="{Binding EditAsVoicingCommand}" />
+              </Grid>
+              <DockPanel>
+                <Button DockPanel.Dock="Left" VerticalAlignment="Center" Classes="play" Content="{Binding PlayButtonText}"
+                        Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+                <!-- chord / custom chord: play it as an arpeggio, reversed, looped, at its own tempo -->
+                <StackPanel Classes.unchosen="{Binding !IsArpeggioAvailable}" Margin="12,0,0,0" VerticalAlignment="Center">
+                  <UniformGrid Columns="3" ColumnSpacing="5">
+                    <ToggleButton Classes="chip mini" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.Arpeggio}" IsChecked="{Binding IsArpeggio}"
+                                  ToolTip.Tip="{x:Static loc:Strings.Tip_Arpeggio}" />
+                    <ToggleButton Classes="chip mini" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.ArpeggioReversed}" IsChecked="{Binding IsArpeggioReversed}"
+                                  IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioReversed}" />
+                    <ToggleButton Classes="chip mini" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsArpeggioLooped}"
+                                  IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioLoop}" />
+                  </UniformGrid>
+                  <DockPanel IsEnabled="{Binding IsArpeggio}" Opacity="{Binding ArpeggioTempoOpacity}">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ArpeggioBpmText}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="58" />
+                    <Slider Minimum="40" Maximum="240" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ArpeggioBpm}"
+                            VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
+                  </DockPanel>
                 </StackPanel>
-                <DockPanel IsEnabled="{Binding IsArpeggio}" Opacity="{Binding ArpeggioTempoOpacity}">
-                  <TextBlock DockPanel.Dock="Right" Text="{Binding ArpeggioBpmText}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="58" />
-                  <Slider Minimum="40" Maximum="240" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ArpeggioBpm}"
-                          VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
-                </DockPanel>
-              </StackPanel>
-            </DockPanel>
-            <Grid RowDefinitions="Auto,*,Auto">
+              </DockPanel>
+            </StackPanel>
+            <Grid RowDefinitions="Auto,*,Auto" ClipToBounds="True">
               <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
               <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
                 <TextBlock Text="{Binding Title}" FontSize="28" LineHeight="32" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Title}" />
@@ -478,10 +496,6 @@
                            ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
-                <!-- a chord shape on the neck can be taken over as a custom chord to change it note by note -->
-                <Button Classes="ghost" IsVisible="{Binding CanEditAsVoicing}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                        Content="{x:Static loc:Strings.Button_EditAsVoicing}" ToolTip.Tip="{x:Static loc:Strings.Tip_EditAsVoicing}"
-                        Command="{Binding EditAsVoicingCommand}" />
               </StackPanel>
               <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
               <TextBlock IsVisible="{Binding IsPhraseMode}" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
@@ -502,6 +516,7 @@
             </Grid>
             </DockPanel>
           </Border>
+          </ctl:FollowHeight>
           <!-- Transport row, under the editor and info (right of the modes rail).
                Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
           <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"

@@ -278,18 +278,6 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
-    /// <summary>
-    /// The panels fit what a section shows; the theory sections all share the height of the tallest one (chords,
-    /// with their quick picks) so the neck stays put when switching between them.
-    /// </summary>
-    public double WorkAreaMinHeight => 0;
-
-    /// <summary>
-    /// In Theory the shape row always keeps its place (empty in a section without shapes or with "Isolate shape"
-    /// off), so the panels keep one height.
-    /// </summary>
-    public bool IsShapeRowLaidOut => IsNotPhraseMode;
-
     /// <summary>Selection among the theory sections (null while Phrase is on).</summary>
     public ModeItem? SelectedMode
     {
@@ -477,8 +465,6 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(UsesRoot));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(SelectedMode));
-            OnPropertyChanged(nameof(WorkAreaMinHeight));
-            OnPropertyChanged(nameof(IsShapeRowLaidOut));
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));
@@ -486,6 +472,7 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
+            OnPropertyChanged(nameof(AddButtonSpan));
             OnPropertyChanged(nameof(IsArpeggioAvailable));
             OnExploringChanged();
             if (!IsArpeggioAvailable) StopArpeggio();
@@ -661,7 +648,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public int PlayingStep
     {
         get => _playingStep;
-        private set { if (SetField(ref _playingStep, value)) { OnTempoHereChanged(); OnCurrentPartChanged(); } }
+        private set { if (value >= 0) _lastStep = value; if (SetField(ref _playingStep, value)) { OnTempoHereChanged(); OnCurrentPartChanged(); } }
     }
 
     // ---- Techniques on the selected step: bend / release / vibrato ----
@@ -822,7 +809,8 @@ public sealed partial class MainViewModel : ViewModelBase
     public ICommand ClearPhraseCommand { get; private set; } = null!;
     public ICommand SelectStepCommand { get; private set; } = null!;
 
-    private void SetPhrase(Phrase phrase, int selectedStep)
+    /// <param name="stay">Added from Theory: the phrase changes, what is on screen doesn't.</param>
+    private void SetPhrase(Phrase phrase, int selectedStep, bool stay = false)
     {
         if (!ReferenceEquals(phrase, _phrase) && !_restoringHistory)
         {
@@ -839,13 +827,14 @@ public sealed partial class MainViewModel : ViewModelBase
         _applying = true;
         try
         {
-            ModeIndex = (int)BuildMode.Phrase;
+            if (!stay) ModeIndex = (int)BuildMode.Phrase;
         }
         finally
         {
             _applying = false;
         }
         SelectedStep = Math.Clamp(selectedStep, -1, phrase.Steps.Count - 1);
+        _lastStep = SelectedStep;
         OnPropertyChanged(nameof(Phrase));
         OnPropertyChanged(nameof(PhraseSteps));
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
@@ -859,7 +848,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
         OnTechniqueChanged();
-        Current = phrase;
+        if (!stay) Current = phrase;
         _shownTempoScale = double.NaN; // another phrase: show its tempo here afresh
         OnTempoHereChanged();
     }
@@ -883,7 +872,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
         var outsideRange = HasRange && (index < RangeStart || index > RangeEnd);
         if (outsideRange) ClearRange();
-        SelectedStep = index;
+        SelectedStep = _lastStep = index;
         if (PhraseState != PlayState.Stopped && _playingPhrase is not null)
         {
             if (outsideRange)
@@ -1250,8 +1239,8 @@ public sealed partial class MainViewModel : ViewModelBase
     public ICommand ClearVoicingCommand { get; private set; } = null!;
     public ICommand EditAsVoicingCommand { get; private set; } = null!;
 
-    /// <summary>A chord shown as an isolated shape can be turned into an editable voicing.</summary>
-    public bool CanEditAsVoicing => IsChordMode && IsolateShape && SelectedShape?.Shape is RootWindowShape;
+    /// <summary>Any chord can be turned into an editable voicing: the shape picked, or the one ▶ plays.</summary>
+    public bool CanEditAsVoicing => IsChordMode;
 
     private void SetVoicing(Voicing voicing)
     {
@@ -1271,8 +1260,12 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void EditAsVoicing()
     {
-        if (Current is not Chord chord || SelectedShape?.Shape is not RootWindowShape shape) return;
-        SetVoicing(Voicing.FromShape(Board, chord, shape));
+        if (Current is not Chord chord) return;
+        var voicing = IsolateShape && SelectedShape?.Shape is RootWindowShape shape
+            ? Voicing.FromShape(Board, chord, shape)
+            : new Voicing(NeckRoute.For(Board, chord, ShownPositions()).Steps.SelectMany(s => s.Notes).ToList());
+        if (voicing.IsEmpty) return;
+        SetVoicing(voicing);
         Status = string.Format(Strings.Status_VoicingFromShape, chord.Name);
     }
 
@@ -1634,6 +1627,7 @@ public sealed partial class MainViewModel : ViewModelBase
             return;
         }
 
+        OnPropertyChanged(nameof(CanAddToEditor));
         Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),

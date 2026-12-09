@@ -83,7 +83,7 @@
   <data name="Tab_Voicing" xml:space="preserve"><value>Власний акорд</value></data>
   <data name="Hint_VoicingMode" xml:space="preserve"><value>Клацніть по грифу, щоб поставити ноту на струну, клацніть ще раз — щоб прибрати. Одна нота на струну; назву акорду визначено автоматично.</value></data>
   <data name="Button_Clear" xml:space="preserve"><value>Очистити</value></data>
-  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Редагувати як власний</value></data>
+  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Змінити ноти</value></data>
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Перетворити цю позицію на власний акорд (одна нота на струну), який можна змінювати</value></data>
   <data name="Status_VoicingFromShape" xml:space="preserve"><value>Власний акорд зроблено з позиції «{0}» — клацайте по грифу, щоб його змінити</value></data>
   <data name="Tab_Phrase" xml:space="preserve"><value>Фраза</value></data>
@@ -204,5 +204,8 @@
   <data name="Header_Section" xml:space="preserve"><value>Розділ</value></data>
   <data name="Tab_Editor" xml:space="preserve"><value>Редактор</value></data>
   <data name="Button_AllChords" xml:space="preserve"><value>Усі ▾</value></data>
-  <data name="Header_CommonChords" xml:space="preserve"><value>Популярні акорди</value></data>
+  <data name="Header_CommonChords" xml:space="preserve"><value>Популярні акорди:</value></data>
+  <data name="Button_AddToEditor" xml:space="preserve"><value>+ До редактора</value></data>
+  <data name="Tip_AddToEditor" xml:space="preserve"><value>Додати у фразу в редакторі після кроку, який вибрано або зіграно останнім (гама — крок на кожну ноту)</value></data>
+  <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} додано в редактор, крок {1}</value></data>
 </root>

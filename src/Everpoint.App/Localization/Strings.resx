@@ -83,7 +83,7 @@ Build something and press Save.</value></data>
   <data name="Tab_Voicing" xml:space="preserve"><value>Custom chord</value></data>
   <data name="Hint_VoicingMode" xml:space="preserve"><value>Click the neck to put a note on a string, click it again to take it off. One note per string; the chord name is found automatically.</value></data>
   <data name="Button_Clear" xml:space="preserve"><value>Clear</value></data>
-  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Edit as custom chord</value></data>
+  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Edit as custom</value></data>
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Turn this shape into your own chord (one note per string) that you can change</value></data>
   <data name="Status_VoicingFromShape" xml:space="preserve"><value>Custom chord made from the {0} shape – click the neck to change it</value></data>
   <data name="Tab_Phrase" xml:space="preserve"><value>Phrase</value></data>
@@ -204,5 +204,8 @@ Build something and press Save.</value></data>
   <data name="Header_Section" xml:space="preserve"><value>Section</value></data>
   <data name="Tab_Editor" xml:space="preserve"><value>Editor</value></data>
   <data name="Button_AllChords" xml:space="preserve"><value>All ▾</value></data>
-  <data name="Header_CommonChords" xml:space="preserve"><value>Common chords</value></data>
+  <data name="Header_CommonChords" xml:space="preserve"><value>Common chords:</value></data>
+  <data name="Button_AddToEditor" xml:space="preserve"><value>+ Add to editor</value></data>
+  <data name="Tip_AddToEditor" xml:space="preserve"><value>Put this into the phrase in the editor, after the step selected or played last (a scale: a step for every note)</value></data>
+  <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} added to the editor at step {1}</value></data>
 </root>

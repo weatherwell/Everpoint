@@ -72,7 +72,7 @@ public sealed class FretboardView : Control
     private const double OpenZone = 46;   // room left of the neck for open-string dots
     private const double PadRight = 4;
     private const double PadTop = 6;
-    private const double PadBottom = 26;  // fret numbers
+    private const double PadBottom = 29;  // fret numbers
     private const double RingSeconds = 1.8;
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
@@ -329,7 +329,7 @@ public sealed class FretboardView : Control
 
         for (var f = 1; f <= FretCount; f++)
             DrawText(ctx, f.ToString(CultureInfo.InvariantCulture),
-                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 13), 11, NumberBrush, FontWeight.Normal);
+                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 15), 13.5, NumberBrush, FontWeight.Normal);
     }
 
     private void DrawStrings(DrawingContext ctx)
@@ -431,7 +431,7 @@ public sealed class FretboardView : Control
             IBrush brush = dot is null
                 ? new SolidColorBrush(Colors.White, 0.35)
                 : new SolidColorBrush(ColorFor(dot.Degree), dot.IsGhost ? 0.45 : 1);
-            DrawText(ctx, names[s], new Point(x, y), 12, brush, FontWeight.SemiBold);
+            DrawText(ctx, names[s], new Point(x, y), 15, brush, FontWeight.SemiBold);
         }
     }
 

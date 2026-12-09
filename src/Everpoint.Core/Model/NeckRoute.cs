@@ -36,6 +36,16 @@ public static class NeckRoute
         return new Phrase([.. order.Select(n => new PhraseStep(NoteDuration.Eighth, [n]))], Math.Clamp(bpm, 5, 600));
     }
 
+    /// <summary>
+    /// The same as steps of a phrase being written: a scale note by note as it is played, anything else (an interval
+    /// too) as one step with all its notes.
+    /// </summary>
+    public static IReadOnlyList<PhraseStep> StepsFor(Fretboard board, MusicElement element, IReadOnlyList<FretPosition> shown, NoteDuration duration)
+    {
+        var steps = For(board, element, shown).Steps;
+        return [.. (element is Scale ? steps : steps.TakeLast(1)).Select(s => s with { Duration = duration })];
+    }
+
     /// <summary>A phrase whose quarter note lasts <paramref name="ms"/>.</summary>
     private static Phrase Steps(IEnumerable<PhraseStep> steps, int ms) =>
         new([.. steps], Math.Clamp((int)Math.Round(60000.0 / ms), 5, 600));
