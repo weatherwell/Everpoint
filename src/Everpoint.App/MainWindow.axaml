@@ -302,13 +302,30 @@
               <!-- Chord: quick picks, or build it yourself from a type and extensions -->
               <Grid IsVisible="{Binding IsChordMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
                 <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Common}" />
-                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
+                <!-- one row of quick picks; the rest open from "All" so the section stays as low as the others -->
+                <DockPanel Grid.Row="0" Grid.Column="1">
+                  <Button DockPanel.Dock="Right" Classes="ghost" Padding="12,4" Margin="6,0,0,6" VerticalAlignment="Top"
+                          Content="{x:Static loc:Strings.Button_AllChords}">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedRight">
+                        <ListBox Classes="pills" Width="560" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Choice">
+                              <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <ListBox Classes="pills" MaxHeight="34" ClipToBounds="True" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </DockPanel>
                 <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Type}" />
                 <ListBox Grid.Row="1" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
                   <ListBox.ItemTemplate>
@@ -539,7 +556,8 @@
                            OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
-        <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}">
+        <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
+                IsVisible="{Binding IsPhraseMode}">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…) above the tabs: click to jump there; a long list scrolls sideways,
                its scroll bar in the gap under the row, the tabs' own scroll bar at the bottom -->
@@ -548,7 +566,7 @@
                      Classes="parts" ItemsSource="{Binding SongParts}" SelectedItem="{Binding CurrentPart}" SelectionMode="Single"
                      Background="Transparent" Padding="0">
               <ListBox.ItemsPanel>
-                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,12" /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,20" /></ItemsPanelTemplate>
               </ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:Choice">

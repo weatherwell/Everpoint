@@ -282,7 +282,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// The panels fit what a section shows; the theory sections all share the height of the tallest one (chords,
     /// with their quick picks) so the neck stays put when switching between them.
     /// </summary>
-    public double WorkAreaMinHeight => _mode == BuildMode.Phrase ? 0 : 353;
+    public double WorkAreaMinHeight => _mode == BuildMode.Phrase ? 0 : 285;
 
     /// <summary>Selection among the theory sections (null while Phrase is on).</summary>
     public ModeItem? SelectedMode
