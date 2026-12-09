@@ -250,24 +250,16 @@
         <Grid ColumnDefinitions="160,*">
 
           <!-- Modes rail -->
-          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" VerticalAlignment="Top">
+          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
             <StackPanel>
               <ListBox ItemsSource="{Binding FeaturedModes}" SelectedItem="{Binding SelectedFeaturedMode}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModeItem">
-                    <Border Classes="featured" Margin="-6,-3" Padding="6,3">
+                    <Border Classes.featured="{Binding IsFeatured}" Margin="-6,-3" Padding="6,3">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{Binding Label}" />
                       </StackPanel>
                     </Border>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
-              <ListBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ModeItem">
-                    <TextBlock Text="{Binding Label}" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -284,14 +276,25 @@
             </StackPanel>
           </Border>
 
-          <!-- Editor + info (+ transport in Phrase): exactly as tall as the modes rail -->
-          <Grid Grid.Column="1" ColumnDefinitions="*,340" RowDefinitions="*,Auto" Height="{Binding #Rail.Bounds.Height}">
+          <!-- Editor + info (+ transport in Phrase): as tall as what the section shows, no empty space; the rail follows -->
+          <Grid Grid.Column="1" ColumnDefinitions="*,340" RowDefinitions="*,Auto" MaxHeight="380" MinHeight="{Binding WorkAreaMinHeight}">
 
           <!-- Editor: what you build in the current mode -->
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
             <!-- in a narrow window the rows wrap: the editor scrolls instead of hiding its last rows -->
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="2">
+              <!-- Theory: which section -->
+              <Grid IsVisible="{Binding IsNotPhraseMode}" ColumnDefinitions="96,*" Margin="0,4,0,2">
+                <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Section}" />
+                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModeItem">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
               <TextBlock IsVisible="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,6,0,0" />
 

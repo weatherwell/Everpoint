@@ -200,4 +200,6 @@ Build something and press Save.</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Couldn't write the file</value></data>
   <data name="Settings_ColoredStrings" xml:space="preserve"><value>Coloured strings</value></data>
   <data name="Tip_ColoredStrings" xml:space="preserve"><value>A plucked string lights up in the colour of its note’s degree instead of white</value></data>
+  <data name="Tab_Theory" xml:space="preserve"><value>Theory</value></data>
+  <data name="Header_Section" xml:space="preserve"><value>Section</value></data>
 </root>

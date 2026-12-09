@@ -83,7 +83,7 @@ public sealed partial class MainViewModel : ViewModelBase
             .Select(n => new Interval(0, n))
             .Select(i => new Choice(i.Semitones, TitleCase(i.IntervalName),
                 $"{string.Format(Strings.Hint_Semitones, i.Semitones)}. {i.Mood}")).ToList();
-        FeaturedModes = [new ModeItem(BuildMode.Phrase, Strings.Tab_Phrase, IsFeatured: true)];
+        FeaturedModes = [new ModeItem(BuildMode.Phrase, Strings.Tab_Phrase, IsFeatured: true), _theory];
         Modes =
         [
             new ModeItem(BuildMode.Scale, Strings.Tab_Scale),
@@ -256,20 +256,33 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
     public ObservableCollection<NoteButtonViewModel> Notes { get; }
-    /// <summary>Phrase, on its own above a line at the top of the sidebar.</summary>
+    /// <summary>The sidebar: Phrase, and Theory, which holds the five reference sections.</summary>
     public IReadOnlyList<ModeItem> FeaturedModes { get; }
 
-    /// <summary>The other modes, below the line.</summary>
+    /// <summary>The theory sections (scale, chord, custom chord, interval, note): a row of pills in the editor.</summary>
     public IReadOnlyList<ModeItem> Modes { get; }
 
-    /// <summary>Selection in the top list (null unless Phrase is on).</summary>
+    private readonly ModeItem _theory = new(BuildMode.Scale, Strings.Tab_Theory);
+    private BuildMode _lastTheoryMode = BuildMode.Scale;
+
+    /// <summary>Selection in the sidebar: Phrase, or Theory for any of its sections (back to the one used last).</summary>
     public ModeItem? SelectedFeaturedMode
     {
-        get => FeaturedModes.FirstOrDefault(m => m.Mode == _mode);
-        set { if (value is not null) ModeIndex = (int)value.Mode; }
+        get => _mode == BuildMode.Phrase ? FeaturedModes[0] : _theory;
+        set
+        {
+            if (value is null) return;
+            ModeIndex = (int)(ReferenceEquals(value, _theory) ? _lastTheoryMode : value.Mode);
+        }
     }
 
-    /// <summary>Selection in the lower list (null while Phrase is on).</summary>
+    /// <summary>
+    /// The panels fit what a section shows; the theory sections share one height (that of scales) so the neck
+    /// stays put when switching between them. Chords, with their many quick picks, are taller.
+    /// </summary>
+    public double WorkAreaMinHeight => _mode == BuildMode.Phrase ? 0 : 244;
+
+    /// <summary>Selection among the theory sections (null while Phrase is on).</summary>
     public ModeItem? SelectedMode
     {
         get => Modes.FirstOrDefault(m => m.Mode == _mode);
@@ -445,6 +458,7 @@ public sealed partial class MainViewModel : ViewModelBase
         set
         {
             if (value < 0 || !SetField(ref _mode, (BuildMode)value)) return;
+            if (_mode != BuildMode.Phrase) _lastTheoryMode = _mode;
             OnPropertyChanged(nameof(IsNoteMode));
             OnPropertyChanged(nameof(IsChordMode));
             OnPropertyChanged(nameof(IsScaleMode));
@@ -455,6 +469,7 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(UsesRoot));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(SelectedMode));
+            OnPropertyChanged(nameof(WorkAreaMinHeight));
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));

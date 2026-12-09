@@ -200,4 +200,6 @@
   <data name="Export_Failed" xml:space="preserve"><value>Не вдалося записати файл</value></data>
   <data name="Settings_ColoredStrings" xml:space="preserve"><value>Кольорові струни</value></data>
   <data name="Tip_ColoredStrings" xml:space="preserve"><value>Струна при ударі світиться кольором ступеня своєї ноти, а не білим</value></data>
+  <data name="Tab_Theory" xml:space="preserve"><value>Теорія</value></data>
+  <data name="Header_Section" xml:space="preserve"><value>Розділ</value></data>
 </root>
