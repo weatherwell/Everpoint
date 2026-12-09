@@ -129,7 +129,7 @@ public sealed class FretboardView : Control
     public bool Flipped { get => GetValue(FlippedProperty); set => SetValue(FlippedProperty, value); }
     /// <summary>A plucked string glows in its note's degree colour (else white).</summary>
     /// <summary>How opaque the neck picture is: slightly see-through so the background glows show on it.</summary>
-    private const double NeckOpacity = 0.92;
+    private const double NeckOpacity = 0.85;
 
     public bool ColoredStrings { get => GetValue(ColoredStringsProperty); set => SetValue(ColoredStringsProperty, value); }
     public IReadOnlyList<string>? OpenStringNames { get => GetValue(OpenStringNamesProperty); set => SetValue(OpenStringNamesProperty, value); }
