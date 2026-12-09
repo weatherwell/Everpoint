@@ -32,31 +32,31 @@
   <data name="Scale_Major" xml:space="preserve"><value>мажор</value></data>
   <data name="ScaleMood_Major" xml:space="preserve"><value>Світлий, радісний, простий</value></data>
   <data name="Scale_Dorian" xml:space="preserve"><value>дорійський</value></data>
-  <data name="ScaleMood_Dorian" xml:space="preserve"><value>Прохолодний, джазовий; мінор, але з надією</value></data>
+  <data name="ScaleMood_Dorian" xml:space="preserve"><value>Джазовий мінор із надією</value></data>
   <data name="Scale_Phrygian" xml:space="preserve"><value>фригійський</value></data>
   <data name="ScaleMood_Phrygian" xml:space="preserve"><value>Темний, іспанський, металевий</value></data>
   <data name="Scale_Lydian" xml:space="preserve"><value>лідійський</value></data>
-  <data name="ScaleMood_Lydian" xml:space="preserve"><value>Мрійливий, ніби ширяє, кінематографічний</value></data>
+  <data name="ScaleMood_Lydian" xml:space="preserve"><value>Мрійливий, кінематографічний</value></data>
   <data name="Scale_Mixolydian" xml:space="preserve"><value>міксолідійський</value></data>
   <data name="ScaleMood_Mixolydian" xml:space="preserve"><value>Розслаблений, роковий, блюзовий мажор</value></data>
   <data name="Scale_NaturalMinor" xml:space="preserve"><value>натуральний мінор</value></data>
   <data name="ScaleMood_NaturalMinor" xml:space="preserve"><value>Сумний, спокійний, задумливий</value></data>
   <data name="Scale_Locrian" xml:space="preserve"><value>локрійський</value></data>
-  <data name="ScaleMood_Locrian" xml:space="preserve"><value>Нестійкий, моторошний, майже не має опори</value></data>
+  <data name="ScaleMood_Locrian" xml:space="preserve"><value>Нестійкий, моторошний</value></data>
   <data name="Scale_MelodicMinor" xml:space="preserve"><value>мелодичний мінор</value></data>
   <data name="ScaleMood_MelodicMinor" xml:space="preserve"><value>Плавний, джазовий мінор</value></data>
   <data name="Scale_DorianFlat2" xml:space="preserve"><value>дорійський ♭2</value></data>
   <data name="ScaleMood_DorianFlat2" xml:space="preserve"><value>Темний, екзотичний, джазовий</value></data>
   <data name="Scale_LydianAugmented" xml:space="preserve"><value>лідійський збільшений</value></data>
-  <data name="ScaleMood_LydianAugmented" xml:space="preserve"><value>Яскравий, дивний, ніби завис у повітрі</value></data>
+  <data name="ScaleMood_LydianAugmented" xml:space="preserve"><value>Яскравий, дивний</value></data>
   <data name="Scale_LydianDominant" xml:space="preserve"><value>лідійський домінантовий</value></data>
   <data name="ScaleMood_LydianDominant" xml:space="preserve"><value>Грайливий, ф'южн, мультяшний</value></data>
   <data name="Scale_MixolydianFlat6" xml:space="preserve"><value>міксолідійський ♭6</value></data>
   <data name="ScaleMood_MixolydianFlat6" xml:space="preserve"><value>Гірко-солодкий, епічний</value></data>
   <data name="Scale_LocrianNatural2" xml:space="preserve"><value>локрійський ♮2</value></data>
-  <data name="ScaleMood_LocrianNatural2" xml:space="preserve"><value>Напружений, для напівзменшених акордів</value></data>
+  <data name="ScaleMood_LocrianNatural2" xml:space="preserve"><value>Напружений, для m7♭5</value></data>
   <data name="Scale_Altered" xml:space="preserve"><value>альтерований</value></data>
-  <data name="ScaleMood_Altered" xml:space="preserve"><value>Максимальна напруга над домінантовим акордом</value></data>
+  <data name="ScaleMood_Altered" xml:space="preserve"><value>Максимальна напруга, домінанта</value></data>
   <data name="Scale_HarmonicMinor" xml:space="preserve"><value>гармонічний мінор</value></data>
   <data name="ScaleMood_HarmonicMinor" xml:space="preserve"><value>Драматичний, східний, класичний</value></data>
   <data name="Scale_LocrianNatural6" xml:space="preserve"><value>локрійський ♮6</value></data>
@@ -66,7 +66,7 @@
   <data name="Scale_DorianSharp4" xml:space="preserve"><value>дорійський ♯4</value></data>
   <data name="ScaleMood_DorianSharp4" xml:space="preserve"><value>Циганський, східноєвропейський</value></data>
   <data name="Scale_PhrygianDominant" xml:space="preserve"><value>фригійський домінантовий</value></data>
-  <data name="ScaleMood_PhrygianDominant" xml:space="preserve"><value>Фламенко, Близький Схід, неокласичний метал</value></data>
+  <data name="ScaleMood_PhrygianDominant" xml:space="preserve"><value>Фламенко, Близький Схід, метал</value></data>
   <data name="Scale_LydianSharp2" xml:space="preserve"><value>лідійський ♯2</value></data>
   <data name="ScaleMood_LydianSharp2" xml:space="preserve"><value>Екзотичний, мерехтливий</value></data>
   <data name="Scale_Ultralocrian" xml:space="preserve"><value>ультралокрійський</value></data>
@@ -82,25 +82,25 @@
   <data name="Scale_Blues" xml:space="preserve"><value>блюзова гама</value></data>
   <data name="ScaleMood_Blues" xml:space="preserve"><value>Шорстка, душевна, блюзова</value></data>
   <data name="Scale_MajorBlues" xml:space="preserve"><value>мажорна блюзова гама</value></data>
-  <data name="ScaleMood_MajorBlues" xml:space="preserve"><value>Веселий блюз, кантрі, рок-н-рол</value></data>
+  <data name="ScaleMood_MajorBlues" xml:space="preserve"><value>Веселий блюз, кантрі</value></data>
   <data name="Scale_WholeTone" xml:space="preserve"><value>цілотонова гама</value></data>
-  <data name="ScaleMood_WholeTone" xml:space="preserve"><value>Мрійлива, невагома, як сцена сну</value></data>
+  <data name="ScaleMood_WholeTone" xml:space="preserve"><value>Мрійлива, невагома</value></data>
   <data name="Scale_DiminishedHalfWhole" xml:space="preserve"><value>зменшена півтон⁠–⁠тон</value></data>
   <data name="ScaleMood_DiminishedHalfWhole" xml:space="preserve"><value>Напружена, для акордів 7♭9</value></data>
   <data name="Scale_DiminishedWholeHalf" xml:space="preserve"><value>зменшена тон⁠–⁠півтон</value></data>
   <data name="ScaleMood_DiminishedWholeHalf" xml:space="preserve"><value>Тривожна, для зменшених акордів</value></data>
   <data name="Scale_Augmented" xml:space="preserve"><value>збільшена гама</value></data>
-  <data name="ScaleMood_Augmented" xml:space="preserve"><value>Кутаста, сучасна, науково-фантастична</value></data>
+  <data name="ScaleMood_Augmented" xml:space="preserve"><value>Кутаста, сучасна</value></data>
   <data name="Scale_BebopMajor" xml:space="preserve"><value>бібоп мажор</value></data>
   <data name="ScaleMood_BebopMajor" xml:space="preserve"><value>Свінгові мажорні лінії</value></data>
   <data name="Scale_BebopDominant" xml:space="preserve"><value>бібоп домінантовий</value></data>
-  <data name="ScaleMood_BebopDominant" xml:space="preserve"><value>Класичні джазові лінії над септакордами</value></data>
+  <data name="ScaleMood_BebopDominant" xml:space="preserve"><value>Джазові лінії над септакордами</value></data>
   <data name="Scale_BebopDorian" xml:space="preserve"><value>бібоп дорійський</value></data>
   <data name="ScaleMood_BebopDorian" xml:space="preserve"><value>Свінгові мінорні лінії</value></data>
   <data name="Scale_HungarianMinor" xml:space="preserve"><value>угорський мінор</value></data>
   <data name="ScaleMood_HungarianMinor" xml:space="preserve"><value>Темний, циганський, драматичний</value></data>
   <data name="Scale_DoubleHarmonic" xml:space="preserve"><value>подвійна гармонічна</value></data>
-  <data name="ScaleMood_DoubleHarmonic" xml:space="preserve"><value>Арабська, візантійська, як у заклинача змій</value></data>
+  <data name="ScaleMood_DoubleHarmonic" xml:space="preserve"><value>Арабська, візантійська</value></data>
   <data name="Scale_Hirajoshi" xml:space="preserve"><value>хіраджоші</value></data>
   <data name="ScaleMood_Hirajoshi" xml:space="preserve"><value>Японська, спокійна й меланхолійна</value></data>
   <data name="Scale_InSen" xml:space="preserve"><value>ін-сен</value></data>
@@ -117,23 +117,23 @@
   <data name="Chord_Minor" xml:space="preserve"><value>мінорний</value></data>
   <data name="ChordMood_Minor" xml:space="preserve"><value>Сумний, серйозний, емоційний</value></data>
   <data name="Chord_Diminished" xml:space="preserve"><value>зменшений</value></data>
-  <data name="ChordMood_Diminished" xml:space="preserve"><value>Напружений, тривожний, хоче розв'язатися</value></data>
+  <data name="ChordMood_Diminished" xml:space="preserve"><value>Напружений, хоче розв'язатися</value></data>
   <data name="Chord_Augmented" xml:space="preserve"><value>збільшений</value></data>
-  <data name="ChordMood_Augmented" xml:space="preserve"><value>Мрійливий, загадковий, незавершений</value></data>
+  <data name="ChordMood_Augmented" xml:space="preserve"><value>Мрійливий, загадковий</value></data>
   <data name="Chord_Sus2" xml:space="preserve"><value>із затриманою 2</value></data>
   <data name="ChordMood_Sus2" xml:space="preserve"><value>Відкритий, повітряний, нейтральний</value></data>
   <data name="Chord_Sus4" xml:space="preserve"><value>із затриманою 4</value></data>
   <data name="ChordMood_Sus4" xml:space="preserve"><value>Завислий, в очікуванні</value></data>
   <data name="Chord_Power" xml:space="preserve"><value>пауер-акорд</value></data>
-  <data name="ChordMood_Power" xml:space="preserve"><value>Важкий, нейтральний: ні мажор, ні мінор (рок, метал)</value></data>
+  <data name="ChordMood_Power" xml:space="preserve"><value>Важкий, нейтральний, рок і метал</value></data>
   <data name="ExtensionMood_Sixth" xml:space="preserve"><value>Теплий, ностальгійний</value></data>
-  <data name="ExtensionMood_Seventh" xml:space="preserve"><value>Блюзовий, хоче рухатися далі</value></data>
+  <data name="ExtensionMood_Seventh" xml:space="preserve"><value>Блюзовий, неспокійний</value></data>
   <data name="ExtensionMood_MajorSeventh" xml:space="preserve"><value>М'який, мрійливий, джазовий</value></data>
   <data name="ExtensionMood_Ninth" xml:space="preserve"><value>Багатий, барвистий</value></data>
-  <data name="ExtensionMood_Eleventh" xml:space="preserve"><value>Відкритий, сучасний, ніби ширяє</value></data>
+  <data name="ExtensionMood_Eleventh" xml:space="preserve"><value>Відкритий, сучасний</value></data>
   <data name="ExtensionMood_Thirteenth" xml:space="preserve"><value>Пишний, вишуканий</value></data>
   <data name="ExtensionMood_FlatNinth" xml:space="preserve"><value>Темна, іспанська напруга</value></data>
-  <data name="ExtensionMood_SharpNinth" xml:space="preserve"><value>«Акорд Гендрікса»: шорсткий і блюзовий</value></data>
+  <data name="ExtensionMood_SharpNinth" xml:space="preserve"><value>Шорсткий, «акорд Гендрікса»</value></data>
   <data name="ExtensionMood_SharpEleventh" xml:space="preserve"><value>Яскравий, лідійське мерехтіння</value></data>
   <data name="ExtensionMood_FlatThirteenth" xml:space="preserve"><value>Темний, гірко-солодкий</value></data>
   <data name="Error_ExtensionTwice" xml:space="preserve"><value>Це розширення вже додано</value></data>
@@ -143,32 +143,31 @@
   <data name="Error_SameTension" xml:space="preserve"><value>{0} і {1} не поєднуються: це два варіанти однієї напруги</value></data>
   <data name="Error_ExtensionInTriad" xml:space="preserve"><value>{0} уже є в цьому акорді ({1}): це та сама нота, що й його {2}</value></data>
   <data name="Interval_0" xml:space="preserve"><value>прима</value></data>
-  <data name="IntervalMood_0" xml:space="preserve"><value>Та сама нота; для спецефектів і в деяких гітарних партіях</value></data>
+  <data name="IntervalMood_0" xml:space="preserve"><value>Та сама нота</value></data>
   <data name="Interval_1" xml:space="preserve"><value>мала секунда</value></data>
-  <data name="IntervalMood_1" xml:space="preserve"><value>Дуже гостра й тривожна (дисонанс), часта у сучасній важкій музиці</value></data>
+  <data name="IntervalMood_1" xml:space="preserve"><value>Гостра, тривожна, дисонансна</value></data>
   <data name="Interval_2" xml:space="preserve"><value>велика секунда</value></data>
-  <data name="IntervalMood_2" xml:space="preserve"><value>Спокійніша за малу секунду, але з відтінком неспокою</value></data>
+  <data name="IntervalMood_2" xml:space="preserve"><value>Легка напруга, неспокій</value></data>
   <data name="Interval_3" xml:space="preserve"><value>мала терція</value></data>
-  <data name="IntervalMood_3" xml:space="preserve"><value>«Мінорний» інтервал: звучить сумно й журливо</value></data>
+  <data name="IntervalMood_3" xml:space="preserve"><value>Мінорна: сумна, журлива</value></data>
   <data name="Interval_4" xml:space="preserve"><value>велика терція</value></data>
-  <data name="IntervalMood_4" xml:space="preserve"><value>«Мажорний» інтервал: робить акорди веселими, жвавими й світлими</value></data>
+  <data name="IntervalMood_4" xml:space="preserve"><value>Мажорна: весела, світла</value></data>
   <data name="Interval_5" xml:space="preserve"><value>чиста кварта</value></data>
-  <data name="IntervalMood_5" xml:space="preserve"><value>Урочиста, потужна, «золота»; часто звучить у році й гімнах</value></data>
+  <data name="IntervalMood_5" xml:space="preserve"><value>Урочиста, потужна, гімнова</value></data>
   <data name="Interval_6" xml:space="preserve"><value>тритон</value></data>
-  <data name="IntervalMood_6" xml:space="preserve"><value>Надзвичайно напружений дисонанс, створює відчуття небезпеки чи тривоги</value></data>
+  <data name="IntervalMood_6" xml:space="preserve"><value>Дисонанс, напруга, небезпека</value></data>
   <data name="Interval_7" xml:space="preserve"><value>чиста квінта</value></data>
-  <data name="IntervalMood_7" xml:space="preserve"><value>Основа основ і потужність, хребет важкої музики</value></data>
+  <data name="IntervalMood_7" xml:space="preserve"><value>Потужна, основа важкої музики</value></data>
   <data name="Interval_8" xml:space="preserve"><value>мала секста</value></data>
-  <data name="IntervalMood_8" xml:space="preserve"><value>Епічна й похмура, часто додає драматизму</value></data>
+  <data name="IntervalMood_8" xml:space="preserve"><value>Епічна, похмура, драматична</value></data>
   <data name="Interval_9" xml:space="preserve"><value>велика секста</value></data>
-  <data name="IntervalMood_9" xml:space="preserve"><value>Світліша, дає відчуття ясності й спокою</value></data>
+  <data name="IntervalMood_9" xml:space="preserve"><value>Світла, ясна, спокійна</value></data>
   <data name="Interval_10" xml:space="preserve"><value>мала септима</value></data>
-  <data name="IntervalMood_10" xml:space="preserve"><value>Широка й неспокійна</value></data>
+  <data name="IntervalMood_10" xml:space="preserve"><value>Широка, неспокійна</value></data>
   <data name="Interval_11" xml:space="preserve"><value>велика септима</value></data>
-  <data name="IntervalMood_11" xml:space="preserve"><value>Дуже нестійка, хоче розв'язатися</value></data>
+  <data name="IntervalMood_11" xml:space="preserve"><value>Нестійка, хоче розв'язатися</value></data>
   <data name="Interval_12" xml:space="preserve"><value>октава</value></data>
-  <data name="IntervalMood_12" xml:space="preserve"><value>Дві ноти повністю зливаються; звучить чисто й стійко</value></data>
-  <data name="Mood" xml:space="preserve"><value>Настрій: {0}</value></data>
+  <data name="IntervalMood_12" xml:space="preserve"><value>Чиста, стійка</value></data>
   <data name="Note_Describe" xml:space="preserve"><value>Нота {0}, {1} Гц</value></data>
   <data name="Phrase_Empty" xml:space="preserve"><value>Порожня фраза</value></data>
   <data name="Phrase_Name" xml:space="preserve"><value>Фраза · {0}</value></data>

@@ -69,7 +69,7 @@ public class LocalizationTests
         {
             Assert.Equal("A мінорна пентатоніка", new Scale(9, ScaleType.MinorPentatonic).Name);
             Assert.Equal("A – чиста квінта", new Interval(9, 7).Name);
-            Assert.StartsWith("Am7: A, C, E, G. Настрій: Сумний", new Chord(9, ChordQuality.Minor, ChordExtension.Seventh).Describe());
+            Assert.StartsWith("Am7: A, C, E, G. Сумний", new Chord(9, ChordQuality.Minor, ChordExtension.Seventh).Describe());
             Assert.Equal("6-та струна", ShapeCatalog.For(new Chord(0, ChordQuality.Major))[0].Label);
             Assert.Equal("Фраза · 2 такти", new Phrase([.. Enumerable.Repeat(PhraseStep.Rest(NoteDuration.Whole), 2)]).Name);
             var ex = Assert.Throws<Core.Exceptions.IncompatibleExtensionException>(
@@ -103,7 +103,7 @@ public class LocalizationTests
     [Fact]
     public void Info_panel_shows_the_mood_without_repeating_name_and_notes()
     {
-        Assert.Equal("Mood: Blues, rock, a bit sad",
+        Assert.Equal("Blues, rock, a bit sad",
             MainViewModel.WithoutNameAndNotes(new Scale(9, ScaleType.MinorPentatonic).Describe(), "A minor pentatonic"));
         Assert.Equal("Note A4, 440 Hz", MainViewModel.WithoutNameAndNotes("Note A4, 440 Hz", "A")); // nothing to cut
     }

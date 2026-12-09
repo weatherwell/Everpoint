@@ -66,7 +66,7 @@ public class ChordTests
     public void Description_includes_moods()
     {
         var text = new Chord(9, ChordQuality.Minor, ChordExtension.Seventh).Describe();
-        Assert.StartsWith("Am7: A, C, E, G. Mood: Sad", text);
+        Assert.StartsWith("Am7: A, C, E, G. Sad", text);
         Assert.Contains("7: Bluesy", text);
     }
 

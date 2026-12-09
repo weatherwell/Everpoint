@@ -82,6 +82,26 @@ public class PlaybackTests
         Assert.Equal("▶", vm.PlayButtonText);
     }
 
+    [Fact]
+    public void Loop_works_in_every_theory_section_and_stops_in_the_editor()
+    {
+        var sound = new FakeSound();
+        var vm = new MainViewModel(sound) { ModeIndex = (int)BuildMode.Scale };
+        vm.IsArpeggioLooped = true;
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("■", vm.PlayButtonText);
+        foreach (var mode in new[] { BuildMode.Chord, BuildMode.Interval, BuildMode.Note })
+        {
+            vm.ModeIndex = (int)mode;
+            Assert.True(vm.IsArpeggioPlaying);
+            Assert.NotEmpty(sound.LastPhrase!.Steps);
+        }
+        Assert.Single(sound.LastPhrase!.Steps); // the note
+        vm.ModeIndex = (int)BuildMode.Phrase;
+        Assert.False(vm.IsArpeggioPlaying);
+        Assert.Equal("stop", sound.Calls.Last());
+    }
+
     private static (MainViewModel vm, FakeSound sound) PhraseOfFourQuarters()
     {
         var sound = new FakeSound();

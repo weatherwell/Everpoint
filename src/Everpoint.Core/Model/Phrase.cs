@@ -17,6 +17,15 @@ public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote
     [JsonIgnore]
     public bool IsRest => Notes.Count == 0;
 
+    /// <summary>Strummed from the thinnest string to the thickest (only for listening in Theory, never saved).</summary>
+    [JsonIgnore]
+    public bool Upstroke { get; init; }
+
+    /// <summary>The notes in the order the strum reaches them.</summary>
+    [JsonIgnore]
+    public IEnumerable<VoicingNote> Strummed =>
+        Upstroke ? Notes.OrderByDescending(n => n.StringIndex) : Notes.OrderBy(n => n.StringIndex);
+
     public static PhraseStep Rest(NoteDuration duration) => new(duration, []);
 
     /// <summary>Puts a note on a string (replacing the one there) or takes it off — like a voicing.</summary>
@@ -187,7 +196,7 @@ public class Phrase : MusicElement
             var last = i;
             while (last + 1 < _steps.Count && _steps[last + 1].Tied) last++;
             var hold = MsBetween(starts[i], starts[last] + _steps[last].Duration.Value);
-            var notes = step.Notes.OrderBy(n => n.StringIndex)
+            var notes = step.Strummed
                 .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style))
                 .ToList();
             player.PlayNotes(notes, ms, step.Technique is { IsNone: false } t ? t : null);

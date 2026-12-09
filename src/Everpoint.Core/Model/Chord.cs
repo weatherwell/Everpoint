@@ -143,7 +143,7 @@ public class Chord : MusicElement
 
     public override string Describe()
     {
-        var text = $"{base.Describe()}. {Loc.Format(CoreText.Mood, Quality.Mood())}";
+        var text = $"{base.Describe()}. {Quality.Mood()}";
         return _extensions.Count == 0 ? text : $"{text}; {string.Join("; ", _extensions.Select(e => e.Mood()))}";
     }
 

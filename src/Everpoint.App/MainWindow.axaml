@@ -301,20 +301,16 @@
               </Border>
               <!-- Theory: every section is laid out in the same cell, only the chosen one shown, so the panels are always
                    as tall as the tallest (chords) and nothing jumps when switching -->
-              <ctl:SectionPanel IsVisible="{Binding IsNotPhraseMode}">
+              <ctl:SectionPanel Spacing="0" IsVisible="{Binding IsNotPhraseMode}">
               <TextBlock ctl:SectionPanel.IsChosen="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,0,0,0" />
 
               <!-- Chord: quick picks, or build it yourself from a type and extensions -->
               <StackPanel ctl:SectionPanel.IsChosen="{Binding IsChordMode}">
-              <!-- one row to the end of the panel, scrolling sideways, its scroll bar in the gap below -->
+              <!-- every row is one line that scrolls sideways when it doesn't fit, its scroll bar in a gap of its own below -->
               <DockPanel>
                 <TextBlock DockPanel.Dock="Left" Classes="presets" Text="{x:Static loc:Strings.Header_CommonChords}" />
-                <ListBox Classes="pills row" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-                  <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Margin="0,0,0,14" /></ItemsPanelTemplate>
-                  </ListBox.ItemsPanel>
+                <ListBox Classes="pills row" ItemsSource="{Binding ChordPresets}" SelectedItem="{Binding SelectedPreset}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
@@ -322,9 +318,9 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
               </DockPanel>
-              <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+              <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto">
                 <TextBlock Grid.Row="0" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Type}" />
-                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
+                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills row" ItemsSource="{Binding ChordQualities}" SelectedItem="{Binding SelectedQuality}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
@@ -332,25 +328,27 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Extensions}" />
-                <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Extensions}">
+                <ScrollViewer Grid.Row="1" Grid.Column="1" Classes="row">
+                <ItemsControl ItemsSource="{Binding Extensions}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                      <WrapPanel />
+                      <StackPanel Orientation="Horizontal" />
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ExtensionChipViewModel">
-                      <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Hint}" />
+                      <ToggleButton Classes="chip row" Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Hint}" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </ScrollViewer>
               </Grid>
               </StackPanel>
 
               <!-- Scale: a family first, then a scale of that family -->
-              <Grid ctl:SectionPanel.IsChosen="{Binding IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+              <Grid ctl:SectionPanel.IsChosen="{Binding IsScaleMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto">
                 <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Family}" />
-                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills" ItemsSource="{Binding ScaleFamilies}" SelectedItem="{Binding SelectedScaleFamily}">
+                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills row" ItemsSource="{Binding ScaleFamilies}" SelectedItem="{Binding SelectedScaleFamily}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
@@ -358,7 +356,7 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Scale}" />
-                <ListBox Grid.Row="1" Grid.Column="1" Classes="pills" ItemsSource="{Binding ScaleTypesInFamily}" SelectedItem="{Binding SelectedScale}">
+                <ListBox Grid.Row="1" Grid.Column="1" Classes="pills row" ItemsSource="{Binding ScaleTypesInFamily}" SelectedItem="{Binding SelectedScale}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
@@ -369,7 +367,7 @@
 
               <Grid ctl:SectionPanel.IsChosen="{Binding IsIntervalMode}" ColumnDefinitions="96,*">
                 <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Header_Size}" />
-                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
+                <ListBox Grid.Column="1" Classes="pills row" ItemsSource="{Binding IntervalSizes}" SelectedItem="{Binding SelectedInterval}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
@@ -387,10 +385,10 @@
               <Grid ctl:SectionPanel.IsChosen="{Binding IsShapePickerVisible}" ColumnDefinitions="96,*">
                 <TextBlock Classes="rowlabel" Text="{Binding ShapeTitle}" TextWrapping="Wrap" />
                 <!-- keeps the row's height while there are no shapes to pick -->
-                <ListBox Grid.Column="1" Classes="pills" Opacity="0" IsHitTestVisible="False" Focusable="False">
+                <ListBox Grid.Column="1" Classes="pills row" Opacity="0" IsHitTestVisible="False" Focusable="False">
                   <ListBoxItem Content="1" Focusable="False" />
                 </ListBox>
-                <ListBox Grid.Column="1" Classes="pills" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
+                <ListBox Grid.Column="1" Classes="pills row" ItemsSource="{Binding ShapeOptions}" SelectedItem="{Binding SelectedShape}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:ShapeChoice">
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
@@ -460,7 +458,8 @@
           <Border Classes="glass" Padding="20,14,16,14" ClipToBounds="True">
             <DockPanel>
             <!-- Theory: what you can do with it (take it into the editor, change it), then how it plays -->
-            <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}" Spacing="10" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}" Spacing="10" Margin="0,4,0,0">
+              <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,0,0,-2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
               <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <Button Classes="ghost action" Grid.ColumnSpan="{Binding AddButtonSpan}" Content="{x:Static loc:Strings.Button_AddToEditor}"
                         ToolTip.Tip="{x:Static loc:Strings.Tip_AddToEditor}" Command="{Binding AddToEditorCommand}" IsEnabled="{Binding CanAddToEditor}" />
@@ -470,17 +469,17 @@
               <DockPanel>
                 <Button DockPanel.Dock="Left" VerticalAlignment="Center" Classes="play" Content="{Binding PlayButtonText}"
                         Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-                <!-- chord / custom chord: play it as an arpeggio, reversed, looped, at its own tempo -->
-                <StackPanel Classes.unchosen="{Binding !IsArpeggioAvailable}" Margin="12,0,0,0" VerticalAlignment="Center">
+                <!-- played as an arpeggio, reversed, looped, at its own tempo -->
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                   <UniformGrid Columns="3" ColumnSpacing="5">
                     <ToggleButton Classes="chip mini" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.Arpeggio}" IsChecked="{Binding IsArpeggio}"
-                                  ToolTip.Tip="{x:Static loc:Strings.Tip_Arpeggio}" />
+                                  IsEnabled="{Binding CanArpeggiate}" ToolTip.Tip="{x:Static loc:Strings.Tip_Arpeggio}" />
                     <ToggleButton Classes="chip mini" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.ArpeggioReversed}" IsChecked="{Binding IsArpeggioReversed}"
-                                  IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioReversed}" />
+                                  IsEnabled="{Binding CanReverse}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioReversed}" />
                     <ToggleButton Classes="chip mini" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsArpeggioLooped}"
-                                  IsEnabled="{Binding IsArpeggio}" ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioLoop}" />
+                                  ToolTip.Tip="{x:Static loc:Strings.Tip_ArpeggioLoop}" />
                   </UniformGrid>
-                  <DockPanel IsEnabled="{Binding IsArpeggio}" Opacity="{Binding ArpeggioTempoOpacity}">
+                  <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding ArpeggioBpmText}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="58" />
                     <Slider Minimum="40" Maximum="240" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ArpeggioBpm}"
                             VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
@@ -495,7 +494,6 @@
                 <TextBlock Text="{Binding NotesText}" FontSize="14" Classes="muted" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                            ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" MaxLines="3" />
               </StackPanel>
               <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
               <TextBlock IsVisible="{Binding IsPhraseMode}" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"

@@ -68,8 +68,8 @@ Build something and press Save.</value></data>
   <data name="Settings_Tip" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_Frets" xml:space="preserve"><value>Frets on the neck</value></data>
   <data name="Settings_FretsValue" xml:space="preserve"><value>{0} frets</value></data>
-  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} – degree {1} of {2} · string {3}, fret {4}</value></data>
-  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} – not in {1} · string {2}, fret {3}</value></data>
+  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} – degree {1} · string {3}, fret {4}</value></data>
+  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} – outside · string {2}, fret {3}</value></data>
   <data name="Menu_From" xml:space="preserve"><value>Build from {0}</value></data>
   <data name="Menu_JustNote" xml:space="preserve"><value>Just this note</value></data>
   <data name="Menu_Interval" xml:space="preserve"><value>Interval</value></data>
@@ -180,10 +180,10 @@ Build something and press Save.</value></data>
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Backing track: every other track of the song at full level and yours silent, so you play it yourself; the neck and the tab still follow your part</value></data>
   <data name="Tip_Band" xml:space="preserve"><value>The other tracks of the song (bass, drums, other guitars, melody) play quietly along with yours</value></data>
   <data name="Arpeggio" xml:space="preserve"><value>Arpeggio</value></data>
-  <data name="Tip_Arpeggio" xml:space="preserve"><value>Play the chord string by string, from the thickest to the thinnest</value></data>
+  <data name="Tip_Arpeggio" xml:space="preserve"><value>String by string instead of all at once</value></data>
   <data name="ArpeggioReversed" xml:space="preserve"><value>Reversed</value></data>
-  <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>From the thinnest string to the thickest</value></data>
-  <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Repeat the arpeggio without a gap until ▶ is pressed again; change the chord meanwhile and it carries on with the new one</value></data>
+  <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>The other way round: from the thinnest string, a scale from the top down</value></data>
+  <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Repeat without a gap until ▶ is pressed again; change the notes meanwhile and it carries on with the new ones</value></data>
   <data name="Explore" xml:space="preserve"><value>Explore</value></data>
   <data name="Tip_Explore" xml:space="preserve"><value>Try notes out without changing what you wrote: the tab dims, your notes stay on the neck faintly, every click is heard, and the style chips (staccato, palm mute, a bend…) shape the notes you try</value></data>
   <data name="Save_OverwriteQuestion" xml:space="preserve"><value>“{0}” is already in the library. Overwrite it?</value></data>

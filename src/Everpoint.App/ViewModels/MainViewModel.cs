@@ -473,9 +473,10 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(HasSong));
             OnPropertyChanged(nameof(CanEditAsVoicing));
             OnPropertyChanged(nameof(AddButtonSpan));
-            OnPropertyChanged(nameof(IsArpeggioAvailable));
+            OnPropertyChanged(nameof(CanArpeggiate));
+            OnPropertyChanged(nameof(CanReverse));
             OnExploringChanged();
-            if (!IsArpeggioAvailable) StopArpeggio();
+            if (IsPhraseMode) StopArpeggio();
             Rebuild();
         }
     }
@@ -1409,6 +1410,7 @@ public sealed partial class MainViewModel : ViewModelBase
             if (value is null || !SetField(ref _selectedShape, value)) return;
             OnPropertyChanged(nameof(CanEditAsVoicing));
             Refresh();
+            UpdateArpeggio();
         }
     }
 
@@ -1874,9 +1876,9 @@ public sealed partial class MainViewModel : ViewModelBase
             TogglePhrasePlayback(phrase);
             return;
         }
-        if (PlayArpeggio()) return;
+        if (PlayLooped()) return;
         // played the way a guitarist would on the neck shown, every note lighting up as it sounds
-        var route = NeckRoute.For(Board, Current, ShownPositions());
+        var route = TheoryRoute();
         if (route.IsEmpty) { Play(Current); return; }
         Play(route);
         _ = LightRouteAsync(route);
@@ -1902,7 +1904,7 @@ public sealed partial class MainViewModel : ViewModelBase
             var step = route.Steps[i];
             var at = route.SecondsAt(starts[i]);
             var hold = route.SecondsAt(starts[i] + step.Duration.Value) - at;
-            var strings = step.Notes.OrderBy(n => n.StringIndex).Select(n => (n.StringIndex, n.Fret)).ToList();
+            var strings = step.Strummed.Select(n => (n.StringIndex, n.Fret)).ToList();
             for (var k = 0; k < strings.Count; k++)
             {
                 var when = at + k * WaveRenderer.StrumMs / 1000.0;

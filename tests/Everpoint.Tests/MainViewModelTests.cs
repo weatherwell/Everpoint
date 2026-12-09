@@ -60,10 +60,10 @@ public class MainViewModelTests
         var vm = new MainViewModel(); // Am
         vm.FretClickedCommand.Execute((0, 3)); // G
         Assert.Equal("Am", vm.Title);
-        Assert.StartsWith("G – not in Am", vm.Status);
+        Assert.StartsWith("G – outside", vm.Status);
 
         vm.FretClickedCommand.Execute((0, 8)); // C
-        Assert.StartsWith("C – degree ♭3 of Am", vm.Status);
+        Assert.StartsWith("C – degree ♭3 ·", vm.Status);
         Assert.Equal(0, vm.Sounding!.StringIndex);
         Assert.Equal(8, vm.Sounding.Fret);
     }
@@ -86,7 +86,7 @@ public class MainViewModelTests
         var vm = new MainViewModel();
         Assert.Contains(vm.ScaleTypes, c => c.Label == "Natural Minor");
         Assert.Contains(vm.ChordQualities, c => c.Label == "Suspended 4th");
-        Assert.Contains(vm.IntervalSizes, c => c.Label == "Perfect Fifth" && c.Hint.Contains("backbone of heavy music"));
+        Assert.Contains(vm.IntervalSizes, c => c.Label == "Perfect Fifth" && c.Hint.Contains("core of heavy music"));
     }
 
     [Fact]

@@ -139,7 +139,9 @@ public sealed class RootWindowShape : FretboardShape
     {
         if (element is Chord { Quality: ChordQuality.Power } && RootString + 2 < board.StringCount)
             return PowerChord(board, element.Root);
-        return Window(board, element);
+        if (element is Interval interval && FindGrip(board, interval) is var (rootFret, top))
+            return Window(board, element, rootFret).Append(top);
+        return Window(board, element, LowestFret(board, RootString, element.Root));
     }
 
     /// <summary>
@@ -152,9 +154,30 @@ public sealed class RootWindowShape : FretboardShape
         return [At(board, RootString, rootMidi), At(board, RootString + 1, rootMidi + 7), At(board, RootString + 2, rootMidi + 12)];
     }
 
-    private IEnumerable<FretPosition> Window(Fretboard board, MusicElement element)
+    /// <summary>
+    /// Where an interval is played with the root on this string: the second note on another string in reach, so both
+    /// can ring. Near the nut there may be none (E and F from the open 6th string): then it is taken an octave higher.
+    /// </summary>
+    private (int RootFret, FretPosition Top)? FindGrip(Fretboard board, Interval interval)
     {
-        var rootFret = LowestFret(board, RootString, element.Root);
+        const int reach = 5;
+        var lowest = LowestFret(board, RootString, interval.Root);
+        foreach (var rootFret in new[] { lowest, lowest + 12 })
+        {
+            var midi = board.Tuning.OpenStringsMidi[RootString] + rootFret + interval.Semitones;
+            var others = Enumerable.Range(0, board.StringCount).Where(s => s != RootString)
+                .Select(s => At(board, s, midi)).Where(p => p.Fret >= 0 && p.Fret <= board.FretCount).ToList();
+            var above = others.Where(p => p.StringIndex > RootString && Math.Abs(p.Fret - rootFret) <= reach).ToList();
+            if (above.Count > 0) return (rootFret, above.MinBy(p => (Math.Abs(p.Fret - rootFret), p.StringIndex)));
+            // an open root leaves the hand free to reach a thicker string
+            var below = others.Where(p => rootFret == 0 && p.StringIndex < RootString && p.Fret <= 12).ToList();
+            if (below.Count > 0) return (rootFret, below.MinBy(p => p.Fret));
+        }
+        return null;
+    }
+
+    private IEnumerable<FretPosition> Window(Fretboard board, MusicElement element, int rootFret)
+    {
         var low = Math.Max(0, rootFret - FretsBelow);
         var high = rootFret + FretsAbove;
         var notes = element.GetPitchClasses();

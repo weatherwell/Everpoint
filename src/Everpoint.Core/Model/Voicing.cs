@@ -80,7 +80,7 @@ public class Voicing : MusicElement
         if (IsEmpty) return CoreText.Voicing_HintEmpty;
         var frets = string.Join("-", Enumerable.Range(0, 6).Select(s => _notes.FirstOrDefault(n => n.StringIndex == s) is { } n ? n.Fret.ToString() : "x"));
         return RecognisedChord is { } chord
-            ? $"{Loc.Format(CoreText.Voicing_Chord, Name, frets, string.Join(", ", GetPitchClasses().Select(NoteNames.ToName)))}. {Loc.Format(CoreText.Mood, chord.Quality.Mood())}"
+            ? $"{Loc.Format(CoreText.Voicing_Chord, Name, frets, string.Join(", ", GetPitchClasses().Select(NoteNames.ToName)))}. {chord.Quality.Mood()}"
             : Loc.Format(CoreText.Voicing_Plain, frets, string.Join(", ", GetPitchClasses().Select(NoteNames.ToName)));
     }
 

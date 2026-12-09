@@ -39,10 +39,53 @@ public class NeckRouteTests
     {
         var interval = new Interval(NoteNames.Parse("A"), semitones);
         var route = NeckRoute.For(Board, interval, interval.GetPositions(Board));
-        Assert.Equal(3, route.Steps.Count);
-        var together = route.Steps[2].Notes;
+        var together = Assert.Single(route.Steps).Notes;
         Assert.Equal(2, together.Count);
         Assert.Equal(semitones, together.Max(n => n.Midi) - together.Min(n => n.Midi));
+    }
+
+    /// <summary>Any root on any string, the open ones too: two notes the right distance apart on two strings, both shown.</summary>
+    [Fact]
+    public void Every_interval_can_be_played_from_every_root()
+    {
+        for (var root = 0; root < 12; root++)
+            for (var semitones = 1; semitones <= 12; semitones++)
+            {
+                var interval = new Interval(root, semitones);
+                var shapes = ShapeCatalog.For(interval).Select(s => (s.Label, Shown: s.Positions(Board, interval)))
+                    .Append(("whole neck", Shown: interval.GetPositions(Board)));
+                foreach (var (label, shown) in shapes)
+                {
+                    var at = $"{interval.Name}, {label}";
+                    var notes = NeckRoute.For(Board, interval, shown).Steps.Single().Notes;
+                    Assert.True(notes.Count == 2 && notes[0].StringIndex != notes[1].StringIndex, at);
+                    Assert.True(Math.Abs(notes[0].Midi - notes[1].Midi) == semitones, at);
+                    Assert.True(notes.Any(n => n.Fret == 0) || Math.Abs(notes[0].Fret - notes[1].Fret) <= 5, at);
+                    Assert.All(notes, n => Assert.True(shown.Any(p => p.StringIndex == n.StringIndex && p.Fret == n.Fret), at));
+                }
+            }
+    }
+
+    [Fact]
+    public void Theory_switches_shape_what_is_played()
+    {
+        Phrase Route(MusicElement e, bool arpeggio = false, bool reversed = false, bool looped = false) =>
+            NeckRoute.ForTheory(Board, e, e.GetPositions(Board), arpeggio, reversed, looped, 90);
+        var interval = new Interval(9, 7);
+        Assert.Single(Route(interval).Steps);
+        Assert.Equal(2, Route(interval, arpeggio: true).Steps.Count);
+
+        var scale = new Scale(9, ScaleType.MinorPentatonic);
+        var up = Route(scale).Steps.Select(s => s.Notes[0].Midi).ToList();
+        Assert.Equal(Enumerable.Reverse(up), Route(scale, reversed: true).Steps.Select(s => s.Notes[0].Midi));
+        Assert.Equal(up, Route(scale, arpeggio: true).Steps.Select(s => s.Notes[0].Midi));
+        Assert.Equal(90, Route(scale).Tempo);
+
+        var chord = new Chord(9, ChordQuality.Minor);
+        var strum = Route(chord, reversed: true, looped: true).Steps.Single().Strummed.Select(n => n.StringIndex).ToList();
+        Assert.Equal(strum.OrderDescending(), strum); // an upstroke
+        Assert.Equal(90, Route(chord, looped: true).Tempo);
+        Assert.Single(Route(new Note(9), arpeggio: true, reversed: true, looped: true).Steps);
     }
 }
 

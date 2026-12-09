@@ -32,7 +32,7 @@
   <data name="Scale_Major" xml:space="preserve"><value>major</value></data>
   <data name="ScaleMood_Major" xml:space="preserve"><value>Bright, happy, simple</value></data>
   <data name="Scale_Dorian" xml:space="preserve"><value>dorian</value></data>
-  <data name="ScaleMood_Dorian" xml:space="preserve"><value>Cool, jazzy, minor but hopeful</value></data>
+  <data name="ScaleMood_Dorian" xml:space="preserve"><value>Cool, jazzy, hopeful minor</value></data>
   <data name="Scale_Phrygian" xml:space="preserve"><value>phrygian</value></data>
   <data name="ScaleMood_Phrygian" xml:space="preserve"><value>Dark, Spanish, metal</value></data>
   <data name="Scale_Lydian" xml:space="preserve"><value>lydian</value></data>
@@ -42,7 +42,7 @@
   <data name="Scale_NaturalMinor" xml:space="preserve"><value>natural minor</value></data>
   <data name="ScaleMood_NaturalMinor" xml:space="preserve"><value>Sad, calm, reflective</value></data>
   <data name="Scale_Locrian" xml:space="preserve"><value>locrian</value></data>
-  <data name="ScaleMood_Locrian" xml:space="preserve"><value>Unstable, eerie, rarely resolves</value></data>
+  <data name="ScaleMood_Locrian" xml:space="preserve"><value>Unstable, eerie</value></data>
   <data name="Scale_MelodicMinor" xml:space="preserve"><value>melodic minor</value></data>
   <data name="ScaleMood_MelodicMinor" xml:space="preserve"><value>Smooth, jazzy minor</value></data>
   <data name="Scale_DorianFlat2" xml:space="preserve"><value>dorian ♭2</value></data>
@@ -54,9 +54,9 @@
   <data name="Scale_MixolydianFlat6" xml:space="preserve"><value>mixolydian ♭6</value></data>
   <data name="ScaleMood_MixolydianFlat6" xml:space="preserve"><value>Bittersweet, epic</value></data>
   <data name="Scale_LocrianNatural2" xml:space="preserve"><value>locrian ♮2</value></data>
-  <data name="ScaleMood_LocrianNatural2" xml:space="preserve"><value>Tense, for half-diminished chords</value></data>
+  <data name="ScaleMood_LocrianNatural2" xml:space="preserve"><value>Tense, for m7♭5 chords</value></data>
   <data name="Scale_Altered" xml:space="preserve"><value>altered</value></data>
-  <data name="ScaleMood_Altered" xml:space="preserve"><value>Maximum tension over a dominant chord</value></data>
+  <data name="ScaleMood_Altered" xml:space="preserve"><value>Maximum tension over a dominant</value></data>
   <data name="Scale_HarmonicMinor" xml:space="preserve"><value>harmonic minor</value></data>
   <data name="ScaleMood_HarmonicMinor" xml:space="preserve"><value>Dramatic, oriental, classical</value></data>
   <data name="Scale_LocrianNatural6" xml:space="preserve"><value>locrian ♮6</value></data>
@@ -66,7 +66,7 @@
   <data name="Scale_DorianSharp4" xml:space="preserve"><value>dorian ♯4</value></data>
   <data name="ScaleMood_DorianSharp4" xml:space="preserve"><value>Gypsy, Eastern European</value></data>
   <data name="Scale_PhrygianDominant" xml:space="preserve"><value>phrygian dominant</value></data>
-  <data name="ScaleMood_PhrygianDominant" xml:space="preserve"><value>Flamenco, Middle Eastern, neoclassical metal</value></data>
+  <data name="ScaleMood_PhrygianDominant" xml:space="preserve"><value>Flamenco, Middle Eastern, metal</value></data>
   <data name="Scale_LydianSharp2" xml:space="preserve"><value>lydian ♯2</value></data>
   <data name="ScaleMood_LydianSharp2" xml:space="preserve"><value>Exotic, shimmering</value></data>
   <data name="Scale_Ultralocrian" xml:space="preserve"><value>ultralocrian</value></data>
@@ -82,9 +82,9 @@
   <data name="Scale_Blues" xml:space="preserve"><value>blues</value></data>
   <data name="ScaleMood_Blues" xml:space="preserve"><value>Gritty, soulful, bluesy</value></data>
   <data name="Scale_MajorBlues" xml:space="preserve"><value>major blues</value></data>
-  <data name="ScaleMood_MajorBlues" xml:space="preserve"><value>Happy blues, country, rock 'n' roll</value></data>
+  <data name="ScaleMood_MajorBlues" xml:space="preserve"><value>Happy blues, country</value></data>
   <data name="Scale_WholeTone" xml:space="preserve"><value>whole tone</value></data>
-  <data name="ScaleMood_WholeTone" xml:space="preserve"><value>Dreamy, weightless, like a dream sequence</value></data>
+  <data name="ScaleMood_WholeTone" xml:space="preserve"><value>Dreamy, weightless</value></data>
   <data name="Scale_DiminishedHalfWhole" xml:space="preserve"><value>diminished half-whole</value></data>
   <data name="ScaleMood_DiminishedHalfWhole" xml:space="preserve"><value>Tense, for 7♭9 chords</value></data>
   <data name="Scale_DiminishedWholeHalf" xml:space="preserve"><value>diminished whole-half</value></data>
@@ -100,7 +100,7 @@
   <data name="Scale_HungarianMinor" xml:space="preserve"><value>hungarian minor</value></data>
   <data name="ScaleMood_HungarianMinor" xml:space="preserve"><value>Dark, gypsy, dramatic</value></data>
   <data name="Scale_DoubleHarmonic" xml:space="preserve"><value>double harmonic</value></data>
-  <data name="ScaleMood_DoubleHarmonic" xml:space="preserve"><value>Arabic, Byzantine, snake-charmer</value></data>
+  <data name="ScaleMood_DoubleHarmonic" xml:space="preserve"><value>Arabic, Byzantine</value></data>
   <data name="Scale_Hirajoshi" xml:space="preserve"><value>hirajoshi</value></data>
   <data name="ScaleMood_Hirajoshi" xml:space="preserve"><value>Japanese, calm and melancholic</value></data>
   <data name="Scale_InSen" xml:space="preserve"><value>in-sen</value></data>
@@ -117,7 +117,7 @@
   <data name="Chord_Minor" xml:space="preserve"><value>minor</value></data>
   <data name="ChordMood_Minor" xml:space="preserve"><value>Sad, serious, emotional</value></data>
   <data name="Chord_Diminished" xml:space="preserve"><value>diminished</value></data>
-  <data name="ChordMood_Diminished" xml:space="preserve"><value>Tense, uneasy, wants to resolve</value></data>
+  <data name="ChordMood_Diminished" xml:space="preserve"><value>Tense, wants to resolve</value></data>
   <data name="Chord_Augmented" xml:space="preserve"><value>augmented</value></data>
   <data name="ChordMood_Augmented" xml:space="preserve"><value>Dreamy, mysterious, unresolved</value></data>
   <data name="Chord_Sus2" xml:space="preserve"><value>suspended 2nd</value></data>
@@ -125,15 +125,15 @@
   <data name="Chord_Sus4" xml:space="preserve"><value>suspended 4th</value></data>
   <data name="ChordMood_Sus4" xml:space="preserve"><value>Suspended, expectant</value></data>
   <data name="Chord_Power" xml:space="preserve"><value>power chord</value></data>
-  <data name="ChordMood_Power" xml:space="preserve"><value>Heavy, neutral: neither major nor minor (rock, metal)</value></data>
+  <data name="ChordMood_Power" xml:space="preserve"><value>Heavy, neutral, rock and metal</value></data>
   <data name="ExtensionMood_Sixth" xml:space="preserve"><value>Warm, nostalgic</value></data>
-  <data name="ExtensionMood_Seventh" xml:space="preserve"><value>Bluesy, wants to move on</value></data>
+  <data name="ExtensionMood_Seventh" xml:space="preserve"><value>Bluesy, restless</value></data>
   <data name="ExtensionMood_MajorSeventh" xml:space="preserve"><value>Soft, dreamy, jazzy</value></data>
   <data name="ExtensionMood_Ninth" xml:space="preserve"><value>Rich, colourful</value></data>
   <data name="ExtensionMood_Eleventh" xml:space="preserve"><value>Open, modern, floating</value></data>
   <data name="ExtensionMood_Thirteenth" xml:space="preserve"><value>Lush, sophisticated</value></data>
   <data name="ExtensionMood_FlatNinth" xml:space="preserve"><value>Dark, Spanish tension</value></data>
-  <data name="ExtensionMood_SharpNinth" xml:space="preserve"><value>The "Hendrix chord": gritty and bluesy</value></data>
+  <data name="ExtensionMood_SharpNinth" xml:space="preserve"><value>Gritty, the "Hendrix chord"</value></data>
   <data name="ExtensionMood_SharpEleventh" xml:space="preserve"><value>Bright, Lydian shimmer</value></data>
   <data name="ExtensionMood_FlatThirteenth" xml:space="preserve"><value>Dark, bittersweet</value></data>
   <data name="Error_ExtensionTwice" xml:space="preserve"><value>This extension is already added</value></data>
@@ -143,32 +143,31 @@
   <data name="Error_SameTension" xml:space="preserve"><value>{0} and {1} can't be combined: they are two versions of the same tension</value></data>
   <data name="Error_ExtensionInTriad" xml:space="preserve"><value>{0} is already in a {1} chord: it is the same note as its {2}</value></data>
   <data name="Interval_0" xml:space="preserve"><value>unison</value></data>
-  <data name="IntervalMood_0" xml:space="preserve"><value>The same note; used for special effects and in some guitar parts</value></data>
+  <data name="IntervalMood_0" xml:space="preserve"><value>The same note</value></data>
   <data name="Interval_1" xml:space="preserve"><value>minor second</value></data>
-  <data name="IntervalMood_1" xml:space="preserve"><value>Very sharp and anxious (dissonant), common in modern heavy music</value></data>
+  <data name="IntervalMood_1" xml:space="preserve"><value>Sharp, anxious, dissonant</value></data>
   <data name="Interval_2" xml:space="preserve"><value>major second</value></data>
-  <data name="IntervalMood_2" xml:space="preserve"><value>Calmer than the minor second, but still has an unsettled tint</value></data>
+  <data name="IntervalMood_2" xml:space="preserve"><value>Mild tension, unsettled</value></data>
   <data name="Interval_3" xml:space="preserve"><value>minor third</value></data>
-  <data name="IntervalMood_3" xml:space="preserve"><value>The "minor" interval: sounds sad and sorrowful</value></data>
+  <data name="IntervalMood_3" xml:space="preserve"><value>Minor: sad, sorrowful</value></data>
   <data name="Interval_4" xml:space="preserve"><value>major third</value></data>
-  <data name="IntervalMood_4" xml:space="preserve"><value>The "major" interval: makes chords cheerful, lively and bright</value></data>
+  <data name="IntervalMood_4" xml:space="preserve"><value>Major: cheerful, bright</value></data>
   <data name="Interval_5" xml:space="preserve"><value>perfect fourth</value></data>
-  <data name="IntervalMood_5" xml:space="preserve"><value>Solemn, powerful and "golden", often heard in rock and anthems</value></data>
+  <data name="IntervalMood_5" xml:space="preserve"><value>Solemn, powerful, anthemic</value></data>
   <data name="Interval_6" xml:space="preserve"><value>tritone</value></data>
-  <data name="IntervalMood_6" xml:space="preserve"><value>Extremely tense and dissonant, creates a feeling of danger or alarm</value></data>
+  <data name="IntervalMood_6" xml:space="preserve"><value>Dissonant, tense, dangerous</value></data>
   <data name="Interval_7" xml:space="preserve"><value>perfect fifth</value></data>
-  <data name="IntervalMood_7" xml:space="preserve"><value>Fundamental and powerful, the backbone of heavy music</value></data>
+  <data name="IntervalMood_7" xml:space="preserve"><value>Powerful, the core of heavy music</value></data>
   <data name="Interval_8" xml:space="preserve"><value>minor sixth</value></data>
-  <data name="IntervalMood_8" xml:space="preserve"><value>Epic and downcast, often used to add drama</value></data>
+  <data name="IntervalMood_8" xml:space="preserve"><value>Epic, dark, dramatic</value></data>
   <data name="Interval_9" xml:space="preserve"><value>major sixth</value></data>
-  <data name="IntervalMood_9" xml:space="preserve"><value>Brighter, brings a sense of clarity and calm</value></data>
+  <data name="IntervalMood_9" xml:space="preserve"><value>Bright, clear, calm</value></data>
   <data name="Interval_10" xml:space="preserve"><value>minor seventh</value></data>
-  <data name="IntervalMood_10" xml:space="preserve"><value>Wide and restless</value></data>
+  <data name="IntervalMood_10" xml:space="preserve"><value>Wide, restless</value></data>
   <data name="Interval_11" xml:space="preserve"><value>major seventh</value></data>
-  <data name="IntervalMood_11" xml:space="preserve"><value>Very unstable, wants to resolve</value></data>
+  <data name="IntervalMood_11" xml:space="preserve"><value>Unstable, wants to resolve</value></data>
   <data name="Interval_12" xml:space="preserve"><value>octave</value></data>
-  <data name="IntervalMood_12" xml:space="preserve"><value>The two notes fully merge; sounds pure and stable</value></data>
-  <data name="Mood" xml:space="preserve"><value>Mood: {0}</value></data>
+  <data name="IntervalMood_12" xml:space="preserve"><value>Pure, stable</value></data>
   <data name="Note_Describe" xml:space="preserve"><value>Note {0}, {1} Hz</value></data>
   <data name="Phrase_Empty" xml:space="preserve"><value>Empty phrase</value></data>
   <data name="Phrase_Name" xml:space="preserve"><value>Phrase · {0}</value></data>

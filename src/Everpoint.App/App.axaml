@@ -178,6 +178,28 @@
     <Style Selector="ListBox.pills ListBoxItem:selected">
       <Setter Property="Foreground" Value="#0B0C10" />
     </Style>
+    <!-- a row of the theory panel: one line that scrolls sideways, the bar in the gap between its buttons and the next row -->
+    <Style Selector="ListBox.pills.row">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,14" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="ListBox.pills.row ListBoxItem">
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="ScrollViewer.row">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="ScrollViewer.row ItemsControl">
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
 
     <!-- a theory section that is not chosen: still laid out (it keeps the panel's height), but not seen or clicked -->
     <Style Selector=":is(Control).unchosen">
@@ -303,6 +325,9 @@
       <Setter Property="Background" Value="#0FFFFFFF" />
       <Setter Property="BorderBrush" Value="#24FFFFFF" />
       <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.chip.row">
+      <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
     <Style Selector="ToggleButton.chip.mini">
       <Setter Property="Margin" Value="0" />

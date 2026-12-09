@@ -30,7 +30,7 @@ public class Interval : MusicElement
     [JsonIgnore]
     public override string Name => $"{NoteNames.ToName(Root)} – {IntervalName}";
 
-    public override string Describe() => $"{base.Describe()}. {Loc.Format(CoreText.Mood, Mood)}";
+    public override string Describe() => $"{base.Describe()}. {Mood}";
 
     public override IReadOnlyList<int> GetPitchClasses() => Semitones == 12 ? [Root] : [Root, Top];
 

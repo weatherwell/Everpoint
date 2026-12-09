@@ -68,8 +68,8 @@
   <data name="Settings_Tip" xml:space="preserve"><value>Налаштування</value></data>
   <data name="Settings_Frets" xml:space="preserve"><value>Ладів на грифі</value></data>
   <data name="Settings_FretsValue" xml:space="preserve"><value>Ладів: {0}</value></data>
-  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} — ступінь {1} ({2}) · струна {3}, лад {4}</value></data>
-  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} — немає в «{1}» · струна {2}, лад {3}</value></data>
+  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} — ступінь {1} · струна {3}, лад {4}</value></data>
+  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} — не входить · струна {2}, лад {3}</value></data>
   <data name="Menu_From" xml:space="preserve"><value>Побудувати від {0}</value></data>
   <data name="Menu_JustNote" xml:space="preserve"><value>Лише цю ноту</value></data>
   <data name="Menu_Interval" xml:space="preserve"><value>Інтервал</value></data>
@@ -180,10 +180,10 @@
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Мінусовка: усі інші доріжки пісні на повну гучність, а твоя мовчить, щоб ти зіграв її сам; гриф і табулатура й далі йдуть за твоєю партією</value></data>
   <data name="Tip_Band" xml:space="preserve"><value>Інші доріжки пісні (бас, барабани, інші гітари, мелодія) тихо звучать разом із твоєю</value></data>
   <data name="Arpeggio" xml:space="preserve"><value>Арпеджіо</value></data>
-  <data name="Tip_Arpeggio" xml:space="preserve"><value>Зіграти акорд по струнах, від найтовщої до найтоншої</value></data>
+  <data name="Tip_Arpeggio" xml:space="preserve"><value>По одній струні замість усіх разом</value></data>
   <data name="ArpeggioReversed" xml:space="preserve"><value>Навпаки</value></data>
-  <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>Від найтоншої струни до найтовщої</value></data>
-  <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Повторювати арпеджіо без паузи, доки не натиснете ▶ ще раз; змініть акорд тим часом — і воно продовжиться з новим</value></data>
+  <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>У зворотному напрямку: від найтоншої струни, гама — згори вниз</value></data>
+  <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Повторювати без паузи, доки не натиснете ▶ ще раз; змініть ноти тим часом — і воно продовжиться з новими</value></data>
   <data name="Explore" xml:space="preserve"><value>Дослідження</value></data>
   <data name="Tip_Explore" xml:space="preserve"><value>Пробуйте ноти, не змінюючи написане: табулатура приглушується, ваші ноти лишаються на грифі напівпрозорими, кожен клік звучить, а прийоми (стакато, глушіння, підтяжка…) застосовуються до нот, які ви пробуєте</value></data>
   <data name="Save_OverwriteQuestion" xml:space="preserve"><value>«{0}» вже є в бібліотеці. Перезаписати?</value></data>

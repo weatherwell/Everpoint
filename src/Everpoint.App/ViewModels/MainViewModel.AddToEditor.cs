@@ -20,7 +20,7 @@ public sealed partial class MainViewModel
     private void AddToEditor()
     {
         if (!CanAddToEditor) return;
-        var added = NeckRoute.StepsFor(Board, Current, ShownPositions(), CurrentDuration);
+        var added = NeckRoute.StepsFor(Board, Current, ShownPositions(), CurrentDuration, IsArpeggioReversed);
         if (added.Count == 0) return;
 
         var at = _lastStep >= 0 && _lastStep < _phrase.Steps.Count ? _lastStep + 1 : _phrase.Steps.Count;

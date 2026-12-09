@@ -6,8 +6,8 @@ using Everpoint.Core.Services;
 namespace Everpoint.App.ViewModels;
 
 /// <summary>
-/// Chord and custom chord: ▶ can play the chord as an arpeggio (thick → thin, or reversed), once or looped
-/// seamlessly at its own tempo; every string lights up as it sounds.
+/// How ▶ plays in Theory: all notes at once or as an arpeggio, reversed, once or looped seamlessly, at its own tempo;
+/// every string lights up as it sounds.
 /// </summary>
 public partial class MainViewModel
 {
@@ -17,8 +17,11 @@ public partial class MainViewModel
     private DispatcherTimer? _arpeggioTimer;
     private Phrase? _arpeggio;
     private int _arpeggioStep = -1;
+    private double _arpeggioWhole;
 
-    public bool IsArpeggioAvailable => IsChordMode || IsVoicingMode;
+    /// <summary>A scale is played note by note anyway; a single note has nothing to spread.</summary>
+    public bool CanArpeggiate => !IsScaleMode && !IsNoteMode;
+    public bool CanReverse => !IsNoteMode;
 
     public bool IsArpeggio
     {
@@ -26,8 +29,7 @@ public partial class MainViewModel
         set
         {
             if (!SetField(ref _isArpeggio, value)) return;
-            OnPropertyChanged(nameof(ArpeggioTempoOpacity));
-            if (!value) StopArpeggio();
+            UpdateArpeggio();
         }
     }
 
@@ -62,25 +64,22 @@ public partial class MainViewModel
     }
 
     public string ArpeggioBpmText => $"{ArpeggioBpm} BPM";
-    public double ArpeggioTempoOpacity => IsArpeggio ? 1 : 0.4;
 
     public bool IsArpeggioPlaying => _arpeggioPlaying;
 
-    /// <summary>▶ in Chord / Custom chord with Arpeggio on. Returns false when it isn't an arpeggio.</summary>
-    private bool PlayArpeggio()
+    private Phrase TheoryRoute() =>
+        NeckRoute.ForTheory(Board, Current, ShownPositions(), IsArpeggio, IsArpeggioReversed, IsArpeggioLooped, ArpeggioBpm);
+
+    /// <summary>▶ in Theory with Loop on. Returns false when it isn't.</summary>
+    private bool PlayLooped()
     {
-        if (!IsArpeggio || !IsArpeggioAvailable || _sound is null) return false;
-        if (_arpeggioPlaying) { StopArpeggio(); return true; } // ▶ again stops a looped arpeggio
-        var route = NeckRoute.Arpeggio(Board, Current, ShownPositions(), IsArpeggioReversed, ArpeggioBpm);
+        if (!IsArpeggioLooped || _sound is null) return false;
+        if (_arpeggioPlaying) { StopArpeggio(); return true; } // ▶ again stops it
+        var route = TheoryRoute();
         if (route.IsEmpty) return false;
-        if (!IsArpeggioLooped)
-        {
-            Play(route);
-            _ = LightRouteAsync(route);
-            return true;
-        }
+        _routeSerial++; // the lights of something played just before
         _arpeggio = route;
-        _arpeggioStep = -1;
+        (_arpeggioStep, _arpeggioWhole) = (-1, 0);
         _sound.SetBacking(null);
         _ = _sound.PlayPhraseAsync(route, loop: true);
         SetArpeggioPlaying(true);
@@ -89,12 +88,12 @@ public partial class MainViewModel
         return true;
     }
 
-    /// <summary>The chord, direction or tempo changed while it loops: carry on with the new one, no gap.</summary>
+    /// <summary>The notes, direction or tempo changed while it loops: carry on with the new one, no gap.</summary>
     private void UpdateArpeggio()
     {
         if (!_arpeggioPlaying || _sound is null) return;
-        if (!IsArpeggioAvailable) { StopArpeggio(); return; }
-        var route = NeckRoute.Arpeggio(Board, Current, ShownPositions(), IsArpeggioReversed, ArpeggioBpm);
+        if (IsPhraseMode) { StopArpeggio(); return; }
+        var route = TheoryRoute();
         if (route.IsEmpty) { StopArpeggio(); return; }
         _arpeggio = route;
         _ = _sound.ChangePhraseAsync(route, loop: true, paused: false, clicks: null);
@@ -116,15 +115,19 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(PlayButtonText));
     }
 
-    /// <summary>Lights the strings of this pass up to the one sounding now (they all keep ringing).</summary>
+    /// <summary>Lights what sounds now: a scale's note, or the strings of this pass so far (they all keep ringing).</summary>
     private void FollowArpeggio()
     {
         if (_arpeggio is not { } route || _sound?.PhrasePositionWhole is not { } whole) return;
         var starts = route.StepStarts();
-        var index = Math.Max(0, starts.Count(s => s <= whole % route.Length + 1e-9) - 1);
-        if (index == _arpeggioStep) return;
+        whole %= route.Length;
+        var index = Math.Max(0, starts.Count(s => s <= whole + 1e-9) - 1);
+        var again = whole < _arpeggioWhole; // a new pass
+        _arpeggioWhole = whole;
+        if (index == _arpeggioStep && !again) return;
         _arpeggioStep = index;
-        var strings = route.Steps.Take(index + 1).Select(s => (s.Notes[0].StringIndex, s.Notes[0].Fret)).ToList();
+        var sounding = Current is Scale ? route.Steps.Skip(index).Take(1) : route.Steps.Take(index + 1);
+        var strings = sounding.SelectMany(s => s.Notes).Select(n => (n.StringIndex, n.Fret)).ToList();
         var left = route.SecondsAt(route.Length) - route.SecondsAt(starts[index]);
         Sounding = new SoundingString(strings, ++_pluckSerial, null, left);
     }
