@@ -414,6 +414,13 @@ public sealed class FretboardView : Control
     private FretDot? OpenDot(int stringIndex) => Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == 0 && !d.IsGhost)
                                                 ?? Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == 0);
 
+    /// <summary>The colour as light through glass: a little more saturated and brighter.</summary>
+    private static Color Vivid(Color c)
+    {
+        var hsv = c.ToHsv();
+        return new HsvColor(1, hsv.H, Math.Min(1, hsv.S * 1.15), Math.Min(1, hsv.V * 1.18)).ToRgb();
+    }
+
     private static Color Lighter(Color c) => Color.FromRgb((byte)((c.R + 255) / 2), (byte)((c.G + 255) / 2), (byte)((c.B + 255) / 2));
 
     /// <summary>
@@ -447,60 +454,38 @@ public sealed class FretboardView : Control
             var radius = DotRadius(dot.Fret, x);
             var color = ColorFor(dot.Degree);
             var fade = dot.IsGhost ? 0.3 : 1.0;
-            Color A(byte alpha) => Color.FromArgb((byte)(alpha * fade), color.R, color.G, color.B);
-
-            // A glass bead: smoky see-through glass like the panels, its colour glowing softly from inside, a soft glow
-            // around it, a thin rim that catches the light at the top, a highlight on top, and a bold label.
-            var light = Lighter(color);
-            Color L(byte alpha) => Color.FromArgb((byte)(alpha * fade), light.R, light.G, light.B);
+            // A piece of the same glass as the panels, tinted: a soft glow around it, see-through colour with a diagonal
+            // sheen, the light gathering softly along its inside edge and on top. No outline.
+            var vivid = Vivid(color);
+            Color V(byte alpha) => Color.FromArgb((byte)(alpha * fade), vivid.R, vivid.G, vivid.B);
+            Color W(byte alpha) => Color.FromArgb((byte)(alpha * fade), 255, 255, 255);
 
             ctx.DrawEllipse(new RadialGradientBrush
             {
-                GradientStops = { new GradientStop(A(70), 0.5), new GradientStop(A(20), 0.75), new GradientStop(A(0), 1) },
-            }, null, c, radius * 1.8, radius * 1.8);
+                GradientStops = { new GradientStop(V(0), 0.518), new GradientStop(V(110), 0.53), new GradientStop(V(38), 0.72), new GradientStop(V(0), 1) },
+            }, null, c, radius * 1.9, radius * 1.9);
 
-            // the glass itself: smoky and see-through, like the panels
+            // the tinted glass: bright at the top left, deeper towards the bottom right
+            ctx.DrawEllipse(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0.1, 0.05, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0.9, 0.95, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(V(220), 0), new GradientStop(V(145), 0.5), new GradientStop(V(95), 1) },
+            }, null, c, radius, radius);
+
+            // the panels' soft inner glow, along the edge
+            ctx.DrawEllipse(new RadialGradientBrush
+            {
+                GradientStops = { new GradientStop(V(0), 0.5), new GradientStop(V(50), 0.8), new GradientStop(V(95), 1) },
+            }, null, c, radius, radius);
+
+            // and their sheen
             ctx.DrawEllipse(new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
-                GradientStops =
-                {
-                    new GradientStop(Color.FromArgb((byte)(120 * fade), 70, 74, 86), 0),
-                    new GradientStop(Color.FromArgb((byte)(105 * fade), 34, 36, 44), 1),
-                },
+                EndPoint = new RelativePoint(0.6, 0.75, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(W(70), 0), new GradientStop(W(16), 0.4), new GradientStop(W(0), 0.8) },
             }, null, c, radius, radius);
-
-            // its colour glowing from inside, softly
-            ctx.DrawEllipse(new RadialGradientBrush
-            {
-                GradientStops =
-                {
-                    new GradientStop(L(170), 0),
-                    new GradientStop(A(150), 0.35),
-                    new GradientStop(A(70), 0.75),
-                    new GradientStop(A(25), 1),
-                },
-            }, new Pen(new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-                GradientStops =
-                {
-                    new GradientStop(Color.FromArgb((byte)(210 * fade), 255, 255, 255), 0),
-                    new GradientStop(L(160), 0.45),
-                    new GradientStop(A(110), 1),
-                },
-            }, 1.2), c, radius, radius);
-
-            if (!dot.IsGhost)
-            {
-                // the light on top of the glass
-                ctx.DrawEllipse(new RadialGradientBrush
-                {
-                    GradientStops = { new GradientStop(Color.FromArgb(110, 255, 255, 255), 0), new GradientStop(Color.FromArgb(0, 255, 255, 255), 1) },
-                }, null, new Point(c.X, c.Y - radius * 0.52), radius * 0.62, radius * 0.32);
-            }
 
             var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
             if (!dot.IsGhost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)));
