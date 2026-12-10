@@ -197,8 +197,19 @@
       <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
       <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
-    <Style Selector="ScrollViewer.row ItemsControl">
+    <Style Selector=":is(Control).rowbody">
       <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <!-- pills followed by other buttons in the same row -->
+    <Style Selector="ListBox.pills.inline">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.pills.inline ListBoxItem">
+      <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
 
     <!-- a theory section that is not chosen: still laid out (it keeps the panel's height), but not seen or clicked -->

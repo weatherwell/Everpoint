@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         vm.RestartRequested += (_, _) => Restart();
         // Root picker exactly in the middle when the sides fit, otherwise between them (nothing cut off)
         Header.SizeChanged += (_, _) => FitHeader();
+        HeaderRight.SizeChanged += (_, _) => FitHeader(); // other switches in another mode
         Opened += (_, _) => FitHeader();
     }
 
@@ -56,8 +57,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void FitHeader()
     {
-        var side = Math.Max(HeaderLeft.Bounds.Width + HeaderLeft.Margin.Left + HeaderLeft.Margin.Right,
-                            HeaderRight.Bounds.Width + HeaderRight.Margin.Left + HeaderRight.Margin.Right);
+        var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
         var symmetric = RootPicker.Bounds.Width + 2 * side <= Header.Bounds.Width;
         Grid.SetColumn(RootPicker, symmetric ? 0 : 1);
         Grid.SetColumnSpan(RootPicker, symmetric ? 3 : 1);
