@@ -1150,6 +1150,7 @@ public sealed partial class MainViewModel : ViewModelBase
             var index = starts.ToList().FindLastIndex(s => s <= position + 1e-9);
             if (index < 0 || index + _playOffset == PlayingStep) return;
             PlayingStep = index + _playOffset;
+            RevealFrets(phrase.Steps.Skip(index).Take(FretsLookAhead));
             var step = phrase.Steps[index];
             if (step.Notes.Count > 0 && !step.Tied) // a tie keeps ringing, no new pluck
                 Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
@@ -1448,8 +1449,22 @@ public sealed partial class MainViewModel : ViewModelBase
         set
         {
             var frets = Math.Clamp(Math.Round(value), MinVisibleFrets, Board.FretCount);
+            _chosenFrets = frets;
             if (SetField(ref _visibleFrets, frets)) OnPropertyChanged(nameof(VisibleFretsText));
         }
+    }
+
+    private double _chosenFrets; // the user's own choice: what is remembered between runs
+    private const int FretsLookAhead = 4;
+
+    /// <summary>A note being played (or coming right up) beyond the shown part of the neck: the neck shows more frets.</summary>
+    public void RevealFrets(IEnumerable<PhraseStep> steps)
+    {
+        var highest = steps.SelectMany(s => s.Notes).Select(n => n.Fret).DefaultIfEmpty(0).Max();
+        if (highest <= _visibleFrets) return;
+        var chosen = _chosenFrets;
+        VisibleFrets = highest;
+        _chosenFrets = chosen;
     }
 
     public string VisibleFretsText => string.Format(Strings.Settings_FretsValue, (int)_visibleFrets);

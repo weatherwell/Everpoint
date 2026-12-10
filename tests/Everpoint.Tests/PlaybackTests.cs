@@ -135,6 +135,31 @@ public class PlaybackTests
     }
 
     [Fact]
+    public void Clicking_a_step_while_paused_jumps_there_and_play_goes_on_from_it()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.PlayCommand.Execute(null);
+        vm.PlayCommand.Execute(null); // pause
+        sound.Calls.Clear();
+        vm.SelectStepCommand.Execute(2);
+        vm.PlayCommand.Execute(null);
+        Assert.Equal(["seek 0.5", "resume"], sound.Calls);
+    }
+
+    [Fact]
+    public void A_note_beyond_the_shown_frets_reveals_more_of_the_neck()
+    {
+        var vm = new MainViewModel(new FakeSound()) { VisibleFrets = 15 };
+        PhraseStep Step(int fret) => new(NoteDuration.Quarter, [new VoicingNote(5, fret, 64 + fret)]);
+        vm.RevealFrets([Step(3), Step(15)]);
+        Assert.Equal(15, vm.VisibleFrets);
+        vm.RevealFrets([Step(3), Step(20)]);
+        Assert.Equal(20, vm.VisibleFrets);
+        vm.RevealFrets([Step(3)]);
+        Assert.Equal(20, vm.VisibleFrets); // doesn't jump back
+    }
+
+    [Fact]
     public void Pause_and_resume_keep_the_place()
     {
         var (vm, sound) = PhraseOfFourQuarters();

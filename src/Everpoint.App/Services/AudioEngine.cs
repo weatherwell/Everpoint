@@ -363,7 +363,9 @@ public sealed unsafe class AudioEngine : IDisposable
         private void Flush()
         {
             var al = _engine.Al;
-            al.SourceStop(_source);
+            // rewound, not just stopped: pieces queued on a stopped source count as already heard, so a start or jump
+            // held paused would quietly run through the song while it waits
+            al.SourceRewind(_source);
             al.SetSourceProperty(_source, SourceInteger.Buffer, 0); // drops everything queued
             while (_queue.Count > 0) _free.Push(_queue.Dequeue().Buffer);
         }

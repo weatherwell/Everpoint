@@ -65,7 +65,7 @@ public sealed partial class MainViewModel
     {
         Tone = ((Instrument)SelectedTone.Value).Id,
         DegreeColors = [.. ColorSlots.OrderBy(s => s.Degree).Select(s => s.Color.ToString())],
-        VisibleFrets = (int)VisibleFrets,
+        VisibleFrets = (int)(_chosenFrets > 0 ? _chosenFrets : VisibleFrets),
         Tuning = [.. Board.Tuning.OpenStringsMidi.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s)],
         FlipNeck = FlipNeck,
         ColoredStrings = ColoredStrings,

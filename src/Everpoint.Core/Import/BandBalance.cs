@@ -27,7 +27,7 @@ public static class BandBalance
     {
         BackingKind.Guitar => 0.40,
         BackingKind.Bass => 0.45,
-        BackingKind.Drums => 0.36,
+        BackingKind.Drums => 0.65, // the groove: the part you play along to
         _ => 0.28,
     };
 

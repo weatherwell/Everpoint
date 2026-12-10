@@ -102,7 +102,47 @@ public sealed class PhraseLaneView : Control
         if (Steps is not { } steps || index >= steps.Count) return;
         Layout();
         if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this) is not { } scroll) return;
-        scroll.Offset = new Vector(Math.Max(0, _startX[index] - PadX), scroll.Offset.Y);
+        _touched = null; // shown on purpose: follow the cursor again
+        ScrollTo(scroll, _startX[index] - PadX);
+    }
+
+    // ---- The strip follows the playing cursor, but not while the user looks around in it ----
+
+    /// <summary>How long after the user last scrolled or clicked the strip it goes back to following the cursor.</summary>
+    private static readonly TimeSpan FollowAgainAfter = TimeSpan.FromSeconds(5);
+
+    private System.Diagnostics.Stopwatch? _touched; // since the user last scrolled or clicked here
+    private double _ownOffset = -1;                 // where the strip itself scrolled last
+    private bool _clicking;
+    private ScrollViewer? _scroll;
+
+    private bool UserIsLooking => _touched is { } t && t.Elapsed < FollowAgainAfter;
+
+    private void ScrollTo(ScrollViewer scroll, double x)
+    {
+        scroll.Offset = new Vector(Math.Max(0, x), scroll.Offset.Y);
+        _ownOffset = scroll.Offset.X; // after it was kept within the limits
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _scroll = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this);
+        if (_scroll is not null) _scroll.ScrollChanged += OnScrolled;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_scroll is not null) _scroll.ScrollChanged -= OnScrolled;
+        _scroll = null;
+    }
+
+    /// <summary>Wheel, trackpad or scroll bar: any move that wasn't the strip's own.</summary>
+    private void OnScrolled(object? sender, ScrollChangedEventArgs e)
+    {
+        if (_scroll is null || e.OffsetDelta.X == 0 || e.ExtentDelta.X != 0 || e.ViewportDelta.X != 0) return; // resized, not scrolled
+        if (Math.Abs(_scroll.Offset.X - _ownOffset) > 1) _touched = System.Diagnostics.Stopwatch.StartNew();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -114,7 +154,9 @@ public sealed class PhraseLaneView : Control
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ScrollToLeft(anchor), Avalonia.Threading.DispatcherPriority.Background);
             return;
         }
-        if ((change.Property == PlayingIndexProperty || change.Property == SelectedIndexProperty) && change.NewValue is int i && i >= 0)
+        var follows = change.Property == PlayingIndexProperty ? !UserIsLooking
+            : change.Property == SelectedIndexProperty && !_clicking; // a clicked step is in view already
+        if (follows && change.NewValue is int i && i >= 0)
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ScrollToStep(i), Avalonia.Threading.DispatcherPriority.Background);
     }
 
@@ -127,7 +169,7 @@ public sealed class PhraseLaneView : Control
         var left = scroll.Offset.X;
         var right = left + scroll.Viewport.Width;
         if (x < left + 40 || x > right - 160)          // keep some context on both sides
-            scroll.Offset = new Vector(Math.Max(0, x - 120), scroll.Offset.Y);
+            ScrollTo(scroll, x - 120);
     }
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
     public ICommand? SetLoopCommand { get => GetValue(SetLoopCommandProperty); set => SetValue(SetLoopCommandProperty, value); }
@@ -435,6 +477,7 @@ public sealed class PhraseLaneView : Control
     {
         base.OnPointerPressed(e);
         if (Steps is not { Count: > 0 } steps) return;
+        _touched = System.Diagnostics.Stopwatch.StartNew();
         Layout();
         if (EdgeAt(e.GetPosition(this)) is var edge and not Edge.None)
         {
@@ -448,7 +491,9 @@ public sealed class PhraseLaneView : Control
         {
             if (x < _startX[i + 1])
             {
-                if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i);
+                _clicking = true;
+                try { if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i); }
+                finally { _clicking = false; }
                 e.Handled = true;
                 return;
             }

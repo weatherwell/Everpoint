@@ -140,7 +140,15 @@ public class BandBalanceTests
     {
         var main = Main(1);
         var level = BandBalance.Loudness(Part(BackingKind.Guitar, 1).Events(main, 0).ToList(), Tone); // the main part's own notes
-        Assert.InRange(Heard(Part(kind, 1), main) / level, 0.2, 0.55);
+        Assert.InRange(Heard(Part(kind, 1), main) / level, 0.2, 0.7);
+    }
+
+    [Fact]
+    public void The_drums_carry_the_groove()
+    {
+        var main = Main(1);
+        var drums = Heard(Part(BackingKind.Drums, 1), main);
+        Assert.All([BackingKind.Guitar, BackingKind.Bass, BackingKind.Other], kind => Assert.True(drums > 1.3 * Heard(Part(kind, 1), main)));
     }
 
     [Fact]
