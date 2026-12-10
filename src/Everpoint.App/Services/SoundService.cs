@@ -131,7 +131,7 @@ public sealed class SoundService : ISoundService, IDisposable
         if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
         var parts = backing is null
             ? []
-            : backing.Tracks.Select((t, i) => (t.Record(phrase, backing.FromWhole, instrument, Environment.TickCount + i), t.Gain * backing.Volume)).ToList();
+            : backing.Tracks.Select((t, i) => (t.Record(phrase, backing.FromWhole, instrument, Environment.TickCount + i), Everpoint.Core.Import.BandBalance.Gain(t, backing.Main ?? phrase, instrument) * backing.Volume)).ToList();
         return new Recording(renderer, parts);
     }
 

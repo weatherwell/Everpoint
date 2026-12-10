@@ -62,7 +62,7 @@ public sealed partial class MainViewModel
                 if (_sound is null) return [];
                 var playing = IsBandOn || IsBackingTrack ? band : [];
                 return await _sound.RenderWavAsync(heard, playing.Count > 0
-                    ? new BackingPart(playing, 0, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack)
+                    ? new BackingPart(playing, 0, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack, Main: _phrase)
                     : null); // as you hear it: with the band, or the backing track alone
         }
     }

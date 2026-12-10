@@ -58,12 +58,12 @@
         </RadialGradientBrush>
       </Border.Background>
     </Border>
-    <!-- sunset orange at the top, behind the left part of the root picker -->
+    <!-- sunset orange-red at the top, behind the left part of the root picker -->
     <Border>
       <Border.Background>
         <RadialGradientBrush Center="31%,3%" GradientOrigin="31%,3%" RadiusX="30%" RadiusY="40%">
-          <GradientStop Color="#42FF8A4C" Offset="0" />
-          <GradientStop Color="#00FF8A4C" Offset="1" />
+          <GradientStop Color="#34FF5A3C" Offset="0" />
+          <GradientStop Color="#00FF5A3C" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
@@ -257,7 +257,7 @@
       <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" RowSpacing="8" VerticalAlignment="Center">
 
         <!-- Work area: modes | editor | info -->
-        <Grid ColumnDefinitions="160,*">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto">
 
           <!-- Modes rail -->
           <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
@@ -287,8 +287,8 @@
             </StackPanel>
           </Border>
 
-          <!-- Editor + info (+ transport in Phrase): as tall as what the section shows, no empty space; the rail follows -->
-          <Grid Grid.Column="1" ColumnDefinitions="*,340" RowDefinitions="*,Auto" MaxHeight="380">
+          <!-- Editor + info: as tall as what the section shows, no empty space; the rail follows -->
+          <Grid Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="380">
 
           <!-- Editor: what you build in the current mode -->
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
@@ -523,37 +523,38 @@
             </DockPanel>
           </Border>
           </ctl:FollowHeight>
-          <!-- Transport row, under the editor and info (right of the modes rail).
-               Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
-          <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
-                  IsVisible="{Binding IsPhraseMode}">
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
-                      ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,0,14,0"
-                          IsVisible="{Binding IsPhraseMode}">
-                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
-                <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
-                        ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
-                              IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding HasSong}"
-                              IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
-                              IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
-                              IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
-              </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
-                <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
-                <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
-                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
-                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
-                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
-              </StackPanel>
-            </DockPanel>
-          </Border>
           </Grid>
+
+        <!-- Transport row, under the rail, editor and info.
+             Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
+                IsVisible="{Binding IsPhraseMode}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
+                    ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,0,14,0"
+                        IsVisible="{Binding IsPhraseMode}">
+              <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
+              <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
+                      ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
+              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
+                            IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
+              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding HasSong}"
+                            IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
+              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
+                            IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
+              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
+                            IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
+              <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+              <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
+              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
+              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
         </Grid>
 
 

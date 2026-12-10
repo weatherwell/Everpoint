@@ -114,3 +114,43 @@ public class BandTests
         }
     }
 }
+
+/// <summary>The band sits quietly under the part on the neck, whatever the part is like.</summary>
+public class BandBalanceTests
+{
+    private static readonly Instrument Tone = new SteelAcoustic();
+
+    /// <summary>16 quarters at 120: single notes or chords of several strings.</summary>
+    private static Phrase Main(int strings) => new([.. Enumerable.Range(0, 16).Select(_ => new PhraseStep(NoteDuration.Quarter,
+        [.. Enumerable.Range(0, strings).Select(s => new VoicingNote(s, 5, 45 + 5 * s))]))], 120);
+
+    private static BackingTrack Part(BackingKind kind, int strings, int accent = 0) => new("part", kind,
+        [.. Enumerable.Range(0, 16).SelectMany(i => Enumerable.Range(0, strings).Select(s =>
+            new BackingHit(i / 4.0, 0.25, kind == BackingKind.Drums ? 38 : 45 + 5 * s, s, new NoteStyle(Accent: accent))))]);
+
+    private static double Heard(BackingTrack part, Phrase main) =>
+        BandBalance.Gain(part, main, Tone) * BandBalance.Loudness(part.Events(main, 0).ToList(), part.InstrumentFor(Tone));
+
+    [Theory]
+    [InlineData(BackingKind.Guitar)]
+    [InlineData(BackingKind.Bass)]
+    [InlineData(BackingKind.Drums)]
+    [InlineData(BackingKind.Other)]
+    public void Every_part_sits_well_under_the_main_one(BackingKind kind)
+    {
+        var main = Main(1);
+        var level = BandBalance.Loudness(Part(BackingKind.Guitar, 1).Events(main, 0).ToList(), Tone); // the main part's own notes
+        Assert.InRange(Heard(Part(kind, 1), main) / level, 0.2, 0.55);
+    }
+
+    [Fact]
+    public void Two_guitars_are_equally_loud_whether_they_strum_or_pick_softly()
+    {
+        var main = Main(1);
+        Assert.InRange(Heard(Part(BackingKind.Guitar, 4), main) / Heard(Part(BackingKind.Guitar, 1, accent: -1), main), 0.85, 1.18);
+    }
+
+    [Fact]
+    public void Under_louder_chords_the_band_plays_louder() =>
+        Assert.True(Heard(Part(BackingKind.Bass, 1), Main(4)) > 1.2 * Heard(Part(BackingKind.Bass, 1), Main(1)));
+}

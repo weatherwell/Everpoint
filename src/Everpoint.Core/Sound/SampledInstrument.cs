@@ -41,6 +41,9 @@ public sealed class SampledInstrument : Instrument
     /// <summary>Recordings differ in level (a driven amp is loud); each tone has its own gain to sit with the others.</summary>
     public override float Volume => _gain;
 
+    // the gain is for the quiet recordings, a dead note is not one of them
+    protected override float ThumpVolume => 0.4f;
+
     /// <summary>The recorded tones that are installed: sampler library present and the sample folders found.</summary>
     public static IReadOnlyList<Instrument> Installed()
     {

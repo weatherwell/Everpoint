@@ -118,6 +118,9 @@ public abstract class Instrument
     public virtual float[] Pluck(double frequency, Random random, Articulation? articulation, double noteSeconds,
         PluckOptions? options, int stringIndex) => Pluck(frequency, random, articulation, noteSeconds, options);
 
+    /// <summary>The level of dead notes: they are synthesised for every instrument.</summary>
+    protected virtual float ThumpVolume => Volume;
+
     /// <summary>A dead ("x") note: a short muted click of string noise, no pitch.</summary>
     public float[] Thump(Random random, double volumeScale = 1)
     {
@@ -128,7 +131,7 @@ public abstract class Instrument
         for (var n = 0; n < total; n++)
         {
             smooth += 0.25 * (random.NextDouble() * 2 - 1 - smooth);
-            output[n] = (float)(smooth * Math.Exp(-n / (total / 5.0)) * Volume * 1.6 * volumeScale);
+            output[n] = (float)(smooth * Math.Exp(-n / (total / 5.0)) * ThumpVolume * 1.6 * volumeScale);
         }
         return output;
     }

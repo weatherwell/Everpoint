@@ -56,10 +56,10 @@ public sealed partial class MainViewModel
         var starts = _phrase.StepStarts();
         var from = _playOffset > 0 && _playOffset < starts.Count ? starts[_playOffset] : 0;
         _sound.SetBacking(parts.Count > 0
-            ? new BackingPart(parts, from, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack)
+            ? new BackingPart(parts, from, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack, Main: _phrase)
             : null);
     }
 
     /// <summary>The band on its own is no longer "under" a guitar: about as loud as the guitar part would be.</summary>
-    private const float BackingTrackVolume = 1.6f;
+    private const float BackingTrackVolume = 2.2f;
 }
