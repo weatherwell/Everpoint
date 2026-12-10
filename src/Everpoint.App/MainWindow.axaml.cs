@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Threading;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -49,6 +51,26 @@ public partial class MainWindow : Window
         Header.SizeChanged += (_, _) => FitHeader();
         HeaderRight.SizeChanged += (_, _) => FitHeader(); // other switches in another mode
         Opened += (_, _) => FitHeader();
+
+        _lowest = MinHeight;
+        PageBody.SizeChanged += (_, _) => Dispatcher.UIThread.Post(FitHeight);
+        Opened += (_, _) => FitHeight();
+    }
+
+    private readonly double _lowest;
+
+    /// <summary>
+    /// The window is never lower than what it shows (the neck keeps its size), as far as the screen allows;
+    /// on a lower screen the page scrolls.
+    /// </summary>
+    private void FitHeight()
+    {
+        var needed = Page.TranslatePoint(default, this)?.Y + PageBody.Bounds.Height + PageBody.Margin.Bottom;
+        if (needed is not { } need || PageBody.Bounds.Height <= 0) return;
+        var titleBar = FrameSize is { } frame ? Math.Max(0, frame.Height - ClientSize.Height) : 0;
+        var screen = Screens.ScreenFromWindow(this) is { } s ? s.WorkingArea.Height / s.Scaling - titleBar : double.PositiveInfinity;
+        MinHeight = Math.Clamp(Math.Ceiling(need), _lowest, Math.Max(_lowest, screen));
+        if (WindowState == WindowState.Normal && ClientSize.Height < MinHeight) Height = MinHeight;
     }
 
     /// <summary>

@@ -254,7 +254,10 @@
 
       <!-- ===== Below the header: panels, neck and tab strip as one block with fixed gaps, centred in the free space;
            in a wide but low window the neck gives up some height so the tab strip always fits ===== -->
-      <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" RowSpacing="8" VerticalAlignment="Center">
+      <!-- the neck keeps its size whatever the window's height: on a screen too low for everything the page scrolls
+           (out to the window's edges, so the panels' shadows aren't cut off) -->
+      <ScrollViewer x:Name="Page" Grid.Row="1" Margin="-14,0,-14,-14" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Center">
 
         <!-- Work area: modes | editor | info -->
         <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto">
@@ -606,6 +609,7 @@
           </DockPanel>
         </Border>
       </Grid>
+      </ScrollViewer>
     </Grid>
   </Panel>
 </Window>
