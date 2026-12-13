@@ -133,7 +133,7 @@ Build something and press Save.</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
-  <data name="Hint_Keys" xml:space="preserve"><value>Enter — next step · Space — play / pause · ⌘Z — undo</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Press Enter to add a step and Space to play or pause</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Upcoming notes (faint)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Flip the neck (low E on top)</value></data>
@@ -173,7 +173,7 @@ Build something and press Save.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>An interactive guitar fretboard: scales, chords, phrases and Guitar Pro tabs</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="About_Sounds" xml:space="preserve"><value>Recorded guitars: Meta Open Sound, Karoryfer Black And Green Guitars and FreePats Electric Guitar FSBS — public domain (CC0). Thank you to their authors.</value></data>
-  <data name="About_Libraries" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft and sfizz.</value></data>
+  <data name="About_Libraries" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Silk.NET and OpenAL Soft.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="Band" xml:space="preserve"><value>Band</value></data>
   <data name="BackingTrack" xml:space="preserve"><value>Backing</value></data>

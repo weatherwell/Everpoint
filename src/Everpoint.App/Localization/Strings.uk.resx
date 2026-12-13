@@ -133,7 +133,7 @@
   <data name="Tip_Ghost" xml:space="preserve"><value>Примарна нота: тихіше</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Гра</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Підтяжка</value></data>
-  <data name="Hint_Keys" xml:space="preserve"><value>Enter — наступний крок · Пробіл — відтворення / пауза · ⌘Z — скасувати</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Натисніть Enter, щоб додати крок, і Пробіл, щоб відтворити або поставити на паузу</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>Ноти та їхні ступені в акорді / гамі (1 — тоніка, ♭3 — мала терція, 5 — квінта …)</value></data>
   <data name="Settings_Ghosts" xml:space="preserve"><value>Наступні ноти (бліді)</value></data>
   <data name="Settings_Flip" xml:space="preserve"><value>Перевернути гриф (низька E вгорі)</value></data>
@@ -173,7 +173,7 @@
   <data name="About_Tagline" xml:space="preserve"><value>Інтерактивний гриф гітари: гами, акорди, фрази й табулатури Guitar Pro</value></data>
   <data name="About_Version" xml:space="preserve"><value>Версія {0}</value></data>
   <data name="About_Sounds" xml:space="preserve"><value>Записані гітари: Meta Open Sound, Karoryfer Black And Green Guitars і FreePats Electric Guitar FSBS — суспільне надбання (CC0). Дякуємо їхнім авторам.</value></data>
-  <data name="About_Libraries" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp, Silk.NET, OpenAL Soft і sfizz.</value></data>
+  <data name="About_Libraries" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp, Silk.NET і OpenAL Soft.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Ліцензії сторонніх компонентів</value></data>
   <data name="Band" xml:space="preserve"><value>Гурт</value></data>
   <data name="BackingTrack" xml:space="preserve"><value>Мінус</value></data>

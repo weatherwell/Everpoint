@@ -297,10 +297,12 @@
                 </ListBox.ItemTemplate>
               </ListBox>
               <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
-              <ListBox ItemsSource="{Binding TheoryModes}" SelectedItem="{Binding SelectedFeaturedMode}">
+              <ListBox Classes="theory" ItemsSource="{Binding TheoryModes}" SelectedItem="{Binding SelectedFeaturedMode}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModeItem">
-                    <TextBlock Text="{Binding Label}" />
+                    <Border Classes="featured theory" Margin="-6,-3" Padding="6,3">
+                      <TextBlock Text="{Binding Label}" />
+                    </Border>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>

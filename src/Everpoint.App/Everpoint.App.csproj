@@ -25,11 +25,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- sfizz sampler (BSD-2) for the recorded guitar tones; without it only the synthesised tones are offered -->
-    <None Include="..\..\native\osx\libsfizz.dylib" Link="libsfizz.dylib" CopyToOutputDirectory="PreserveNewest" Condition="('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX'))) Or $(RuntimeIdentifier.StartsWith('osx'))" />
-  </ItemGroup>
-
-  <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
     <!-- licences of the libraries we ship: next to the app, shown from About -->
     <None Include="Legal\ThirdPartyNotices.txt" Link="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" />

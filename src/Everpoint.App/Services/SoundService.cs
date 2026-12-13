@@ -39,21 +39,7 @@ public sealed class SoundService : ISoundService, IDisposable
     public bool IsLowLatency => _engine is not null;
 
     /// <summary>The guitar tone used for everything that is played.</summary>
-    public Instrument Instrument
-    {
-        get => _instrument;
-        set
-        {
-            _instrument = value;
-            if (value is SampledInstrument sampled) // load its recordings in the background before they are needed
-                _ = Task.Run(() =>
-                {
-                    try { sampled.Preload(); }
-                    catch (Exception ex) { Logger.Error("Sampler preload failed", ex); }
-                });
-        }
-    }
-    private Instrument _instrument = new SteelAcoustic();
+    public Instrument Instrument { get; set; } = new SteelAcoustic();
 
     /// <summary>A short sound: rings together with what is already ringing.</summary>
     public void Play(IPlayable element)

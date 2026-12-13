@@ -112,14 +112,10 @@ public abstract class Instrument
     }
 
     /// <summary>
-    /// A note on a known string (0 = low E … 5 = high E; −1 = unknown). Synthesised tones sound the same on every
-    /// string; a sampled guitar uses the recording of that very string.
+    /// A note on a known string (0 = low E … 5 = high E; −1 = unknown). The tones sound the same on every string.
     /// </summary>
     public virtual float[] Pluck(double frequency, Random random, Articulation? articulation, double noteSeconds,
         PluckOptions? options, int stringIndex) => Pluck(frequency, random, articulation, noteSeconds, options);
-
-    /// <summary>The level of dead notes: they are synthesised for every instrument.</summary>
-    protected virtual float ThumpVolume => Volume;
 
     /// <summary>A dead ("x") note: a short muted click of string noise, no pitch.</summary>
     public float[] Thump(Random random, double volumeScale = 1)
@@ -131,7 +127,7 @@ public abstract class Instrument
         for (var n = 0; n < total; n++)
         {
             smooth += 0.25 * (random.NextDouble() * 2 - 1 - smooth);
-            output[n] = (float)(smooth * Math.Exp(-n / (total / 5.0)) * ThumpVolume * 1.6 * volumeScale);
+            output[n] = (float)(smooth * Math.Exp(-n / (total / 5.0)) * Volume * 1.6 * volumeScale);
         }
         return output;
     }
@@ -190,9 +186,8 @@ public abstract class Instrument
     public static IReadOnlyList<Instrument> All { get; } =
         [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric(), new SynthLead()];
 
-    /// <summary>The tones offered in the app: the synthesised ones, then real recorded guitars if they are installed.</summary>
-    public static IReadOnlyList<Instrument> Available => _available ??= [.. All, .. SampledInstrument.Installed()];
-    private static IReadOnlyList<Instrument>? _available;
+    /// <summary>The tones offered in the app.</summary>
+    public static IReadOnlyList<Instrument> Available => All;
 
     /// <summary>One-pole low-pass filter (a speaker cabinet cuts the fizzy top end).</summary>
     protected static void LowPass(float[] mix, double cutoffHz)
