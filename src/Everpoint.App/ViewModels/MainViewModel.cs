@@ -594,8 +594,9 @@ public sealed partial class MainViewModel : ViewModelBase
             if (value is null || !SetField(ref _selectedMeter, value)) return;
             if (IsMetronomeRunning && PhraseActive) _ = RestartPhraseAsync(_playingPhrase); // clicks inside the phrase change
             else SyncMetronome();
-            // bars of the phrase follow 4/4 or 3/4; "Even" leaves them as they are
-            if ((int)value.Value > 0 && _phrase.BeatsPerBar != (int)value.Value)
+            // the bars in the tab strip follow 4/4 or 3/4, as the phrase follows the tempo; "Even" leaves them as they
+            // are, and so does a song from a file (its own bars are the song's)
+            if ((int)value.Value > 0 && _phrase.Bars is null && _phrase.BeatsPerBar != (int)value.Value)
                 SetPhraseQuietly(_phrase.WithMeter((int)value.Value));
         }
     }
@@ -608,6 +609,8 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Phrase));
         OnPropertyChanged(nameof(PhraseSteps));
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
+        OnPropertyChanged(nameof(PhraseBarStarts));
+        OnPhraseInfoChanged();
         if (_mode == BuildMode.Phrase) Current = phrase;
     }
 
@@ -1396,6 +1399,10 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The Whole neck / Isolate shape switch.</summary>
+    public ICommand SetIsolateShapeCommand => _setIsolateShapeCommand ??= new RelayCommand(p => { if (p is bool on) IsolateShape = on; });
+    private ICommand? _setIsolateShapeCommand;
+
     /// <summary>Shapes available for the current construction.</summary>
     public IReadOnlyList<ShapeChoice> ShapeOptions
     {
@@ -1559,7 +1566,20 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool ShowDegrees
     {
         get => _showDegrees;
-        set { if (SetField(ref _showDegrees, value)) Refresh(); }
+        set { if (SetField(ref _showDegrees, value)) { OnPropertyChanged(nameof(SelectedLabelMode)); Refresh(); } }
+    }
+
+    /// <summary>What the dots on the neck show (a setting): note names or degrees.</summary>
+    public IReadOnlyList<Choice> LabelModes { get; } =
+    [
+        new(false, Strings.Labels_Notes, ""),
+        new(true, Strings.Labels_Degrees, ""),
+    ];
+
+    public Choice SelectedLabelMode
+    {
+        get => LabelModes[ShowDegrees ? 1 : 0];
+        set { if (value is not null) ShowDegrees = (bool)value.Value; }
     }
 
     /// <summary>The current construction, stored as the base type: the view model never checks what it is.</summary>

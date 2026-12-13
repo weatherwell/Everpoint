@@ -160,6 +160,38 @@ public class PlaybackTests
     }
 
     [Fact]
+    public void The_metronome_meter_sets_the_bars_of_the_tab_strip()
+    {
+        var (vm, _) = PhraseOfFourQuarters();
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        vm.SelectedMeter = vm.Meters.First(m => (int)m.Value == 3);
+        Assert.Equal(3, vm.Phrase.BeatsPerBar);
+        Assert.Contains(nameof(MainViewModel.PhraseBarStarts), changed);
+        Assert.Equal(0.75, vm.PhraseBarStarts[1], 6);
+        vm.SelectedMeter = vm.Meters.First(m => (int)m.Value == 0); // even clicks: the bars stay
+        Assert.Equal(3, vm.Phrase.BeatsPerBar);
+    }
+
+    [Fact]
+    public void Both_header_switches_and_the_label_setting_work()
+    {
+        var (vm, _) = PhraseOfFourQuarters();
+        vm.SetExploringCommand.Execute(true);
+        Assert.True(vm.IsExploring);
+        vm.SetExploringCommand.Execute(false);
+        Assert.False(vm.IsExploring);
+        vm.ModeIndex = (int)BuildMode.Scale;
+        vm.SetIsolateShapeCommand.Execute(false);
+        Assert.False(vm.IsolateShape);
+        vm.SetIsolateShapeCommand.Execute(true);
+        Assert.True(vm.IsolateShape);
+        vm.SelectedLabelMode = vm.LabelModes[1];
+        Assert.True(vm.ShowDegrees);
+        Assert.Same(vm.LabelModes[1], vm.SelectedLabelMode);
+    }
+
+    [Fact]
     public void Pause_and_resume_keep_the_place()
     {
         var (vm, sound) = PhraseOfFourQuarters();

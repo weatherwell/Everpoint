@@ -26,6 +26,10 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>The Edit / Explore switch.</summary>
+    public System.Windows.Input.ICommand SetExploringCommand => _setExploringCommand ??= new RelayCommand(p => { if (p is bool on) IsExploring = on; });
+    private System.Windows.Input.ICommand? _setExploringCommand;
+
     /// <summary>Exploring right now (switched on, in a mode that has it).</summary>
     private bool Exploring => _isExploring && IsExploreAvailable;
 

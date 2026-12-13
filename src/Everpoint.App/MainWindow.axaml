@@ -97,15 +97,28 @@
           </ctl:SlidingHighlight>
         </Border>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
-          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsolateShape}" IsVisible="{Binding UsesRoot}"
-                        OffContent="{x:Static loc:Strings.Whole_Neck}"
-                        OnContent="{x:Static loc:Strings.Isolate_Shape}" />
-          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding IsExploring}" IsVisible="{Binding IsExploreAvailable}"
+          <!-- two-way switches like the theory sections: the light glides to the chosen side -->
+          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding UsesRoot}">
+            <ctl:SlidingHighlight>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="segment" Classes.selected="{Binding !IsolateShape}" Content="{x:Static loc:Strings.Whole_Neck}"
+                        Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:False}" />
+                <Button Classes="segment" Classes.selected="{Binding IsolateShape}" Content="{x:Static loc:Strings.Isolate_Shape}"
+                        Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:True}" />
+              </StackPanel>
+            </ctl:SlidingHighlight>
+          </Border>
+          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding IsExploreAvailable}">
+            <ctl:SlidingHighlight>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="segment" Classes.selected="{Binding !IsExploring}" Content="{x:Static loc:Strings.Edit}"
+                        Command="{Binding SetExploringCommand}" CommandParameter="{x:False}" />
+                <Button Classes="segment" Classes.selected="{Binding IsExploring}" Content="{x:Static loc:Strings.Explore}"
                         ToolTip.Tip="{x:Static loc:Strings.Tip_Explore}"
-                        OffContent="{x:Static loc:Strings.Explore}" OnContent="{x:Static loc:Strings.Explore}" />
-          <ToggleSwitch VerticalAlignment="Center" IsChecked="{Binding ShowDegrees}"
-                        OffContent="{x:Static loc:Strings.Labels_Notes}"
-                        OnContent="{x:Static loc:Strings.Labels_Degrees}" />
+                        Command="{Binding SetExploringCommand}" CommandParameter="{x:True}" />
+              </StackPanel>
+            </ctl:SlidingHighlight>
+          </Border>
           <Button Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedRight">
@@ -113,8 +126,18 @@
                 <ScrollViewer MaxHeight="540" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel Width="300" Spacing="8" Margin="6,6,14,6">
 
+                  <!-- What the dots show: note names or degrees -->
+                  <TextBlock Text="{x:Static loc:Strings.Settings_DotLabels}" />
+                  <ListBox Classes="pills" ItemsSource="{Binding LabelModes}" SelectedItem="{Binding SelectedLabelMode}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+
                   <!-- Frets -->
-                  <Grid ColumnDefinitions="*,Auto">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                     <TextBlock Text="{x:Static loc:Strings.Settings_Frets}" />
                     <TextBlock Grid.Column="1" Text="{Binding VisibleFretsText}" Classes="muted" />
                   </Grid>

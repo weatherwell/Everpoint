@@ -184,6 +184,8 @@
   <data name="ArpeggioReversed" xml:space="preserve"><value>Навпаки</value></data>
   <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>У зворотному напрямку: від найтоншої струни, гама — згори вниз</value></data>
   <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Повторювати без паузи, доки не натиснете ▶ ще раз; змініть ноти тим часом — і воно продовжиться з новими</value></data>
+  <data name="Edit" xml:space="preserve"><value>Редагування</value></data>
+  <data name="Settings_DotLabels" xml:space="preserve"><value>Що показують ноти</value></data>
   <data name="Explore" xml:space="preserve"><value>Дослідження</value></data>
   <data name="Tip_Explore" xml:space="preserve"><value>Пробуйте ноти, не змінюючи написане: табулатура приглушується, ваші ноти лишаються на грифі напівпрозорими, кожен клік звучить, а прийоми (стакато, глушіння, підтяжка…) застосовуються до нот, які ви пробуєте</value></data>
   <data name="Save_OverwriteQuestion" xml:space="preserve"><value>«{0}» вже є в бібліотеці. Перезаписати?</value></data>
