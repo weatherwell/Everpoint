@@ -55,6 +55,31 @@ public class AddToEditorTests
         Assert.Equal([1, 2, 3], vm.PhraseSteps.Where((_, i) => i != 1).Select(s => s.Notes[0].Fret));
     }
 
+    [Fact]
+    public void A_chord_goes_in_as_the_info_panel_plays_it()
+    {
+        var vm = WithPhrase();
+        vm.ModeIndex = (int)BuildMode.Chord;
+        var notes = vm.Current.GetPitchClasses().Count;
+
+        vm.IsArpeggio = true; // one note in each step, low to high
+        vm.AddToEditorCommand.Execute(null);
+        var up = vm.PhraseSteps.Skip(3).ToList();
+        Assert.True(up.Count >= notes);
+        Assert.All(up, s => Assert.Single(s.Notes));
+        Assert.Equal(up.Select(s => s.Notes[0].Midi).Order(), up.Select(s => s.Notes[0].Midi));
+
+        vm.IsArpeggioReversed = true; // and from the top
+        vm.AddToEditorCommand.Execute(null);
+        var down = vm.PhraseSteps.Skip(3 + up.Count).Take(up.Count).Select(s => s.Notes[0].Midi).ToList();
+        Assert.Equal(down.OrderDescending(), down);
+
+        vm.IsArpeggio = false; // one strum, reversed: an upstroke
+        vm.AddToEditorCommand.Execute(null);
+        Assert.True(vm.PhraseSteps[vm.SelectedStep].Upstroke);
+        Assert.True(vm.PhraseSteps[vm.SelectedStep].Notes.Count > 1);
+    }
+
     [Theory]
     [InlineData(ScaleType.MinorPentatonic, 6)]
     [InlineData(ScaleType.Major, 8)]

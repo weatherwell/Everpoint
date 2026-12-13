@@ -189,6 +189,16 @@
       <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
       <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
+    <!-- the interval sizes: the pills fold onto the next line instead of scrolling -->
+    <Style Selector="ListBox.pills.wrap">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="6" LineSpacing="6" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
     <Style Selector="ListBox.pills.row ListBoxItem">
       <Setter Property="Margin" Value="0,0,6,0" />
     </Style>

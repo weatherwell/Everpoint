@@ -66,14 +66,18 @@ public static class NeckRoute
     }
 
     /// <summary>
-    /// The same as steps of a phrase being written: a scale note by note as it is played, anything else (an interval
-    /// too) as one step with all its notes.
+    /// The same as steps of a phrase being written, as the info panel plays it: a scale note by note, a chord or an
+    /// interval as one strum (reversed: an upstroke), or with "arpeggio" one note in each step (reversed: from the top).
     /// </summary>
     public static IReadOnlyList<PhraseStep> StepsFor(Fretboard board, MusicElement element, IReadOnlyList<FretPosition> shown, NoteDuration duration,
-        bool reversed = false)
+        bool reversed = false, bool arpeggio = false)
     {
-        var steps = For(board, element, shown).Steps;
-        return [.. (element is Scale && reversed ? steps.Reverse() : steps).Select(s => s with { Duration = duration })];
+        IEnumerable<PhraseStep> steps = arpeggio && element is (Chord or Voicing or Interval)
+            ? Arpeggio(board, element, shown, reversed, Phrase.DefaultTempo).Steps
+            : For(board, element, shown).Steps;
+        if (element is Scale && reversed) steps = steps.Reverse();
+        else if (!arpeggio && reversed && element is not Note) steps = steps.Select(s => s with { Upstroke = true });
+        return [.. steps.Select(s => s with { Duration = duration })];
     }
 
     /// <summary>A phrase whose quarter note lasts <paramref name="ms"/>.</summary>
