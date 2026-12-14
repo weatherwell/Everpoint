@@ -11,6 +11,8 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Skia and HarfBuzz are native libraries: linked into the WebAssembly runtime (needs the wasm-tools workload) -->
     <WasmBuildNative>true</WasmBuildNative>
+    <!-- the runtime the wasm-tools workload links against: the managed side must be the very same version -->
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
   </PropertyGroup>
 
   <ItemGroup>

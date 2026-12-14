@@ -15,5 +15,13 @@
 </head>
 <body>
   <div id="out"><div class="splash">Loading Everpoint…</div></div>
+  <script>
+    // the loading text goes away as soon as the app draws itself
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector("#out canvas")) return;
+      document.querySelector(".splash")?.remove();
+      observer.disconnect();
+    }).observe(document.getElementById("out"), { childList: true, subtree: true });
+  </script>
 </body>
 </html>

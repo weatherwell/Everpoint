@@ -93,3 +93,7 @@ export function stop(name) {
   ch.paused = false;
   ch.ended = false;
 }
+
+// for checking the page by hand: what each channel holds and plays
+globalThis.everpointAudio = () => Object.fromEntries([...channels].map(([name, ch]) =>
+  [name, { seconds: ch.buffer?.duration ?? 0, playing: !!ch.source && !ch.paused, paused: !!ch.paused, state: ctx?.state }]));

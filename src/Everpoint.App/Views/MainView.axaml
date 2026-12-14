@@ -86,7 +86,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:NoteButtonViewModel">
                 <Button Classes="note" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
-                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectRootCommand}"
+                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectRootCommand}"
                         CommandParameter="{Binding PitchClass}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
