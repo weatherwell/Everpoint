@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Everpoint.App.Controls;
@@ -34,6 +36,69 @@ public partial class MainView : UserControl
         Header.SizeChanged += (_, _) => FitHeader();
         HeaderRight.SizeChanged += (_, _) => FitHeader(); // other switches in another mode
         AttachedToVisualTree += (_, _) => FitHeader();
+
+        // a phone (or a narrow window): one column, sections at the bottom, file actions in a menu
+        SizeChanged += (_, e) => ApplyCompact(e.NewSize.Width < CompactWidth);
+    }
+
+    /// <summary>Below this width the page is laid out for a phone.</summary>
+    private const double CompactWidth = 900;
+
+    private bool _compact;
+
+    /// <summary>
+    /// The phone layout from the same parts: the info card on top, the section's settings under it, the neck below;
+    /// the three sections in a bar at the bottom; the rail's file actions in a "⋯" menu; the root notes in two rows.
+    /// </summary>
+    private void ApplyCompact(bool compact)
+    {
+        if (compact == _compact) return;
+        _compact = compact;
+
+        // sections: header (middle) ⇄ bottom bar (full width)
+        if (compact)
+        {
+            Header.Children.Remove(SectionSwitch);
+            SectionSwitch.Width = double.NaN;
+            SectionSwitch.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+            BottomBar.Child = SectionSwitch;
+        }
+        else
+        {
+            BottomBar.Child = null;
+            SectionSwitch.Width = 542;
+            SectionSwitch.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+            Header.Children.Insert(1, SectionSwitch);
+        }
+        BottomBar.IsVisible = compact;
+        SectionList.Classes.Set("tight", compact);
+        HeaderLeft.IsVisible = !compact; // the logo: no room beside the switches on a phone
+        TheorySections.MatchTallest = !compact;
+        FileMenuButton.IsVisible = compact;
+        if (compact) Rail.IsVisible = false;
+        else Rail.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(MainViewModel.IsNotTechnique)));
+        WorkGrid.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 160);
+
+        // the info card above the editor, both full width
+        EditorGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,340");
+        EditorGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "Auto");
+        EditorGrid.MaxHeight = compact ? double.PositiveInfinity : 450;
+        Grid.SetColumn(InfoFollow, compact ? 0 : 1);
+        Grid.SetRow(InfoFollow, 0);
+        Grid.SetRow(EditorPanel, compact ? 1 : 0);
+        EditorPanel.Margin = compact ? new Avalonia.Thickness(0, 10, 0, 0) : new Avalonia.Thickness(0, 0, 10, 0);
+        if (compact) InfoFollow.IsActive = false; // in a column it takes its own height
+        else InfoFollow.Bind(FollowHeight.IsActiveProperty, new Avalonia.Data.Binding(nameof(MainViewModel.IsNotPhraseMode)));
+
+        // twelve notes in two rows of six
+        RootNotes.ItemsPanel = new FuncTemplate<Avalonia.Controls.Panel?>(() =>
+            compact ? new UniformGrid { Columns = 6 } : new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal });
+
+        // the playback options of a phrase on a line of their own
+        DockPanel.SetDock(TransportOptions, compact ? Dock.Bottom : Dock.Right);
+        TransportOptions.Margin = compact ? new Avalonia.Thickness(0, 6, 0, 0) : new Avalonia.Thickness(0, 0, 14, 0);
+        FitHeader();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => Page.Offset = default, Avalonia.Threading.DispatcherPriority.Background); // from the top
     }
 
     /// <summary>Shows the view model, with the dialogs of the platform (windows on the desktop, overlays in the browser).</summary>
@@ -84,6 +149,7 @@ public partial class MainView : UserControl
     /// </summary>
     private void FitHeader()
     {
+        if (SectionSwitch.Parent != Header) return; // at the bottom on a phone
         var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
         var symmetric = SectionSwitch.Bounds.Width + 2 * side <= Header.Bounds.Width;
         Grid.SetColumn(SectionSwitch, symmetric ? 0 : 1);

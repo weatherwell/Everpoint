@@ -225,4 +225,5 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Beta" xml:space="preserve"><value>beta</value></data>
   <data name="Settings_FollowNotes" xml:space="preserve"><value>Neck follows the notes</value></data>
   <data name="Tip_FollowNotes" xml:space="preserve"><value>When the neck is wider than the screen, it scrolls by itself to the chosen shape and to the note that plays</value></data>
+  <data name="Tip_FileMenu" xml:space="preserve"><value>Import, save, library, export</value></data>
 </root>

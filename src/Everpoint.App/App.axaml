@@ -105,6 +105,19 @@
       <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- menus (the file menu on a phone, the neck's right-click menu): glass too, roomy rows for a finger -->
+    <Style Selector="MenuFlyoutPresenter, ContextMenu">
+      <Setter Property="Background" Value="{StaticResource DialogBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="MenuFlyoutPresenter MenuItem, ContextMenu MenuItem">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="14,9" />
+      <Setter Property="MinWidth" Value="160" />
+    </Style>
     <!-- menus and hints that drop down: the same glass as the dialogs -->
     <Style Selector="FlyoutPresenter">
       <Setter Property="Background" Value="{StaticResource DialogBrush}" />
@@ -303,6 +316,15 @@
       <Setter Property="CornerRadius" Value="20" />
       <Setter Property="FontSize" Value="14" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- the three sections are centred in their thirds anyway: little padding, so a phone still fits "Technique beta" -->
+    <Style Selector="ListBox.segments.thirds ListBoxItem">
+      <Setter Property="Padding" Value="6,0" />
+    </Style>
+    <!-- at the bottom of a phone -->
+    <Style Selector="ListBox.segments.thirds.tight ListBoxItem">
+      <Setter Property="Padding" Value="2,0" />
+      <Setter Property="FontSize" Value="13" />
     </Style>
     <!-- the smaller two-way switches in the header -->
     <Style Selector="Border.segments.small">

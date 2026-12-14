@@ -33,7 +33,11 @@ public sealed class NeckFollower
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => Step());
 
         // the neck fills the scroller's width, or more when that is too thin for a finger
-        scroller.SizeChanged += (_, e) => board.ViewportWidth = e.NewSize.Width;
+        scroller.SizeChanged += (_, e) =>
+        {
+            board.ViewportWidth = e.NewSize.Width;
+            Dispatcher.UIThread.Post(FollowShape, DispatcherPriority.Background); // a neck that just became wider than the screen
+        };
 
         board.PropertyChanged += (_, e) =>
         {

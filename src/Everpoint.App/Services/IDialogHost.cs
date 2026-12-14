@@ -80,7 +80,7 @@ public sealed class OverlayDialogHost(Panel layer, Control page, Action? beforeS
         {
             Width = panel.DialogWidth,
             Height = panel.DialogHeight,
-            MaxWidth = Math.Max(320, page.Bounds.Width - 32),
+            MaxWidth = Math.Max(280, page.Bounds.Width - 24), // a phone: nearly the whole width
             MaxHeight = Math.Max(240, page.Bounds.Height - 48),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,

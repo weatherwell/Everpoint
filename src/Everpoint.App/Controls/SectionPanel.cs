@@ -17,13 +17,22 @@ public sealed class SectionPanel : Panel
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<SectionPanel, double>(nameof(Spacing), 8);
 
+    /// <summary>
+    /// As tall as the tallest section (nothing jumps when switching). Off on a phone, where the sections wrap into
+    /// very different heights and the page scrolls anyway: then only the chosen one counts.
+    /// </summary>
+    public static readonly StyledProperty<bool> MatchTallestProperty =
+        AvaloniaProperty.Register<SectionPanel, bool>(nameof(MatchTallest), true);
+
+    public bool MatchTallest { get => GetValue(MatchTallestProperty); set => SetValue(MatchTallestProperty, value); }
+
     static SectionPanel()
     {
-        AffectsMeasure<SectionPanel>(SpacingProperty);
+        AffectsMeasure<SectionPanel>(SpacingProperty, MatchTallestProperty);
         IsChosenProperty.Changed.AddClassHandler<Control>((c, _) =>
         {
             Show(c);
-            (c.Parent as SectionPanel)?.InvalidateArrange();
+            (c.Parent as SectionPanel)?.InvalidateMeasure();
         });
     }
 
@@ -51,7 +60,7 @@ public sealed class SectionPanel : Panel
             Show(child);
             child.Measure(availableSize.WithHeight(double.PositiveInfinity));
             width = Math.Max(width, child.DesiredSize.Width);
-            if (child != SharedRow) tallest = Math.Max(tallest, child.DesiredSize.Height);
+            if (child != SharedRow && (MatchTallest || GetIsChosen(child))) tallest = Math.Max(tallest, child.DesiredSize.Height);
         }
         return new Size(width, tallest + Spacing + (SharedRow?.DesiredSize.Height ?? 0));
     }

@@ -20,15 +20,19 @@ public sealed class SlidingHighlight : Decorator
     private Rect? _target;
     private TimeSpan? _lastFrame;
     private bool _animating;
+    private Control? _chosen;
 
     public SlidingHighlight()
     {
         LayoutUpdated += (_, _) => Retarget();
+        // moved elsewhere (a phone puts the sections at the bottom): start afresh there
+        DetachedFromVisualTree += (_, _) => { _animating = false; _target = null; _shown = null; _chosen = null; };
     }
 
     /// <summary>Where the chosen item is now, relative to this control.</summary>
-    private Rect? FindTarget()
+    private Rect? FindTarget(out Control? chosenItem)
     {
+        chosenItem = null;
         if (Child is null) return null;
         foreach (var v in Child.GetVisualDescendants())
         {
@@ -41,6 +45,7 @@ public sealed class SlidingHighlight : Decorator
             if (chosen is null || !chosen.IsEffectivelyVisible) continue;
             var topLeft = chosen.TranslatePoint(new Point(0, 0), this);
             if (topLeft is null) return null;
+            chosenItem = chosen;
             return new Rect(topLeft.Value.X, topLeft.Value.Y, chosen.Bounds.Width, chosen.Bounds.Height);
         }
         return null;
@@ -48,13 +53,17 @@ public sealed class SlidingHighlight : Decorator
 
     private void Retarget()
     {
-        var target = FindTarget();
+        var target = FindTarget(out var chosen);
         if (target == _target) return;
-        var first = _target is null || _shown is null;
+        // the same choice, only moved by the layout (a resize, rows rewrapped): jump there, no glide
+        var first = _target is null || _shown is null || chosen == _chosen;
+        _chosen = chosen;
         _target = target;
         if (target is null) { _shown = null; InvalidateVisual(); return; }
-        if (first)
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (first || topLevel is null)
         {
+            _animating = false;
             _shown = target; // appears where it is, no slide from nowhere
             InvalidateVisual();
             return;
@@ -63,7 +72,7 @@ public sealed class SlidingHighlight : Decorator
         {
             _animating = true;
             _lastFrame = null;
-            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(Step);
+            topLevel.RequestAnimationFrame(Step);
         }
     }
 
@@ -79,7 +88,8 @@ public sealed class SlidingHighlight : Decorator
         _shown = done ? target : next;
         InvalidateVisual();
         if (done) _animating = false;
-        else TopLevel.GetTopLevel(this)?.RequestAnimationFrame(Step);
+        else if (TopLevel.GetTopLevel(this) is { } topLevel) topLevel.RequestAnimationFrame(Step);
+        else { _shown = target; _animating = false; }
     }
 
     public override void Render(DrawingContext context)
