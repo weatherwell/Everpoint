@@ -6,8 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/dist/Everpoint-windows"
 rm -rf "$OUT"
-dotnet publish "$ROOT/src/Everpoint.App/Everpoint.App.csproj" -c Release -r win-x64 --self-contained true -o "$OUT"
-mv "$OUT/Everpoint.App.exe" "$OUT/Everpoint.exe"
+dotnet publish "$ROOT/src/Everpoint.Desktop/Everpoint.Desktop.csproj" -c Release -r win-x64 --self-contained true -o "$OUT"
 rm -f "$OUT"/*.pdb
 rm -f "$ROOT/dist/Everpoint-windows.zip"
 (cd "$ROOT/dist" && ditto -c -k --keepParent Everpoint-windows Everpoint-windows.zip 2>/dev/null || zip -qr Everpoint-windows.zip Everpoint-windows)

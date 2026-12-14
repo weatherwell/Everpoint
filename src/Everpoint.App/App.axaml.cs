@@ -1,15 +1,18 @@
 using Avalonia;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Everpoint.App.Services;
 using Everpoint.Core.Services;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Everpoint.App;
 
 public partial class App : Application
 {
+    /// <summary>
+    /// What the platform does once Avalonia is ready: the desktop opens its window (and the tray icon), the browser
+    /// shows the view in the page. Set by the platform's Program before the app starts.
+    /// </summary>
+    public static Action<App>? Start { get; set; }
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -21,20 +24,7 @@ public partial class App : Application
             args.Handled = true;
         };
 
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            // Everything the app needs comes from the DI container (see Services/Composition.cs)
-            var services = Composition.Build();
-            var window = services.GetRequiredService<MainWindow>();
-            desktop.MainWindow = window;
-            var tray = ActivatorUtilities.CreateInstance<TrayService>(services, this, desktop, window);
-            desktop.Exit += (_, _) =>
-            {
-                tray.Dispose();
-                services.Dispose(); // disposes the sound, metronome and audio device
-                Logger.Info("Application closed");
-            };
-        }
+        Start?.Invoke(this);
 
         Logger.Info("Application started");
         base.OnFrameworkInitializationCompleted();

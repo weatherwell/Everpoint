@@ -52,7 +52,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private int _pluckSerial;
 
     private readonly ISoundService? _sound;
-    private readonly MetronomeService? _metronome;
+    private readonly IMetronome? _metronome;
     private double _bpm = 100;
     private bool _isMetronomeRunning;
     private IReadOnlyList<Color> _dotColors = [];
@@ -62,7 +62,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <param name="sound">Null = silent (design time, tests).</param>
     /// <param name="repository">Null = no library.</param>
-    public MainViewModel(ISoundService? sound = null, IElementRepository? repository = null, MetronomeService? metronome = null,
+    public MainViewModel(ISoundService? sound = null, IElementRepository? repository = null, IMetronome? metronome = null,
         PreferencesStore? preferences = null)
     {
         _preferences = preferences;

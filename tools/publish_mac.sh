@@ -14,8 +14,10 @@ APP="$STAGE/Everpoint.app"
 trap 'rm -rf "$STAGE"' EXIT
 VERSION="1.0"
 
-# 1. Compile in Release with the .NET runtime included (the user doesn't need .NET installed).
-dotnet publish "$ROOT/src/Everpoint.App/Everpoint.App.csproj" -c Release -r "$RID" --self-contained true -o "$PUB"
+# 1. Compile in Release with the .NET runtime included (the user doesn't need .NET installed); nothing left over
+#    from an earlier build.
+rm -rf "$PUB"
+dotnet publish "$ROOT/src/Everpoint.Desktop/Everpoint.Desktop.csproj" -c Release -r "$RID" --self-contained true -o "$PUB"
 
 # 2. Wrap it in the .app folder structure macOS expects.
 rm -rf "$APP"
@@ -30,7 +32,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>Everpoint</string>
   <key>CFBundleDisplayName</key><string>Everpoint</string>
   <key>CFBundleIdentifier</key><string>app.everpoint</string>
-  <key>CFBundleExecutable</key><string>Everpoint.App</string>
+  <key>CFBundleExecutable</key><string>Everpoint</string>
   <key>CFBundleIconFile</key><string>everpoint.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>

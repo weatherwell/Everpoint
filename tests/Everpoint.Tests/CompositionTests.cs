@@ -16,7 +16,7 @@ public class CompositionTests
         using var services = Composition.Build(silent: true); // ValidateOnBuild: a missing registration fails here
         Assert.IsType<SoundService>(services.GetRequiredService<ISoundService>());
         Assert.IsType<JsonElementRepository>(services.GetRequiredService<IElementRepository>());
-        Assert.NotNull(services.GetRequiredService<MetronomeService>());
+        Assert.NotNull(services.GetRequiredService<IMetronome>());
         Assert.Null(services.GetRequiredService<AudioDevice>().Engine); // silent: no audio device opened
         Assert.NotNull(services.GetService<Func<Avalonia.Controls.Window, IDialogService>>());
     }

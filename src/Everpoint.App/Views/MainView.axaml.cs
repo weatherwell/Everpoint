@@ -1,5 +1,3 @@
-using Avalonia;
-using Avalonia.Threading;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -7,31 +5,18 @@ using Everpoint.App.Controls;
 using Everpoint.App.Services;
 using Everpoint.App.ViewModels;
 using Everpoint.Core.Model;
-using Everpoint.Core.Services;
-using Everpoint.Core.Storage;
-using Microsoft.Extensions.DependencyInjection;
 
-namespace Everpoint.App;
+namespace Everpoint.App.Views;
 
-public partial class MainWindow : Window
+/// <summary>
+/// The whole app on one page: header, rail, editor, info, neck and tab strip. The desktop shows it in a window,
+/// the browser on its own.
+/// </summary>
+public partial class MainView : UserControl
 {
-    /// <summary>For the designer and screenshots: a window with its own silent services.</summary>
-    public MainWindow() : this(Composition.Build(silent: true))
-    {
-    }
-
-    private MainWindow(IServiceProvider services)
-        : this(services.GetRequiredService<MainViewModel>(), services.GetRequiredService<Func<Window, IDialogService>>())
-    {
-    }
-
-    /// <summary>Created by the DI container: the view model and a dialog factory come in through the constructor.</summary>
-    public MainWindow(MainViewModel vm, Func<Window, IDialogService> dialogs)
+    public MainView()
     {
         InitializeComponent();
-        vm.AttachDialogs(dialogs(this));
-        vm.BuildFrom(9, BuildMode.Scale, Core.Model.ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
-        DataContext = vm;
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.
         if (AssetLoader.Exists(NeckArtwork.Image))
@@ -42,36 +27,27 @@ public partial class MainWindow : Window
         }
         else
         {
-            Board.Geometry = NeckGeometry.Procedural(vm.Board.FretCount);
+            Board.Geometry = NeckGeometry.Procedural(24); // the view model's neck has 24 frets
         }
 
-        Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
-        vm.RestartRequested += (_, _) => Restart();
         // Root picker exactly in the middle when the sides fit, otherwise between them (nothing cut off)
         Header.SizeChanged += (_, _) => FitHeader();
         HeaderRight.SizeChanged += (_, _) => FitHeader(); // other switches in another mode
-        Opened += (_, _) => FitHeader();
-
-        _lowest = MinHeight;
-        PageBody.SizeChanged += (_, _) => Dispatcher.UIThread.Post(FitHeight);
-        Opened += (_, _) => FitHeight();
+        AttachedToVisualTree += (_, _) => FitHeader();
     }
 
-    private readonly double _lowest;
-
-    /// <summary>
-    /// The window is never lower than what it shows (the neck keeps its size), as far as the screen allows;
-    /// on a lower screen the page scrolls.
-    /// </summary>
-    private void FitHeight()
+    /// <summary>Shows the view model, with the dialogs of the platform (windows on the desktop, overlays in the browser).</summary>
+    public void Attach(MainViewModel vm, IDialogService dialogs)
     {
-        var needed = Page.TranslatePoint(default, this)?.Y + PageBody.Bounds.Height + PageBody.Margin.Bottom;
-        if (needed is not { } need || PageBody.Bounds.Height <= 0) return;
-        var titleBar = FrameSize is { } frame ? Math.Max(0, frame.Height - ClientSize.Height) : 0;
-        var screen = Screens.ScreenFromWindow(this) is { } s ? s.WorkingArea.Height / s.Scaling - titleBar : double.PositiveInfinity;
-        MinHeight = Math.Clamp(Math.Ceiling(need), _lowest, Math.Max(_lowest, screen));
-        if (WindowState == WindowState.Normal && ClientSize.Height < MinHeight) Height = MinHeight;
+        vm.AttachDialogs(dialogs);
+        vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
+        DataContext = vm;
+        Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
     }
+
+    /// <summary>The scrolling page under the header, and what it holds (the desktop window fits its height to it).</summary>
+    public ScrollViewer PageScroller => Page;
+    public Control PageContent => PageBody;
 
     /// <summary>
     /// The root picker spans the whole header and sits in the exact middle of the window while the logo and the
@@ -85,26 +61,11 @@ public partial class MainWindow : Window
         Grid.SetColumnSpan(RootPicker, symmetric ? 3 : 1);
     }
 
-    /// <summary>Starts a fresh copy of the application (in the newly chosen language) and closes this one.</summary>
-    private static void Restart()
-    {
-        var exe = Environment.ProcessPath;
-        if (exe is null) return;
-        var args = Environment.GetCommandLineArgs().Skip(1).ToList();
-        // started as "dotnet Everpoint.App.dll": the dll has to be passed again
-        if (Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
-            args.Insert(0, Path.Combine(AppContext.BaseDirectory, "Everpoint.App.dll"));
-        Logger.Info("Restarting to change the language");
-        System.Diagnostics.Process.Start(exe, args);
-        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.Shutdown();
-    }
-
     /// <summary>Right-click menu on the neck: build an interval, chord or scale from the clicked note.</summary>
     private void ShowBuildMenu(MainViewModel vm, FretMenuRequestedEventArgs e)
     {
         var pitchClass = vm.Board.GetNoteAt(e.StringIndex, e.Fret);
-        var note = Core.Model.NoteNames.ToName(pitchClass);
+        var note = NoteNames.ToName(pitchClass);
 
         MenuItem Item(Choice choice, BuildMode mode)
         {
@@ -134,7 +95,7 @@ public partial class MainWindow : Window
                     // scales: one submenu per family (Major modes, Pentatonic & blues …)
                     Header = Localization.Strings.Menu_Scale,
                     ItemsSource = vm.ScaleFamilies.Select(f => Group(f.Label,
-                        vm.ScaleTypes.Where(c => ((Core.Model.ScaleType)c.Value).Family() == (Core.Model.ScaleFamily)f.Value),
+                        vm.ScaleTypes.Where(c => ((ScaleType)c.Value).Family() == (ScaleFamily)f.Value),
                         BuildMode.Scale)).ToList(),
                 },
             },

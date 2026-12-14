@@ -3,7 +3,7 @@ using Everpoint.Core.Services;
 namespace Everpoint.App.Services;
 
 /// <summary>Metronome: one bar of clicks looped by the audio engine — sample-exact and instant to restart.</summary>
-public sealed class MetronomeService : IDisposable
+public sealed class MetronomeService : IMetronome, IDisposable
 {
     private readonly AudioEngine.Channel? _channel;
     private readonly WavPlayer _fallback = new("metronome");

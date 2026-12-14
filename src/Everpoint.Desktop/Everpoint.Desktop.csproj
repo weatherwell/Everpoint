@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The desktop app (macOS, Windows): the window, OpenAL sound, the tray icon; the app itself is Everpoint.App -->
+  <PropertyGroup>
+    <Version>0.9.0</Version>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Everpoint</AssemblyName>
+    <RootNamespace>Everpoint.App</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Windows .exe icon; the macOS bundle uses branding/everpoint.icns -->
+    <ApplicationIcon>..\..\branding\everpoint.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <!-- Low-latency audio: OpenAL Soft, native libraries for macOS, Windows and Linux included -->
+    <PackageReference Include="Silk.NET.OpenAL" Version="2.22.0" />
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Version="1.23.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- licences of the libraries we ship: next to the app, shown from About -->
+    <None Include="Legal\ThirdPartyNotices.txt" Link="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Everpoint.App\Everpoint.App.csproj" />
+    <ProjectReference Include="..\Everpoint.Core\Everpoint.Core.csproj" />
+  </ItemGroup>
+
+</Project>

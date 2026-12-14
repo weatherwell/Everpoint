@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Everpoint.Core\Everpoint.Core.csproj" />
     <ProjectReference Include="..\..\src\Everpoint.App\Everpoint.App.csproj" />
+    <ProjectReference Include="..\..\src\Everpoint.Desktop\Everpoint.Desktop.csproj" />
   </ItemGroup>
 
 </Project>

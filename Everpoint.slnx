@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Everpoint.App/Everpoint.App.csproj" />
     <Project Path="src/Everpoint.Core/Everpoint.Core.csproj" />
+    <Project Path="src/Everpoint.Desktop/Everpoint.Desktop.csproj" />
     <Project Path="src/Everpoint.Web/Everpoint.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">

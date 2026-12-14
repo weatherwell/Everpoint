@@ -1,17 +1,14 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:loc="using:Everpoint.App.Localization"
-        xmlns:vm="using:Everpoint.App.ViewModels"
-        xmlns:ctl="using:Everpoint.App.Controls"
-        x:Class="Everpoint.App.MainWindow"
-        x:DataType="vm:MainViewModel"
-        Width="1440" Height="860" MinWidth="1270" MinHeight="770"
-        WindowStartupLocation="CenterScreen"
-        Icon="avares://Everpoint.App/Assets/everpoint.png"
-        Background="#050507"
-        Title="{x:Static loc:Strings.AppTitle}">
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Everpoint.App.Localization"
+             xmlns:vm="using:Everpoint.App.ViewModels"
+             xmlns:ctl="using:Everpoint.App.Controls"
+             x:Class="Everpoint.App.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="#050507">
 
-  <Window.KeyBindings>
+  <!-- the whole app: shown in the desktop window, and on its own in the browser -->
+  <UserControl.KeyBindings>
     <KeyBinding Gesture="Space" Command="{Binding PlayCommand}" />
     <KeyBinding Gesture="Enter" Command="{Binding AddStepCommand}" />
     <KeyBinding Gesture="Meta+Z" Command="{Binding UndoCommand}" />
@@ -19,7 +16,7 @@
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
-  </Window.KeyBindings>
+  </UserControl.KeyBindings>
 
   <Panel>
     <!-- Background: near-black with a soft blue glow rising from the bottom -->
@@ -666,4 +663,4 @@
       </ScrollViewer>
     </Grid>
   </Panel>
-</Window>
+</UserControl>

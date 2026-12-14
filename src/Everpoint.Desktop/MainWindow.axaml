@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:vm="using:Everpoint.App.ViewModels"
+        xmlns:views="using:Everpoint.App.Views"
+        x:Class="Everpoint.App.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Width="1440" Height="860" MinWidth="1270" MinHeight="770"
+        WindowStartupLocation="CenterScreen"
+        Icon="avares://Everpoint.App/Assets/everpoint.png"
+        Background="#050507"
+        Title="{x:Static loc:Strings.AppTitle}">
+
+  <!-- the keys work even when nothing in the window has the focus -->
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Space" Command="{Binding PlayCommand}" />
+    <KeyBinding Gesture="Enter" Command="{Binding AddStepCommand}" />
+    <KeyBinding Gesture="Meta+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Meta+Shift+Z" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+  </Window.KeyBindings>
+
+  <views:MainView x:Name="View" />
+</Window>
