@@ -1,0 +1,57 @@
+/* The desktop app's look: dark, glass panels, the four background glows. */
+:root {
+  --text: #ECEEF3; --muted: #8C919D; --accent: #5B7CFF; --pill: #FFFFFF0F;
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+}
+html, body { margin: 0; min-height: 100vh; background: #050507; color: var(--text); }
+body {
+  background:
+    radial-gradient(40% 45% at 31% 3%, #FF5A3C34, transparent 70%),
+    radial-gradient(45% 55% at 85% 10%, #7A4BD850, transparent 70%),
+    radial-gradient(40% 50% at 10% 70%, #D07AD842, transparent 70%),
+    radial-gradient(70% 60% at 50% 110%, #20338F8A, transparent 70%),
+    #050507;
+  background-attachment: fixed;
+}
+#app { padding: 14px 18px; max-width: 1300px; margin: 0 auto; }
+.glass {
+  background: linear-gradient(135deg, #FFFFFF14, #FFFFFF06);
+  border: 1px solid #FFFFFF22; border-radius: 22px;
+  backdrop-filter: blur(24px); box-shadow: 0 10px 30px #00000059;
+}
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; }
+.brand img { width: 34px; height: 34px; }
+.roots { display: flex; gap: 2px; padding: 6px; border-radius: 26px; }
+.roots button { width: 42px; height: 40px; border-radius: 20px; font-weight: 600; font-size: 14px; transition: background .18s, color .18s; }
+.roots button:hover { background: #FFFFFF12; }
+.roots button.on { background: #E8ECF5; color: #0B0C10; }
+.work { display: grid; grid-template-columns: 1fr 340px; gap: 10px; margin-bottom: 14px; }
+.editor { padding: 14px 18px; }
+.rowlabel { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pills button { padding: 7px 14px; border-radius: 14px; background: var(--pill); border: 1px solid #FFFFFF24; font-size: 14px; }
+.pills button:hover { background: #FFFFFF1A; }
+.pills button.on { background: #E8ECF5; color: #0B0C10; }
+.info { padding: 14px 20px; position: relative; min-height: 150px; }
+.info h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+.muted { color: var(--muted); font-size: 13px; }
+.play { position: absolute; right: 16px; bottom: 14px; width: 48px; height: 48px; border-radius: 24px; background: var(--accent); font-size: 18px; }
+.play:hover { filter: brightness(1.12); }
+.neck { width: 100%; height: auto; display: block; }
+.wood { fill: #1A1714; stroke: #FFFFFF14; }
+.fret { stroke: #C9CED6; stroke-width: 3; opacity: .7; }
+.string { stroke: #D8DCE4; opacity: .85; }
+.inlay { fill: #FFFFFF40; }
+.fretnum { fill: var(--muted); font-size: 13px; text-anchor: middle; }
+.dot circle { stroke: #FFFFFF55; stroke-width: 1; }
+.dot text { fill: white; font-size: 12px; font-weight: 700; text-anchor: middle; }
+
+#blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px; background: #5A1F1F; }
+#blazor-error-ui .dismiss { cursor: pointer; float: right; }
+.loading-progress { display: block; width: 6rem; height: 6rem; margin: 30vh auto 1rem; }
+.loading-progress circle { fill: none; stroke: #FFFFFF22; stroke-width: .5rem; transform-origin: 50% 50%; transform: rotate(-90deg); }
+.loading-progress circle:last-child { stroke: var(--accent); stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%; transition: stroke-dasharray .05s ease-in-out; }
+.loading-progress-text { position: absolute; text-align: center; font-weight: bold; inset: calc(30vh + 3.25rem) 0 auto .2rem; }
+.loading-progress-text:after { content: var(--blazor-load-percentage-text, "Loading"); }
