@@ -270,10 +270,12 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Selection in the sidebar: Phrase, or Theory for any of its sections (back to the one used last).</summary>
     public ModeItem? SelectedFeaturedMode
     {
-        get => _mode == BuildMode.Phrase ? EditorModes[0] : _theory;
+        get => _isTechnique ? _technique : _mode == BuildMode.Phrase ? EditorModes[0] : _theory;
         set
         {
             if (value is null) return;
+            IsTechnique = ReferenceEquals(value, _technique);
+            if (IsTechnique) return;
             ModeIndex = (int)(ReferenceEquals(value, _theory) ? _lastTheoryMode : value.Mode);
         }
     }
@@ -468,6 +470,10 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(RootPickerOpacity));
+            OnPropertyChanged(nameof(IsRootPickerActive));
+            OnPropertyChanged(nameof(ShowsShapeSwitch));
+            OnPropertyChanged(nameof(ShowsExploreSwitch));
+            OnPropertyChanged(nameof(ShowsPhraseRows));
             OnPropertyChanged(nameof(PhraseLaneOpacity));
             OnPropertyChanged(nameof(PlayButtonText));
             OnPropertyChanged(nameof(HasSong));
@@ -496,7 +502,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool UsesRoot => _mode is BuildMode.Note or BuildMode.Chord or BuildMode.Scale or BuildMode.Interval;
 
     /// <summary>Hidden by transparency (not removed), so the header keeps its exact size.</summary>
-    public double RootPickerOpacity => UsesRoot ? 1 : 0;
+    public double RootPickerOpacity => UsesRoot && !_isTechnique ? 1 : 0;
 
     /// <summary>
     /// The tab strip keeps its place in every mode (hidden by transparency outside Phrase), so the centred
@@ -860,7 +866,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Adds an empty step (a rest until you click notes into it) after the selected one.</summary>
     private void AddStep()
     {
-        if (_mode != BuildMode.Phrase || Exploring) return;
+        if (_mode != BuildMode.Phrase || Exploring || _isTechnique) return;
         var at = HasSelectedStep ? SelectedStep + 1 : _phrase.Steps.Count;
         SetPhrase(_phrase.Insert(at, PhraseStep.Rest(CurrentDuration)), at);
     }
@@ -1215,7 +1221,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void Restore(Stack<(Phrase Phrase, int Selected)> from, Stack<(Phrase Phrase, int Selected)> to)
     {
-        if (_mode != BuildMode.Phrase || from.Count == 0) return;
+        if (_mode != BuildMode.Phrase || from.Count == 0 || _isTechnique) return;
         var (phrase, selected) = from.Pop();
         to.Push((_phrase, SelectedStep));
         if (PhraseState != PlayState.Stopped) StopPhrase();
@@ -1906,6 +1912,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Plays the current construction. Which Play() runs depends on its real type.</summary>
     private void PlayCurrent()
     {
+        if (_isTechnique) return; // Space on the guide plays nothing hidden
         if (Current is Phrase phrase)
         {
             TogglePhrasePlayback(phrase);

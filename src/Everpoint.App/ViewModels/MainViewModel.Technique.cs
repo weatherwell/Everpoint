@@ -1,0 +1,63 @@
+using Everpoint.App.Localization;
+
+namespace Everpoint.App.ViewModels;
+
+/// <summary>
+/// Technique: the third section of the rail, a short guide to playing technique. It covers the whole work area with
+/// text; the editor and theory keep their state underneath and come back as they were.
+/// </summary>
+public sealed partial class MainViewModel
+{
+    private readonly ModeItem _technique = new(BuildMode.Note, Strings.Tab_Technique);
+    private bool _isTechnique;
+
+    public IReadOnlyList<ModeItem> TechniqueModes => [_technique];
+
+    public bool IsTechnique
+    {
+        get => _isTechnique;
+        private set
+        {
+            if (!SetField(ref _isTechnique, value)) return;
+            if (value)
+            {
+                StopArpeggio();
+                if (PhraseState != PlayState.Stopped) StopPhrase();
+            }
+            OnPropertyChanged(nameof(IsNotTechnique));
+            OnPropertyChanged(nameof(SelectedFeaturedMode));
+            OnPropertyChanged(nameof(ShowsPhraseRows));
+            OnPropertyChanged(nameof(IsRootPickerActive));
+            OnPropertyChanged(nameof(RootPickerOpacity));
+            OnPropertyChanged(nameof(ShowsShapeSwitch));
+            OnPropertyChanged(nameof(ShowsExploreSwitch));
+        }
+    }
+
+    public bool IsNotTechnique => !_isTechnique;
+
+    /// <summary>The transport row and the tab strip: the editor, not covered by Technique.</summary>
+    public bool ShowsPhraseRows => IsPhraseMode && !_isTechnique;
+
+    public bool IsRootPickerActive => UsesRoot && !_isTechnique;
+    public bool ShowsShapeSwitch => UsesRoot && !_isTechnique;
+    public bool ShowsExploreSwitch => IsExploreAvailable && !_isTechnique;
+
+    // ---- Topics ----
+
+    /// <summary>The tabs of the guide; more topics (downstroke, upstroke…) come later.</summary>
+    public IReadOnlyList<Choice> TechniqueTopics { get; } =
+    [
+        new(Strings.Technique_PrinciplesText, Strings.Topic_Principles, ""),
+    ];
+
+    public Choice SelectedTopic
+    {
+        get => _selectedTopic ??= TechniqueTopics[0];
+        set { if (value is not null && SetField(ref _selectedTopic, value)) OnPropertyChanged(nameof(TopicText)); }
+    }
+    private Choice? _selectedTopic;
+
+    /// <summary>The chosen topic's text: "# " starts a heading, **…** is bold, an empty line a gap.</summary>
+    public string TopicText => (string)SelectedTopic.Value;
+}

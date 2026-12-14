@@ -320,6 +320,9 @@
       <Setter Property="BorderBrush" Value="#AA5B7CFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="#AAF0B070" />
+    </Style>
     <Style Selector="Border.rail ListBox.theory ListBoxItem:selected">
       <Setter Property="BorderBrush" Value="#AAE0789A" />
     </Style>
@@ -345,6 +348,17 @@
         </LinearGradientBrush>
       </Setter>
       <Setter Property="BoxShadow" Value="0 0 16 0 #38D07AD8" />
+    </Style>
+    <!-- Technique: warm amber into gold, the root notes' colour -->
+    <Style Selector="Border.featured.technique">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#5CFFB37A" Offset="0" />
+          <GradientStop Color="#40E0A030" Offset="0.65" />
+          <GradientStop Color="#08D6B23A" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BoxShadow" Value="0 0 16 0 #34FFB37A" />
     </Style>
     <Style Selector="Border.rail Button.nav">
       <Setter Property="Padding" Value="10,8" />

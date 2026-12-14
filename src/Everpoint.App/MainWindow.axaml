@@ -78,7 +78,7 @@
           <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <Border x:Name="RootPicker" Grid.Column="0" Grid.ColumnSpan="3" Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Center"
-                Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding UsesRoot}">
+                Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding IsRootPickerActive}">
           <ctl:SlidingHighlight>
           <ItemsControl ItemsSource="{Binding Notes}">
             <ItemsControl.ItemsPanel>
@@ -98,7 +98,7 @@
         </Border>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
           <!-- two-way switches like the theory sections: the light glides to the chosen side -->
-          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding UsesRoot}">
+          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsShapeSwitch}">
             <ctl:SlidingHighlight>
               <StackPanel Orientation="Horizontal" Spacing="2">
                 <Button Classes="segment" Classes.selected="{Binding !IsolateShape}" Content="{x:Static loc:Strings.Whole_Neck}"
@@ -108,7 +108,7 @@
               </StackPanel>
             </ctl:SlidingHighlight>
           </Border>
-          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding IsExploreAvailable}">
+          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsExploreSwitch}">
             <ctl:SlidingHighlight>
               <StackPanel Orientation="Horizontal" Spacing="2">
                 <Button Classes="segment" Classes.selected="{Binding !IsExploring}" Content="{x:Static loc:Strings.Edit}"
@@ -307,6 +307,16 @@
                 </ListBox.ItemTemplate>
               </ListBox>
               <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
+              <ListBox Classes="technique" ItemsSource="{Binding TechniqueModes}" SelectedItem="{Binding SelectedFeaturedMode}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ModeItem">
+                    <Border Classes="featured technique" Margin="-6,-3" Padding="6,3">
+                      <TextBlock Text="{Binding Label}" />
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
               <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
               <Button Classes="nav" Command="{Binding SaveCommand}" Content="{x:Static loc:Strings.Button_Save}" />
               <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
@@ -315,7 +325,27 @@
           </Border>
 
           <!-- Editor + info: as tall as what the section shows, no empty space; the rail follows -->
-          <Grid Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="380">
+          <!-- Technique: a short guide, text only, over the whole work area -->
+          <Border Grid.Column="1" Classes="glass" Padding="24,14,14,14" Height="640" IsVisible="{Binding IsTechnique}">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Classes="segments" HorizontalAlignment="Left">
+                <ctl:SlidingHighlight>
+                <ListBox Classes="segments" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                </ctl:SlidingHighlight>
+              </Border>
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                <ctl:MarkupText Markup="{Binding TopicText}" MaxWidth="860" HorizontalAlignment="Left" Margin="4,0,16,12" />
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+
+          <Grid Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="380" IsVisible="{Binding IsNotTechnique}">
 
           <!-- Editor: what you build in the current mode -->
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
@@ -555,7 +585,7 @@
         <!-- Transport row, under the rail, editor and info.
              Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
         <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
-                IsVisible="{Binding IsPhraseMode}">
+                IsVisible="{Binding ShowsPhraseRows}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
                     ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
@@ -587,7 +617,7 @@
 
 
         <!-- Fretboard: fixed size, right under the panels -->
-        <ctl:FretboardView x:Name="Board" Grid.Row="1" Margin="0,2" HorizontalAlignment="Center"
+        <ctl:FretboardView x:Name="Board" Grid.Row="1" Margin="0,2" HorizontalAlignment="Center" IsVisible="{Binding IsNotTechnique}"
                            StringCount="{Binding Board.StringCount}"
                            Dots="{Binding Dots}"
                            DotColors="{Binding DotColors}"
@@ -599,7 +629,7 @@
                            FretClickedCommand="{Binding FretClickedCommand}" />
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
-                IsVisible="{Binding IsPhraseMode}">
+                IsVisible="{Binding ShowsPhraseRows}">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…) above the tabs: click to jump there; a long list scrolls sideways,
                its scroll bar in the gap under the row, the tabs' own scroll bar at the bottom -->

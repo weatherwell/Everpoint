@@ -36,6 +36,7 @@ public partial class MainViewModel
     private void OnExploringChanged()
     {
         OnPropertyChanged(nameof(IsExploreAvailable));
+        OnPropertyChanged(nameof(ShowsExploreSwitch));
         OnPropertyChanged(nameof(PhraseLaneOpacity));
         OnPropertyChanged(nameof(IsLaneActive));
         OnStyleChanged();
