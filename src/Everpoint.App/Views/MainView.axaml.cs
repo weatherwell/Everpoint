@@ -43,6 +43,7 @@ public partial class MainView : UserControl
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
         DataContext = vm;
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
+        _follower = new NeckFollower(NeckScroller, Board, () => vm.FollowNotes);
     }
 
     /// <summary>The settings menu always opens at its top (focusing a control inside would scroll it a little).</summary>
@@ -67,6 +68,7 @@ public partial class MainView : UserControl
     }
 
     private bool _settingsGuarded, _settingsOpening;
+    private NeckFollower? _follower;
 
     /// <summary>Dialogs as cards over this view (the browser has no windows).</summary>
     public IDialogHost Overlays => _overlays ??= new OverlayDialogHost(DialogLayer, this, () => SettingsButton.Flyout?.Hide());

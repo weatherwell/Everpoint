@@ -246,6 +246,10 @@
                   <ToggleSwitch IsChecked="{Binding ColoredStrings}" OnContent="{x:Static loc:Strings.Settings_ColoredStrings}"
                                 OffContent="{x:Static loc:Strings.Settings_ColoredStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_ColoredStrings}" Margin="0,8,0,0" />
 
+                  <!-- A neck wider than the screen follows the shape and the playing note -->
+                  <ToggleSwitch IsChecked="{Binding FollowNotes}" OnContent="{x:Static loc:Strings.Settings_FollowNotes}"
+                                OffContent="{x:Static loc:Strings.Settings_FollowNotes}" ToolTip.Tip="{x:Static loc:Strings.Tip_FollowNotes}" />
+
                   <!-- Interface language: used from the next start -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Language}" Margin="0,8,0,0" />
                   <ListBox Classes="pills" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
@@ -607,8 +611,10 @@
 
 
 
-        <!-- Fretboard: fixed size, right under the panels -->
-        <ctl:FretboardView x:Name="Board" Grid.Row="1" Margin="0,2" HorizontalAlignment="Center" IsVisible="{Binding IsNotTechnique}"
+        <!-- Fretboard: fills the width, but never thinner than a finger needs; on a narrow screen it scrolls sideways -->
+        <ScrollViewer x:Name="NeckScroller" Grid.Row="1" IsVisible="{Binding IsNotTechnique}"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <ctl:FretboardView x:Name="Board" Margin="0,2" HorizontalAlignment="Center" MinFretWidth="30"
                            StringCount="{Binding Board.StringCount}"
                            Dots="{Binding Dots}"
                            DotColors="{Binding DotColors}"
@@ -618,6 +624,7 @@
                            ColoredStrings="{Binding ColoredStrings}"
                            OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
+        </ScrollViewer>
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
                 IsVisible="{Binding ShowsPhraseRows}">

@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
     private static readonly HashSet<string> Remembered =
     [
         nameof(SelectedTone), nameof(DotColors), nameof(VisibleFrets), nameof(SelectedTuning), nameof(FlipNeck),
-        nameof(ColoredStrings), nameof(ShowDegrees), nameof(Bpm), nameof(SelectedMeter), nameof(SelectedGhostMode),
+        nameof(ColoredStrings), nameof(FollowNotes), nameof(ShowDegrees), nameof(Bpm), nameof(SelectedMeter), nameof(SelectedGhostMode),
         nameof(IsCountIn), nameof(IsBandOn), nameof(IsBackingTrack),
     ];
 
@@ -38,6 +38,7 @@ public sealed partial class MainViewModel
                 SetTuning(Tuning.FromOffsets(offsets), retuneNotes: false);
             if (p.FlipNeck is { } flip) FlipNeck = flip;
             if (p.ColoredStrings is { } colored) ColoredStrings = colored;
+            if (p.FollowNotes is { } follow) FollowNotes = follow;
             if (p.ShowDegrees is { } degrees) ShowDegrees = degrees;
             if (p.Bpm is { } bpm) Bpm = bpm;
             if (Meters.FirstOrDefault(m => (int)m.Value == p.Meter) is { } meter) SelectedMeter = meter;
@@ -69,6 +70,7 @@ public sealed partial class MainViewModel
         Tuning = [.. Board.Tuning.OpenStringsMidi.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s)],
         FlipNeck = FlipNeck,
         ColoredStrings = ColoredStrings,
+        FollowNotes = FollowNotes,
         ShowDegrees = ShowDegrees,
         Bpm = (int)Bpm,
         Meter = (int)SelectedMeter.Value,

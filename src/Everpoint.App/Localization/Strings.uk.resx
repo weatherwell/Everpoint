@@ -223,4 +223,6 @@
   <data name="Tip_AddToEditor" xml:space="preserve"><value>Додати у фразу в редакторі після кроку, який вибрано або зіграно останнім (гама — крок на кожну ноту)</value></data>
   <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} додано в редактор, крок {1}</value></data>
   <data name="Beta" xml:space="preserve"><value>бета</value></data>
+  <data name="Settings_FollowNotes" xml:space="preserve"><value>Гриф стежить за нотами</value></data>
+  <data name="Tip_FollowNotes" xml:space="preserve"><value>Коли гриф ширший за екран, він сам прокручується до обраної форми й до ноти, що звучить</value></data>
 </root>

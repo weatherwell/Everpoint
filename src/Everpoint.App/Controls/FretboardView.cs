@@ -46,6 +46,17 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<bool> FlippedProperty =
         AvaloniaProperty.Register<FretboardView, bool>(nameof(Flipped));
 
+    /// <summary>
+    /// The narrowest fret (the last one shown) never gets thinner than this, so a finger still finds it:
+    /// on a narrow screen the neck keeps this size and scrolls sideways. 0 = no limit.
+    /// </summary>
+    public static readonly StyledProperty<double> MinFretWidthProperty =
+        AvaloniaProperty.Register<FretboardView, double>(nameof(MinFretWidth));
+
+    /// <summary>Width to fill when the neck sits in a sideways scroller (which offers endless width).</summary>
+    public static readonly StyledProperty<double> ViewportWidthProperty =
+        AvaloniaProperty.Register<FretboardView, double>(nameof(ViewportWidth), double.NaN);
+
     public static readonly StyledProperty<int> VisibleFretsProperty =
         AvaloniaProperty.Register<FretboardView, int>(nameof(VisibleFrets), 24);
 
@@ -105,7 +116,8 @@ public sealed class FretboardView : Control
     {
         AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty, FlippedProperty,
             ColoredStringsProperty, OpenStringNamesProperty);
-        AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty);
+        AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty,
+            MinFretWidthProperty, ViewportWidthProperty);
     }
 
     public FretboardView()
@@ -126,6 +138,23 @@ public sealed class FretboardView : Control
     public double VerticalStretch { get => GetValue(VerticalStretchProperty); set => SetValue(VerticalStretchProperty, value); }
     public SoundingString? Sounding { get => GetValue(SoundingProperty); set => SetValue(SoundingProperty, value); }
     public int VisibleFrets { get => GetValue(VisibleFretsProperty); set => SetValue(VisibleFretsProperty, value); }
+    public double MinFretWidth { get => GetValue(MinFretWidthProperty); set => SetValue(MinFretWidthProperty, value); }
+    public double ViewportWidth { get => GetValue(ViewportWidthProperty); set => SetValue(ViewportWidthProperty, value); }
+
+    /// <summary>The least width at which the last fret is still <see cref="MinFretWidth"/> wide.</summary>
+    public double MinimumWidth
+    {
+        get
+        {
+            if (MinFretWidth <= 0) return 0;
+            var lines = Geometry.FretLines;
+            var last = lines[FretCount] - lines[FretCount - 1];
+            return last <= 0 ? 0 : OpenZone + PadRight + MinFretWidth * CropEnd / last;
+        }
+    }
+
+    /// <summary>Middle of a fret's cell (0 = the open strings left of the nut), in this control's coordinates.</summary>
+    public double FretCenterX(int fret) => fret <= 0 ? OpenZone / 2 : (FretX(fret - 1) + FretX(Math.Min(fret, FretCount))) / 2;
     public bool Flipped { get => GetValue(FlippedProperty); set => SetValue(FlippedProperty, value); }
     /// <summary>A plucked string glows in its note's degree colour (else white).</summary>
     /// <summary>How opaque the neck picture is: slightly see-through so the background glows show on it.</summary>
@@ -173,7 +202,8 @@ public sealed class FretboardView : Control
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var width = double.IsInfinity(availableSize.Width) ? 1200 : availableSize.Width;
+        var width = double.IsInfinity(availableSize.Width) ? (double.IsNaN(ViewportWidth) ? 1200 : ViewportWidth) : availableSize.Width;
+        width = Math.Max(width, MinimumWidth); // never thinner than a finger: scrolls instead
         var neckWidth = width - OpenZone - PadRight;
         var neckHeight = NeckImage is { } img
             ? neckWidth * img.Size.Height / (img.Size.Width * CropEnd) * VerticalStretch   // follow the (cropped) picture
@@ -533,10 +563,21 @@ public sealed class FretboardView : Control
     /// <summary>Right-click on the neck: the window shows the "build from this note" menu.</summary>
     public event EventHandler<FretMenuRequestedEventArgs>? FretMenuRequested;
 
+    private (int stringIndex, int fret)? _touchHit;
+    private Point _touchStart;
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         if (HitTest(e.GetPosition(this)) is not { } hit) return;
+
+        if (e.Pointer.Type == PointerType.Touch)
+        {
+            // a finger may be starting to swipe the neck sideways: decide when it lifts
+            _touchHit = hit;
+            _touchStart = e.GetPosition(this);
+            return;
+        }
 
         var point = e.GetCurrentPoint(this);
         if (point.Properties.IsRightButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Control)) // ctrl-click = right-click on a Mac
@@ -549,5 +590,23 @@ public sealed class FretboardView : Control
         if (FretClickedCommand?.CanExecute(hit) == true)
             FretClickedCommand.Execute(hit);
         e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (_touchHit is not { } hit || e.Pointer.Type != PointerType.Touch) return;
+        _touchHit = null;
+        var moved = e.GetPosition(this) - _touchStart;
+        if (Math.Abs(moved.X) + Math.Abs(moved.Y) > 12) return; // it was a swipe
+        if (FretClickedCommand?.CanExecute(hit) == true)
+            FretClickedCommand.Execute(hit);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _touchHit = null; // the scroller took the finger over
     }
 }

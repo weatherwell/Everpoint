@@ -1800,6 +1800,18 @@ public sealed partial class MainViewModel : ViewModelBase
         set => SetField(ref _flipNeck, value);
     }
 
+    private bool _followNotes = true;
+
+    /// <summary>
+    /// When the neck is wider than the screen (a phone), it scrolls by itself to the chosen shape and to the
+    /// note that plays. On by default; off for those who'd rather move it themselves.
+    /// </summary>
+    public bool FollowNotes
+    {
+        get => _followNotes;
+        set => SetField(ref _followNotes, value);
+    }
+
     private bool _coloredStrings = true;
 
     /// <summary>A plucked string lights up in the degree colour of its note instead of white.</summary>
