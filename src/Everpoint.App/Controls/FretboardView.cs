@@ -95,8 +95,8 @@ public sealed class FretboardView : Control
     private static readonly IPen NutPen = new Pen(new SolidColorBrush(Color.Parse("#B0E9E4DA")), 4);
     private static readonly IBrush InlayBrush = new SolidColorBrush(Color.Parse("#1EFFFFFF"));
     private static readonly IBrush NumberBrush = new SolidColorBrush(Color.Parse("#66FFFFFF"));
-    private static readonly Typeface LabelFont = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
-    private static readonly Typeface DotFont = new(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
+    private static readonly Typeface LabelFont = new(AppFonts.Labels, FontStyle.Normal, FontWeight.SemiBold);
+    private static readonly Typeface DotFont = new(AppFonts.Labels, FontStyle.Normal, FontWeight.Bold);
 
     private readonly DispatcherTimer _ringTimer;
     private DateTime _ringStart;
@@ -501,7 +501,7 @@ public sealed class FretboardView : Control
 
     private static void DrawText(DrawingContext ctx, string text, Point center, double size, IBrush brush, FontWeight weight)
     {
-        var face = weight == FontWeight.SemiBold ? LabelFont : new Typeface(FontFamily.Default, FontStyle.Normal, weight);
+        var face = weight == FontWeight.SemiBold ? LabelFont : new Typeface(AppFonts.Labels, FontStyle.Normal, weight);
         var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, size, brush);
         ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
     }

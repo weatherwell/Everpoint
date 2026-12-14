@@ -72,7 +72,7 @@ public sealed class PhraseLaneView : Control
     private static readonly IBrush FretBg = new SolidColorBrush(Color.Parse("#E6101116"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#ECEEF3"));
     private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#8C919D"));
-    private static readonly Typeface Font = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
+    private static readonly Typeface Font = new(AppFonts.Labels, FontStyle.Normal, FontWeight.SemiBold);
 
     static PhraseLaneView()
     {
