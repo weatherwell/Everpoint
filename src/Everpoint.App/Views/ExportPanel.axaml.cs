@@ -22,8 +22,8 @@ public partial class ExportPanel : DialogPanel
                 Content = Label(format),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
-                Classes = { format == formats[0] ? "primary" : "" },
             };
+            if (format == formats[0]) button.Classes.Add("primary");
             button.Click += (_, _) => Close(format);
             Formats.Children.Add(button);
         }

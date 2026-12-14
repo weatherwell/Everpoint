@@ -13,6 +13,9 @@ public sealed partial class MainViewModel
 
     public IReadOnlyList<ModeItem> TechniqueModes => [_technique];
 
+    /// <summary>The three sections in the switch at the top: Editor, Theory, Technique.</summary>
+    public IReadOnlyList<ModeItem> Sections => [EditorModes[0], _theory, _technique];
+
     public bool IsTechnique
     {
         get => _isTechnique;

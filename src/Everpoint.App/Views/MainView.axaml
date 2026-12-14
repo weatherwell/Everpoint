@@ -74,23 +74,16 @@
           <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="34" Height="34" />
           <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
-        <Border x:Name="RootPicker" Grid.Column="0" Grid.ColumnSpan="3" Classes="glass" Padding="6" CornerRadius="26" HorizontalAlignment="Center"
-                Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding IsRootPickerActive}">
+        <!-- the three sections, a glass switch in the exact middle of the window (or the middle column when narrow) -->
+        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center">
           <ctl:SlidingHighlight>
-          <ItemsControl ItemsSource="{Binding Notes}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:NoteButtonViewModel">
-                <Button Classes="note" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
-                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectRootCommand}"
-                        CommandParameter="{Binding PitchClass}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+            <ListBox Classes="segments big" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ModeItem">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </ctl:SlidingHighlight>
         </Border>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
@@ -285,36 +278,6 @@
           <!-- Modes rail -->
           <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
             <StackPanel>
-              <ListBox ItemsSource="{Binding EditorModes}" SelectedItem="{Binding SelectedFeaturedMode}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ModeItem">
-                    <Border Classes="featured" Margin="-6,-3" Padding="6,3">
-                      <TextBlock Text="{Binding Label}" />
-                    </Border>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
-              <ListBox Classes="theory" ItemsSource="{Binding TheoryModes}" SelectedItem="{Binding SelectedFeaturedMode}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ModeItem">
-                    <Border Classes="featured theory" Margin="-6,-3" Padding="6,3">
-                      <TextBlock Text="{Binding Label}" />
-                    </Border>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
-              <ListBox Classes="technique" ItemsSource="{Binding TechniqueModes}" SelectedItem="{Binding SelectedFeaturedMode}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ModeItem">
-                    <Border Classes="featured technique" Margin="-6,-3" Padding="6,3">
-                      <TextBlock Text="{Binding Label}" />
-                    </Border>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <Border Height="1" Background="#14FFFFFF" Margin="8,4" />
               <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
               <Button Classes="nav" Command="{Binding SaveCommand}" Content="{x:Static loc:Strings.Button_Save}" />
               <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
@@ -343,7 +306,7 @@
             </DockPanel>
           </Border>
 
-          <Grid Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="380" IsVisible="{Binding IsNotTechnique}">
+          <Grid Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="450" IsVisible="{Binding IsNotTechnique}">
 
           <!-- Editor: what you build in the current mode -->
           <Border Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
@@ -362,6 +325,26 @@
                 </ListBox>
                 </ctl:SlidingHighlight>
               </Border>
+                    <!-- the root: only theory builds from it, so it lives here, under the sections -->
+              <Border x:Name="RootPicker" Classes="segments big" HorizontalAlignment="Left" Margin="0,4,0,12" IsVisible="{Binding IsNotPhraseMode}"
+                            Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding IsRootPickerActive}">
+                      <ctl:SlidingHighlight>
+                      <ItemsControl ItemsSource="{Binding Notes}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:NoteButtonViewModel">
+                            <Button Classes="note" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
+                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectRootCommand}"
+                                    CommandParameter="{Binding PitchClass}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      </ctl:SlidingHighlight>
+                    </Border>
               <!-- Theory: every section is laid out in the same cell, only the chosen one shown, so the panels are always
                    as tall as the tallest (chords) and nothing jumps when switching -->
               <ctl:SectionPanel Spacing="0" IsVisible="{Binding IsNotPhraseMode}">

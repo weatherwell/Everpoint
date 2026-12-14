@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="using:Everpoint.App.Controls"
              x:Class="Everpoint.App.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
@@ -25,6 +26,14 @@
       <GradientStop Color="#26FFFFFF" Offset="0.35" />
       <GradientStop Color="#0DFFFFFF" Offset="0.75" />
       <GradientStop Color="#1AFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Dialogs: the panels' glass on an opaque dark base (nothing behind them should show through the text),
+         with the same sheen from the top-left and a faint blue-violet glow in the lower right -->
+    <LinearGradientBrush x:Key="DialogBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#FF2A2C35" Offset="0" />
+      <GradientStop Color="#FF1A1B22" Offset="0.38" />
+      <GradientStop Color="#FF15161C" Offset="0.72" />
+      <GradientStop Color="#FF1A1A2C" Offset="1" />
     </LinearGradientBrush>
   </Application.Resources>
 
@@ -228,13 +237,30 @@
       <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
     <!-- Theory sections: a switch like the note picker, the light pill drawn (and gliding) behind the choice -->
+    <!-- the switches between places (sections, theory sections, whole neck / shape…) are glass like the panels:
+         the sheen, the rim catching the light on top, a soft shadow; the choices inside them stay flat -->
     <Style Selector="Border.segments">
-      <Setter Property="Background" Value="#0CFFFFFF" />
-      <Setter Property="BorderBrush" Value="#1EFFFFFF" />
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="21" />
+      <Setter Property="CornerRadius" Value="22" />
       <Setter Property="Padding" Value="4" />
       <Setter Property="Margin" Value="0,2,0,6" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #40000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 18 0 #12FFFFFF" />
+    </Style>
+    <!-- the big ones, as tall as the root picker's notes: the sections at the top and the root picker itself -->
+    <Style Selector="Border.segments.big">
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="BoxShadow" Value="0 18 48 0 #50000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+    <Style Selector="ListBox.segments.big ListBoxItem">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="20,0" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <!-- the smaller two-way switches in the header -->
     <Style Selector="Border.segments.small">
@@ -441,6 +467,71 @@
     <Style Selector="Button.play:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#7391FF" />
       <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Dialogs: a glass card (in the browser) or window (on the desktop) -->
+    <Style Selector="Border.dialog">
+      <Setter Property="Background" Value="{StaticResource DialogBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="BoxShadow" Value="0 28 72 0 #B0000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+    <!-- every button in a dialog is one of two kinds, both rounded: quiet glass, or the accent for the main action -->
+    <Style Selector=":is(ctl|DialogPanel) Button">
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1EFFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#06FFFFFF" />
+      <Setter Property="BorderBrush" Value="#12FFFFFF" />
+      <Setter Property="Foreground" Value="#50FFFFFF" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button.primary">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#7391FF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button.primary:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#405B7CFF" />
+      <Setter Property="Foreground" Value="#80FFFFFF" />
+    </Style>
+    <!-- the name field: a soft rounded well that lights up blue when typing -->
+    <Style Selector=":is(ctl|DialogPanel) TextBox">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="Background" Value="#0AFFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#12FFFFFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- a list in a dialog sits in a faint well of its own -->
+    <Style Selector=":is(ctl|DialogPanel) ListBox">
+      <Setter Property="Background" Value="#06FFFFFF" />
+      <Setter Property="BorderBrush" Value="#12FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="6" />
     </Style>
 
     <!-- Text accent buttons in dialogs -->

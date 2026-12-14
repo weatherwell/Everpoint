@@ -83,9 +83,9 @@ public partial class MainView : UserControl
     private void FitHeader()
     {
         var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
-        var symmetric = RootPicker.Bounds.Width + 2 * side <= Header.Bounds.Width;
-        Grid.SetColumn(RootPicker, symmetric ? 0 : 1);
-        Grid.SetColumnSpan(RootPicker, symmetric ? 3 : 1);
+        var symmetric = SectionSwitch.Bounds.Width + 2 * side <= Header.Bounds.Width;
+        Grid.SetColumn(SectionSwitch, symmetric ? 0 : 1);
+        Grid.SetColumnSpan(SectionSwitch, symmetric ? 3 : 1);
     }
 
     /// <summary>Right-click menu on the neck: build an interval, chord or scale from the clicked note.</summary>

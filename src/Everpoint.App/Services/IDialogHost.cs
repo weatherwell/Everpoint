@@ -31,7 +31,7 @@ public sealed class WindowDialogHost(Window owner) : IDialogHost
             Title = panel.DialogTitle,
             Content = panel,
             Width = panel.DialogWidth,
-            Background = new SolidColorBrush(Color.Parse("#111216")),
+            Background = Application.Current?.FindResource("DialogBrush") as IBrush,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             CanResize = fixedHeight,
             SizeToContent = fixedHeight ? SizeToContent.Manual : SizeToContent.Height,
@@ -73,7 +73,7 @@ public sealed class OverlayDialogHost(Panel layer, Control page, Action? beforeS
             Text = panel.DialogTitle,
             FontSize = 18,
             FontWeight = FontWeight.SemiBold,
-            Margin = new Thickness(20, 18, 20, 0),
+            Margin = new Thickness(22, 20, 22, 0),
         };
         Grid.SetRow(panel, 1);
         var card = new Border
@@ -84,11 +84,7 @@ public sealed class OverlayDialogHost(Panel layer, Control page, Action? beforeS
             MaxHeight = Math.Max(240, page.Bounds.Height - 48),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Background = new SolidColorBrush(Color.Parse("#111216")),
-            BorderBrush = new SolidColorBrush(Color.Parse("#26FFFFFF")),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(18),
-            BoxShadow = BoxShadows.Parse("0 24 64 0 #A0000000"),
+            Classes = { "dialog" },
             ClipToBounds = true,
             Child = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { title, panel } },
         };
