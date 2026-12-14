@@ -1,23 +1,24 @@
-using Avalonia.Controls;
+using Everpoint.App.Controls;
 using Avalonia.Interactivity;
 using Everpoint.App.ViewModels;
 
 namespace Everpoint.App.Views;
 
-public partial class LibraryWindow : Window
+public partial class LibraryPanel : DialogPanel
 {
-    public LibraryWindow() => InitializeComponent();
+    public LibraryPanel() => InitializeComponent();
 
-    public LibraryWindow(LibraryViewModel vm) : this()
+    public LibraryPanel(LibraryViewModel vm) : this()
     {
         DataContext = vm;
-        if (!vm.IsSaving) return;
-        Title = Localization.Strings.Save_Title;
-        Opened += (_, _) =>
-        {
-            TitleBox.Focus();
-            TitleBox.SelectAll();
-        };
+        DialogTitle = vm.IsSaving ? Localization.Strings.Save_Title : Localization.Strings.Library_Title;
+    }
+
+    public override void OnShown()
+    {
+        if (DataContext is not LibraryViewModel { IsSaving: true }) return;
+        TitleBox.Focus();
+        TitleBox.SelectAll();
     }
 
     private void OnOpen(object? sender, RoutedEventArgs e)

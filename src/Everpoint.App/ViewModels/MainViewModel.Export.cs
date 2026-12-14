@@ -30,6 +30,7 @@ public sealed partial class MainViewModel
             Status = Strings.Export_Working;
             var bytes = await ExportBytesAsync(Path.GetExtension(path).TrimStart('.').ToLowerInvariant(), name);
             await File.WriteAllBytesAsync(path, bytes);
+            await _dialogs.FinishExportAsync(path);
             Status = string.Format(Strings.Export_Done, Path.GetFileName(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

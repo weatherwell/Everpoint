@@ -116,7 +116,7 @@
               </StackPanel>
             </ctl:SlidingHighlight>
           </Border>
-          <Button Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
+          <Button x:Name="SettingsButton" Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedRight">
                 <!-- tall menu: about down to the tone is visible, the rest scrolls, so it never leaves a small window -->
@@ -662,5 +662,7 @@
       </Grid>
       </ScrollViewer>
     </Grid>
+    <!-- browser: dialogs appear here, over the page (the desktop opens windows instead) -->
+    <Panel x:Name="DialogLayer" IsVisible="False" Focusable="False" />
   </Panel>
 </UserControl>

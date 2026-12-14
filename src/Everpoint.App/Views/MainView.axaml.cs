@@ -45,6 +45,10 @@ public partial class MainView : UserControl
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
     }
 
+    /// <summary>Dialogs as cards over this view (the browser has no windows).</summary>
+    public IDialogHost Overlays => _overlays ??= new OverlayDialogHost(DialogLayer, this, () => SettingsButton.Flyout?.Hide());
+    private IDialogHost? _overlays;
+
     /// <summary>The scrolling page under the header, and what it holds (the desktop window fits its height to it).</summary>
     public ScrollViewer PageScroller => Page;
     public Control PageContent => PageBody;

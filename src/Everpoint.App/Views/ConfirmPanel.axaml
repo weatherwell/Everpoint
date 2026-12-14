@@ -1,11 +1,9 @@
-<Window xmlns="https://github.com/avaloniaui"
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Everpoint.App.Localization"
-        x:Class="Everpoint.App.Views.ConfirmWindow"
-        Width="420" SizeToContent="Height" CanResize="False"
-        WindowStartupLocation="CenterOwner"
-        Background="#111216"
-        Title="{x:Static loc:Strings.Save_Title}">
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.ConfirmPanel"
+        DialogWidth="420">
   <StackPanel Margin="20" Spacing="16">
     <TextBlock x:Name="Message" TextWrapping="Wrap" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
@@ -13,4 +11,4 @@
       <Button x:Name="Yes" Classes="primary" IsDefault="True" Click="OnYes" />
     </StackPanel>
   </StackPanel>
-</Window>
+</ctl:DialogPanel>

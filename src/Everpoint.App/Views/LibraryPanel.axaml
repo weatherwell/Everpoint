@@ -1,14 +1,12 @@
-<Window xmlns="https://github.com/avaloniaui"
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Everpoint.App.Localization"
         xmlns:vm="using:Everpoint.App.ViewModels"
-        x:Class="Everpoint.App.Views.LibraryWindow"
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.LibraryPanel"
         x:DataType="vm:LibraryViewModel"
-        Width="560" Height="480" MinWidth="420" MinHeight="320"
-        WindowStartupLocation="CenterOwner"
-        Background="#111216"
-        Title="{x:Static loc:Strings.Library_Title}">
-  <Window.Styles>
+        DialogWidth="560" DialogHeight="480">
+  <ctl:DialogPanel.Styles>
     <!-- dialogs sit on a dark background: make the selected row clearly visible -->
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="#33455FC8" />
@@ -20,7 +18,7 @@
       <Setter Property="BorderBrush" Value="#AA5B7CFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
-  </Window.Styles>
+  </ctl:DialogPanel.Styles>
   <Grid RowDefinitions="*,Auto,Auto,Auto" Margin="20">
     <Grid>
       <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" DoubleTapped="OnOpen">
@@ -59,4 +57,4 @@
               IsEnabled="{Binding CanSave}" Click="OnSave" IsVisible="{Binding IsSaving}" />
     </StackPanel>
   </Grid>
-</Window>
+</ctl:DialogPanel>

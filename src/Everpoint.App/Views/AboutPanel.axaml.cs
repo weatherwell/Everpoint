@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
-using Avalonia.Controls;
+using Everpoint.App.Controls;
 using Avalonia.Interactivity;
 using Everpoint.App.Localization;
 using Everpoint.Core.Services;
@@ -8,24 +8,25 @@ using Everpoint.Core.Services;
 namespace Everpoint.App.Views;
 
 /// <summary>Name, version, thanks, and the licences of the libraries shipped with the app.</summary>
-public partial class AboutWindow : Window
+public partial class AboutPanel : DialogPanel
 {
-    public AboutWindow()
+    public AboutPanel()
     {
         InitializeComponent();
+        DialogTitle = Strings.About_Menu;
         DataContext = this;
     }
 
     /// <summary>ThirdPartyNotices.txt lies next to the app (copied there by the build).</summary>
     public static string NoticesPath { get; } = Path.Combine(AppContext.BaseDirectory, "ThirdPartyNotices.txt");
 
-    public bool HasNotices => File.Exists(NoticesPath);
+    public bool HasNotices => !OperatingSystem.IsBrowser() && File.Exists(NoticesPath);
 
     public string VersionText
     {
         get
         {
-            var version = typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+            var version = typeof(AboutPanel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
             return string.Format(Strings.About_Version, version.Split('+')[0]); // without the commit hash
         }
     }

@@ -12,6 +12,9 @@ public interface IDialogService
     /// <summary>Where to export to: a file name and one of the formats offered ("wav", "mid", "txt"); null if cancelled.</summary>
     Task<string?> PickExportFileAsync(string suggestedName, IReadOnlyList<string> formats) => Task.FromResult<string?>(null);
 
+    /// <summary>After the export was written to the path given by <see cref="PickExportFileAsync"/> (the browser downloads it).</summary>
+    Task FinishExportAsync(string path) => Task.CompletedTask;
+
     /// <summary>"Something called … is already in the library — overwrite it?"</summary>
     Task<bool> ConfirmOverwriteAsync(string title) => Task.FromResult(true);
 

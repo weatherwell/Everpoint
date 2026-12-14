@@ -1,0 +1,13 @@
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.ExportPanel"
+        DialogWidth="420">
+  <!-- the browser has no save dialog of its own everywhere: the format is picked here and the file is downloaded -->
+  <StackPanel Margin="20" Spacing="16">
+    <TextBlock x:Name="FileName" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" />
+    <StackPanel x:Name="Formats" Spacing="8" />
+    <Button Content="{x:Static loc:Strings.Button_Cancel}" IsCancel="True" Click="OnCancel" HorizontalAlignment="Right" />
+  </StackPanel>
+</ctl:DialogPanel>

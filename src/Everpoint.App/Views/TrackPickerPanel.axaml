@@ -1,14 +1,12 @@
-<Window xmlns="https://github.com/avaloniaui"
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Everpoint.App.Localization"
         xmlns:v="using:Everpoint.App.Views"
-        x:Class="Everpoint.App.Views.TrackPickerWindow"
-        x:DataType="v:TrackPickerWindow"
-        Width="560" Height="460" MinWidth="420" MinHeight="300"
-        WindowStartupLocation="CenterOwner"
-        Background="#111216"
-        Title="{x:Static loc:Strings.Import_PickTrack}">
-  <Window.Styles>
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.TrackPickerPanel"
+        x:DataType="v:TrackPickerPanel"
+        DialogWidth="560" DialogHeight="460">
+  <ctl:DialogPanel.Styles>
     <!-- dialogs sit on a dark background: make the selected row clearly visible -->
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="#33455FC8" />
@@ -20,7 +18,7 @@
       <Setter Property="BorderBrush" Value="#AA5B7CFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
-  </Window.Styles>
+  </ctl:DialogPanel.Styles>
   <Grid RowDefinitions="Auto,*,Auto" Margin="20">
     <TextBlock Text="{Binding SongTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" TextWrapping="Wrap" />
     <ListBox Grid.Row="1" x:Name="List" ItemsSource="{Binding Items}" DoubleTapped="OnOpen">
@@ -38,4 +36,4 @@
       <Button Classes="primary" Content="{x:Static loc:Strings.Button_Open}" IsDefault="True" Click="OnOpen" />
     </StackPanel>
   </Grid>
-</Window>
+</ctl:DialogPanel>

@@ -1,15 +1,16 @@
-using Avalonia.Controls;
+using Everpoint.App.Controls;
 using Avalonia.Interactivity;
 
 namespace Everpoint.App.Views;
 
 /// <summary>A yes / cancel question ("Overwrite …?"). Closes with true for yes.</summary>
-public partial class ConfirmWindow : Window
+public partial class ConfirmPanel : DialogPanel
 {
-    public ConfirmWindow() => InitializeComponent();
+    public ConfirmPanel() => InitializeComponent();
 
-    public ConfirmWindow(string message, string yes) : this()
+    public ConfirmPanel(string message, string yes) : this()
     {
+        DialogTitle = Localization.Strings.Save_Title;
         Message.Text = message;
         Yes.Content = yes;
     }

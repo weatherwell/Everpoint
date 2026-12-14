@@ -1,23 +1,20 @@
-<Window xmlns="https://github.com/avaloniaui"
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Everpoint.App.Localization"
         xmlns:v="using:Everpoint.App.Views"
-        x:Class="Everpoint.App.Views.AboutWindow"
-        x:DataType="v:AboutWindow"
-        Width="460" SizeToContent="Height" CanResize="False"
-        WindowStartupLocation="CenterOwner"
-        Background="#111216"
-        Title="{x:Static loc:Strings.About_Menu}">
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.AboutPanel"
+        x:DataType="v:AboutPanel"
+        DialogWidth="460">
   <StackPanel Margin="28,24" Spacing="10">
     <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="72" Height="72" HorizontalAlignment="Center" />
     <TextBlock Text="Everpoint" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
     <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center" />
     <TextBlock Text="{x:Static loc:Strings.About_Tagline}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,8" />
-    <TextBlock Text="{x:Static loc:Strings.About_Sounds}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
     <TextBlock Text="{x:Static loc:Strings.About_Libraries}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Content="{x:Static loc:Strings.About_Licenses}" Click="OnLicenses" IsVisible="{Binding HasNotices}" />
       <Button Classes="primary" Content="{x:Static loc:Strings.Button_Close}" IsDefault="True" IsCancel="True" Click="OnClose" />
     </StackPanel>
   </StackPanel>
-</Window>
+</ctl:DialogPanel>

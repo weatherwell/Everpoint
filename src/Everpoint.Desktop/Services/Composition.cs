@@ -33,7 +33,7 @@ public static class Composition
 
         // dialogs need the window that owns them, so the container hands out a factory
         services.AddSingleton<Func<Window, IDialogService>>(sp =>
-            owner => new DialogService(owner, sp.GetRequiredService<IElementRepository>()));
+            owner => new DialogService(new WindowDialogHost(owner), sp.GetRequiredService<IElementRepository>()));
 
         // view model and window
         services.AddSingleton<MainViewModel>();

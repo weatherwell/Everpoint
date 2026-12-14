@@ -172,7 +172,6 @@ Build something and press Save.</value></data>
   <data name="About_Menu" xml:space="preserve"><value>About Everpoint</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>An interactive guitar fretboard: scales, chords, phrases and Guitar Pro tabs</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="About_Sounds" xml:space="preserve"><value>Recorded guitars: Meta Open Sound, Karoryfer Black And Green Guitars and FreePats Electric Guitar FSBS — public domain (CC0). Thank you to their authors.</value></data>
   <data name="About_Libraries" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Silk.NET and OpenAL Soft.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="Band" xml:space="preserve"><value>Band</value></data>

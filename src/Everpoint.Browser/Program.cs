@@ -4,7 +4,10 @@ using Avalonia.Browser;
 using Avalonia.Controls.ApplicationLifetimes;
 using Everpoint.App;
 using Everpoint.App.ViewModels;
+using Everpoint.App.Services;
 using Everpoint.App.Views;
+using Everpoint.Browser.Services;
+using Everpoint.Core.Storage;
 
 [assembly: SupportedOSPlatform("browser")]
 
@@ -12,7 +15,9 @@ internal sealed partial class Program
 {
     private static async Task Main(string[] args)
     {
-        await Everpoint.Browser.Services.WebAudio.LoadAsync();
+        await WebAudio.LoadAsync();
+        await BrowserFiles.StartAsync(Path.GetDirectoryName(JsonElementRepository.DefaultPath)!);
+        AppSettings.Load().ApplyLanguage(); // before any text is created
         App.Start = ShowView;
         await BuildAvaloniaApp().WithInterFont().StartBrowserAppAsync("out");
     }
@@ -23,8 +28,15 @@ internal sealed partial class Program
     {
         if (app.ApplicationLifetime is not ISingleViewApplicationLifetime single) return;
         var view = new MainView();
-        view.Attach(new MainViewModel(new Everpoint.Browser.Services.BrowserSound(), metronome: new Everpoint.Browser.Services.BrowserMetronome()),
-            new Everpoint.Browser.Services.BrowserDialogs());
+        var library = new JsonElementRepository(JsonElementRepository.DefaultPath);
+        var preferences = new PreferencesStore();
+        var vm = new MainViewModel(new BrowserSound(), library, new BrowserMetronome(), preferences);
+        vm.RestartRequested += (_, _) =>
+        {
+            preferences.Flush();
+            BrowserFiles.Restart(); // a page reload starts the app in the chosen language
+        };
+        view.Attach(vm, new DialogService(view.Overlays, library, BrowserFiles.DownloadAsync));
         single.MainView = view;
     }
 }

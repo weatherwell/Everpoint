@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+using Everpoint.App.Controls;
 using Avalonia.Interactivity;
 using Everpoint.App.Localization;
 using Everpoint.Core.Import;
@@ -16,17 +16,19 @@ public sealed record TrackItem(GpTrack Track)
         : $"{Track.InstrumentType} · {Strings.Import_NotSupported}";
 }
 
-public partial class TrackPickerWindow : Window
+public partial class TrackPickerPanel : DialogPanel
 {
-    public TrackPickerWindow() => InitializeComponent();
+    public TrackPickerPanel() => InitializeComponent();
 
-    public TrackPickerWindow(string songTitle, IReadOnlyList<GpTrack> tracks) : this()
+    public TrackPickerPanel(string songTitle, IReadOnlyList<GpTrack> tracks) : this()
     {
+        DialogTitle = Strings.Import_PickTrack;
         SongTitle = songTitle;
         Items = tracks.Select(t => new TrackItem(t)).ToList();
         DataContext = this;
-        Opened += (_, _) => List.SelectedItem = Items.FirstOrDefault(i => i.CanOpen);
     }
+
+    public override void OnShown() => List.SelectedItem = Items.FirstOrDefault(i => i.CanOpen);
 
     public string SongTitle { get; } = "";
     public IReadOnlyList<TrackItem> Items { get; } = [];
