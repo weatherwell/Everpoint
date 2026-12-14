@@ -222,4 +222,5 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Button_AddToEditor" xml:space="preserve"><value>+ Add to editor</value></data>
   <data name="Tip_AddToEditor" xml:space="preserve"><value>Put this into the phrase in the editor, after the step selected or played last (a scale: a step for every note)</value></data>
   <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} added to the editor at step {1}</value></data>
+  <data name="Beta" xml:space="preserve"><value>beta</value></data>
 </root>

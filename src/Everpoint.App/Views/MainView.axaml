@@ -75,12 +75,21 @@
           <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <!-- the three sections, a glass switch in the exact middle of the window (or the middle column when narrow) -->
-        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center">
+        <!-- as long as the root picker (12 notes of 44): three equal parts -->
+        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="542">
           <ctl:SlidingHighlight>
-            <ListBox Classes="segments big" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
+            <ListBox Classes="segments big thirds" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1" Columns="3" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ModeItem">
-                  <TextBlock Text="{Binding Label}" />
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    <TextBlock Classes="beta" Text="{x:Static loc:Strings.Beta}" IsVisible="{Binding IsBeta}" />
+                  </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
@@ -276,7 +285,7 @@
         <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto">
 
           <!-- Modes rail -->
-          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0">
+          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" IsVisible="{Binding IsNotTechnique}">
             <StackPanel>
               <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
               <Button Classes="nav" Command="{Binding SaveCommand}" Content="{x:Static loc:Strings.Button_Save}" />
@@ -287,7 +296,8 @@
 
           <!-- Editor + info: as tall as what the section shows, no empty space; the rail follows -->
           <!-- Technique: a short guide, text only, over the whole work area -->
-          <Border Grid.Column="1" Classes="glass" Padding="24,14,14,14" Height="640" IsVisible="{Binding IsTechnique}">
+          <!-- Technique: only the text for now, over the whole width (no file actions to offer) -->
+          <Border Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="24,14,14,14" Height="640" IsVisible="{Binding IsTechnique}">
             <DockPanel>
               <Border DockPanel.Dock="Top" Classes="segments" HorizontalAlignment="Left">
                 <ctl:SlidingHighlight>

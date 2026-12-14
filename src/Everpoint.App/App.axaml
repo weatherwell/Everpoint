@@ -105,11 +105,16 @@
       <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- menus and hints that drop down: the same glass as the dialogs -->
     <Style Selector="FlyoutPresenter">
-      <Setter Property="Background" Value="#F0141519" />
+      <Setter Property="Background" Value="{StaticResource DialogBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
-      <Setter Property="CornerRadius" Value="16" />
-      <Setter Property="Padding" Value="12" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="FlyoutPresenter /template/ Border">
+      <Setter Property="BoxShadow" Value="inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
     </Style>
 
     <!-- small round "i" button that opens a hint -->
@@ -254,6 +259,43 @@
       <Setter Property="CornerRadius" Value="26" />
       <Setter Property="Margin" Value="0" />
       <Setter Property="BoxShadow" Value="0 18 48 0 #50000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+    <!-- the sections at the top: three equal parts, as long as the root picker -->
+    <Style Selector="ListBox.segments.thirds">
+      <!-- no sideways scrolling, or the grid would get endless width and pack the three to the left -->
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.segments.thirds ListBoxItem">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <!-- "beta": a small glowing word next to a section that is still taking shape -->
+    <Style Selector="TextBlock.beta">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="5,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFD27A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="Effect">
+        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="10" Color="#FFFFB37A" Opacity="0.9" />
+      </Setter>
+    </Style>
+    <!-- on the light pill of the chosen section: deeper colours, so it still glows instead of fading out -->
+    <Style Selector="ListBoxItem:selected TextBlock.beta">
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#E8701E" Offset="0" />
+          <GradientStop Color="#D93A78" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="Effect">
+        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="8" Color="#FFFF9A5A" Opacity="0.7" />
+      </Setter>
     </Style>
     <Style Selector="ListBox.segments.big ListBoxItem">
       <Setter Property="MinHeight" Value="40" />
