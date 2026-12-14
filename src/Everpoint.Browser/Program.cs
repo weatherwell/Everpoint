@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Browser;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media;
 using Everpoint.App;
 using Everpoint.App.ViewModels;
 using Everpoint.App.Services;
@@ -22,7 +23,13 @@ internal sealed partial class Program
         await BuildAvaloniaApp().WithInterFont().StartBrowserAppAsync("out");
     }
 
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>();
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
+        .With(new FontManagerOptions
+        {
+            DefaultFamilyName = "fonts:Inter#Inter",
+            // signs Inter has no glyph for (♭, ⚙, ♪ …); on the desktop the system fonts fill them in
+            FontFallbacks = [new FontFallback { FontFamily = new FontFamily("avares://Everpoint.Browser/Assets/Fonts#DejaVu Sans") }],
+        });
 
     private static void ShowView(App app)
     {

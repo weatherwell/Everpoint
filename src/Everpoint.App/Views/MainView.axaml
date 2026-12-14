@@ -118,10 +118,10 @@
           </Border>
           <Button x:Name="SettingsButton" Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight">
+              <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSettingsOpened">
                 <!-- tall menu: about down to the tone is visible, the rest scrolls, so it never leaves a small window -->
-                <ScrollViewer MaxHeight="540" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <StackPanel Width="300" Spacing="8" Margin="6,6,14,6">
+                <ScrollViewer x:Name="SettingsScroller" MaxHeight="540" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="SettingsBody" Width="300" Spacing="8" Margin="6,6,14,6">
 
                   <!-- Frets -->
                   <Grid ColumnDefinitions="*,Auto">
@@ -253,8 +253,9 @@
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
-                  <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsRestartNeeded}">
-                    <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{x:Static loc:Strings.Language_Restart}" />
+                  <!-- the hint over the button: side by side they don't fit the menu's width -->
+                  <StackPanel Spacing="6" IsVisible="{Binding IsRestartNeeded}">
+                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{x:Static loc:Strings.Language_Restart}" />
                     <Button Classes="ghost" Content="{x:Static loc:Strings.Button_RestartNow}" Command="{Binding RestartCommand}" />
                   </StackPanel>
 

@@ -1,0 +1,4 @@
+DejaVuSans.ttf is DejaVu Sans from the DejaVu fonts project (https://dejavu-fonts.github.io).
+Fonts are (c) Bitstream (see below). DejaVu changes are in public domain.
+It is distributed under the Bitstream Vera Fonts licence with the DejaVu changes in the public domain;
+the full text: https://dejavu-fonts.github.io/License.html

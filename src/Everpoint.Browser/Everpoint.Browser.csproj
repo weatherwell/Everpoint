@@ -27,4 +27,8 @@
     <ProjectReference Include="..\Everpoint.Core\Everpoint.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the browser has no fonts of its own: DejaVu Sans fills in the signs Inter lacks (♭, ⚙ …) -->
+    <AvaloniaResource Include="Assets\Fonts\DejaVuSans.ttf" />
+  </ItemGroup>
 </Project>

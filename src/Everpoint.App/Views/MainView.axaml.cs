@@ -45,6 +45,29 @@ public partial class MainView : UserControl
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
     }
 
+    /// <summary>The settings menu always opens at its top (focusing a control inside would scroll it a little).</summary>
+    private void OnSettingsOpened(object? sender, EventArgs e)
+    {
+        if (!_settingsGuarded)
+        {
+            // a control that takes focus as the menu opens asks to be scrolled into view: not while it opens
+            SettingsBody.AddHandler(RequestBringIntoViewEvent, (_, args) =>
+            {
+                if (_settingsOpening) args.Handled = true;
+            });
+            _settingsGuarded = true;
+        }
+        _settingsOpening = true;
+        SettingsScroller.Offset = default;
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            SettingsScroller.Offset = default;
+            _settingsOpening = false;
+        }, TimeSpan.FromMilliseconds(400));
+    }
+
+    private bool _settingsGuarded, _settingsOpening;
+
     /// <summary>Dialogs as cards over this view (the browser has no windows).</summary>
     public IDialogHost Overlays => _overlays ??= new OverlayDialogHost(DialogLayer, this, () => SettingsButton.Flyout?.Hide());
     private IDialogHost? _overlays;
