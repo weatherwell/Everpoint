@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the web app into dist/web and, when asked, uploads it to Cloudflare Pages.
 #   tools/publish_web.sh            only build
-#   tools/publish_web.sh --deploy   build and upload to the test site (needs `npx wrangler login` once)
+#   tools/publish_web.sh --deploy   build and upload to the test site (needs `npx wrangler@4 login --scopes account:read user:read pages:write` once)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PUB="$ROOT/dist/publish-web"
@@ -31,5 +31,5 @@ if [ -n "$BIG" ]; then echo "Too big for Cloudflare Pages: $BIG" >&2; exit 1; fi
 echo "Built: $SITE ($(du -sh "$SITE" | cut -f1), $(find "$SITE" -type f | wc -l | tr -d ' ') files)"
 
 if [ "${1:-}" = "--deploy" ]; then
-  npx wrangler@4 pages deploy "$SITE" --project-name "$PROJECT" --branch main
+  npx --yes wrangler@4 pages deploy "$SITE" --project-name "$PROJECT" --branch main --commit-dirty=true
 fi

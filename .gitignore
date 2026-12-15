@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Packaged builds (tools/publish_*.sh)
 dist/
+
+# Cloudflare command line cache
+.wrangler/
