@@ -8,7 +8,7 @@ internal static partial class WebAudio
 {
     public const string Module = "everpoint-audio";
 
-    public static Task LoadAsync() => JSHost.ImportAsync(Module, "../audio.js");
+    public static Task LoadAsync() => JSHost.ImportAsync(Module, BrowserFiles.Fresh("../audio.js"));
 
     [JSImport("play", Module)]
     private static partial double Play(string channel, [JSMarshalAs<JSType.MemoryView>] Span<byte> samples, bool loop);

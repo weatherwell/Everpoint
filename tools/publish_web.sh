@@ -1,11 +1,12 @@
 #!/bin/bash
-# Builds the web app into dist/web and, when asked, uploads it to Cloudflare Pages.
+# Builds the web app into ~/Library/Caches/Everpoint/web (not under iCloud Drive, which leaves "main 2.js" copies behind) and, when asked, uploads it to Cloudflare Pages.
 #   tools/publish_web.sh            only build
 #   tools/publish_web.sh --deploy   build and upload to the test site (needs `npx wrangler@4 login --scopes account:read user:read pages:write` once)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PUB="$ROOT/dist/publish-web"
-SITE="$ROOT/dist/web"
+OUT="$HOME/Library/Caches/Everpoint"
+PUB="$OUT/publish-web"
+SITE="$OUT/web"
 PROJECT="everpoint-dev"
 
 rm -rf "$PUB" "$SITE"
@@ -13,6 +14,13 @@ dotnet publish "$ROOT/src/Everpoint.Browser/Everpoint.Browser.csproj" -c Release
 cp -R "$PUB/wwwroot" "$SITE"
 # Cloudflare compresses by itself
 find "$SITE" -type f \( -name "*.br" -o -name "*.gz" \) -delete
+
+# The scripts that start everything have the same names in every build: their addresses get this build's number, or a
+# browser would start the new app with a script it kept from the old one
+BUILD="$(cat "$SITE/main.js" "$SITE/_framework/dotnet.js" | shasum | cut -c1-12)"
+sed -i '' "s|\./main\.js|./main.js?v=$BUILD|" "$SITE/index.html"
+sed -i '' "s|_framework/dotnet\.js|_framework/dotnet.js?v=$BUILD|" "$SITE/main.js"
+grep -q "main.js?v=$BUILD" "$SITE/index.html" && grep -q "dotnet.js?v=$BUILD" "$SITE/main.js"
 
 # The .wasm files carry a hash in their names: kept by the browser for good, a new build has new names.
 # The test site stays out of search engines.

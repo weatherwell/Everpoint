@@ -16,9 +16,15 @@ internal static partial class BrowserFiles
     private static string _folder = "";
     private static Timer? _timer;
 
+    /// <summary>
+    /// A script's address with this build's number: a browser that kept the script of an earlier build must not run it
+    /// with this one.
+    /// </summary>
+    public static string Fresh(string script) => $"{script}?v={typeof(BrowserFiles).Module.ModuleVersionId:N}";
+
     public static async Task StartAsync(string folder)
     {
-        await JSHost.ImportAsync(Module, "../files.js");
+        await JSHost.ImportAsync(Module, Fresh("../files.js"));
         _folder = folder;
         Directory.CreateDirectory(folder);
         foreach (var name in Keys())
@@ -62,6 +68,7 @@ internal static partial class BrowserFiles
 
     private static string Pack(byte[] contents)
     {
+        if (contents.Length < 4096) return Convert.ToBase64String(contents); // settings.json: main.js reads it as it is
         using var packed = new MemoryStream();
         using (var gzip = new GZipStream(packed, CompressionLevel.Fastest)) gzip.Write(contents);
         return Packed + Convert.ToBase64String(packed.ToArray());
