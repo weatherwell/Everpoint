@@ -62,7 +62,8 @@ public abstract class Instrument
 
         if (articulation is { IsNone: false })
         {
-            var moving = PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume);
+            var moving = PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume,
+                Heard(int.MaxValue, o));
             return o.Muted ? Mute(moving, frequency) : moving;
         }
 
@@ -70,18 +71,30 @@ public abstract class Instrument
         // dying away naturally, instead of being cut off after the usual ring time
         var held = Math.Min(o.StopsAt ?? noteSeconds, 16);
         var total = (int)(rate * (o.Muted ? Math.Min(RingSeconds, MutedSeconds) : Math.Max(RingSeconds, held + 0.15)));
-        var output = new float[total];
-        var feedback = (float)feedbackValue;
+        var output = new float[Heard(total, o)];
+        var half = (float)feedbackValue * 0.5f;
         var fadeFrom = total - rate / 10; // fade the very end so the tail stops cleanly
-        for (var n = 0; n < total; n++)
+        var at = 0;
+        for (var n = 0; n < output.Length; n++)
         {
-            var i = n % period;
-            var sample = buffer[i];
-            buffer[i] = feedback * 0.5f * (sample + buffer[(i + 1) % period]);
-            var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
-            output[n] = sample * volume * fade;
+            var next = at + 1 < period ? at + 1 : 0;
+            var sample = buffer[at];
+            buffer[at] = half * (sample + buffer[next]);
+            at = next;
+            output[n] = n < fadeFrom ? sample * volume : sample * volume * ((float)(total - n) / (total - fadeFrom));
         }
         return o.Muted ? Mute(output, frequency) : output;
+    }
+
+    /// <summary>
+    /// How much of a note <paramref name="total"/> samples long has to be made: one that will be damped anyway
+    /// (a sixteenth in a fast run) only up to there, not its whole ring.
+    /// </summary>
+    protected static int Heard(int total, PluckOptions options)
+    {
+        if (options.StopsAt is not { } stops) return total;
+        const double margin = 0.03; // the damping itself takes 12 ms, and no note is shorter than that
+        return Math.Min(total, (int)(WaveRenderer.SampleRate * (Math.Max(stops, 0.012) + margin)));
     }
 
     /// <summary>How long a palm-muted note is heard at all.</summary>
@@ -137,13 +150,14 @@ public abstract class Instrument
     /// exactly what pushing a string sideways does. Fractional lengths are read by linear interpolation.
     /// </summary>
     private float[] PluckMoving(double frequency, float[] excitation, Articulation articulation, double noteSeconds,
-        float feedback, float volume)
+        float feedback, float volume, int heard)
     {
         var rate = WaveRenderer.SampleRate;
         var start = excitation.Length;
         var total = Math.Max((int)(rate * RingSeconds), (int)(rate * (noteSeconds + 0.3)));
-        var y = new float[total];
-        Array.Copy(excitation, y, Math.Min(start, total));
+        var made = Math.Min(total, heard);
+        var y = new float[made];
+        Array.Copy(excitation, y, Math.Min(start, made));
         var g = feedback;
 
         float Read(double position)
@@ -151,10 +165,10 @@ public abstract class Instrument
             if (position < 0) return 0;
             var i = (int)position;
             var frac = (float)(position - i);
-            return i + 1 < total ? y[i] + frac * (y[i + 1] - y[i]) : y[i];
+            return i + 1 < made ? y[i] + frac * (y[i + 1] - y[i]) : y[i];
         }
 
-        for (var n = start; n < total; n++)
+        for (var n = start; n < made; n++)
         {
             var t = n / (double)rate;
             var delay = rate / (frequency * Math.Pow(2, articulation.ShiftAt(t, noteSeconds) / 12));
@@ -163,7 +177,7 @@ public abstract class Instrument
         }
 
         var fadeFrom = total - rate / 10;
-        for (var n = 0; n < total; n++)
+        for (var n = 0; n < made; n++)
         {
             var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
             y[n] *= volume * fade;
@@ -293,7 +307,7 @@ public sealed class SynthLead : Instrument
         var rate = WaveRenderer.SampleRate;
         var seconds = o.Muted ? MutedSeconds : Math.Max(RingSeconds, noteSeconds + 0.3);
         var total = (int)(rate * seconds);
-        var output = new float[total];
+        var output = new float[Heard(total, o)];
 
         // a muted note (palm mute / low feedback) gets a short, dark envelope
         var shortNote = o.MaxFeedback < 0.99;
@@ -304,20 +318,27 @@ public sealed class SynthLead : Instrument
         double phase1 = random.NextDouble(), phase2 = random.NextDouble();
         double low1 = 0, low2 = 0;                    // two one-pole stages = a 12 dB filter
         var noteLength = Math.Max(noteSeconds, 0.3);
-        for (var n = 0; n < total; n++)
+        var moving = articulation is { IsNone: false } ? articulation : null;
+        var f = frequency;
+        var k = 0.0;
+        // the envelope and the filter's sweep fall by the same factor every sample: no exponent to work out each time
+        double fall = 1, fallStep = Math.Exp(-1 / (decay * rate)), sweep = 1, sweepStep = Math.Exp(-1 / (0.35 * rate));
+        for (var n = 0; n < output.Length; n++, fall *= fallStep, sweep *= sweepStep)
         {
             var t = n / (double)rate;
-            var shift = articulation is { IsNone: false } a ? a.ShiftAt(t, noteLength) : 0;
-            var f = frequency * Math.Pow(2, shift / 12);
+            if (moving is not null) f = frequency * Math.Pow(2, moving.ShiftAt(t, noteLength) / 12);
 
             phase1 += f * 1.003 / rate; phase1 -= Math.Floor(phase1);
             phase2 += f * 0.997 / rate; phase2 -= Math.Floor(phase2);
             var saw = (2 * phase1 - 1) + (2 * phase2 - 1);
 
             var attack = Math.Min(1, t / 0.006);
-            var level = attack * (sustain + (1 - sustain) * Math.Exp(-t / decay));
-            var cutoff = 300 + 5200 * brightness * Math.Exp(-t / 0.35) + 900 * brightness; // filter sweep
-            var k = 1 - Math.Exp(-2 * Math.PI * Math.Min(cutoff, rate * 0.45) / rate);
+            var level = attack * (sustain + (1 - sustain) * fall);
+            if (n % 16 == 0) // the filter moves slowly: adjusted 2 700 times a second
+            {
+                var cutoff = 300 + 5200 * brightness * sweep + 900 * brightness;
+                k = 1 - Math.Exp(-2 * Math.PI * Math.Min(cutoff, rate * 0.45) / rate);
+            }
             low1 += k * (saw - low1);
             low2 += k * (low1 - low2);
 
@@ -393,17 +414,20 @@ public sealed class DrumKit : Instrument
         var rate = WaveRenderer.SampleRate;
         var output = new float[(int)(rate * seconds)];
         var phase = 0.0;
-        for (var n = 0; n < output.Length; n++)
+        double drop = 1, dropStep = Math.Exp(-1 / (0.04 * rate)), level = 1, levelStep = Fall(seconds / 4);
+        for (var n = 0; n < output.Length; n++, drop *= dropStep, level *= levelStep)
         {
             var t = n / (double)rate;
-            var f = to + (from - to) * Math.Exp(-t / 0.04);
+            var f = to + (from - to) * drop;
             phase += 2 * Math.PI * f / rate;
-            var level = Math.Exp(-t / (seconds / 4));
             var tick = t < 0.004 ? click * (random.NextDouble() * 2 - 1) : 0;
             output[n] = (float)((Math.Sin(phase) * level + tick) * volume);
         }
         return output;
     }
+
+    /// <summary>The factor per sample of a sound that dies away to 1/e in <paramref name="seconds"/>.</summary>
+    private static double Fall(double seconds) => Math.Exp(-1 / (seconds * WaveRenderer.SampleRate));
 
     /// <summary>Noise through a high-pass (and optional low-pass), fading out over its length.</summary>
     private static float[] Noise(Random random, double seconds, double highPass, double lowPass, float volume)
@@ -413,14 +437,14 @@ public sealed class DrumKit : Instrument
         var hp = (float)Math.Exp(-2 * Math.PI * highPass / rate);
         var lp = lowPass > 0 ? (float)(1 - Math.Exp(-2 * Math.PI * lowPass / rate)) : 1f;
         float last = 0, high = 0, low = 0;
-        for (var n = 0; n < output.Length; n++)
+        double level = 1, levelStep = Fall(seconds / 4);
+        for (var n = 0; n < output.Length; n++, level *= levelStep)
         {
             var x = (float)(random.NextDouble() * 2 - 1);
             high = hp * (high + x - last); // one-pole high-pass
             last = x;
             low += lp * (high - low);
-            var t = n / (double)rate;
-            output[n] = low * (float)Math.Exp(-t / (seconds / 4)) * volume;
+            output[n] = low * (float)level * volume;
         }
         return output;
     }
@@ -439,11 +463,17 @@ public sealed class DrumKit : Instrument
         var rate = WaveRenderer.SampleRate;
         var output = Noise(random, 1.2, 6000, 0, volume * 0.6f);
         double[] partials = [520, 1240, 2010, 3150];
-        for (var n = 0; n < output.Length; n++)
+        var fall = Fall(0.3);
+        foreach (var f in partials)
         {
-            var t = n / (double)rate;
-            var ping = partials.Sum(f => Math.Sin(2 * Math.PI * f * t)) / partials.Length;
-            output[n] += (float)(ping * Math.Exp(-t / 0.3) * volume);
+            // a dying sine, each sample from the two before it: sin(n+1) = 2·cos(w)·sin(n) − sin(n−1)
+            var w = 2 * Math.PI * f / rate;
+            double turn = 2 * Math.Cos(w) * fall, damp = fall * fall, before = -Math.Sin(w) / fall, now = 0;
+            for (var n = 0; n < output.Length; n++)
+            {
+                output[n] += (float)(now * volume / partials.Length);
+                (before, now) = (now, turn * now - damp * before);
+            }
         }
         return output;
     }

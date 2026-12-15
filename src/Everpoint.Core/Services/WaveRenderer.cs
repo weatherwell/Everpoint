@@ -24,7 +24,7 @@ public sealed class WaveRenderer : IAudioPlayer
 
     /// <summary>
     /// One note on the timeline. Its sound is made only when first needed (each note has its own random
-    /// generator, so the order doesn't matter): a stream can start in the middle of a song without
+    /// generator, so neither the order nor making it again matters): a stream can start in the middle of a song without
     /// synthesising everything before it.
     /// </summary>
     internal sealed class Voice(int start, Func<float[]> make, int stringIndex)
@@ -33,6 +33,8 @@ public sealed class WaveRenderer : IAudioPlayer
         public int Start { get; } = start;
         public float[] Samples => _samples ??= make();
         public bool IsMade => _samples is not null;
+        /// <summary>Forgets the sound: needed again (a jump back), it is made again, exactly the same.</summary>
+        public void Release() => _samples = null;
         public int StringIndex { get; } = stringIndex;
         /// <summary>Absolute sample where it is damped; int.MaxValue = rings out.</summary>
         public int End { get; set; } = int.MaxValue;
@@ -55,22 +57,22 @@ public sealed class WaveRenderer : IAudioPlayer
     internal IReadOnlyList<Voice> Voices => _voices;
     internal IReadOnlyList<(float[] Samples, int Start)> Overlays => _overlays;
     /// <summary>Length of the timeline in samples (where a loop starts again).</summary>
-    internal int TimelineSamples => _cursor;
+    public int TimelineSamples => _cursor;
 
     /// <summary>Length of the timeline (without ringing tails), in milliseconds.</summary>
     public int DurationMs => (int)(_cursor * 1000L / SampleRate);
 
     public void PlayTone(double frequency, int durationMs)
     {
-        var rng = NextRandom();
-        Add(() => Instrument.Pluck(frequency, rng), _cursor, -1);
+        var seed = _random.Next();
+        Add(() => Instrument.Pluck(frequency, new Random(seed)), _cursor, -1);
         _cursor += ToSamples(durationMs);
     }
 
     public void PlayTone(double frequency, int durationMs, Articulation articulation)
     {
-        var rng = NextRandom();
-        Add(() => Instrument.Pluck(frequency, rng, articulation, durationMs / 1000.0), _cursor, -1);
+        var seed = _random.Next();
+        Add(() => Instrument.Pluck(frequency, new Random(seed), articulation, durationMs / 1000.0), _cursor, -1);
         _cursor += ToSamples(durationMs);
     }
 
@@ -82,9 +84,9 @@ public sealed class WaveRenderer : IAudioPlayer
         var offset = 0;
         foreach (var f in frequencies)
         {
-            var rng = NextRandom();
+            var seed = _random.Next();
             var frequency = f;
-            Add(() => Instrument.Pluck(frequency, rng, articulation, durationMs / 1000.0), _cursor + offset, -1);
+            Add(() => Instrument.Pluck(frequency, new Random(seed), articulation, durationMs / 1000.0), _cursor + offset, -1);
             offset += ToSamples(StrumMs);
         }
         _cursor += ToSamples(durationMs);
@@ -122,12 +124,12 @@ public sealed class WaveRenderer : IAudioPlayer
         var style = note.Style;
         var seconds = note.HoldMs / 1000.0;
 
-        var rng = NextRandom();
+        var seed = _random.Next();
         Func<float[]> samples;
         if (style is { Dead: true })
         {
             var scale = style.Accent < 0 ? 0.5 : 1;
-            samples = () => Instrument.Thump(rng, scale);
+            samples = () => Instrument.Thump(new Random(seed), scale);
         }
         else
         {
@@ -137,7 +139,7 @@ public sealed class WaveRenderer : IAudioPlayer
             if (style is not { LetRing: true }) // it will be damped at its length: tell the instrument
                 options = (options ?? PluckOptions.Normal) with { StopsAt = seconds * (style is { Staccato: true } ? 0.5 : 1.0) };
             var stringIndex = note.StringIndex;
-            samples = () => Instrument.Pluck(frequency, rng, technique, seconds, options, stringIndex);
+            samples = () => Instrument.Pluck(frequency, new Random(seed), technique, seconds, options, stringIndex);
         }
 
         var voice = Add(samples, start, note.StringIndex);
@@ -169,8 +171,6 @@ public sealed class WaveRenderer : IAudioPlayer
         if (style.Legato) return new PluckOptions(volume * 0.6, Brightness: 0.45);                                // no pick attack
         return new PluckOptions(volume);
     }
-
-    private Random NextRandom() => new(_random.Next());
 
     private Voice Add(Func<float[]> samples, int start, int stringIndex)
     {

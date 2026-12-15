@@ -105,9 +105,7 @@ public sealed class FretboardView : Control
     private static readonly IPen FretPen = new Pen(new SolidColorBrush(Color.Parse("#55C9CED6")), 1.6);
     private static readonly IPen NutPen = new Pen(new SolidColorBrush(Color.Parse("#B0E9E4DA")), 4);
     private static readonly IBrush InlayBrush = new SolidColorBrush(Color.Parse("#1EFFFFFF"));
-    private static readonly IBrush NumberBrush = new SolidColorBrush(Color.Parse("#66FFFFFF"));
-    private static readonly Typeface LabelFont = new(AppFonts.Labels, FontStyle.Normal, FontWeight.SemiBold);
-    private static readonly Typeface DotFont = new(AppFonts.Labels, FontStyle.Normal, FontWeight.Bold);
+    private static readonly Color NumberColor = Color.Parse("#66FFFFFF");
 
     private readonly DispatcherTimer _ringTimer;
     private DateTime _ringStart;
@@ -123,7 +121,8 @@ public sealed class FretboardView : Control
     public FretboardView()
     {
         Cursor = new Cursor(StandardCursorType.Hand);
-        _ringTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) =>
+        // in the browser the same thread makes the sound: the glow moves 30 times a second there, enough for the eye
+        _ringTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(OperatingSystem.IsBrowser() ? 33 : 16), DispatcherPriority.Render, (_, _) =>
         {
             if (RingLevel <= 0) _ringTimer!.Stop();
             InvalidateVisual();
@@ -359,7 +358,7 @@ public sealed class FretboardView : Control
 
         for (var f = 1; f <= FretCount; f++)
             DrawText(ctx, f.ToString(CultureInfo.InvariantCulture),
-                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 15), 13.5, NumberBrush, FontWeight.Normal);
+                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 15), 13.5, NumberColor, FontWeight.Normal);
     }
 
     private void DrawStrings(DrawingContext ctx)
@@ -465,10 +464,9 @@ public sealed class FretboardView : Control
         {
             var y = StringY(s, FretX(0));
             var dot = OpenDot(s);
-            IBrush brush = dot is null
-                ? new SolidColorBrush(Colors.White, 0.35)
-                : new SolidColorBrush(ColorFor(dot.Degree), dot.IsGhost ? 0.45 : 1);
-            DrawText(ctx, names[s], new Point(x, y), 15, brush, FontWeight.SemiBold);
+            var color = dot is null ? Color.FromArgb(89, 255, 255, 255)
+                : ColorFor(dot.Degree) is var c && dot.IsGhost ? Color.FromArgb(115, c.R, c.G, c.B) : c;
+            DrawText(ctx, names[s], new Point(x, y), 15, color, FontWeight.SemiBold);
         }
     }
 
@@ -518,23 +516,16 @@ public sealed class FretboardView : Control
             }, null, c, radius, radius);
 
             var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
-            if (!dot.IsGhost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)));
-            DrawDotText(ctx, dot.Label, c, size, dot.IsGhost ? new SolidColorBrush(Colors.White, 0.45) : Brushes.White);
+            if (!dot.IsGhost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, Color.FromArgb(120, 0, 0, 0));
+            DrawDotText(ctx, dot.Label, c, size, dot.IsGhost ? Color.FromArgb(115, 255, 255, 255) : Colors.White);
         }
     }
 
-    private static void DrawDotText(DrawingContext ctx, string text, Point center, double size, IBrush brush)
-    {
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, DotFont, size, brush);
-        ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
-    }
+    private static void DrawDotText(DrawingContext ctx, string text, Point center, double size, Color color) =>
+        DrawText(ctx, text, center, size, color, FontWeight.Bold);
 
-    private static void DrawText(DrawingContext ctx, string text, Point center, double size, IBrush brush, FontWeight weight)
-    {
-        var face = weight == FontWeight.SemiBold ? LabelFont : new Typeface(AppFonts.Labels, FontStyle.Normal, weight);
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, size, brush);
-        ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
-    }
+    private static void DrawText(DrawingContext ctx, string text, Point center, double size, Color color, FontWeight weight) =>
+        Labels.DrawCentered(ctx, Labels.Get(text, Math.Round(size, 1), weight, Labels.Brush(color)), center);
 
     // ---- Input: the inverse of the drawing maths ----
 

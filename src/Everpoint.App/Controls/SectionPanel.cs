@@ -84,13 +84,18 @@ public sealed class FollowHeight : Decorator
 {
     public static readonly StyledProperty<bool> IsActiveProperty = AvaloniaProperty.Register<FollowHeight, bool>(nameof(IsActive));
 
-    static FollowHeight() => AffectsMeasure<FollowHeight>(IsActiveProperty);
+    /// <summary>False when it stands alone in its row: there is no height to follow, so it takes its own, active or not.</summary>
+    public static readonly StyledProperty<bool> HasNeighbourProperty =
+        AvaloniaProperty.Register<FollowHeight, bool>(nameof(HasNeighbour), true);
+
+    static FollowHeight() => AffectsMeasure<FollowHeight>(IsActiveProperty, HasNeighbourProperty);
 
     public bool IsActive { get => GetValue(IsActiveProperty); set => SetValue(IsActiveProperty, value); }
+    public bool HasNeighbour { get => GetValue(HasNeighbourProperty); set => SetValue(HasNeighbourProperty, value); }
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        return IsActive ? size.WithHeight(0) : size;
+        return IsActive && HasNeighbour ? size.WithHeight(0) : size;
     }
 }

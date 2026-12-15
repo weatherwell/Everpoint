@@ -50,7 +50,8 @@ public sealed class NeckFollower
         // a swipe or the wheel by hand: hands off for a while
         scroller.ScrollChanged += (_, e) =>
         {
-            if (!_gliding && e.OffsetDelta.X != 0) _touchedAt = DateTime.UtcNow;
+            // a layout that changed (another window size) moves it too: that is nobody's hand
+            if (!_gliding && e.OffsetDelta.X != 0 && e.ExtentDelta.X == 0 && e.ViewportDelta.X == 0) _touchedAt = DateTime.UtcNow;
         };
         scroller.AddHandler(InputElement.PointerWheelChangedEvent, (_, _) => HandOver(), RoutingStrategies.Tunnel, handledEventsToo: true);
         scroller.AddHandler(InputElement.PointerPressedEvent, (_, e) =>

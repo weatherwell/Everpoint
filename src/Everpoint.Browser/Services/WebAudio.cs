@@ -1,8 +1,9 @@
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 
 namespace Everpoint.Browser.Services;
 
-/// <summary>The page's sound (wwwroot/audio.js): plays 16-bit samples on named channels through Web Audio.</summary>
+/// <summary>The page's sound (wwwroot/audio.js): short sounds whole on named channels, a song piece by piece.</summary>
 internal static partial class WebAudio
 {
     public const string Module = "everpoint-audio";
@@ -10,20 +11,37 @@ internal static partial class WebAudio
     public static Task LoadAsync() => JSHost.ImportAsync(Module, "../audio.js");
 
     [JSImport("play", Module)]
-    private static partial double Play(string channel, [JSMarshalAs<JSType.MemoryView>] Span<byte> samples, bool loop,
-        double offsetSeconds, bool paused);
+    private static partial double Play(string channel, [JSMarshalAs<JSType.MemoryView>] Span<byte> samples, bool loop);
 
     /// <summary>Plays the samples on the channel (replacing what it played); returns their length in seconds.</summary>
-    public static double Play(string channel, short[] samples, bool loop = false, double offsetSeconds = 0, bool paused = false) =>
-        Play(channel, System.Runtime.InteropServices.MemoryMarshal.AsBytes(samples.AsSpan()), loop, offsetSeconds, paused);
+    public static double Play(string channel, short[] samples, bool loop = false) =>
+        Play(channel, MemoryMarshal.AsBytes(samples.AsSpan()), loop);
 
-    /// <summary>Seconds from the start of what the channel plays; −1 when it plays nothing.</summary>
-    [JSImport("position", Module)] public static partial double Position(string channel);
-    [JSImport("isPlaying", Module)] public static partial bool IsPlaying(string channel);
-    [JSImport("isPaused", Module)] public static partial bool IsPaused(string channel);
-    [JSImport("pause", Module)] public static partial void Pause(string channel);
-    [JSImport("resume", Module)] public static partial void Resume(string channel);
-    [JSImport("seek", Module)] public static partial void Seek(string channel, double seconds);
-    [JSImport("setLoop", Module)] public static partial void SetLoop(string channel, bool loop);
     [JSImport("stop", Module)] public static partial void Stop(string channel);
+
+    /// <summary>A new song from a sample on, replacing the one playing; its sound follows in pieces (<see cref="PushSong"/>).</summary>
+    [JSImport("songStart", Module)] public static partial void StartSong(double fromSample, bool paused);
+
+    [JSImport("songPush", Module)]
+    private static partial void PushSong([JSMarshalAs<JSType.MemoryView>] Span<byte> samples, double fromSample);
+
+    /// <summary>The next piece: it sounds right after the one before.</summary>
+    public static void PushSong(Span<float> samples, double fromSample) => PushSong(MemoryMarshal.AsBytes(samples), fromSample);
+
+    /// <summary>The last piece has been pushed.</summary>
+    [JSImport("songEnd", Module)] public static partial void EndSong();
+    /// <summary>Seconds of sound ready beyond what is heard now.</summary>
+    [JSImport("songAhead", Module)] public static partial double SongAhead();
+    /// <summary>The sample being heard now (a loop keeps counting); −1 without a song.</summary>
+    [JSImport("songPosition", Module)] public static partial double SongPosition();
+    [JSImport("songIsPlaying", Module)] public static partial bool IsSongPlaying();
+    [JSImport("songIsPaused", Module)] public static partial bool IsSongPaused();
+    [JSImport("songPause", Module)] public static partial void PauseSong();
+    [JSImport("songResume", Module)] public static partial void ResumeSong();
+    [JSImport("songStop", Module)] public static partial void StopSong();
+
+    [JSImport("countIn", Module)] private static partial double CountIn([JSMarshalAs<JSType.MemoryView>] Span<byte> samples);
+    /// <summary>Plays a count-in; a paused song resumed just before it is over starts exactly at its end. Returns its length in seconds.</summary>
+    public static double CountIn(short[] samples) => CountIn(MemoryMarshal.AsBytes(samples.AsSpan()));
+    [JSImport("countInStop", Module)] public static partial void StopCountIn();
 }

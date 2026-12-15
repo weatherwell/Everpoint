@@ -37,6 +37,10 @@ public partial class MainView : UserControl
         HeaderRight.SizeChanged += (_, _) => FitHeader(); // other switches in another mode
         AttachedToVisualTree += (_, _) => FitHeader();
 
+        // a list showing its chosen item (a duration, a part of the song) scrolls itself; on a phone it must not
+        // drag the whole page along to where it stands
+        PageBody.AddHandler(RequestBringIntoViewEvent, (_, e) => { if (_compact) e.Handled = true; });
+
         // a phone (or a narrow window): one column, sections at the bottom, file actions in a menu
         SizeChanged += (_, e) => ApplyCompact(e.NewSize.Width < CompactWidth);
     }
@@ -47,8 +51,9 @@ public partial class MainView : UserControl
     private bool _compact;
 
     /// <summary>
-    /// The phone layout from the same parts: the info card on top, the section's settings under it, the neck below;
-    /// the three sections in a bar at the bottom; the rail's file actions in a "⋯" menu; the root notes in two rows.
+    /// The phone layout from the same parts: the info card on top, the neck right under it (with the tabs and the
+    /// playback row of a phrase), and only then the section's settings, to scroll down to; the three sections in a bar
+    /// at the bottom; the rail's file actions in a "⋯" menu; the root notes in a row that scrolls sideways.
     /// </summary>
     private void ApplyCompact(bool compact)
     {
@@ -75,30 +80,64 @@ public partial class MainView : UserControl
         HeaderLeft.IsVisible = !compact; // the logo: no room beside the switches on a phone
         TheorySections.MatchTallest = !compact;
         FileMenuButton.IsVisible = compact;
-        if (compact) Rail.IsVisible = false;
-        else Rail.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(MainViewModel.IsNotTechnique)));
+        if (compact) WorkGrid.Children.Remove(Rail); // not just hidden: its binding would show it again
+        else WorkGrid.Children.Insert(0, Rail);
         WorkGrid.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 160);
 
-        // the info card above the editor, both full width
+        // the info card, the neck, the tabs, playback, and the editor last, all full width
         EditorGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,340");
-        EditorGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "Auto");
         EditorGrid.MaxHeight = compact ? double.PositiveInfinity : 450;
         Grid.SetColumn(InfoFollow, compact ? 0 : 1);
-        Grid.SetRow(InfoFollow, 0);
-        Grid.SetRow(EditorPanel, compact ? 1 : 0);
-        EditorPanel.Margin = compact ? new Avalonia.Thickness(0, 10, 0, 0) : new Avalonia.Thickness(0, 0, 10, 0);
-        if (compact) InfoFollow.IsActive = false; // in a column it takes its own height
-        else InfoFollow.Bind(FollowHeight.IsActiveProperty, new Avalonia.Data.Binding(nameof(MainViewModel.IsNotPhraseMode)));
+        PageBody.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto,Auto,Auto,Auto" : "Auto,Auto,Auto");
+        if (compact)
+        {
+            WorkGrid.Children.Remove(Transport);
+            EditorGrid.Children.Remove(EditorPanel);
+            PageBody.Children.Add(Transport);
+            PageBody.Children.Add(EditorPanel);
+        }
+        else
+        {
+            PageBody.Children.Remove(Transport);
+            PageBody.Children.Remove(EditorPanel);
+            WorkGrid.Children.Add(Transport);
+            EditorGrid.Children.Insert(0, EditorPanel);
+        }
+        Grid.SetRow(Transport, compact ? 3 : 1);
+        Grid.SetRow(EditorPanel, compact ? 4 : 0);
+        Transport.Margin = new Avalonia.Thickness(0, compact ? 0 : 8, 0, 0);
+        EditorPanel.Margin = new Avalonia.Thickness(0, 0, compact ? 0 : 10, 0);
+        InfoFollow.HasNeighbour = !compact; // in a column it takes its own height
 
-        // twelve notes in two rows of six
-        RootNotes.ItemsPanel = new FuncTemplate<Avalonia.Controls.Panel?>(() =>
-            compact ? new UniformGrid { Columns = 6 } : new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal });
+        // the root picker looks and scrolls like the switch of the theory sections, at exactly its height
+        RootPicker.Classes.Set("big", !compact);
+        RootPicker.Classes.Set("tight", compact);
+        RootScroller.HorizontalScrollBarVisibility = compact ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Disabled;
+        RootScroller.ClipToBounds = compact;
+        RootScroller.Margin = compact ? default : new Avalonia.Thickness(0, 4, 0, 12);
+        if (compact) RootPicker.Bind(HeightProperty, new Avalonia.Data.Binding("Bounds.Height") { Source = TheorySwitch });
+        else RootPicker.Height = double.NaN;
 
         // the playback options of a phrase on a line of their own
         DockPanel.SetDock(TransportOptions, compact ? Dock.Bottom : Dock.Right);
         TransportOptions.Margin = compact ? new Avalonia.Thickness(0, 6, 0, 0) : new Avalonia.Thickness(0, 0, 14, 0);
         FitHeader();
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => Page.Offset = default, Avalonia.Threading.DispatcherPriority.Background); // from the top
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            Page.Offset = default; // from the top
+            ShowRoot();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>On a phone: scrolls the root notes so that the chosen one is in sight.</summary>
+    private void ShowRoot()
+    {
+        if (!_compact || DataContext is not MainViewModel vm || vm.Notes.Count == 0) return;
+        var width = RootScroller.Extent.Width / vm.Notes.Count;
+        var left = width * vm.Notes.ToList().FindIndex(n => n.PitchClass == vm.Root);
+        var (from, view) = (RootScroller.Offset.X, RootScroller.Viewport.Width);
+        if (left >= from && left + width <= from + view) return;
+        RootScroller.Offset = new Avalonia.Vector(Math.Clamp(left + width / 2 - view / 2, 0, Math.Max(0, RootScroller.Extent.Width - view)), 0);
     }
 
     /// <summary>Shows the view model, with the dialogs of the platform (windows on the desktop, overlays in the browser).</summary>
@@ -107,6 +146,7 @@ public partial class MainView : UserControl
         vm.AttachDialogs(dialogs);
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
         DataContext = vm;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot(); };
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
         _follower = new NeckFollower(NeckScroller, Board, () => vm.FollowNotes);
     }

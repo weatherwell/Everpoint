@@ -101,56 +101,81 @@ public class Phrase : MusicElement
 
     /// <summary>Total length in whole notes.</summary>
     [JsonIgnore]
-    public double Length => _steps.Sum(s => s.Duration.Value);
+    public double Length => StepTimes[^1];
 
     [JsonIgnore]
     public int BarCount => Bars is { Count: > 0 } b ? b.Count : (int)Math.Ceiling(Length / BarLength - 1e-9);
 
     // ---- Time: whole notes ↔ seconds, following tempo changes between bars ----
 
+    // A phrase never changes, so its timeline is worked out once: a song asks for it many times a second while it plays.
+    private double[]? _stepTimes;
+    private (double[] Whole, double[] Seconds)? _barTimes;
+
+    /// <summary>Where each step starts, in whole notes, and after the last one the end of the phrase.</summary>
+    private double[] StepTimes
+    {
+        get
+        {
+            if (_stepTimes is { } known) return known;
+            var times = new double[_steps.Count + 1];
+            for (var i = 0; i < _steps.Count; i++) times[i + 1] = times[i] + _steps[i].Duration.Value;
+            return _stepTimes = times;
+        }
+    }
+
+    /// <summary>Where each bar starts, in whole notes and in seconds.</summary>
+    private (double[] Whole, double[] Seconds) BarTimes(IReadOnlyList<PhraseBar> bars)
+    {
+        if (_barTimes is { } known) return known;
+        var whole = new double[bars.Count];
+        var seconds = new double[bars.Count];
+        for (var i = 1; i < bars.Count; i++)
+        {
+            var before = bars[i - 1];
+            whole[i] = whole[i - 1] + before.Length;
+            seconds[i] = seconds[i - 1] + before.Length * 240.0 / (Tempo * before.TempoScale);
+        }
+        _barTimes = (whole, seconds);
+        return (whole, seconds);
+    }
+
+    /// <summary>The last of the ascending <paramref name="starts"/> that isn't after <paramref name="position"/> (the first one at least).</summary>
+    private static int LastAt(double[] starts, double position)
+    {
+        var i = Array.BinarySearch(starts, position);
+        if (i < 0) return Math.Max(0, ~i - 1);
+        while (i + 1 < starts.Length && starts[i + 1] <= position) i++;
+        return i;
+    }
+
+    /// <summary>The step sounding at a position in whole notes; −1 before the start or without steps.</summary>
+    public int StepAt(double whole) => _steps.Count == 0 || whole < 0 ? -1 : Math.Min(LastAt(StepTimes, whole), _steps.Count - 1);
+
     /// <summary>Tempo (quarter notes per minute) at a position in whole notes.</summary>
     public double TempoAt(double whole)
     {
         if (Bars is not { Count: > 0 } bars) return Tempo;
-        var t = 0.0;
-        foreach (var bar in bars)
-        {
-            if (whole < t + bar.Length - 1e-9) return Tempo * bar.TempoScale;
-            t += bar.Length;
-        }
-        return Tempo * bars[^1].TempoScale;
+        return Tempo * bars[LastAt(BarTimes(bars).Whole, whole + 1e-9)].TempoScale;
     }
 
     /// <summary>Seconds from the start to a position in whole notes.</summary>
     public double SecondsAt(double whole)
     {
         if (Bars is not { Count: > 0 } bars) return whole * 240.0 / Tempo;
-        var seconds = 0.0;
-        var t = 0.0;
-        foreach (var bar in bars)
-        {
-            var part = Math.Min(bar.Length, whole - t);
-            if (part <= 0) return seconds;
-            seconds += part * 240.0 / (Tempo * bar.TempoScale);
-            t += bar.Length;
-        }
-        return seconds + Math.Max(0, whole - t) * 240.0 / (Tempo * bars[^1].TempoScale);
+        if (whole <= 0) return 0;
+        var times = BarTimes(bars);
+        var i = LastAt(times.Whole, whole);
+        return times.Seconds[i] + (whole - times.Whole[i]) * 240.0 / (Tempo * bars[i].TempoScale);
     }
 
     /// <summary>Position in whole notes after some seconds (the inverse of <see cref="SecondsAt"/>).</summary>
     public double WholeAt(double seconds)
     {
         if (Bars is not { Count: > 0 } bars) return seconds * Tempo / 240.0;
-        var t = 0.0;
-        var elapsed = 0.0;
-        foreach (var bar in bars)
-        {
-            var barSeconds = bar.Length * 240.0 / (Tempo * bar.TempoScale);
-            if (seconds < elapsed + barSeconds) return t + (seconds - elapsed) * Tempo * bar.TempoScale / 240.0;
-            elapsed += barSeconds;
-            t += bar.Length;
-        }
-        return t + (seconds - elapsed) * Tempo * bars[^1].TempoScale / 240.0;
+        var times = BarTimes(bars);
+        var i = LastAt(times.Seconds, seconds);
+        return times.Whole[i] + (seconds - times.Seconds[i]) * Tempo * bars[i].TempoScale / 240.0;
     }
 
     /// <summary>Milliseconds between two positions (rounded on the timeline, so long songs don't drift).</summary>
@@ -158,13 +183,7 @@ public class Phrase : MusicElement
         (int)Math.Round(SecondsAt(to) * 1000) - (int)Math.Round(SecondsAt(from) * 1000);
 
     /// <summary>When each step starts, in whole notes from the beginning.</summary>
-    public IReadOnlyList<double> StepStarts()
-    {
-        var starts = new List<double>();
-        var t = 0.0;
-        foreach (var s in _steps) { starts.Add(t); t += s.Duration.Value; }
-        return starts;
-    }
+    public IReadOnlyList<double> StepStarts() => new ArraySegment<double>(StepTimes, 0, _steps.Count);
 
     [JsonIgnore]
     public override string Name => Title ?? (IsEmpty ? CoreText.Phrase_Empty : Loc.Format(CoreText.Phrase_Name, Loc.Plural(CoreText.Plural_Bar, BarCount)));

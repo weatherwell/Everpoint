@@ -15,6 +15,9 @@ public sealed class WaveStream
     /// <summary>The longest a note can ring, for starting in the middle: older notes are certainly silent.</summary>
     private const int MaxRingSamples = WaveRenderer.SampleRate * 15;
 
+    /// <summary>A loop up to this long keeps its notes for the next time round; anything longer frees them as it goes.</summary>
+    private const int KeptLoopSamples = WaveRenderer.SampleRate * 20;
+
     private readonly Lane _notes;
     private readonly Lane _clicks; // metronome: after the amp
     private readonly Instrument _instrument;
@@ -50,6 +53,9 @@ public sealed class WaveStream
 
     /// <summary>Whether it starts again from the beginning at the end (can be switched while playing).</summary>
     public bool Loop { get; set; }
+
+    /// <summary>A whole song's notes would take hundreds of megabytes: a note that has sounded is forgotten.</summary>
+    private bool ForgetsPlayed => !(Loop && Length <= KeptLoopSamples);
 
     /// <summary>The next sample <see cref="Read"/> will give, on the timeline.</summary>
     public long Position { get; private set; }
@@ -115,7 +121,7 @@ public sealed class WaveStream
     {
         private readonly WaveStream _owner;
         private readonly Item[] _items;
-        private readonly List<(Item Item, long Offset)> _active = [];
+        private readonly List<(Item Item, long Offset, float[] Samples)> _active = [];
         private int _next;
         private long _offset; // which time round (multiples of Length) _next belongs to
 
@@ -141,8 +147,9 @@ public sealed class WaveStream
                     var start = item.Start + offset;
                     if (start >= t || start < t - MaxRingSamples) continue;
                     if (item.End != int.MaxValue && item.End + offset + WaveRenderer.DampSamples <= t) continue;
-                    if (start + item.Samples.Length <= t) continue;
-                    _active.Add((item, offset));
+                    var samples = item.Samples;
+                    if (start + samples.Length <= t) { Forget(item); continue; }
+                    _active.Add((item, offset, samples));
                 }
             _offset = 0;
             _next = Array.FindIndex(_items, i => i.Start >= t);
@@ -162,15 +169,14 @@ public sealed class WaveStream
                 }
                 var item = _items[_next];
                 if (item.Start + _offset >= to) break;
-                _active.Add((item, _offset));
+                _active.Add((item, _offset, item.Samples));
                 _next++;
             }
 
             const int damp = WaveRenderer.DampSamples;
             for (var k = _active.Count - 1; k >= 0; k--)
             {
-                var (item, offset) = _active[k];
-                var samples = item.Samples;
+                var (item, offset, samples) = _active[k];
                 var start = item.Start + offset;
                 var end = item.End == int.MaxValue ? long.MaxValue : item.End + offset;
                 var stop = Math.Min(start + samples.Length, end == long.MaxValue ? long.MaxValue : end + damp);
@@ -181,8 +187,17 @@ public sealed class WaveStream
                     var gain = x < end ? 1f : 1 - (x - end) / (float)damp;
                     output[(int)(x - from)] += samples[x - start] * gain;
                 }
-                if (stop <= to) _active.RemoveAt(k);
+                if (stop <= to)
+                {
+                    _active.RemoveAt(k);
+                    Forget(item);
+                }
             }
+        }
+
+        private void Forget(Item item)
+        {
+            if (_owner.ForgetsPlayed) item.Voice?.Release();
         }
 
         public int Prefetch(long until, int count)

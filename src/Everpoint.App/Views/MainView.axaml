@@ -342,14 +342,15 @@
           <Grid x:Name="EditorGrid" Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="450" IsVisible="{Binding IsNotTechnique}">
 
           <!-- Editor: what you build in the current mode -->
-          <Border x:Name="EditorPanel" Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True">
+          <Border x:Name="EditorPanel" Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True"
+                  IsVisible="{Binding IsNotTechnique}">
             <!-- in a narrow window the rows wrap: the editor scrolls instead of hiding its last rows -->
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="8">
               <!-- Theory: which section, a switch like the note picker on top, the light gliding between choices -->
               <!-- on a phone the five sections may not fit: they scroll sideways -->
               <ScrollViewer IsVisible="{Binding IsNotPhraseMode}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-              <Border Classes="segments" HorizontalAlignment="Left">
+              <Border x:Name="TheorySwitch" Classes="segments" HorizontalAlignment="Left">
                 <ctl:SlidingHighlight>
                 <ListBox Classes="segments" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
                   <ListBox.ItemTemplate>
@@ -362,7 +363,10 @@
               </Border>
               </ScrollViewer>
                     <!-- the root: only theory builds from it, so it lives here, under the sections -->
-              <Border x:Name="RootPicker" Classes="segments big" HorizontalAlignment="Left" Margin="0,4,0,12" IsVisible="{Binding IsNotPhraseMode}"
+              <!-- twelve notes don't fit a phone either: one row that scrolls sideways, like the sections -->
+              <ScrollViewer x:Name="RootScroller" Margin="0,4,0,12" IsVisible="{Binding IsNotPhraseMode}"
+                            HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" ClipToBounds="False">
+              <Border x:Name="RootPicker" Classes="segments big" HorizontalAlignment="Left"
                             Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding IsRootPickerActive}">
                       <ctl:SlidingHighlight>
                       <ItemsControl x:Name="RootNotes" ItemsSource="{Binding Notes}">
@@ -381,6 +385,7 @@
                       </ItemsControl>
                       </ctl:SlidingHighlight>
                     </Border>
+              </ScrollViewer>
               <!-- Theory: every section is laid out in the same cell, only the chosen one shown, so the panels are always
                    as tall as the tallest (chords) and nothing jumps when switching -->
               <ctl:SectionPanel x:Name="TheorySections" Spacing="0" IsVisible="{Binding IsNotPhraseMode}">
@@ -601,7 +606,7 @@
 
         <!-- Transport row, under the rail, editor and info.
              Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
-        <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
+        <Border x:Name="Transport" Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
                 IsVisible="{Binding ShowsPhraseRows}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"

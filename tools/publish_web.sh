@@ -8,10 +8,8 @@ PUB="$ROOT/dist/publish-web"
 SITE="$ROOT/dist/web"
 PROJECT="everpoint-dev"
 
-# Not trimmed: the trimmer needs the .NET runtime 10.0.16 installed, and the library is saved through reflection,
-# which trimming could break.
 rm -rf "$PUB" "$SITE"
-dotnet publish "$ROOT/src/Everpoint.Browser/Everpoint.Browser.csproj" -c Release -p:PublishTrimmed=false -o "$PUB" -v q
+dotnet publish "$ROOT/src/Everpoint.Browser/Everpoint.Browser.csproj" -c Release -o "$PUB" -v q
 cp -R "$PUB/wwwroot" "$SITE"
 # Cloudflare compresses by itself
 find "$SITE" -type f \( -name "*.br" -o -name "*.gz" \) -delete

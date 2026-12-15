@@ -11,7 +11,12 @@ namespace Everpoint.App.Services;
 /// Browser: hands a finished export to the browser as a download (name, contents). Null on the desktop, where the
 /// file is written where the user chose in the save dialog.
 /// </param>
-public sealed class DialogService(IDialogHost host, IElementRepository repository, Func<string, byte[], Task>? download = null)
+/// <param name="pick">
+/// Browser: lets the user choose a file with the given extension (name, contents; null = cancelled). Null on the
+/// desktop, which has its own open dialog.
+/// </param>
+public sealed class DialogService(IDialogHost host, IElementRepository repository, Func<string, byte[], Task>? download = null,
+    Func<string, Task<(string Name, byte[] Contents)?>>? pick = null)
     : IDialogService
 {
     public async Task<string?> AskTitleAsync(string suggested) =>
@@ -26,6 +31,15 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
 
     public async Task<string?> PickGuitarProFileAsync()
     {
+        if (pick is not null)
+        {
+            if (await pick(".gp") is not var (name, contents)) return null;
+            // the browser gives the file's contents, not a path: put them where the importer can open them
+            var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "everpoint-import")).FullName;
+            var path = Path.Combine(folder, Path.GetFileName(name));
+            await File.WriteAllBytesAsync(path, contents);
+            return path;
+        }
         if (host.TopLevel is not { } top) return null;
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -34,14 +48,7 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
             FileTypeFilter = [new FilePickerFileType(Localization.Strings.Import_FileType) { Patterns = ["*.gp"] }],
         });
         if (files.Count == 0) return null;
-        if (files[0].TryGetLocalPath() is { } local) return local;
-        // the browser gives the file's contents, not a path: put them where the importer can open them
-        var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "everpoint-import")).FullName;
-        var path = Path.Combine(folder, Path.GetFileName(files[0].Name));
-        await using (var source = await files[0].OpenReadAsync())
-        await using (var target = File.Create(path))
-            await source.CopyToAsync(target);
-        return path;
+        return files[0].TryGetLocalPath();
     }
 
     public async Task<string?> PickExportFileAsync(string suggestedName, IReadOnlyList<string> formats)

@@ -1135,9 +1135,11 @@ public sealed partial class MainViewModel : ViewModelBase
         if (Avalonia.Application.Current is null) return;     // no UI (unit tests): no timer to drive
         var phrase = _playingPhrase;
         var starts = phrase.StepStarts();
+        // in the browser the same thread draws everything: looked at as often as a phone's screen shows it
+        var interval = TimeSpan.FromMilliseconds(OperatingSystem.IsBrowser() ? 20 : 10);
         _fallbackClock = _sound.IsLowLatency ? null : System.Diagnostics.Stopwatch.StartNew();
         _cursorTimer?.Stop();
-        _cursorTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
+        _cursorTimer = new Avalonia.Threading.DispatcherTimer { Interval = interval };
         _cursorTimer.Tick += (_, _) =>
         {
             double position;
@@ -1156,7 +1158,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 }
             }
 
-            var index = starts.ToList().FindLastIndex(s => s <= position + 1e-9);
+            var index = phrase.StepAt(position + 1e-9);
             if (index < 0 || index + _playOffset == PlayingStep) return;
             PlayingStep = index + _playOffset;
             RevealFrets(phrase.Steps.Skip(index).Take(FretsLookAhead));
@@ -1164,7 +1166,9 @@ public sealed partial class MainViewModel : ViewModelBase
             if (step.Notes.Count > 0 && !step.Tied) // a tie keeps ringing, no new pluck
                 Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
                     step.Technique, phrase.SecondsAt(starts[index] + step.Duration.Value) - phrase.SecondsAt(starts[index]));
-            Refresh();
+            // only the dots follow the playing step; the names, the notes and the shapes of the phrase stay as they are
+            if (Current is Phrase shown) ShowPhraseDots(shown);
+            else Refresh();
         };
         _cursorTimer.Start();
     }
@@ -1656,14 +1660,10 @@ public sealed partial class MainViewModel : ViewModelBase
         foreach (var n in Notes) n.IsSelected = n.PitchClass == Root;
 
         UpdateShapeOptions();
-        var positions = IsolateShape && SelectedShape is { } shape
-            ? ShapePositions(shape.Shape)
-            : Current.GetPositions(Board);
-
         SyncPreset();
         if (Current is Phrase phrase)
         {
-            Dots = Exploring ? AsGhosts(PhraseDots(phrase)) : PhraseDots(phrase);
+            ShowPhraseDots(phrase);
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(Description));
             OnPropertyChanged(nameof(NotesText));
@@ -1671,6 +1671,9 @@ public sealed partial class MainViewModel : ViewModelBase
         }
 
         OnPropertyChanged(nameof(CanAddToEditor));
+        var positions = IsolateShape && SelectedShape is { } shape
+            ? ShapePositions(shape.Shape)
+            : Current.GetPositions(Board);
         Dots = positions
             .Select(p => new FretDot(p.StringIndex, p.Fret,
                 ShowDegrees ? p.Degree ?? "" : NoteNames.ToName(p.PitchClass),
@@ -1682,6 +1685,8 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(NotesText));
         Logger.Info($"Built {Current.GetType().Name}: {Current.Name}");
     }
+
+    private void ShowPhraseDots(Phrase phrase) => Dots = Exploring ? AsGhosts(PhraseDots(phrase)) : PhraseDots(phrase);
 
     /// <summary>The step being played (or edited) in full colour, the rest of the phrase faint.</summary>
     private IReadOnlyList<FretDot> PhraseDots(Phrase phrase)

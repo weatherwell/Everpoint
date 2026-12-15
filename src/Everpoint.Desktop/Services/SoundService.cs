@@ -15,17 +15,11 @@ public sealed class SoundService : ISoundService, IDisposable
     private readonly AudioEngine.StreamChannel? _stream;
     private readonly WavPlayer _fallback = new("notes");
     private Phrase? _phrase;
-    private Recording? _recording; // the playing phrase's notes: a seek reuses what is already synthesised
+    private PhraseRecording? _recording; // the playing phrase's notes: a seek reuses what is already synthesised
     private BackingPart? _backing;
     private bool? _clicks;
     private bool _loop;
     private int _change;             // the latest tempo/tone change wins when several overlap (dragging a slider)
-
-    /// <summary>The phrase's notes and those of the parts playing along with it, ready to stream.</summary>
-    private sealed record Recording(WaveRenderer Main, IReadOnlyList<(WaveRenderer Renderer, float Gain)> Backing)
-    {
-        public WaveStream Stream(bool loop, int startSample) => new(Main, loop, startSample, Backing);
-    }
 
     /// <summary>What a stream is playing, handed back with its position.</summary>
     private sealed record PhraseTag(Phrase Phrase, int Length);
@@ -62,7 +56,7 @@ public sealed class SoundService : ISoundService, IDisposable
         var instrument = Instrument;
         if (_stream is null)
         {
-            var samples = await Task.Run(() => Record(phrase, instrument, clicks, null).Main.ToSamples(loop));
+            var samples = await Task.Run(() => PhraseRecording.Make(phrase, instrument, clicks, null).Main.ToSamples(loop));
             _phrase = phrase;
             if (!paused) _fallback.Play(Wav.Encode(samples));
             return;
@@ -71,8 +65,8 @@ public sealed class SoundService : ISoundService, IDisposable
         var backing = _backing;
         var recording = await Task.Run(() =>
         {
-            var r = Record(phrase, instrument, clicks, backing);
-            var stream = r.Stream(loop, ToSample(phrase, startWhole));
+            var r = PhraseRecording.Make(phrase, instrument, clicks, backing);
+            var stream = r.Stream(loop, startWhole);
             _stream.Start(stream, new PhraseTag(phrase, stream.Length), paused);
             return r;
         });
@@ -95,30 +89,18 @@ public sealed class SoundService : ISoundService, IDisposable
         var backing = _backing;
         var recording = await Task.Run(() =>
         {
-            var r = Record(phrase, instrument, clicks, backing); // just the notes' timing: quick, nothing synthesised yet
+            var r = PhraseRecording.Make(phrase, instrument, clicks, backing); // just the notes' timing: quick, nothing synthesised yet
             var replaced = _stream.Replace((old, tag) =>
             {
                 if (change != Volatile.Read(ref _change) || tag is not PhraseTag was) return null; // a newer change is coming
                 var whole = was.Phrase.WholeAt(Wrap(old.Position, was.Length, old.Loop) / (double)WaveRenderer.SampleRate);
                 if (whole >= was.Phrase.Length && !loop) return null; // only the last notes ringing out
-                var stream = r.Stream(loop, ToSample(phrase, whole % Math.Max(phrase.Length, 1e-6)));
+                var stream = r.Stream(loop, whole % Math.Max(phrase.Length, 1e-6));
                 return (stream, new PhraseTag(phrase, stream.Length));
             });
             return replaced ? r : null;
         });
         if (recording is not null) (_phrase, _recording, _clicks, _loop) = (phrase, recording, clicks, loop);
-    }
-
-    private static Recording Record(Phrase phrase, Instrument instrument, bool? clicks, BackingPart? backing)
-    {
-        var renderer = new WaveRenderer(Environment.TickCount, instrument);
-        if (backing is { MainMuted: true }) renderer.ExtendTo(phrase.SecondsAt(phrase.Length)); // silent, same length
-        else phrase.Play(renderer);
-        if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
-        var parts = backing is null
-            ? []
-            : backing.Tracks.Select((t, i) => (t.Record(phrase, backing.FromWhole, instrument, Environment.TickCount + i), Everpoint.Core.Import.BandBalance.Gain(t, backing.Main ?? phrase, instrument) * backing.Volume)).ToList();
-        return new Recording(renderer, parts);
     }
 
     public Task<byte[]> RenderWavAsync(MusicElement element, BackingPart? backing = null)
@@ -133,7 +115,7 @@ public sealed class SoundService : ISoundService, IDisposable
                 return renderer.ToWav();
             }
             // mixed exactly like playback, just as fast as it can go, until the last note has died away
-            var stream = Record(phrase, instrument, null, backing).Stream(loop: false, 0);
+            var stream = PhraseRecording.Make(phrase, instrument, null, backing).Stream(loop: false);
             var samples = new List<short>(stream.Length + WaveRenderer.SampleRate);
             var piece = new float[8192];
             int read;
@@ -151,12 +133,9 @@ public sealed class SoundService : ISoundService, IDisposable
     {
         if (_stream is null || _phrase is null || _recording is null || !(_stream.IsPlaying || _stream.IsPaused)) return;
         Interlocked.Increment(ref _change);
-        var stream = _recording.Stream(_loop, ToSample(_phrase, whole));
+        var stream = _recording.Stream(_loop, whole);
         _stream.Start(stream, new PhraseTag(_phrase, stream.Length), _stream.IsPaused);
     }
-
-    private static int ToSample(Phrase phrase, double whole) =>
-        (int)(phrase.SecondsAt(whole) * WaveRenderer.SampleRate); // follows tempo changes
 
     /// <summary>A timeline position within one time round: looping wraps, otherwise it stays at the end.</summary>
     private static long Wrap(long sample, int length, bool loop) =>

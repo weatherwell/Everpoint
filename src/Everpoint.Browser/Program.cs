@@ -43,7 +43,7 @@ internal sealed partial class Program
             preferences.Flush();
             BrowserFiles.Restart(); // a page reload starts the app in the chosen language
         };
-        view.Attach(vm, new DialogService(view.Overlays, library, BrowserFiles.DownloadAsync));
+        view.Attach(vm, new DialogService(view.Overlays, library, BrowserFiles.DownloadAsync, BrowserFiles.PickAsync));
         single.MainView = view;
     }
 }

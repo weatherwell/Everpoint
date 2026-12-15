@@ -13,9 +13,33 @@
     <WasmBuildNative>true</WasmBuildNative>
     <!-- the library and settings are read and written with System.Text.Json's reflection, as on the desktop -->
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
-    <!-- the runtime the wasm-tools workload links against: the managed side must be the very same version -->
-    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
+    <!-- published: unused framework code is cut away (only from libraries made for it, never from Everpoint itself),
+         and what works hardest is compiled to WebAssembly ahead of time instead of being interpreted on the phone -->
+    <TrimMode>partial</TrimMode>
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
+    <WasmDedup>false</WasmDedup>
   </PropertyGroup>
+
+  <!-- The runtime the wasm-tools workload links against: the managed side must be the very same version. Set here and
+       not with RuntimeFrameworkVersion, which would also pick a trimmer newer than the .NET installed on this Mac. -->
+  <Target Name="MatchRuntimePack" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownRuntimePack Condition="'%(KnownRuntimePack.TargetFramework)' == 'net10.0' and '%(KnownRuntimePack.RuntimePackLabels)' == 'Mono'">
+        <LatestRuntimeFrameworkVersion>10.0.16</LatestRuntimeFrameworkVersion>
+      </KnownRuntimePack>
+    </ItemGroup>
+  </Target>
+
+  <!-- Ahead of time: the sound (Everpoint.Core) and drawing; everything else would only make the download bigger -->
+  <ItemGroup>
+    <CompiledAhead Include="Everpoint.Core;System.Private.CoreLib;Avalonia.Base" />
+  </ItemGroup>
+  <Target Name="PickCompiledAhead" BeforeTargets="_WasmAotCompileApp" Condition="'$(RunAOTCompilation)' == 'true'">
+    <PropertyGroup><_CompiledAhead>;@(CompiledAhead);</_CompiledAhead></PropertyGroup>
+    <ItemGroup>
+      <_AOT_InternalForceInterpretAssemblies Include="@(_WasmAssembliesInternal)" Condition="!$(_CompiledAhead.Contains(';%(Filename);'))" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Browser" Version="12.1.6" />

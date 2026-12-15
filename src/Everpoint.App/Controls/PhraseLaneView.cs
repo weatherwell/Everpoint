@@ -72,7 +72,6 @@ public sealed class PhraseLaneView : Control
     private static readonly IBrush FretBg = new SolidColorBrush(Color.Parse("#E6101116"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#ECEEF3"));
     private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#8C919D"));
-    private static readonly Typeface Font = new(AppFonts.Labels, FontStyle.Normal, FontWeight.SemiBold);
 
     static PhraseLaneView()
     {
@@ -141,6 +140,7 @@ public sealed class PhraseLaneView : Control
     /// <summary>Wheel, trackpad or scroll bar: any move that wasn't the strip's own.</summary>
     private void OnScrolled(object? sender, ScrollChangedEventArgs e)
     {
+        if (_scroll is not null && Shown() is var (from, to) && (from < _drawn.From || to > _drawn.To)) InvalidateVisual();
         if (_scroll is null || e.OffsetDelta.X == 0 || e.ExtentDelta.X != 0 || e.ViewportDelta.X != 0) return; // resized, not scrolled
         if (Math.Abs(_scroll.Offset.X - _ownOffset) > 1) _touched = System.Diagnostics.Stopwatch.StartNew();
     }
@@ -176,12 +176,17 @@ public sealed class PhraseLaneView : Control
     public int RangeStart { get => GetValue(RangeStartProperty); set => SetValue(RangeStartProperty, value); }
     public int RangeEnd { get => GetValue(RangeEndProperty); set => SetValue(RangeEndProperty, value); }
 
-    private double TotalWhole => Steps?.Sum(s => s.Duration.Value) ?? 0;
-
     // Layout: a block's width follows its duration, but never below MinStepWidth (fast runs get a little wider).
+    // Worked out once per phrase: a song has thousands of steps, and the strip is drawn on every note.
     private IReadOnlyList<PhraseStep>? _laidOut;
     private double[] _startWhole = [0];
     private double[] _startX = [PadX];
+    private double?[] _symbolX = [];                 // left edge of the duration sign above a block; null = no room for it
+    private (string Text, double X)?[] _marks = [];  // a block's own marks (h/p, sl, x…), where they fit
+    private IReadOnlyList<(int First, int Last, int Row, string Text)> _spans = []; // P.M. and let ring lines
+    private int _spanRows;                           // how many lines they need above the blocks
+
+    private double TotalWhole => _startWhole[^1];
 
     private void Layout()
     {
@@ -196,15 +201,85 @@ public sealed class PhraseLaneView : Control
             _startWhole[i + 1] = _startWhole[i] + steps[i].Duration.Value;
             _startX[i + 1] = _startX[i] + Math.Max(MinStepWidth, steps[i].Duration.Value * PxPerWhole);
         }
+        LayOutMarks(steps);
     }
 
-    /// <summary>How many span-mark lines (P.M., let ring) the phrase needs above the blocks.</summary>
-    private int SpanRows => SpanMarks.Count(m => Steps?.Any(s => HasMark(s, m.Mark)) == true);
+    /// <summary>The signs above the blocks: each only where it doesn't run into the one before.</summary>
+    private void LayOutMarks(IReadOnlyList<PhraseStep> steps)
+    {
+        _symbolX = new double?[steps.Count];
+        _marks = new (string, double)?[steps.Count];
+        var labelsEnd = double.MinValue; // right edge of the last label: labels never overlap
+        for (var i = 0; i < steps.Count; i++)
+        {
+            var step = steps[i];
+            double left = _startX[i] + 2, right = _startX[i + 1] - 2;
+            // in a fast run of short notes the duration stands only where there is room (the first of a run)
+            var width = Label(step.Duration.Symbol, 12, MutedBrush).Width;
+            var symbolLeft = left + 10 - width / 2;
+            if (symbolLeft > labelsEnd + 3)
+            {
+                _symbolX[i] = symbolLeft;
+                labelsEnd = symbolLeft + width;
+            }
+            // one-note marks (x, h/p, sl, >, bends); P.M. and let ring are drawn as lines above
+            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => SpanMarks.All(sm => sm.Mark != m)) ?? [];
+            var marks = string.Join(" ", (step.Technique is { IsNone: false } technique ? [technique.Mark] : Array.Empty<string>()).Concat(own));
+            if (marks.Length == 0) continue;
+            var markLeft = Math.Max(left + 20, labelsEnd + 4);
+            var markWidth = Label(marks, 10, AccentBrush).Width;
+            if (markLeft + markWidth > right + 2) continue; // only inside its own block
+            _marks[i] = (marks, markLeft);
+            labelsEnd = markLeft + markWidth;
+        }
 
-    private double PadTop => SymbolRow + SpanRows * SpanRow;
+        var spans = new List<(int, int, int, string)>();
+        _spanRows = 0;
+        foreach (var (mark, text) in SpanMarks)
+        {
+            var has = steps.Select(s => HasMark(s, mark)).ToArray();
+            if (!has.Contains(true)) continue;
+            for (var i = 0; i < steps.Count; i++)
+            {
+                if (!has[i]) continue;
+                var last = i;
+                while (last + 1 < steps.Count && (has[last + 1] || steps[last + 1].Tied)) last++;
+                spans.Add((i, last, _spanRows, text));
+                i = last;
+            }
+            _spanRows++;
+        }
+        _spans = spans;
+    }
+
+    private double PadTop
+    {
+        get
+        {
+            Layout();
+            return SymbolRow + _spanRows * SpanRow;
+        }
+    }
 
     private static bool HasMark(PhraseStep step, string mark) =>
         step.Marks is { } marks && marks.Split(' ').Contains(mark);
+
+    /// <summary>The last of the ascending values that isn't after <paramref name="value"/> (the first one at least).</summary>
+    private static int LastAt(double[] values, double value)
+    {
+        var i = Array.BinarySearch(values, value);
+        return Math.Max(0, i >= 0 ? i : ~i - 1);
+    }
+
+    // ---- Only what is on screen (and a bit around it) is drawn ----
+
+    private (double From, double To) _drawn = (0, -1); // what the last drawing covers
+
+    private (double From, double To) Shown()
+    {
+        if (_scroll is null || _scroll.Viewport.Width <= 0) return (0, double.MaxValue);
+        return (_scroll.Offset.X, _scroll.Offset.X + _scroll.Viewport.Width);
+    }
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -220,8 +295,7 @@ public sealed class PhraseLaneView : Control
         Layout();
         var n = _startWhole.Length - 1;
         if (whole >= _startWhole[n]) return _startX[n] + (whole - _startWhole[n]) * PxPerWhole;
-        var i = Array.FindLastIndex(_startWhole, w => w <= whole + 1e-9);
-        i = Math.Clamp(i, 0, n - 1);
+        var i = Math.Min(LastAt(_startWhole, whole + 1e-9), n - 1);
         var length = _startWhole[i + 1] - _startWhole[i];
         return _startX[i] + (length > 0 ? (whole - _startWhole[i]) / length : 0) * (_startX[i + 1] - _startX[i]);
     }
@@ -236,6 +310,11 @@ public sealed class PhraseLaneView : Control
 
     public override void Render(DrawingContext ctx)
     {
+        Layout();
+        var (from, to) = Shown();
+        var around = to - from < double.MaxValue ? (to - from) / 2 : 0; // a scroll this far needs no new drawing
+        _drawn = (from, to) = (from - around, to + around);
+
         var top = Math.Min(Y(0), Y(StringCount - 1));    // works the same when flipped
         var bottom = Math.Max(Y(0), Y(StringCount - 1));
 
@@ -246,16 +325,19 @@ public sealed class PhraseLaneView : Control
         var sections = (Sections ?? []).GroupBy(x => Math.Round(x.Start, 6)).ToDictionary(g => g.Key, g => g.First().Name);
         var bar = 0;
         var songEnd = TotalWhole;
+        const double labelRoom = 200; // a bar's number and the part's name stand to the right of its line
         foreach (var start in BarStarts ?? [])
         {
-            if (X(start) > Bounds.Width - PadX + 0.5) break;
-            ctx.DrawLine(BarPen, new Point(X(start), top - 4), new Point(X(start), bottom + 4));
+            var x = X(start);
+            if (x > Bounds.Width - PadX + 0.5 || x > to) break;
             bar++;
+            if (x < from - labelRoom) continue;
+            ctx.DrawLine(BarPen, new Point(x, top - 4), new Point(x, bottom + 4));
             if (start >= songEnd - 1e-9) continue; // the empty bars after the end get no number
             var number = Label(bar.ToString(CultureInfo.InvariantCulture), 9, MutedBrush);
-            ctx.DrawText(number, new Point(X(start) + 3, bottom + 12 - number.Height / 2));
+            number.Draw(ctx, new Point(x + 3, bottom + 12 - number.Height / 2));
             if (sections.TryGetValue(Math.Round(start, 6), out var name))
-                LeftText(ctx, name, new Point(X(start) + 3 + number.Width + 5, bottom + 12), 10, AccentBrush);
+                LeftText(ctx, name, new Point(x + 3 + number.Width + 5, bottom + 12), 10, AccentBrush);
         }
         foreach (var (start, name) in Sections ?? []) // a part that starts inside a bar
             if (!(BarStarts ?? []).Any(b => Math.Abs(b - start) < 1e-6))
@@ -270,46 +352,32 @@ public sealed class PhraseLaneView : Control
         // practice range (A–B): a band behind its steps
         if (ShownStart >= 0 && ShownEnd >= ShownStart && ShownEnd < steps.Count)
         {
-            var a = steps.Take(ShownStart).Sum(st => st.Duration.Value);
-            var b = steps.Take(ShownEnd + 1).Sum(st => st.Duration.Value);
-            var band = new Rect(X(a) - 1, top - 14, X(b) - X(a) + 2, bottom - top + 28);
+            double a = _startX[ShownStart], b = _startX[ShownEnd + 1];
+            var band = new Rect(a - 1, top - 14, b - a + 2, bottom - top + 28);
             ctx.DrawRectangle(RangeBrush, RangePen, band, 8, 8);
             // grips on both edges: drag them to move the loop's start or end by whole bars
             foreach (var gx in new[] { band.X, band.Right })
                 ctx.DrawRectangle(RangeTextBrush, null, new Rect(gx - 2, band.Center.Y - 12, 4, 24), 2, 2);
         }
 
-        DrawSpanMarks(ctx, steps);
+        DrawSpanMarks(ctx, from, to);
 
-        var t = 0.0;
-        var labelsEnd = double.MinValue; // right edge of the last label above the blocks: labels never overlap
-        for (var i = 0; i < steps.Count; i++)
+        for (var i = LastAt(_startX, from); i < steps.Count && _startX[i] <= to; i++)
         {
             var step = steps[i];
             var rect = new Rect(_startX[i] + 2, top - 8, _startX[i + 1] - _startX[i] - 4, bottom - top + 16);
             var fill = i == PlayingIndex ? PlayingBrush : i == SelectedIndex ? SelectedBrush : BlockBrush;
             ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
 
-            // duration above the block; in a fast run of short notes only where there is room (the first of a run)
-            var symbol = Label(step.Duration.Symbol, 12, MutedBrush);
-            var symbolLeft = rect.X + 10 - symbol.Width / 2;
-            if (symbolLeft > labelsEnd + 3)
+            if (_symbolX[i] is { } symbolX)
             {
-                ctx.DrawText(symbol, new Point(symbolLeft, PadTop - 12 - symbol.Height / 2));
-                labelsEnd = symbolLeft + symbol.Width;
+                var symbol = Label(step.Duration.Symbol, 12, MutedBrush);
+                symbol.Draw(ctx, new Point(symbolX, PadTop - 12 - symbol.Height / 2));
             }
-            // one-note marks (x, h/p, sl, >, bends); P.M. and let ring are drawn as lines above
-            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => SpanMarks.All(sm => sm.Mark != m));
-            var marks = string.Join(" ", new[] { step.Technique is { IsNone: false } t2 ? t2.Mark : null }.Concat(own ?? []).Where(m => m is not null));
-            if (marks.Length > 0)
+            if (_marks[i] is var (marks, marksX))
             {
                 var label = Label(marks, 10, AccentBrush);
-                var left = Math.Max(rect.X + 20, labelsEnd + 4);
-                if (left + label.Width <= rect.Right + 2) // only inside its own block
-                {
-                    ctx.DrawText(label, new Point(left, PadTop - 12 - label.Height / 2));
-                    labelsEnd = left + label.Width;
-                }
+                label.Draw(ctx, new Point(marksX, PadTop - 12 - label.Height / 2));
             }
 
             if (step.Tied && i > 0)
@@ -343,36 +411,24 @@ public sealed class PhraseLaneView : Control
                     Text(ctx, label, center, 12, TextBrush);
                 }
             }
-            t += step.Duration.Value;
         }
     }
 
     /// <summary>"P.M. -------|": the label on the first note of a run, a dashed line to its last note, a tick at the end.</summary>
-    private void DrawSpanMarks(DrawingContext ctx, IReadOnlyList<PhraseStep> steps)
+    private void DrawSpanMarks(DrawingContext ctx, double from, double to)
     {
-        var row = 0;
-        foreach (var (mark, text) in SpanMarks)
+        foreach (var (first, last, row, text) in _spans)
         {
-            if (!steps.Any(s => HasMark(s, mark))) continue;
+            var x0 = _startX[first] + 3;
+            if (_startX[last + 1] < from || x0 > to) continue;
             var y = PadTop - SymbolRow - row * SpanRow - 4;
-            row++;
-            for (var i = 0; i < steps.Count; i++)
-            {
-                if (!HasMark(steps[i], mark)) continue;
-                var last = i;
-                while (last + 1 < steps.Count && (HasMark(steps[last + 1], mark) || steps[last + 1].Tied)) last++;
-                var label = Label(text, 10, AccentBrush);
-                var x0 = _startX[i] + 3;
-                ctx.DrawText(label, new Point(x0, y - label.Height / 2));
-                var lineFrom = x0 + label.Width + 3;
-                var lineTo = _startX[last + 1] - 4;
-                if (lineTo > lineFrom + 4)
-                {
-                    ctx.DrawLine(SpanPen, new Point(lineFrom, y), new Point(lineTo, y));
-                    ctx.DrawLine(SpanEndPen, new Point(lineTo, y - 4), new Point(lineTo, y + 4));
-                }
-                i = last;
-            }
+            var label = Label(text, 10, AccentBrush);
+            label.Draw(ctx, new Point(x0, y - label.Height / 2));
+            var lineFrom = x0 + label.Width + 3;
+            var lineTo = _startX[last + 1] - 4;
+            if (lineTo <= lineFrom + 4) continue;
+            ctx.DrawLine(SpanPen, new Point(lineFrom, y), new Point(lineTo, y));
+            ctx.DrawLine(SpanEndPen, new Point(lineTo, y - 4), new Point(lineTo, y + 4));
         }
     }
 
@@ -391,20 +447,17 @@ public sealed class PhraseLaneView : Control
         },
     };
 
-    private static FormattedText Label(string text, double size, IBrush brush) =>
-        new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush);
+    private static Avalonia.Media.TextFormatting.TextLayout Label(string text, double size, IBrush brush) =>
+        Labels.Get(text, size, FontWeight.SemiBold, brush);
 
     private static void LeftText(DrawingContext ctx, string text, Point leftCenter, double size, IBrush brush)
     {
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush);
-        ctx.DrawText(ft, new Point(leftCenter.X, leftCenter.Y - ft.Height / 2));
+        var label = Label(text, size, brush);
+        label.Draw(ctx, new Point(leftCenter.X, leftCenter.Y - label.Height / 2));
     }
 
-    private static void Text(DrawingContext ctx, string text, Point center, double size, IBrush brush)
-    {
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Font, size, brush);
-        ctx.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
-    }
+    private static void Text(DrawingContext ctx, string text, Point center, double size, IBrush brush) =>
+        Labels.DrawCentered(ctx, Label(text, size, brush), center);
 
     // ---- The loop's edges: drag them a whole bar at a time (at least one bar) ----
 
