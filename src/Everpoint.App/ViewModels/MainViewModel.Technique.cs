@@ -8,7 +8,7 @@ namespace Everpoint.App.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private readonly ModeItem _technique = new(BuildMode.Note, Strings.Tab_Technique, IsBeta: true);
+    private readonly ModeItem _technique = new(BuildMode.Note, Strings.Tab_Technique, IsComing: true);
     private bool _isTechnique;
 
     public IReadOnlyList<ModeItem> TechniqueModes => [_technique];

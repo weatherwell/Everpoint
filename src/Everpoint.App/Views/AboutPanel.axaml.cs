@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using Everpoint.App.Controls;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Everpoint.App.Localization;
 using Everpoint.Core.Services;
@@ -20,7 +21,12 @@ public partial class AboutPanel : DialogPanel
     /// <summary>ThirdPartyNotices.txt lies next to the app (copied there by the build).</summary>
     public static string NoticesPath { get; } = Path.Combine(AppContext.BaseDirectory, "ThirdPartyNotices.txt");
 
-    public bool HasNotices => !OperatingSystem.IsBrowser() && File.Exists(NoticesPath);
+    /// <summary>In the browser they are a page of the site instead.</summary>
+    public static Uri? NoticesPage { get; set; }
+
+    public bool HasNotices => NoticesPage is not null || File.Exists(NoticesPath);
+
+    public string LibrariesText => OperatingSystem.IsBrowser() ? Strings.About_LibrariesWeb : Strings.About_Libraries;
 
     public string VersionText
     {
@@ -33,6 +39,11 @@ public partial class AboutPanel : DialogPanel
 
     private void OnLicenses(object? sender, RoutedEventArgs e)
     {
+        if (NoticesPage is { } page)
+        {
+            _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(page); // in a new tab
+            return;
+        }
         try
         {
             Process.Start(new ProcessStartInfo(NoticesPath) { UseShellExecute = true }); // the system's text viewer

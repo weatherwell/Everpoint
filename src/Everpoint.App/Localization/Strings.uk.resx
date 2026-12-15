@@ -172,6 +172,7 @@
   <data name="About_Menu" xml:space="preserve"><value>Про Everpoint</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Інтерактивний гриф гітари: гами, акорди, фрази й табулатури Guitar Pro</value></data>
   <data name="About_Version" xml:space="preserve"><value>Версія {0}</value></data>
+  <data name="About_LibrariesWeb" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp і HarfBuzz.</value></data>
   <data name="About_Libraries" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp, Silk.NET і OpenAL Soft.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Ліцензії сторонніх компонентів</value></data>
   <data name="Band" xml:space="preserve"><value>Гурт</value></data>
@@ -222,7 +223,7 @@
   <data name="Button_AddToEditor" xml:space="preserve"><value>+ До редактора</value></data>
   <data name="Tip_AddToEditor" xml:space="preserve"><value>Додати у фразу в редакторі після кроку, який вибрано або зіграно останнім (гама — крок на кожну ноту)</value></data>
   <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} додано в редактор, крок {1}</value></data>
-  <data name="Beta" xml:space="preserve"><value>бета</value></data>
+  <data name="Soon" xml:space="preserve"><value>скоро</value></data>
   <data name="Settings_FollowNotes" xml:space="preserve"><value>Гриф стежить за нотами</value></data>
   <data name="Tip_FollowNotes" xml:space="preserve"><value>Коли гриф ширший за екран, він сам прокручується до обраної форми й до ноти, що звучить</value></data>
   <data name="Tip_FileMenu" xml:space="preserve"><value>Імпорт, збереження, бібліотека, експорт</value></data>

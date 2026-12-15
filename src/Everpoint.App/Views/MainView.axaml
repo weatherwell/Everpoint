@@ -82,6 +82,11 @@
         <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="542">
           <ctl:SlidingHighlight>
             <ListBox x:Name="SectionList" Classes="segments big thirds" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:ModeItem">
+                  <Setter Property="IsEnabled" Value="{Binding !IsComing}" />
+                </Style>
+              </ListBox.Styles>
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                   <UniformGrid Rows="1" Columns="3" />
@@ -91,7 +96,7 @@
                 <DataTemplate x:DataType="vm:ModeItem">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                    <TextBlock Classes="beta" Text="{x:Static loc:Strings.Beta}" IsVisible="{Binding IsBeta}" />
+                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Soon}" IsVisible="{Binding IsComing}" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>

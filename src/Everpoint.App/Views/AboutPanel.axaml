@@ -11,7 +11,7 @@
     <TextBlock Text="Everpoint" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
     <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center" />
     <TextBlock Text="{x:Static loc:Strings.About_Tagline}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,8" />
-    <TextBlock Text="{x:Static loc:Strings.About_Libraries}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+    <TextBlock Text="{Binding LibrariesText}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Content="{x:Static loc:Strings.About_Licenses}" Click="OnLicenses" IsVisible="{Binding HasNotices}" />
       <Button Classes="primary" Content="{x:Static loc:Strings.Button_Close}" IsDefault="True" IsCancel="True" Click="OnClose" />

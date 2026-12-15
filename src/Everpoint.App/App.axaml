@@ -282,8 +282,11 @@
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
-    <!-- "beta": a small glowing word next to a section that is still taking shape -->
-    <Style Selector="TextBlock.beta">
+    <!-- "soon": a small glowing word next to a section that isn't open yet, its own name faint -->
+    <Style Selector="ListBox.segments ListBoxItem:disabled /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#6B707C" />
+    </Style>
+    <Style Selector="TextBlock.soon">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="Margin" Value="5,0,0,0" />
@@ -299,17 +302,6 @@
       </Setter>
     </Style>
     <!-- on the light pill of the chosen section: deeper colours, so it still glows instead of fading out -->
-    <Style Selector="ListBoxItem:selected TextBlock.beta">
-      <Setter Property="Foreground">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#E8701E" Offset="0" />
-          <GradientStop Color="#D93A78" Offset="1" />
-        </LinearGradientBrush>
-      </Setter>
-      <Setter Property="Effect">
-        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="8" Color="#FFFF9A5A" Opacity="0.7" />
-      </Setter>
-    </Style>
     <Style Selector="ListBox.segments.big ListBoxItem">
       <Setter Property="MinHeight" Value="40" />
       <Setter Property="Padding" Value="20,0" />
@@ -317,7 +309,7 @@
       <Setter Property="FontSize" Value="14" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <!-- the three sections are centred in their thirds anyway: little padding, so a phone still fits "Technique beta" -->
+    <!-- the three sections are centred in their thirds anyway: little padding, so a phone still fits "Technique soon" -->
     <Style Selector="ListBox.segments.thirds ListBoxItem">
       <Setter Property="Padding" Value="6,0" />
     </Style>

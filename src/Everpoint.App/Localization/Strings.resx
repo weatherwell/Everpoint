@@ -172,6 +172,7 @@ Build something and press Save.</value></data>
   <data name="About_Menu" xml:space="preserve"><value>About Everpoint</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>An interactive guitar fretboard: scales, chords, phrases and Guitar Pro tabs</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="About_LibrariesWeb" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp and HarfBuzz.</value></data>
   <data name="About_Libraries" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp, Silk.NET and OpenAL Soft.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="Band" xml:space="preserve"><value>Band</value></data>
@@ -222,7 +223,7 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Button_AddToEditor" xml:space="preserve"><value>+ Add to editor</value></data>
   <data name="Tip_AddToEditor" xml:space="preserve"><value>Put this into the phrase in the editor, after the step selected or played last (a scale: a step for every note)</value></data>
   <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} added to the editor at step {1}</value></data>
-  <data name="Beta" xml:space="preserve"><value>beta</value></data>
+  <data name="Soon" xml:space="preserve"><value>soon</value></data>
   <data name="Settings_FollowNotes" xml:space="preserve"><value>Neck follows the notes</value></data>
   <data name="Tip_FollowNotes" xml:space="preserve"><value>When the neck is wider than the screen, it scrolls by itself to the chosen shape and to the note that plays</value></data>
   <data name="Tip_FileMenu" xml:space="preserve"><value>Import, save, library, export</value></data>

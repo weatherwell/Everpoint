@@ -49,8 +49,8 @@ public sealed class ExtensionChipViewModel(ChordExtension extension, Action<Exte
 
 /// <summary>An entry in the sidebar's mode list.</summary>
 /// <param name="IsFeatured">Gently highlighted (Phrase — the heart of the app).</param>
-/// <param name="IsBeta">Still taking shape: a glowing "beta" next to its name.</param>
-public sealed record ModeItem(BuildMode Mode, string Label, bool IsFeatured = false, bool IsBeta = false);
+/// <param name="IsComing">Not open yet: can't be chosen, a glowing "soon" next to its name.</param>
+public sealed record ModeItem(BuildMode Mode, string Label, bool IsFeatured = false, bool IsComing = false);
 
 /// <summary>
 /// One of the seven degree colours in the settings menu. Clicking it opens a small palette;
