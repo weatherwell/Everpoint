@@ -15,6 +15,7 @@ public class ScaleAndChordCatalogTests
     [InlineData("♯4", 6)]
     [InlineData("♭5", 6)]
     [InlineData("𝄫7", 9)]
+    [InlineData("♭♭7", 9)]
     [InlineData("♮6", 9)]
     [InlineData("9", 14)]
     [InlineData("♯11", 18)]
@@ -71,7 +72,7 @@ public class ScaleAndChordCatalogTests
     [InlineData(ScaleType.Lydian, 6, "♯4")]
     [InlineData(ScaleType.Altered, 3, "♯2")]
     [InlineData(ScaleType.WholeTone, 8, "♯5")]
-    [InlineData(ScaleType.Ultralocrian, 9, "𝄫7")]
+    [InlineData(ScaleType.Ultralocrian, 9, "♭♭7")]
     [InlineData(ScaleType.Locrian, 6, "♭5")]
     public void Degrees_are_named_as_the_scale_is_spelled(ScaleType type, int semitones, string label) =>
         Assert.Equal(label, new Scale(0, type).GetDegreeLabel(semitones));
@@ -127,7 +128,7 @@ public class ScaleAndChordCatalogTests
     public void Dim7_and_half_diminished_have_the_right_notes()
     {
         Assert.Equal([0, 3, 6, 9], new Chord(0, ChordQuality.Diminished, ChordExtension.Sixth).GetPitchClasses());
-        Assert.Equal("𝄫7", new Chord(0, ChordQuality.Diminished, ChordExtension.Sixth).GetDegreeLabel(9));
+        Assert.Equal("♭♭7", new Chord(0, ChordQuality.Diminished, ChordExtension.Sixth).GetDegreeLabel(9));
         Assert.Equal([0, 3, 6, 10], new Chord(0, ChordQuality.Diminished, ChordExtension.Seventh).GetPitchClasses());
         Assert.Equal("♯5", new Chord(0, ChordQuality.Augmented).GetDegreeLabel(8));
     }

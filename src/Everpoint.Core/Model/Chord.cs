@@ -147,7 +147,7 @@ public class Chord : MusicElement
         return _extensions.Count == 0 ? text : $"{text}; {string.Join("; ", _extensions.Select(e => e.Mood()))}";
     }
 
-    /// <summary>Extensions are labelled as 9/11/13 (♭9, ♯11 …) instead of 2/4/6; ♯5 in augmented, 𝄫7 in dim7.</summary>
+    /// <summary>Extensions are labelled as 9/11/13 (♭9, ♯11 …) instead of 2/4/6; ♯5 in augmented, ♭♭7 in dim7 (two signs: few fonts have 𝄫).</summary>
     public override string GetDegreeLabel(int pitchClass)
     {
         var distance = NoteNames.Mod12(pitchClass - Root);
@@ -158,7 +158,7 @@ public class Chord : MusicElement
         {
             (ChordQuality.Augmented, 8) => "♯5",
             (ChordQuality.Sus2, 2) => "2",
-            (ChordQuality.Diminished, 9) when _extensions.Contains(ChordExtension.Sixth) => "𝄫7",
+            (ChordQuality.Diminished, 9) when _extensions.Contains(ChordExtension.Sixth) => "♭♭7",
             _ => base.GetDegreeLabel(pitchClass),
         };
     }

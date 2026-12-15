@@ -64,7 +64,7 @@ public static class ScaleTypeInfo
         [ScaleType.DorianSharp4] = new(ScaleFamily.HarmonicMinorModes, "1 2 ♭3 ♯4 5 6 ♭7"),
         [ScaleType.PhrygianDominant] = new(ScaleFamily.HarmonicMinorModes, "1 ♭2 3 4 5 ♭6 ♭7"),
         [ScaleType.LydianSharp2] = new(ScaleFamily.HarmonicMinorModes, "1 ♯2 3 ♯4 5 6 7"),
-        [ScaleType.Ultralocrian] = new(ScaleFamily.HarmonicMinorModes, "1 ♭2 ♭3 ♭4 ♭5 ♭6 𝄫7"),
+        [ScaleType.Ultralocrian] = new(ScaleFamily.HarmonicMinorModes, "1 ♭2 ♭3 ♭4 ♭5 ♭6 ♭♭7"),
 
         [ScaleType.MajorPentatonic] = new(ScaleFamily.PentatonicBlues, "1 2 3 5 6"),
         [ScaleType.MinorPentatonic] = new(ScaleFamily.PentatonicBlues, "1 ♭3 4 5 ♭7"),

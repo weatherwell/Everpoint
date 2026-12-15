@@ -98,45 +98,48 @@
             </ListBox>
           </ctl:SlidingHighlight>
         </Border>
+        <!-- phone: the file actions of the rail, in a menu on the left -->
+        <Button x:Name="FileMenuButton" Classes="icon" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Tip_FileMenu}">
+          <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
+            <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
+            <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{x:Static loc:Strings.Button_Import}" Command="{Binding ImportCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.Button_Library}" Command="{Binding LibraryCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.Button_Export}" Command="{Binding ExportCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
           <!-- two-way switches like the theory sections: the light glides to the chosen side -->
-          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsShapeSwitch}">
-            <ctl:SlidingHighlight>
-              <StackPanel Orientation="Horizontal" Spacing="2">
-                <Button Classes="segment" Classes.selected="{Binding !IsolateShape}" Content="{x:Static loc:Strings.Whole_Neck}"
-                        Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:False}" />
-                <Button Classes="segment" Classes.selected="{Binding IsolateShape}" Content="{x:Static loc:Strings.Isolate_Shape}"
-                        Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:True}" />
-              </StackPanel>
-            </ctl:SlidingHighlight>
-          </Border>
-          <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsExploreSwitch}">
-            <ctl:SlidingHighlight>
-              <StackPanel Orientation="Horizontal" Spacing="2">
-                <Button Classes="segment" Classes.selected="{Binding !IsExploring}" Content="{x:Static loc:Strings.Edit}"
-                        Command="{Binding SetExploringCommand}" CommandParameter="{x:False}" />
-                <Button Classes="segment" Classes.selected="{Binding IsExploring}" Content="{x:Static loc:Strings.Explore}"
-                        ToolTip.Tip="{x:Static loc:Strings.Tip_Explore}"
-                        Command="{Binding SetExploringCommand}" CommandParameter="{x:True}" />
-              </StackPanel>
-            </ctl:SlidingHighlight>
-          </Border>
-          <!-- phone: the file actions of the rail, in a menu -->
-          <Button x:Name="FileMenuButton" Classes="icon" IsVisible="False" ToolTip.Tip="{x:Static loc:Strings.Tip_FileMenu}">
-            <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
-              <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
-              <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
-              <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
-            </StackPanel>
-            <Button.Flyout>
-              <MenuFlyout Placement="BottomEdgeAlignedRight">
-                <MenuItem Header="{x:Static loc:Strings.Button_Import}" Command="{Binding ImportCommand}" />
-                <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
-                <MenuItem Header="{x:Static loc:Strings.Button_Library}" Command="{Binding LibraryCommand}" />
-                <MenuItem Header="{x:Static loc:Strings.Button_Export}" Command="{Binding ExportCommand}" />
-              </MenuFlyout>
-            </Button.Flyout>
-          </Button>
+          <!-- (on a phone they stand in the exact middle of the header) -->
+          <Panel x:Name="ViewSwitches" VerticalAlignment="Center">
+            <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsShapeSwitch}">
+              <ctl:SlidingHighlight>
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Button Classes="segment" Classes.selected="{Binding !IsolateShape}" Content="{x:Static loc:Strings.Whole_Neck}"
+                          Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:False}" />
+                  <Button Classes="segment" Classes.selected="{Binding IsolateShape}" Content="{x:Static loc:Strings.Isolate_Shape}"
+                          Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:True}" />
+                </StackPanel>
+              </ctl:SlidingHighlight>
+            </Border>
+            <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsExploreSwitch}">
+              <ctl:SlidingHighlight>
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Button Classes="segment" Classes.selected="{Binding !IsExploring}" Content="{x:Static loc:Strings.Edit}"
+                          Command="{Binding SetExploringCommand}" CommandParameter="{x:False}" />
+                  <Button Classes="segment" Classes.selected="{Binding IsExploring}" Content="{x:Static loc:Strings.Explore}"
+                          ToolTip.Tip="{x:Static loc:Strings.Tip_Explore}"
+                          Command="{Binding SetExploringCommand}" CommandParameter="{x:True}" />
+                </StackPanel>
+              </ctl:SlidingHighlight>
+            </Border>
+          </Panel>
           <Button x:Name="SettingsButton" Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSettingsOpened">
@@ -608,31 +611,54 @@
              Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
         <Border x:Name="Transport" Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
                 IsVisible="{Binding ShowsPhraseRows}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
-                    ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-            <WrapPanel x:Name="TransportOptions" DockPanel.Dock="Right" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center" Margin="0,0,14,0"
-                        IsVisible="{Binding IsPhraseMode}">
-              <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
-              <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
-                      ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
-              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
-                            IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
-              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding HasSong}"
-                            IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
-              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
-                            IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
-              <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
-                            IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
-            </WrapPanel>
-            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
-              <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
-              <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
-              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
-              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
-              <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
-            </WrapPanel>
-          </DockPanel>
+          <Panel>
+            <DockPanel x:Name="WideTransport">
+              <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
+                      ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+              <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center" Margin="0,0,14,0"
+                          IsVisible="{Binding IsPhraseMode}">
+                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
+                <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
+                        ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
+                              IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding HasSong}"
+                              IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
+                              IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
+                              IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
+              </WrapPanel>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
+                <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+                <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
+              </WrapPanel>
+            </DockPanel>
+            <!-- phone: speed and play on top, then editing with the big "+ Step", then what plays along, all edge to edge -->
+            <Grid x:Name="PhoneTransport" IsVisible="False" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" />
+              </Grid>
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                <Button Classes="ghost even main" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" />
+                <Button Grid.Column="1" Classes="ghost even" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" ToolTip.Tip="{x:Static loc:Strings.Button_DeleteStep}"><Path Data="M6,1 H17 A2,2 0 0 1 19,3 V11 A2,2 0 0 1 17,13 H6 L1,7 Z M9,4.5 L14,9.5 M14,4.5 L9,9.5" Width="19" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+                <Button Grid.Column="2" Classes="ghost even" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}"><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+                <Button Grid.Column="3" Classes="ghost even" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}"><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
+                <Button Grid.Column="4" Classes="ghost even" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
+              </Grid>
+              <UniformGrid Grid.Row="2" Rows="1" ColumnSpacing="8">
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.CountIn}" IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Band}" IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" IsVisible="{Binding HasSong}" />
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.BackingTrack}" IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" IsVisible="{Binding HasSong}" />
+              </UniformGrid>
+            </Grid>
+          </Panel>
         </Border>
         </Grid>
 
@@ -653,7 +679,7 @@
                            FretClickedCommand="{Binding FretClickedCommand}" />
         </ScrollViewer>
         <!-- Phrase as a tab strip: block width = duration  -->
-        <Border Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
+        <Border x:Name="Tabs" Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
                 IsVisible="{Binding ShowsPhraseRows}">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…) above the tabs: click to jump there; a long list scrolls sideways,

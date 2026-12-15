@@ -51,8 +51,8 @@ public partial class MainView : UserControl
     private bool _compact;
 
     /// <summary>
-    /// The phone layout from the same parts: the info card on top, the neck right under it (with the tabs and the
-    /// playback row of a phrase), and only then the section's settings, to scroll down to; the three sections in a bar
+    /// The phone layout from the same parts: the info card on top, the neck right under it (with the
+    /// playback panel and the tabs of a phrase), and only then the section's settings, to scroll down to; the three sections in a bar
     /// at the bottom; the rail's file actions in a "⋯" menu; the root notes in a row that scrolls sideways.
     /// </summary>
     private void ApplyCompact(bool compact)
@@ -77,14 +77,21 @@ public partial class MainView : UserControl
         }
         BottomBar.IsVisible = compact;
         SectionList.Classes.Set("tight", compact);
-        HeaderLeft.IsVisible = !compact; // the logo: no room beside the switches on a phone
+        // header on a phone: file menu, view switch in the exact middle, settings (no room for the logo)
+        HeaderLeft.IsVisible = !compact;
+        HeaderRight.Children.Remove(ViewSwitches);
+        Header.Children.Remove(ViewSwitches);
+        if (compact) Header.Children.Insert(0, ViewSwitches);
+        else HeaderRight.Children.Insert(0, ViewSwitches);
+        Grid.SetColumnSpan(ViewSwitches, compact ? 3 : 1);
+        ViewSwitches.HorizontalAlignment = compact ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Stretch;
         TheorySections.MatchTallest = !compact;
         FileMenuButton.IsVisible = compact;
         if (compact) WorkGrid.Children.Remove(Rail); // not just hidden: its binding would show it again
         else WorkGrid.Children.Insert(0, Rail);
         WorkGrid.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 160);
 
-        // the info card, the neck, the tabs, playback, and the editor last, all full width
+        // the info card, the neck, playback, the tabs, and the editor last, all full width
         EditorGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,340");
         EditorGrid.MaxHeight = compact ? double.PositiveInfinity : 450;
         Grid.SetColumn(InfoFollow, compact ? 0 : 1);
@@ -103,7 +110,8 @@ public partial class MainView : UserControl
             WorkGrid.Children.Add(Transport);
             EditorGrid.Children.Insert(0, EditorPanel);
         }
-        Grid.SetRow(Transport, compact ? 3 : 1);
+        Grid.SetRow(Transport, compact ? 2 : 1);
+        Grid.SetRow(Tabs, compact ? 3 : 2);
         Grid.SetRow(EditorPanel, compact ? 4 : 0);
         Transport.Margin = new Avalonia.Thickness(0, compact ? 0 : 8, 0, 0);
         EditorPanel.Margin = new Avalonia.Thickness(0, 0, compact ? 0 : 10, 0);
@@ -118,9 +126,9 @@ public partial class MainView : UserControl
         if (compact) RootPicker.Bind(HeightProperty, new Avalonia.Data.Binding("Bounds.Height") { Source = TheorySwitch });
         else RootPicker.Height = double.NaN;
 
-        // the playback options of a phrase on a line of their own
-        DockPanel.SetDock(TransportOptions, compact ? Dock.Bottom : Dock.Right);
-        TransportOptions.Margin = compact ? new Avalonia.Thickness(0, 6, 0, 0) : new Avalonia.Thickness(0, 0, 14, 0);
+        WideTransport.IsVisible = !compact;
+        PhoneTransport.IsVisible = compact;
+        Transport.Padding = compact ? new Avalonia.Thickness(14, 12) : new Avalonia.Thickness(16, 6, 8, 6);
         FitHeader();
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
