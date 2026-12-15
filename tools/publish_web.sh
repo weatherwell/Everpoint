@@ -37,5 +37,11 @@ if [ -n "$BIG" ]; then echo "Too big for Cloudflare Pages: $BIG" >&2; exit 1; fi
 echo "Built: $SITE ($(du -sh "$SITE" | cut -f1), $(find "$SITE" -type f | wc -l | tr -d ' ') files)"
 
 if [ "${1:-}" = "--deploy" ]; then
-  npx --yes wrangler@4 pages deploy "$SITE" --project-name "$PROJECT" --branch main --commit-dirty=true
+  # a weak connection drops the upload now and then: try again, the files that got through are not sent twice
+  for try in 1 2 3 4 5 6; do
+    npx --yes wrangler@4 pages deploy "$SITE" --project-name "$PROJECT" --branch main --commit-dirty=true && exit 0
+    echo "Upload failed (attempt $try)" >&2
+    sleep 15
+  done
+  exit 1
 fi
