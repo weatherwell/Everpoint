@@ -81,7 +81,7 @@
   <data name="Isolate_Shape" xml:space="preserve"><value>Лише позиція</value></data>
   <data name="Whole_Neck" xml:space="preserve"><value>Увесь гриф</value></data>
   <data name="Tab_Voicing" xml:space="preserve"><value>Власний акорд</value></data>
-  <data name="Hint_VoicingMode" xml:space="preserve"><value>Клацніть по грифу, щоб поставити ноту на струну, клацніть ще раз — щоб прибрати. Одна нота на струну; назву акорду визначено автоматично.</value></data>
+  <data name="Hint_VoicingMode" xml:space="preserve"><value>Клацніть по грифу, щоб поставити ноту на струну, клацніть ще раз — щоб прибрати. Одна нота на струну; назва акорду й тоніка визначаються автоматично. Оберіть іншу тоніку вгорі, щоб перенести весь акорд.</value></data>
   <data name="Button_Clear" xml:space="preserve"><value>Очистити</value></data>
   <data name="Button_EditAsVoicing" xml:space="preserve"><value>Змінити ноти</value></data>
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Перетворити цю позицію на власний акорд (одна нота на струну), який можна змінювати</value></data>

@@ -35,6 +35,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private IReadOnlyList<FretDot> _dots = [];
     private SoundingString? _sounding;
     private Voicing _voicing = Voicing.Empty;
+    private Voicing _builtVoicing = Voicing.Empty; // as the user put it together, before it was moved to another root
     private Phrase _phrase = Phrase.Empty;
     private int _selectedStep = -1;
     private int _playingStep = -1;
@@ -211,7 +212,7 @@ public sealed partial class MainViewModel : ViewModelBase
             known = tuning;
         }
         Board = new Fretboard(known, Board.FretCount);
-        _voicing = voicing;
+        _voicing = _builtVoicing = voicing;
         _phrase = phrase;
         if (playing is not null) { _playingPhrase = playing; StartPhraseCursor(); } // highlight the new frets
         OnPropertyChanged(nameof(Board));
@@ -438,9 +439,10 @@ public sealed partial class MainViewModel : ViewModelBase
         set
         {
             if (value == _root) return;
-            // A voicing keeps its shape: picking another root slides it along the neck.
+            // A voicing keeps its shape: picking another root slides it along the neck. Always from the shape as it was
+            // built, so trying root after root never walks it away, and its own root brings it back exactly.
             if (_mode == BuildMode.Voicing && !_applying && !_voicing.IsEmpty)
-                _voicing = (Voicing)_voicing.Transpose(new Note(value));
+                _voicing = _builtVoicing.MovedTo(value, Board, (int)VisibleFrets);
             if (_mode == BuildMode.Phrase && !_applying && !_phrase.IsEmpty)
             {
                 _phrase = (Phrase)_phrase.Transpose(new Note(value));
@@ -496,19 +498,15 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool IsNotPhraseMode => !IsPhraseMode;
 
     /// <summary>
-    /// The root picker and "Isolate shape" only make sense when the notes are derived from a root
-    /// (note, chord, scale, interval). Voicings and phrases are exact positions you place yourself.
+    /// "Isolate shape" only makes sense when the notes are derived from a root (note, chord, scale, interval).
+    /// Voicings and phrases are exact positions you place yourself.
     /// </summary>
     public bool UsesRoot => _mode is BuildMode.Note or BuildMode.Chord or BuildMode.Scale or BuildMode.Interval;
 
-    /// <summary>Hidden by transparency (not removed), so the header keeps its exact size.</summary>
-    public double RootPickerOpacity => UsesRoot && !_isTechnique ? 1 : 0;
+    /// <summary>Faint while there is nothing to move: a voicing without a single note.</summary>
+    public double RootPickerOpacity => IsRootPickerActive ? 1 : 0.4;
 
-    /// <summary>
-    /// The tab strip keeps its place in every mode (hidden by transparency outside Phrase), so the centred
-    /// panels + neck + tab block doesn't jump when switching modes.
-    /// </summary>
-    public double PhraseLaneOpacity => IsPhraseMode ? (Exploring ? 0.35 : 1) : 0;
+    public double PhraseLaneOpacity => Exploring ? 0.35 : 1;
     public bool IsLaneActive => IsPhraseMode && !Exploring;
 
     // ---- Phrases (melodies with rhythm) ----
@@ -1259,17 +1257,19 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void SetVoicing(Voicing voicing)
     {
-        _voicing = voicing;
+        _voicing = _builtVoicing = voicing;
         _applying = true;
         try
         {
-            if (!voicing.IsEmpty) Root = voicing.Root; // the bass note; no rebuild while applying
+            if (!voicing.IsEmpty) Root = voicing.Tonic; // no rebuild while applying
             ModeIndex = (int)BuildMode.Voicing;
         }
         finally
         {
             _applying = false;
         }
+        OnPropertyChanged(nameof(IsRootPickerActive));
+        OnPropertyChanged(nameof(RootPickerOpacity));
         Current = voicing;
     }
 
@@ -1657,7 +1657,8 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void Refresh()
     {
-        foreach (var n in Notes) n.IsSelected = n.PitchClass == Root;
+        var rootless = IsVoicingMode && _voicing.IsEmpty;
+        foreach (var n in Notes) n.IsSelected = n.PitchClass == Root && !rootless;
 
         UpdateShapeOptions();
         SyncPreset();

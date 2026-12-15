@@ -470,9 +470,9 @@
     <!-- Root-note buttons: round, quiet; the selected one is a solid soft-white pill -->
     <Style Selector="Button.note">
       <Setter Property="Width" Value="40" />
-      <Setter Property="Height" Value="40" />
-      <Setter Property="Margin" Value="2" />
-      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="1,0" />
+      <Setter Property="CornerRadius" Value="17" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -489,12 +489,13 @@
       <Setter Property="Foreground" Value="#0B0C10" />
     </Style>
 
-    <!-- on a phone: exactly as tall as the switch of the theory sections above it -->
-    <Style Selector="Border.tight Button.note">
-      <Setter Property="Height" Value="NaN" />
-      <Setter Property="VerticalAlignment" Value="Stretch" />
-      <Setter Property="Margin" Value="1,0" />
-      <Setter Property="CornerRadius" Value="17" />
+    <!-- the editor panel scrolls when its rows don't fit, but not for a moment while it grows -->
+    <Style Selector="ScrollViewer.editor">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector="ctl|GlidingHeight:gliding ScrollViewer.editor">
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
     </Style>
 
     <!-- Extension chips -->

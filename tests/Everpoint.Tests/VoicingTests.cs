@@ -74,6 +74,53 @@ public class VoicingTests
         Assert.Equal([3, 5, 5, 4, 3, 3], ((Voicing)g).Notes.Select(n => n.Fret));
     }
 
+    [Theory]
+    [InlineData("133211", 7, "355433")]   // F → G: two frets up
+    [InlineData("355433", 5, "133211")]   // G → F: back down
+    [InlineData("133211", 4, "0x")]       // F → E: one fret down, onto the open strings
+    [InlineData("x32010", 2, "x54232")]   // C → D
+    [InlineData("032010", 2, "254232")]   // C/E → D/F#: counted from C, not from the bass
+    public void Moves_to_another_tonic_the_shorter_way(string from, int tonic, string to)
+    {
+        var moved = Shape(from).MovedTo(tonic, _board, 15);
+        Assert.Equal(tonic, moved.Tonic);
+        if (to == "0x") Assert.Equal([0, 2, 2, 1, 0, 0], moved.Notes.Select(n => n.Fret));
+        else Assert.Equal(Shape(to).Notes, moved.Notes);
+    }
+
+    [Theory]
+    [InlineData("x32010")]
+    [InlineData("002010")]  // Am7/E: also C6
+    [InlineData("x0x1xx")]  // no chord
+    [InlineData("0xxxxx")]
+    public void Keeps_its_degrees_and_stays_on_the_neck_from_every_tonic(string frets)
+    {
+        var board = new Fretboard(fretCount: 24);
+        var shape = Shape(frets);
+        string Spelled(Voicing v) => string.Join(" ", v.Notes.Select(n => v.GetDegreeLabel(n.PitchClass)));
+        for (var tonic = 0; tonic < 12; tonic++)
+        {
+            var moved = shape.MovedTo(tonic, board, 15);
+            Assert.Equal(tonic, moved.Tonic);
+            Assert.Equal(Spelled(shape), Spelled(moved));
+            Assert.All(moved.Notes, n =>
+            {
+                Assert.InRange(n.Fret, 0, 15);
+                Assert.Equal(board.GetMidiAt(n.StringIndex, n.Fret), n.Midi);
+            });
+        }
+    }
+
+    [Fact]
+    public void A_shape_over_the_whole_neck_still_moves()
+    {
+        var board = new Fretboard(fretCount: 24);
+        var wide = Voicing.Empty.Toggle(board, 0, 0).Toggle(board, 5, 20); // E and C
+        var moved = wide.MovedTo(9, board, 15);
+        Assert.Equal([9, 5], moved.Notes.Select(n => n.PitchClass));
+        Assert.All(moved.Notes, n => Assert.InRange(n.Fret, 0, 24));
+    }
+
     [Fact]
     public void Two_notes_on_one_string_are_rejected() =>
         Assert.Throws<EverpointException>(() => new Voicing([new VoicingNote(0, 1, 41), new VoicingNote(0, 3, 43)]));

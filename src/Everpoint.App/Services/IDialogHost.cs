@@ -48,7 +48,11 @@ public sealed class WindowDialogHost(Window owner) : IDialogHost
             result = answer;
             window.Close();
         };
-        window.Opened += (_, _) => panel.OnShown();
+        window.Opened += (_, _) =>
+        {
+            Motion.FadeIn(panel);
+            panel.OnShown();
+        };
         await window.ShowDialog(owner);
         return result;
     }
@@ -93,10 +97,16 @@ public sealed class OverlayDialogHost(Panel layer, Control page, Action? beforeS
         layer.Children.Add(dim);
         layer.Children.Add(card);
         layer.IsVisible = true;
+        Motion.Open(card, dim);
 
-        void Finish(object? answer)
+        var finishing = false;
+        async void Finish(object? answer)
         {
+            if (finishing) return;
+            finishing = true;
             layer.KeyDown -= OnKey;
+            card.IsHitTestVisible = false;
+            await Motion.CloseAsync(card, dim);
             layer.Children.Remove(card);
             layer.Children.Remove(dim);
             card.Child = null;

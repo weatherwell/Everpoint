@@ -305,7 +305,7 @@
       <!-- the neck keeps its size whatever the window's height: on a screen too low for everything the page scrolls
            (out to the window's edges, so the panels' shadows aren't cut off) -->
       <ScrollViewer x:Name="Page" Grid.Row="1" Margin="-14,0,-14,-14" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Center">
+      <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Top">
 
         <!-- Work area: modes | editor | info -->
         <Grid x:Name="WorkGrid" ColumnDefinitions="160,*" RowDefinitions="Auto,Auto">
@@ -323,7 +323,7 @@
           <!-- Editor + info: as tall as what the section shows, no empty space; the rail follows -->
           <!-- Technique: a short guide, text only, over the whole work area -->
           <!-- Technique: only the text for now, over the whole width (no file actions to offer) -->
-          <Border Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="24,14,14,14" Height="640" IsVisible="{Binding IsTechnique}">
+          <Border Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="24,14,14,14" Height="640" IsVisible="{Binding IsTechnique}" ctl:Motion.FadesIn="True">
             <DockPanel>
               <Border DockPanel.Dock="Top" Classes="segments" HorizontalAlignment="Left">
                 <ctl:SlidingHighlight>
@@ -337,22 +337,24 @@
                 </ctl:SlidingHighlight>
               </Border>
               <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                <ctl:MarkupText Markup="{Binding TopicText}" MaxWidth="860" HorizontalAlignment="Left" Margin="4,0,16,12" />
+                <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" MaxWidth="860" HorizontalAlignment="Left" Margin="4,0,16,12" />
               </ScrollViewer>
             </DockPanel>
           </Border>
 
-          <Grid x:Name="EditorGrid" Grid.Column="1" ColumnDefinitions="*,340" MaxHeight="450" IsVisible="{Binding IsNotTechnique}">
+          <!-- as tall as what the section shows; another section glides to its own height, the neck below with it -->
+          <ctl:GlidingHeight Grid.Column="1" IsVisible="{Binding IsNotTechnique}" ctl:Motion.FadesIn="True">
+          <Grid x:Name="EditorGrid" ColumnDefinitions="*,340" MaxHeight="450">
 
           <!-- Editor: what you build in the current mode -->
           <Border x:Name="EditorPanel" Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True"
                   IsVisible="{Binding IsNotTechnique}">
             <!-- in a narrow window the rows wrap: the editor scrolls instead of hiding its last rows -->
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Classes="editor">
             <StackPanel Spacing="8">
               <!-- Theory: which section, a switch like the note picker on top, the light gliding between choices -->
               <!-- on a phone the five sections may not fit: they scroll sideways -->
-              <ScrollViewer IsVisible="{Binding IsNotPhraseMode}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ScrollViewer IsVisible="{Binding IsNotPhraseMode}" ctl:Motion.FadesIn="True" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
               <Border x:Name="TheorySwitch" Classes="segments" HorizontalAlignment="Left">
                 <ctl:SlidingHighlight>
                 <ListBox Classes="segments" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}">
@@ -366,10 +368,10 @@
               </Border>
               </ScrollViewer>
                     <!-- the root: only theory builds from it, so it lives here, under the sections -->
-              <!-- twelve notes don't fit a phone either: one row that scrolls sideways, like the sections -->
-              <ScrollViewer x:Name="RootScroller" Margin="0,4,0,12" IsVisible="{Binding IsNotPhraseMode}"
-                            HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" ClipToBounds="False">
-              <Border x:Name="RootPicker" Classes="segments big" HorizontalAlignment="Left"
+              <!-- looks and scrolls like the sections above and is exactly as tall -->
+              <ScrollViewer x:Name="RootScroller" IsVisible="{Binding IsNotPhraseMode}" ctl:Motion.FadesIn="True"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <Border x:Name="RootPicker" Classes="segments" HorizontalAlignment="Left" Height="{Binding #TheorySwitch.Bounds.Height}"
                             Opacity="{Binding RootPickerOpacity}" IsHitTestVisible="{Binding IsRootPickerActive}">
                       <ctl:SlidingHighlight>
                       <ItemsControl x:Name="RootNotes" ItemsSource="{Binding Notes}">
@@ -389,9 +391,8 @@
                       </ctl:SlidingHighlight>
                     </Border>
               </ScrollViewer>
-              <!-- Theory: every section is laid out in the same cell, only the chosen one shown, so the panels are always
-                   as tall as the tallest (chords) and nothing jumps when switching -->
-              <ctl:SectionPanel x:Name="TheorySections" Spacing="0" IsVisible="{Binding IsNotPhraseMode}">
+              <!-- Theory: the sections share one place, only the chosen one is shown -->
+              <ctl:SectionPanel x:Name="TheorySections" Spacing="0" IsVisible="{Binding IsNotPhraseMode}" ctl:Motion.FadesIn="True">
               <TextBlock ctl:SectionPanel.IsChosen="{Binding IsNoteMode}" Text="{x:Static loc:Strings.Hint_NoteMode}"
                          Classes="muted" TextWrapping="Wrap" Margin="2,0,0,0" />
 
@@ -489,7 +490,7 @@
               </ctl:SectionPanel>
 
               <!-- Phrase: everything here is about the SELECTED STEP; the whole phrase is controlled in the transport bar -->
-              <Grid IsVisible="{Binding IsPhraseMode}" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto">
+              <Grid IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto">
                 <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" Margin="2,0,0,6">
                   <TextBlock Classes="muted" FontSize="12" Margin="0,4,0,0" Text="{x:Static loc:Strings.Hint_Keys}" />
                   <Button Classes="info" Content="i">
@@ -544,11 +545,11 @@
           </Border>
 
           <!-- Info: what is on the neck -->
-          <ctl:FollowHeight x:Name="InfoFollow" Grid.Column="1" IsActive="{Binding IsNotPhraseMode}">
+          <ctl:FollowHeight x:Name="InfoFollow" Grid.Column="1" Floor="280" IsActive="{Binding IsNotPhraseMode}">
           <Border Classes="glass" Padding="20,14,16,14" ClipToBounds="True">
             <DockPanel>
             <!-- Theory: what you can do with it (take it into the editor, change it), then how it plays -->
-            <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}" Spacing="10" Margin="0,4,0,0">
+            <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsNotPhraseMode}" ctl:Motion.FadesIn="True" Spacing="10" Margin="0,4,0,0">
               <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,0,0,-2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
               <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <Button Classes="ghost action" Grid.ColumnSpan="{Binding AddButtonSpan}" Content="{x:Static loc:Strings.Button_AddToEditor}"
@@ -579,16 +580,16 @@
             </StackPanel>
             <Grid RowDefinitions="Auto,*,Auto" ClipToBounds="True">
               <!-- note / chord / scale / interval / voicing: name, its notes with their degrees, mood -->
-              <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}">
+              <StackPanel Spacing="4" IsVisible="{Binding IsNotPhraseMode}" ctl:Motion.FadesIn="True">
                 <TextBlock Text="{Binding Title}" FontSize="28" LineHeight="32" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Title}" />
                 <TextBlock Text="{Binding NotesText}" FontSize="14" Classes="muted" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                            ToolTip.Tip="{x:Static loc:Strings.Tip_NotesText}" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0" MaxLines="5" TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
-              <TextBlock IsVisible="{Binding IsPhraseMode}" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+              <TextBlock IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
                          TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
-              <StackPanel Grid.Row="2" Spacing="4" IsVisible="{Binding IsPhraseMode}">
+              <StackPanel Grid.Row="2" Spacing="4" IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True">
                 <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
                           HorizontalAlignment="Stretch" MinHeight="30" FontSize="14" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
                   <ComboBox.ItemTemplate>
@@ -606,11 +607,13 @@
           </Border>
           </ctl:FollowHeight>
           </Grid>
+          </ctl:GlidingHeight>
 
         <!-- Transport row, under the rail, editor and info.
              Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
-        <Border x:Name="Transport" Grid.Row="1" Grid.ColumnSpan="2" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
-                IsVisible="{Binding ShowsPhraseRows}">
+        <ctl:GlidingHeight x:Name="TransportRow" Grid.Row="1" Grid.ColumnSpan="2">
+        <Border x:Name="Transport" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
+                IsVisible="{Binding ShowsPhraseRows}" ctl:Motion.FadesIn="True">
           <Panel>
             <DockPanel x:Name="WideTransport">
               <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
@@ -660,12 +663,13 @@
             </Grid>
           </Panel>
         </Border>
+        </ctl:GlidingHeight>
         </Grid>
 
 
 
         <!-- Fretboard: fills the width, but never thinner than a finger needs; on a narrow screen it scrolls sideways -->
-        <ScrollViewer x:Name="NeckScroller" Grid.Row="1" IsVisible="{Binding IsNotTechnique}"
+        <ScrollViewer x:Name="NeckScroller" Grid.Row="1" IsVisible="{Binding IsNotTechnique}" ctl:Motion.FadesIn="True"
                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <ctl:FretboardView x:Name="Board" Margin="0,2" HorizontalAlignment="Center" MinFretWidth="30"
                            StringCount="{Binding Board.StringCount}"
@@ -680,7 +684,7 @@
         </ScrollViewer>
         <!-- Phrase as a tab strip: block width = duration  -->
         <Border x:Name="Tabs" Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
-                IsVisible="{Binding ShowsPhraseRows}">
+                IsVisible="{Binding ShowsPhraseRows}" ctl:Motion.FadesIn="True">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…) above the tabs: click to jump there; a long list scrolls sideways,
                its scroll bar in the gap under the row, the tabs' own scroll bar at the bottom -->

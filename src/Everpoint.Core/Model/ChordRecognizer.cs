@@ -8,13 +8,14 @@ public static class ChordRecognizer
     /// <summary>
     /// The chord whose notes are exactly <paramref name="pitchClasses"/>. The bass note is tried as the root
     /// first, then the other notes (an inversion: "C/E"). Simpler chords (fewer extensions) win.
+    /// The other notes are tried upwards from the bass, so a chord moved along the neck is read the same way.
     /// </summary>
     public static Chord? Identify(IReadOnlyCollection<int> pitchClasses, int bass)
     {
         var target = pitchClasses.Select(NoteNames.Mod12).ToHashSet();
         if (target.Count < 3) return null; // one or two notes are not a chord
 
-        var roots = new[] { bass }.Concat(target.Where(pc => pc != bass).OrderBy(pc => pc));
+        var roots = new[] { bass }.Concat(target.Where(pc => pc != bass).OrderBy(pc => NoteNames.Mod12(pc - bass)));
         foreach (var root in roots)
             foreach (var extensions in ExtensionSets)
                 foreach (var quality in Enum.GetValues<ChordQuality>())

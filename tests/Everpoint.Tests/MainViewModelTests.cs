@@ -283,6 +283,31 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void Root_picker_moves_a_custom_chord_and_brings_it_back()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Voicing };
+        Assert.False(vm.IsRootPickerActive); // nothing to move yet
+        Assert.DoesNotContain(vm.Notes, n => n.IsSelected);
+
+        foreach (var (s, f) in new[] { (1, 3), (2, 2), (3, 0), (4, 1), (5, 0) }) vm.FretClickedCommand.Execute((s, f));
+        Assert.True(vm.IsRootPickerActive);
+        Assert.Equal("C", vm.Title);
+        Assert.Equal(0, vm.Root);
+
+        for (var root = 1; root < 12; root++)
+        {
+            vm.SelectRootCommand.Execute(root);
+            Assert.Equal(root, Assert.Single(vm.Notes, n => n.IsSelected).PitchClass);
+            Assert.Equal(5, vm.Dots.Count);
+        }
+        vm.SelectRootCommand.Execute(0);
+        Assert.Equal([3, 2, 0, 1, 0], vm.Dots.OrderBy(d => d.StringIndex).Select(d => d.Fret));
+
+        vm.ClearVoicingCommand.Execute(null);
+        Assert.False(vm.IsRootPickerActive);
+    }
+
+    [Fact]
     public void Saved_voicing_opens_in_voicing_mode()
     {
         var board = new Fretboard(fretCount: 24);

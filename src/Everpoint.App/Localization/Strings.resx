@@ -81,7 +81,7 @@ Build something and press Save.</value></data>
   <data name="Isolate_Shape" xml:space="preserve"><value>Isolate shape</value></data>
   <data name="Whole_Neck" xml:space="preserve"><value>Whole neck</value></data>
   <data name="Tab_Voicing" xml:space="preserve"><value>Custom chord</value></data>
-  <data name="Hint_VoicingMode" xml:space="preserve"><value>Click the neck to put a note on a string, click it again to take it off. One note per string; the chord name is found automatically.</value></data>
+  <data name="Hint_VoicingMode" xml:space="preserve"><value>Click the neck to put a note on a string, click it again to take it off. One note per string; the chord name and its root are found automatically. Pick another root above to move the whole chord.</value></data>
   <data name="Button_Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="Button_EditAsVoicing" xml:space="preserve"><value>Edit as custom</value></data>
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Turn this shape into your own chord (one note per string) that you can change</value></data>

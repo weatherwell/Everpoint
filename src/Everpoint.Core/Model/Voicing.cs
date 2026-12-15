@@ -42,6 +42,10 @@ public class Voicing : MusicElement
     [JsonIgnore]
     public Chord? RecognisedChord => IsEmpty ? null : ChordRecognizer.Identify(GetPitchClasses(), Root);
 
+    /// <summary>What its degrees are counted from: the root of the recognised chord (C for "C/E"), otherwise the bass.</summary>
+    [JsonIgnore]
+    public int Tonic => RecognisedChord?.Root ?? Root;
+
     [JsonIgnore]
     public override string Name
     {
@@ -110,8 +114,30 @@ public class Voicing : MusicElement
         var shift = NoteNames.Mod12(newRoot - Root);
         if (shift > 6) shift -= 12;
         if (_notes.Min(n => n.Fret) + shift < 0) shift += 12;
-        return new Voicing(_notes.Select(n => n with { Fret = n.Fret + shift, Midi = n.Midi + shift }).ToList());
+        return Moved(_ => shift);
     }
+
+    /// <summary>
+    /// The same construction from another tonic, every degree kept, as close to this one on the neck as it goes: the
+    /// shape slides the shorter way, or the other way when that would leave the neck.
+    /// </summary>
+    /// <param name="lastFret">The last fret in sight: the shape stays within it when it can.</param>
+    public Voicing MovedTo(int tonic, Fretboard board, int lastFret)
+    {
+        if (IsEmpty) return this;
+        var up = NoteNames.Mod12(tonic - Tonic);
+        if (up == 0) return this;
+        var (low, high) = (_notes.Min(n => n.Fret), _notes.Max(n => n.Fret));
+        int[] shifts = [.. new[] { up, up - 12 }.OrderBy(Math.Abs)];
+        foreach (var last in new[] { Math.Min(lastFret, board.FretCount), board.FretCount })
+            foreach (var shift in shifts)
+                if (low + shift >= 0 && high + shift <= last) return Moved(_ => shift);
+        // spread over the whole neck: the notes that would fall off its end sound an octave lower
+        return Moved(n => n.Fret + up <= board.FretCount ? up : up - 12);
+    }
+
+    private Voicing Moved(Func<VoicingNote, int> shift) =>
+        new(_notes.Select(n => n with { Fret = n.Fret + shift(n), Midi = n.Midi + shift(n) }).ToList());
 
     /// <summary>
     /// Turns a chord into something you can actually play: inside a shape (e.g. the four-fret window

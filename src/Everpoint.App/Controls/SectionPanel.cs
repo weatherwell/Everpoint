@@ -5,9 +5,8 @@ using Avalonia.Input;
 namespace Everpoint.App.Controls;
 
 /// <summary>
-/// Alternative sections in one place: all are measured, so the panel is always as tall as the tallest and switching
-/// moves nothing around it; only the chosen one is seen. The last child is a row shared by them, placed right
-/// under the chosen section.
+/// Alternative sections in one place: only the chosen one is seen, fading in, and the panel is as tall as that one.
+/// The last child is a row shared by them, placed right under the chosen section.
 /// </summary>
 public sealed class SectionPanel : Panel
 {
@@ -17,21 +16,13 @@ public sealed class SectionPanel : Panel
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<SectionPanel, double>(nameof(Spacing), 8);
 
-    /// <summary>
-    /// As tall as the tallest section (nothing jumps when switching). Off on a phone, where the sections wrap into
-    /// very different heights and the page scrolls anyway: then only the chosen one counts.
-    /// </summary>
-    public static readonly StyledProperty<bool> MatchTallestProperty =
-        AvaloniaProperty.Register<SectionPanel, bool>(nameof(MatchTallest), true);
-
-    public bool MatchTallest { get => GetValue(MatchTallestProperty); set => SetValue(MatchTallestProperty, value); }
-
     static SectionPanel()
     {
-        AffectsMeasure<SectionPanel>(SpacingProperty, MatchTallestProperty);
+        AffectsMeasure<SectionPanel>(SpacingProperty);
         IsChosenProperty.Changed.AddClassHandler<Control>((c, _) =>
         {
             Show(c);
+            if (GetIsChosen(c)) Motion.FadeIn(c);
             (c.Parent as SectionPanel)?.InvalidateMeasure();
         });
     }
@@ -54,15 +45,15 @@ public sealed class SectionPanel : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        double width = 0, tallest = 0;
+        double width = 0, height = 0;
         foreach (var child in Children)
         {
             Show(child);
             child.Measure(availableSize.WithHeight(double.PositiveInfinity));
             width = Math.Max(width, child.DesiredSize.Width);
-            if (child != SharedRow && (MatchTallest || GetIsChosen(child))) tallest = Math.Max(tallest, child.DesiredSize.Height);
+            if (GetIsChosen(child)) height += child.DesiredSize.Height;
         }
-        return new Size(width, tallest + Spacing + (SharedRow?.DesiredSize.Height ?? 0));
+        return new Size(width, height + Spacing);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -79,7 +70,10 @@ public sealed class SectionPanel : Panel
     }
 }
 
-/// <summary>Takes the height it is given and (when <see cref="IsActive"/>) asks for none: what is inside can't push its neighbours taller.</summary>
+/// <summary>
+/// Takes the height it is given and (when <see cref="IsActive"/>) asks for no more than <see cref="Floor"/>: a longer
+/// text inside can't push its neighbours taller, so nothing moves while notes and scales are tried out.
+/// </summary>
 public sealed class FollowHeight : Decorator
 {
     public static readonly StyledProperty<bool> IsActiveProperty = AvaloniaProperty.Register<FollowHeight, bool>(nameof(IsActive));
@@ -87,6 +81,9 @@ public sealed class FollowHeight : Decorator
     /// <summary>False when it stands alone in its row: there is no height to follow, so it takes its own, active or not.</summary>
     public static readonly StyledProperty<bool> HasNeighbourProperty =
         AvaloniaProperty.Register<FollowHeight, bool>(nameof(HasNeighbour), true);
+
+    /// <summary>The height it needs at least, whatever stands beside it.</summary>
+    public double Floor { get; set; }
 
     static FollowHeight() => AffectsMeasure<FollowHeight>(IsActiveProperty, HasNeighbourProperty);
 
@@ -96,6 +93,6 @@ public sealed class FollowHeight : Decorator
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        return IsActive && HasNeighbour ? size.WithHeight(0) : size;
+        return IsActive && HasNeighbour ? size.WithHeight(Floor) : size;
     }
 }

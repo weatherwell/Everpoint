@@ -42,7 +42,7 @@ public sealed partial class MainViewModel
     /// <summary>The transport row and the tab strip: the editor, not covered by Technique.</summary>
     public bool ShowsPhraseRows => IsPhraseMode && !_isTechnique;
 
-    public bool IsRootPickerActive => UsesRoot && !_isTechnique;
+    public bool IsRootPickerActive => (UsesRoot || (IsVoicingMode && !_voicing.IsEmpty)) && !_isTechnique;
     public bool ShowsShapeSwitch => UsesRoot && !_isTechnique;
     public bool ShowsExploreSwitch => IsExploreAvailable && !_isTechnique;
 
