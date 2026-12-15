@@ -348,16 +348,18 @@ public sealed partial class MainViewModel : ViewModelBase
     public IReadOnlyList<Choice> TrackChoices { get; private set; } = [];
     public bool HasSong => _song is not null && IsPhraseMode;
 
-    public void OpenSong(GuitarProFile file, int track)
+    /// <param name="saved">The track as the user saved it, when it isn't to be read from the file.</param>
+    /// <param name="savedTuning">The open strings its frets are for.</param>
+    public void OpenSong(GuitarProFile file, int track, Phrase? saved = null, IReadOnlyList<int>? savedTuning = null)
     {
         _song = file;
-        ApplyTrackTuning(file.Tracks[track]);
+        ApplyTuning(savedTuning ?? file.Tracks[track].Tuning);
         TrackChoices = file.Tracks.Where(t => t.IsSixStringGuitar).Select(t => new Choice(t.Index, t.Name, t.InstrumentType)).ToList();
         _selectedTrack = TrackChoices.FirstOrDefault(c => (int)c.Value == track);
         OnPropertyChanged(nameof(TrackChoices));
         OnPropertyChanged(nameof(SelectedTrack));
         OnPropertyChanged(nameof(HasSong));
-        ImportPhrase(file.ToPhrase(track));
+        ImportPhrase(saved ?? file.ToPhrase(track));
         RevealFirstNotes();
     }
 
@@ -368,7 +370,7 @@ public sealed partial class MainViewModel : ViewModelBase
         set
         {
             if (value is null || _song is null || !SetField(ref _selectedTrack, value)) return;
-            ApplyTrackTuning(_song.Tracks[(int)value.Value]);
+            ApplyTuning(_song.Tracks[(int)value.Value].Tuning);
             var phrase = _song.ToPhrase((int)value.Value);
             var selected = SelectedStep;
             SetPhrase(phrase, Math.Min(selected, phrase.Steps.Count - 1));
@@ -382,11 +384,11 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>The neck takes the track's tuning (Drop D, E♭ …) so positions and note names match the file.</summary>
-    private void ApplyTrackTuning(GpTrack track)
+    private void ApplyTuning(IReadOnlyList<int> strings)
     {
-        if (track.Tuning.Count != Board.StringCount || track.Tuning.SequenceEqual(Board.Tuning.OpenStringsMidi)) return;
-        var offsets = track.Tuning.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s).ToList();
-        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning(Strings.Tuning_FromFile, track.Tuning.ToArray()),
+        if (strings.Count != Board.StringCount || strings.SequenceEqual(Board.Tuning.OpenStringsMidi)) return;
+        var offsets = strings.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s).ToList();
+        SetTuning(offsets.All(o => o is >= -12 and <= 7) ? Tuning.FromOffsets(offsets) : new Tuning(Strings.Tuning_FromFile, strings.ToArray()),
             retuneNotes: false); // the song's notes come with this tuning
     }
 
@@ -2003,8 +2005,9 @@ public sealed partial class MainViewModel : ViewModelBase
             var existing = _repository.LoadAll().FirstOrDefault(i => string.Equals(i.Title, title, StringComparison.CurrentCultureIgnoreCase));
             if (existing is not null && !await _dialogs.ConfirmOverwriteAsync(existing.Title)) return;
             var song = Current is Phrase && _song is not null ? origin?.SongFile : null; // a song keeps its file and track
-            var item = new SavedConstruction(title, Current)
+            var item = new SavedConstruction(title, Current is Phrase edited ? edited.WithTempo((int)Bpm) : Current)
             {
+                Tuning = Current is Phrase ? Board.Tuning.OpenStringsMidi : null,
                 Id = existing?.Id ?? Guid.NewGuid(),
                 SongFile = song,
                 Track = song is null ? null : SelectedTrack?.Value as int?,
@@ -2026,10 +2029,11 @@ public sealed partial class MainViewModel : ViewModelBase
         if (_dialogs is null) return;
         var chosen = await _dialogs.ShowLibraryAsync();
         if (chosen is null) return;
-        if (chosen.SongFile is { } songFile && _repository?.SongPath(songFile) is { } path && TryOpenSongCopy(path, chosen.Track))
+        if (chosen.SongFile is { } songFile && _repository?.SongPath(songFile) is { } path && TryOpenSongCopy(path, chosen))
             _origin = new Origin(chosen.Title, songFile, BuildMode.Phrase);
         else
         {
+            if (chosen is { Element: Phrase _, Tuning: { } strings }) ApplyTuning(strings);
             Apply(chosen.Element);
             _origin = new Origin(chosen.Title, null, _mode);
         }

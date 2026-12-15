@@ -1,6 +1,7 @@
 using Everpoint.App.Localization;
 using Everpoint.Core.Exceptions;
 using Everpoint.Core.Import;
+using Everpoint.Core.Model;
 using Everpoint.Core.Services;
 using Everpoint.Core.Storage;
 
@@ -41,8 +42,8 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Opens the library's copy of a song on its saved track; false if it can't be read.</summary>
-    private bool TryOpenSongCopy(string path, int? track)
+    /// <summary>Opens the library's copy of a song on its saved track, as the user last saved it; false if it can't be read.</summary>
+    private bool TryOpenSongCopy(string path, SavedConstruction saved)
     {
         try
         {
@@ -50,7 +51,9 @@ public partial class MainViewModel
             var playable = file.Tracks.Where(t => t.IsSixStringGuitar).Select(t => t.Index).ToList();
             if (playable.Count == 0) return false;
             ModeIndex = (int)BuildMode.Phrase;
-            OpenSong(file, track is { } t && playable.Contains(t) ? t : playable[0]);
+            if (saved.Track is { } track && playable.Contains(track))
+                OpenSong(file, track, saved.Tuning is null ? null : saved.Element as Phrase, saved.Tuning);
+            else OpenSong(file, playable[0]);
             return true;
         }
         catch (EverpointException ex)

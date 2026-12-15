@@ -29,4 +29,10 @@ public sealed class SavedConstruction
     /// </summary>
     public string? SongFile { get; init; }
     public int? Track { get; init; }
+
+    /// <summary>
+    /// The open strings (MIDI, lowest first) a phrase's frets are for, written when the user saves it. Null on a song:
+    /// it was only imported, never saved by hand, so it opens just as its file has it.
+    /// </summary>
+    public IReadOnlyList<int>? Tuning { get; init; }
 }
