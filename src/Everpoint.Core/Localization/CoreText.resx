@@ -170,7 +170,7 @@
   <data name="IntervalMood_12" xml:space="preserve"><value>Pure, stable</value></data>
   <data name="Note_Describe" xml:space="preserve"><value>Note {0}, {1} Hz</value></data>
   <data name="Phrase_Empty" xml:space="preserve"><value>Empty phrase</value></data>
-  <data name="Phrase_Name" xml:space="preserve"><value>Phrase · {0}</value></data>
+  <data name="Phrase_Name" xml:space="preserve"><value>Phrase - {0}</value></data>
   <data name="Phrase_HintEmpty" xml:space="preserve"><value>Pick a duration, click the neck to put notes in the step, then add the next step.</value></data>
   <data name="Phrase_Summary" xml:space="preserve"><value>{0}, {1} of {2}/4 at {3} BPM: </value></data>
   <data name="Phrase_Tie" xml:space="preserve"><value>tie</value></data>

@@ -99,7 +99,7 @@ public sealed class WaveRenderer : IAudioPlayer
         var offset = 0;
         foreach (var note in notes)
         {
-            AddNote(_cursor + offset, note, articulation);
+            AddNote(_cursor + offset, note, note.IsOpen ? null : articulation);
             offset += strum;
         }
         _cursor += ToSamples(durationMs);

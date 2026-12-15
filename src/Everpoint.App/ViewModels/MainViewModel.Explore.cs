@@ -55,7 +55,7 @@ public partial class MainViewModel
     {
         var plain = _exploreStyle == new NoteStyle();
         var note = new VoicingNote(stringIndex, fret, Board.GetMidiAt(stringIndex, fret)) { Style = plain ? null : _exploreStyle };
-        var step = new PhraseStep(CurrentDuration, [note], Technique: _exploreTechnique.IsNone ? null : _exploreTechnique);
+        var step = new PhraseStep(CurrentDuration, [note], Technique: _exploreTechnique.IsNone || fret == 0 ? null : _exploreTechnique);
         var tempo = (int)Bpm;
         var seconds = step.Duration.ToMilliseconds(tempo) / 1000.0;
         Sounding = new SoundingString([(stringIndex, fret)], ++_pluckSerial, step.Technique,

@@ -17,6 +17,10 @@ public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote
     [JsonIgnore]
     public bool IsRest => Notes.Count == 0;
 
+    /// <summary>A finger holds at least one of the notes: only then the string can be bent or shaken. An open string can't.</summary>
+    [JsonIgnore]
+    public bool CanBend => Notes.Any(n => n.Fret > 0);
+
     /// <summary>Strummed from the thinnest string to the thickest (only for listening in Theory, never saved).</summary>
     [JsonIgnore]
     public bool Upstroke { get; init; }
@@ -53,7 +57,7 @@ public class Phrase : MusicElement
     public Phrase(IReadOnlyList<PhraseStep> steps, int tempo = DefaultTempo, int beatsPerBar = 4,
         IReadOnlyList<PhraseBar>? bars = null, string? title = null) : base(FirstPitchClass(steps))
     {
-        _steps = steps.ToList();
+        _steps = steps.Select(s => s.Technique is null || s.CanBend ? s : s with { Technique = null }).ToList();
         Tempo = tempo;
         BeatsPerBar = beatsPerBar;
         Bars = bars;
@@ -216,7 +220,7 @@ public class Phrase : MusicElement
             while (last + 1 < _steps.Count && _steps[last + 1].Tied) last++;
             var hold = MsBetween(starts[i], starts[last] + _steps[last].Duration.Value);
             var notes = step.Strummed
-                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style))
+                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style, IsOpen: n.Fret == 0))
                 .ToList();
             player.PlayNotes(notes, ms, step.Technique is { IsNone: false } t ? t : null);
         }

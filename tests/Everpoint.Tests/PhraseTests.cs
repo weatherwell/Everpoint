@@ -71,7 +71,7 @@ public class PhraseTests
     {
         var phrase = new Phrase([Step(NoteDuration.Whole, (0, 0)), Step(NoteDuration.Quarter, (0, 2))]);
         Assert.Equal(2, phrase.BarCount);
-        Assert.Equal("Phrase · 2 bars", phrase.Name);
+        Assert.Equal("Phrase - 2 bars", phrase.Name);
     }
 
     [Fact]

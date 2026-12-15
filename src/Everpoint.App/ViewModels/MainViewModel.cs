@@ -691,7 +691,7 @@ public sealed partial class MainViewModel : ViewModelBase
         set => SetTechnique(SelectedTechnique with { Vibrato = value });
     }
 
-    public bool CanUseTechnique => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
+    public bool CanUseTechnique => Exploring || HasSelectedStep && _phrase.Steps[SelectedStep] is { CanBend: true, Tied: false };
 
     /// <summary>Puts a technique on the selected step and plays that step so you hear and see it.</summary>
     private void SetTechnique(Articulation technique)
@@ -2047,6 +2047,8 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         if (element is Phrase phrase)
         {
+            _song = null; // a phrase of its own: an opened song's band doesn't belong to it
+            OnPropertyChanged(nameof(HasSong));
             Bpm = phrase.Tempo;
             _selectedMeter = Meters.FirstOrDefault(m => (int)m.Value == phrase.BeatsPerBar) ?? _selectedMeter;
             OnPropertyChanged(nameof(SelectedMeter));

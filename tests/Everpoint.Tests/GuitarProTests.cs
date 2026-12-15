@@ -7,13 +7,13 @@ namespace Everpoint.Tests;
 
 /// <summary>
 /// The importer against a small hand-written score.gpif (our own notes, same structure as Guitar Pro 7/8 writes).
-/// Bar 1 (4/4, "Intro"): ♪ E chord-ish (2 notes), ♪. A with vibrato + palm mute, ♬ rest, ♩ D bent a full tone, ♩ D tied, a grace note (skipped)
+/// Bar 1 (4/4, "Intro"): ♪ E chord-ish (2 notes), ♪. A with vibrato (open string: left out) + palm mute, ♬ rest, ♩ D bent a full tone, ♩ D tied, a grace note (skipped)
 /// Bar 2 (3/4): triplet ♪ ×3 then ♩.. (double-dotted quarter) — 3/4 = 1/4 + 7/16 + … the rest is padded
 /// Bar 3 (6/8): empty → a padding rest
 /// </summary>
 public class GuitarProTests
 {
-    private const string Gpif = """
+    internal const string Gpif = """
         <GPIF>
           <Score><Title> Practice Riff </Title><Artist> Everpoint </Artist></Score>
           <MasterTrack><Automations><Automation><Type>Tempo</Type><Bar>0</Bar><Value>96 2</Value></Automation><Automation><Type>Tempo</Type><Bar>1</Bar><Value>120 1</Value></Automation><Automation><Type>Tempo</Type><Bar>2</Bar><Value>144 2</Value></Automation></Automations></MasterTrack>
@@ -102,15 +102,28 @@ public class GuitarProTests
     }
 
     [Fact]
+    public void Whole_rest_in_a_shorter_bar_ends_with_the_bar()
+    {
+        var gpif = Gpif.Replace("<Bar id=\"3\"><Voices>-1", "<Bar id=\"3\"><Voices>2")
+            .Replace("<Voice id=\"1\">", "<Voice id=\"2\"><Beats>77</Beats></Voice><Voice id=\"1\">")
+            .Replace("<Beat id=\"5\">", "<Beat id=\"77\"><Rhythm ref=\"88\" /></Beat><Beat id=\"5\">")
+            .Replace("<Rhythms>", "<Rhythms><Rhythm id=\"88\"><NoteValue>Whole</NoteValue></Rhythm>");
+        var p = GuitarProFile.FromXml(gpif).ToPhrase(0);
+        Assert.True(p.Steps[^1].IsRest);
+        Assert.Equal("3/4", p.Steps[^1].Duration.ToString()); // 6/8, not a whole note: the bars after it stay with the band
+        Assert.Equal(2.5, p.Length, 9);
+    }
+
+    [Fact]
     public void Notes_techniques_ties_and_marks()
     {
         var p = _file.ToPhrase(0);
         Assert.Equal([(0, 0), (1, 2)], p.Steps[0].Notes.Select(n => (n.StringIndex, n.Fret)));
         Assert.Equal(47, p.Steps[0].Notes[1].Midi);
 
-        var vibrato = p.Steps[1];
-        Assert.True(vibrato.Technique!.Vibrato);
-        Assert.Equal("PM", vibrato.Marks);
+        var open = p.Steps[1];
+        Assert.Null(open.Technique);                            // the file has vibrato here, but an open string can't be shaken
+        Assert.Equal("PM", open.Marks);
         Assert.True(p.Steps[2].IsRest);
 
         var bend = p.Steps[3].Technique!;

@@ -170,7 +170,7 @@
   <data name="IntervalMood_12" xml:space="preserve"><value>Чиста, стійка</value></data>
   <data name="Note_Describe" xml:space="preserve"><value>Нота {0}, {1} Гц</value></data>
   <data name="Phrase_Empty" xml:space="preserve"><value>Порожня фраза</value></data>
-  <data name="Phrase_Name" xml:space="preserve"><value>Фраза · {0}</value></data>
+  <data name="Phrase_Name" xml:space="preserve"><value>Фраза - {0}</value></data>
   <data name="Phrase_HintEmpty" xml:space="preserve"><value>Оберіть тривалість, клацніть по грифу, щоб додати ноти в крок, потім додайте наступний крок.</value></data>
   <data name="Phrase_Summary" xml:space="preserve"><value>{0}, {1} розміром {2}/4, {3} BPM: </value></data>
   <data name="Phrase_Tie" xml:space="preserve"><value>ліга</value></data>

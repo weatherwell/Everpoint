@@ -6,7 +6,7 @@ using Everpoint.App.Localization;
 
 namespace Everpoint.App.Views;
 
-/// <summary>Export in the browser: one button per format; answers with the format ("wav", "mid", "txt") or null.</summary>
+/// <summary>Export in the browser: one button per format; answers with the format ("wav", "mid", "gp", "txt") or null.</summary>
 public partial class ExportPanel : DialogPanel
 {
     public ExportPanel() => InitializeComponent();
@@ -33,6 +33,7 @@ public partial class ExportPanel : DialogPanel
     {
         "wav" => Strings.Export_Wav,
         "mid" => Strings.Export_Midi,
+        "gp" => Strings.Export_GuitarPro,
         _ => Strings.Export_Text,
     };
 

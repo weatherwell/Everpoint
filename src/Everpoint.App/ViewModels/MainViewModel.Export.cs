@@ -7,7 +7,7 @@ using Everpoint.Core.Services;
 
 namespace Everpoint.App.ViewModels;
 
-/// <summary>Export: what is shown as audio (WAV), as MIDI for a DAW, and a phrase as plain-text tab.</summary>
+/// <summary>Export: what is shown as audio (WAV), as MIDI for a DAW, and a phrase as a Guitar Pro file or plain-text tab.</summary>
 public sealed partial class MainViewModel
 {
     private ICommand? _exportCommand;
@@ -23,7 +23,7 @@ public sealed partial class MainViewModel
             return;
         }
         var name = ExportName();
-        var path = await _dialogs.PickExportFileAsync(name, isPhrase ? ["wav", "mid", "txt"] : ["wav", "mid"]);
+        var path = await _dialogs.PickExportFileAsync(name, isPhrase ? ["wav", "mid", "gp", "txt"] : ["wav", "mid"]);
         if (path is null) return;
         try
         {
@@ -57,6 +57,11 @@ public sealed partial class MainViewModel
         {
             case "mid" or "midi":
                 return MidiExport.FromPhrase(heard, name, program, band); // every track, for a DAW
+            case "gp": // the written tempo: the practice speed is only for listening
+                var written = phrase.WithTempo((int)Bpm);
+                return _song is { } song && SelectedTrack?.Value is int track
+                    ? GuitarProExport.FromSong(song, track, written, Board.Tuning)
+                    : GuitarProExport.FromPhrase(written, name, Board.Tuning, program);
             case "txt":
                 return System.Text.Encoding.UTF8.GetBytes(TextTab.Write(heard, OpenStringNames, name));
             default:

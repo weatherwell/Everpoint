@@ -288,7 +288,7 @@ public sealed class FretboardView : Control
     /// </summary>
     private double BendOffset(int stringIndex, int fret)
     {
-        if (Sounding is not { Technique: { IsNone: false } technique } snd || !snd.Strings.Contains((stringIndex, fret)))
+        if (fret == 0 || Sounding is not { Technique: { IsNone: false } technique } snd || !snd.Strings.Contains((stringIndex, fret)))
             return 0;
         var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
         if (t > snd.NoteSeconds + 0.4) return 0;

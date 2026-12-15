@@ -71,7 +71,7 @@ public class LocalizationTests
             Assert.Equal("A – чиста квінта", new Interval(9, 7).Name);
             Assert.StartsWith("Am7: A, C, E, G. Сумний", new Chord(9, ChordQuality.Minor, ChordExtension.Seventh).Describe());
             Assert.Equal("6-та струна", ShapeCatalog.For(new Chord(0, ChordQuality.Major))[0].Label);
-            Assert.Equal("Фраза · 2 такти", new Phrase([.. Enumerable.Repeat(PhraseStep.Rest(NoteDuration.Whole), 2)]).Name);
+            Assert.Equal("Фраза - 2 такти", new Phrase([.. Enumerable.Repeat(PhraseStep.Rest(NoteDuration.Whole), 2)]).Name);
             var ex = Assert.Throws<Core.Exceptions.IncompatibleExtensionException>(
                 () => new Chord(0, ChordQuality.Major, ChordExtension.Seventh, ChordExtension.MajorSeventh));
             Assert.StartsWith("7 і maj7 не поєднуються", ex.Message);

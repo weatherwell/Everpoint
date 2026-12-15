@@ -27,9 +27,10 @@ public sealed class GuitarProFile
     private readonly XElement _root;
     private readonly Dictionary<string, XElement> _bars, _voices, _beats, _notes, _rhythms;
 
-    private GuitarProFile(XElement root)
+    private GuitarProFile(XElement root, IReadOnlyDictionary<string, byte[]>? otherFiles = null)
     {
         _root = root;
+        OtherFiles = otherFiles ?? new Dictionary<string, byte[]>();
         _bars = Index("Bars");
         _voices = Index("Voices");
         _beats = Index("Beats");
@@ -52,6 +53,12 @@ public sealed class GuitarProFile
     public int Tempo { get; }
     public IReadOnlyList<GpTrack> Tracks { get; }
 
+    /// <summary>The whole score, as read: export starts from a copy of it.</summary>
+    internal XElement Root => _root;
+
+    /// <summary>What else lies in the archive (page layout, sound settings…): name → contents, handed on by export.</summary>
+    internal IReadOnlyDictionary<string, byte[]> OtherFiles { get; }
+
     public int BarCount => _root.Element("MasterBars")?.Elements("MasterBar").Count() ?? 0;
 
     /// <summary>Opens a .gp file. Throws <see cref="StorageException"/> if it isn't one we can read.</summary>
@@ -63,7 +70,16 @@ public sealed class GuitarProFile
             var entry = zip.GetEntry("Content/score.gpif")
                         ?? throw new InvalidDataException("No Content/score.gpif inside — not a Guitar Pro 7/8 file");
             using var stream = entry.Open();
-            return new GuitarProFile(XDocument.Load(stream).Root!);
+            var score = XDocument.Load(stream).Root!;
+            var others = new Dictionary<string, byte[]>();
+            foreach (var other in zip.Entries.Where(e => e != entry && e.Name != ""))
+            {
+                using var from = other.Open();
+                using var to = new MemoryStream();
+                from.CopyTo(to);
+                others[other.FullName] = to.ToArray();
+            }
+            return new GuitarProFile(score, others);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException or UnauthorizedAccessException)
         {
@@ -80,40 +96,65 @@ public sealed class GuitarProFile
         if (trackIndex < 0 || trackIndex >= Tracks.Count)
             throw new ArgumentOutOfRangeException(nameof(trackIndex));
 
-        var steps = new List<PhraseStep>();
-        var bars = new List<PhraseBar>();
+        var bars = ReadBars(trackIndex);
+        var name = Artist is null ? $"{Title} — {Tracks[trackIndex].Name}" : $"{Artist} – {Title} — {Tracks[trackIndex].Name}";
+        return new Phrase(bars.SelectMany(b => b.Steps.Select(s => s.Step)).ToList(), PhraseTempo, 4, bars.Select(b => b.Bar).ToList(), name);
+    }
+
+    /// <summary>The tempo a track's phrase gets.</summary>
+    internal int PhraseTempo => Math.Clamp(Tempo, 20, 300);
+
+    /// <summary>A bar as it is played: which bar of the file it is, and its steps, each with the beats it was read from
+    /// (grace notes before it included; none = a rest that fills the bar up).</summary>
+    internal sealed record PlayedBar(int Index, PhraseBar Bar, IReadOnlyList<(PhraseStep Step, IReadOnlyList<string> BeatIds)> Steps);
+
+    /// <summary>A track's bars in playing order, repeats written out.</summary>
+    internal IReadOnlyList<PlayedBar> ReadBars(int trackIndex)
+    {
+        var result = new List<PlayedBar>();
+        PhraseStep? previous = null;
         _pendingSlides.Clear();
         var masterBars = _root.Element("MasterBars")!.Elements("MasterBar").ToList();
         foreach (var index in PlayOrder(masterBars))
         {
             var masterBar = masterBars[index];
             var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
-            bars.Add(new PhraseBar(num, den, Clean(masterBar.Element("Section")?.Element("Text")?.Value),
-                TempoAtBar(index) / Tempo));
-
+            var steps = new List<(PhraseStep, IReadOnlyList<string>)>();
             var barIds = Ids(masterBar.Element("Bars")?.Value);
-            var barLength = new NoteDuration(num, den);
-            var filled = 0.0;
+            var missing = new Fraction(num, den);
             if (trackIndex < barIds.Count && _bars.TryGetValue(barIds[trackIndex], out var bar))
             {
                 // first voice that exists
                 var voiceId = Ids(bar.Element("Voices")?.Value).FirstOrDefault(v => v != "-1");
                 if (voiceId is not null && _voices.TryGetValue(voiceId, out var voice))
+                {
+                    var from = new List<string>();
                     foreach (var beatId in Ids(voice.Element("Beats")?.Value))
                     {
-                        if (!_beats.TryGetValue(beatId, out var beat) || beat.Element("GraceNotes") is not null) continue; // grace notes take no time
-                        var step = ReadBeat(beat, steps.LastOrDefault());
-                        steps.Add(step);
-                        filled += step.Duration.Value;
+                        if (!_beats.TryGetValue(beatId, out var beat)) continue;
+                        from.Add(beatId);
+                        if (beat.Element("GraceNotes") is not null) continue; // grace notes take no time
+                        if (missing <= Fraction.Zero) break; // the bar is full: what is left over isn't played
+                        var step = ReadBeat(beat, previous);
+                        // a rest for a whole bar is written as a whole rest in any meter: it ends with the bar
+                        if (missing < step.Duration) step = step with { Duration = missing.ToDuration() };
+                        steps.Add((step, from));
+                        from = [];
+                        previous = step;
+                        missing -= step.Duration;
                     }
+                }
             }
             // an empty or short bar is padded with a rest so bar lines stay in place
-            var missing = barLength.Value - filled;
-            if (missing > 1e-6) steps.Add(PhraseStep.Rest(ToDuration(missing)));
+            if (missing > Fraction.Zero)
+            {
+                previous = PhraseStep.Rest(missing.ToDuration());
+                steps.Add((previous, []));
+            }
+            result.Add(new PlayedBar(index, new PhraseBar(num, den, Clean(masterBar.Element("Section")?.Element("Text")?.Value),
+                TempoAtBar(index) / Tempo), steps));
         }
-
-        var name = Artist is null ? $"{Title} — {Tracks[trackIndex].Name}" : $"{Artist} – {Title} — {Tracks[trackIndex].Name}";
-        return new Phrase(steps, Math.Clamp(Tempo, 20, 300), 4, bars, name);
+        return result;
     }
 
     /// <summary>
@@ -338,20 +379,13 @@ public sealed class GuitarProFile
         return d;
     }
 
-    /// <summary>Rest that fills a gap, from the largest fitting fraction.</summary>
-    private static NoteDuration ToDuration(double whole)
-    {
-        var sixtyFourths = Math.Max(1, (int)Math.Round(whole * 64));
-        return new NoteDuration(sixtyFourths, 64);
-    }
-
     // ---- small XML helpers ----
 
     private Dictionary<string, XElement> Index(string table) =>
         _root.Element(table)?.Elements().Where(e => e.Attribute("id") is not null)
             .ToDictionary(e => e.Attribute("id")!.Value) ?? [];
 
-    private static List<string> Ids(string? text) =>
+    internal static List<string> Ids(string? text) =>
         string.IsNullOrWhiteSpace(text) ? [] : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).ToList();
 
     private static Dictionary<string, XElement> Properties(XElement note) =>
@@ -388,7 +422,7 @@ public sealed class GuitarProFile
     private List<(int Bar, double Bpm)>? _tempoChanges;
 
     /// <summary>Quarter-note BPM in force at a bar.</summary>
-    private double TempoAtBar(int bar)
+    internal double TempoAtBar(int bar)
     {
         _tempoChanges ??= TempoChanges();
         var bpm = (double)Tempo;
@@ -401,7 +435,7 @@ public sealed class GuitarProFile
         track.Descendants("Property").FirstOrDefault(p => p.Attribute("name")?.Value == "Tuning")?.Element("Pitches")?.Value
             .Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList() ?? [];
 
-    private static (int, int) ParseTime(string? time)
+    internal static (int, int) ParseTime(string? time)
     {
         var parts = time?.Split('/');
         return parts is { Length: 2 } && int.TryParse(parts[0], out var n) && int.TryParse(parts[1], out var d) && n > 0 && d > 0

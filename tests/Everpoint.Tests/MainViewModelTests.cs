@@ -344,7 +344,35 @@ public class MainViewModelTests
         Assert.Equal("3/16", steps[1].Duration.ToString());
         Assert.True(steps[2].IsRest);
         Assert.Equal(2, vm.SelectedStep);
-        Assert.StartsWith("Phrase · 1 bar", vm.Title);
+        Assert.StartsWith("Phrase - 1 bar", vm.Title);
+    }
+
+    [Fact]
+    public void Open_string_has_no_bend_or_vibrato()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.FretClickedCommand.Execute((0, 0));
+        Assert.False(vm.CanUseTechnique);
+        vm.FretClickedCommand.Execute((0, 5));
+        Assert.True(vm.CanUseTechnique);
+    }
+
+    [Fact]
+    public async Task Guitar_pro_export_keeps_the_song_around_an_edited_track()
+    {
+        var vm = new MainViewModel();
+        vm.OpenSong(Everpoint.Core.Import.GuitarProFile.FromXml(GuitarProTests.Gpif), 0);
+        vm.SelectStepCommand.Execute(0);
+        vm.FretClickedCommand.Execute((2, 7));
+        var path = Path.Combine(Path.GetTempPath(), $"everpoint-{Guid.NewGuid():N}.gp");
+        try
+        {
+            await File.WriteAllBytesAsync(path, await vm.ExportBytesAsync("gp", "x"));
+            var back = Everpoint.Core.Import.GuitarProFile.Open(path);
+            Assert.Equal(2, back.Tracks.Count);
+            Assert.Contains(back.ToPhrase(0).Steps[0].Notes, n => n is { StringIndex: 2, Fret: 7 });
+        }
+        finally { File.Delete(path); }
     }
 
     [Fact]

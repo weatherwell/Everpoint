@@ -208,6 +208,7 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Export_Title" xml:space="preserve"><value>Export</value></data>
   <data name="Export_Wav" xml:space="preserve"><value>Audio (WAV)</value></data>
   <data name="Export_Midi" xml:space="preserve"><value>MIDI</value></data>
+  <data name="Export_GuitarPro" xml:space="preserve"><value>Guitar Pro (.gp)</value></data>
   <data name="Export_Text" xml:space="preserve"><value>Text tab</value></data>
   <data name="Export_Empty" xml:space="preserve"><value>Nothing to export yet: the phrase is empty</value></data>
   <data name="Export_Working" xml:space="preserve"><value>Exporting…</value></data>
