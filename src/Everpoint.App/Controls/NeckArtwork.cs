@@ -1,12 +1,12 @@
 namespace Everpoint.App.Controls;
 
 /// <summary>
-/// The neck picture in Assets/fretboard.png and its measurements.
+/// The neck picture in Assets/fretboard.webp and its measurements.
 /// Numbers come from <c>tools/measure_neck.py</c>; re-run it if the picture changes.
 /// </summary>
 public static class NeckArtwork
 {
-    public static readonly Uri Image = new("avares://Everpoint.App/Assets/fretboard.png");
+    public static readonly Uri Image = new("avares://Everpoint.App/Assets/fretboard.webp");
 
     /// <summary>Shown in its own proportions (2172 × 254), no stretching.</summary>
     public const double VerticalStretch = 1.0;

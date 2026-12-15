@@ -41,6 +41,11 @@
     </ItemGroup>
   </Target>
 
+  <!-- parts of Avalonia a web page never uses (the designer preview): cut away too when nothing refers to them -->
+  <ItemGroup>
+    <TrimmableAssembly Include="Avalonia.DesignerSupport;Avalonia.Remote.Protocol" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia.Browser" Version="12.1.6" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />

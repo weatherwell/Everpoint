@@ -18,8 +18,13 @@ esac
 rm -rf "$PUB" "$SITE"
 dotnet publish "$ROOT/src/Everpoint.Browser/Everpoint.Browser.csproj" -c Release -o "$PUB" -v q
 cp -R "$PUB/wwwroot" "$SITE"
-# Cloudflare compresses by itself
 find "$SITE" -type f \( -name "*.br" -o -name "*.gz" \) -delete
+
+# what the loading bar counts up to: the unpacked size of everything the start downloads (of the language data the
+# browser takes one file of three)
+TOTAL="$(cd "$SITE/_framework" && find . -type f \( -name "*.wasm" -o -name "icudt_EFIGS*" \) -exec stat -f %z {} + | awk '{s+=$1} END {print s}')"
+sed -i '' "s|const TOTAL_BYTES = 0;|const TOTAL_BYTES = $TOTAL;|" "$SITE/main.js"
+grep -q "TOTAL_BYTES = $TOTAL;" "$SITE/main.js"
 
 # The scripts that start everything have the same names in every build: their addresses get this build's number, or a
 # browser would start the new app with a script it kept from the old one
@@ -37,17 +42,31 @@ cat > "$SITE/_headers" <<'HEADERS'
   Content-Type: text/plain; charset=utf-8
 /_framework/*.wasm
   Cache-Control: public, max-age=31536000, immutable
+  Content-Encoding: br
+/_framework/*.dat
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Encoding: br
 HEADERS
 
+# What goes to Cloudflare: the same site with the big files already packed, as tightly as Brotli can (the build has made
+# those .br files). Cloudflare's own quick packing leaves them a third bigger, and the .dat files not packed at all.
+UP="$OUT/web-upload"
+rm -rf "$UP"
+cp -R "$SITE" "$UP"
+for f in "$UP"/_framework/*.wasm "$UP"/_framework/*.dat "$UP"/_framework/*/*.wasm; do
+  [ -f "$f" ] || continue
+  cp "$PUB/wwwroot/${f#"$UP/"}.br" "$f" # no .br: stop here, the headers above promise one
+done
+
 # Pages takes files up to 25 MiB
-BIG="$(find "$SITE" -type f -size +25600k)"
+BIG="$(find "$UP" -type f -size +25600k)"
 if [ -n "$BIG" ]; then echo "Too big for Cloudflare Pages: $BIG" >&2; exit 1; fi
 echo "Built: $SITE ($(du -sh "$SITE" | cut -f1), $(find "$SITE" -type f | wc -l | tr -d ' ') files)"
 
 if [ -n "$PROJECT" ]; then
   # a weak connection drops the upload now and then: try again, the files that got through are not sent twice
   for try in 1 2 3 4 5 6; do
-    npx --yes wrangler@4 pages deploy "$SITE" --project-name "$PROJECT" --branch main --commit-dirty=true && exit 0
+    npx --yes wrangler@4 pages deploy "$UP" --project-name "$PROJECT" --branch main --commit-dirty=true && exit 0
     echo "Upload failed (attempt $try)" >&2
     sleep 15
   done

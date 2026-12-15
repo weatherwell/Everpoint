@@ -1,6 +1,6 @@
 """Measures a fretboard picture for Everpoint (see docs/fretboard-art.md).
 
-Usage: python3 tools/measure_neck.py src/Everpoint.App/Assets/fretboard.png out.json
+Usage: python3 tools/measure_neck.py branding/fretboard.png out.json
 Finds the neck's top/bottom edge per column (alpha) and the fret wires (bright vertical lines),
 then prints the numbers to paste into src/Everpoint.App/Controls/NeckArtwork.cs. Pure Python, no packages.
 """
