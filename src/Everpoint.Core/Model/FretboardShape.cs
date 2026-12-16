@@ -115,7 +115,7 @@ public sealed class BluesBoxShape(int box, ScaleType pentatonic = ScaleType.Mino
 /// <summary>
 /// The element's notes inside a small window of frets around the root on a chosen string
 /// (strings below the root string are left out, as when they are muted).
-/// Used for chords, intervals and scales without a dedicated pattern.
+/// Used for chords. An interval is just its two notes as they are played, a note its one place on that string.
 /// </summary>
 public sealed class RootWindowShape : FretboardShape
 {
@@ -140,7 +140,9 @@ public sealed class RootWindowShape : FretboardShape
         if (element is Chord { Quality: ChordQuality.Power } && RootString + 2 < board.StringCount)
             return PowerChord(board, element.Root);
         if (element is Interval interval && FindGrip(board, interval) is var (rootFret, top))
-            return Window(board, element, rootFret).Append(top);
+            return [At(board, RootString, board.Tuning.OpenStringsMidi[RootString] + rootFret), top]; // just the two notes that ▶ plays
+        if (element is Note)
+            return [At(board, RootString, board.Tuning.OpenStringsMidi[RootString] + LowestFret(board, RootString, element.Root))];
         return Window(board, element, LowestFret(board, RootString, element.Root));
     }
 
@@ -203,7 +205,8 @@ public static class ShapeCatalog
         Scale s when s.Formula.Count == 5 => Enumerable.Range(0, 5).Select(i => (FretboardShape)new NotesPerStringShape(i, 2)).ToList(),
         // 6, 7 and 8 notes: three notes per string, one pattern starting on each degree
         Scale s => Enumerable.Range(0, s.Formula.Count).Select(i => (FretboardShape)new NotesPerStringShape(i, 3)).ToList(),
-        Note or Voicing or Phrase => [],
+        Note => [new RootWindowShape(0)], // one place: on the 6th string
+        Voicing or Phrase => [],
         _ => Enumerable.Range(0, 4).Select(i => (FretboardShape)new RootWindowShape(i)).ToList(), // root on 6th…3rd string
     };
 

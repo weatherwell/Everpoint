@@ -1417,6 +1417,7 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsShapePickerVisible));
             OnPropertyChanged(nameof(CanEditAsVoicing));
             Refresh();
+            UpdateArpeggio();
         }
     }
 
@@ -1449,7 +1450,7 @@ public sealed partial class MainViewModel : ViewModelBase
         private set => SetField(ref _shapeTitle, value);
     }
 
-    public bool IsShapePickerVisible => IsolateShape && ShapeOptions.Count > 0;
+    public bool IsShapePickerVisible => IsolateShape && ShapeOptions.Count > 1; // one shape (a note): nothing to pick
 
     /// <summary>Rebuilds the shape list when the kind of construction changes, keeping the chosen position if it still exists.</summary>
     private void UpdateShapeOptions()

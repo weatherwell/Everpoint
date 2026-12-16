@@ -1,3 +1,4 @@
+using Everpoint.App.ViewModels;
 using Everpoint.Core.Model;
 
 namespace Everpoint.Tests;
@@ -85,7 +86,7 @@ public class ShapeTests
         Assert.Equal("6th string", new RootWindowShape(0).Label);
         Assert.Equal("3rd string", new RootWindowShape(3).Label);
         Assert.Equal("3NPS pattern", ShapeCatalog.Title(new Scale(0, ScaleType.Major)));
-        Assert.Empty(ShapeCatalog.For(new Note("A")));
+        Assert.Single(ShapeCatalog.For(new Note("A")));
     }
 
     [Fact]
@@ -100,5 +101,39 @@ public class ShapeTests
         var dots = vm.Dots.Select(d => (d.StringIndex, d.Fret)).OrderBy(d => d.StringIndex).ToList();
         Assert.Equal(dots.Count, dots.Select(d => d.StringIndex).Distinct().Count());   // never two notes on one string
         Assert.Equal([(1, 0), (2, 2), (3, 1), (4, 2), (5, 0)], dots);                     // Amaj7: x02120
+    }
+
+    [Fact]
+    public void An_isolated_interval_is_the_two_notes_that_play()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Interval, IsolateShape = true };
+        foreach (var size in vm.IntervalSizes)
+            for (var root = 0; root < 12; root++)
+            {
+                vm.SelectedInterval = size;
+                vm.Root = root;
+                Assert.Equal(4, vm.ShapeOptions.Count); // root on the 6th…3rd string
+                foreach (var shape in vm.ShapeOptions)
+                {
+                    vm.SelectedShape = shape;
+                    Assert.Equal(2, vm.Dots.Count);
+                    var shown = shape.Shape.Positions(vm.Board, vm.Current);
+                    var played = NeckRoute.For(vm.Board, vm.Current, shown).Steps.Single().Notes;
+                    Assert.Equal(vm.Dots.Select(d => (d.StringIndex, d.Fret)).Order(), played.Select(n => (n.StringIndex, n.Fret)).Order());
+                }
+            }
+    }
+
+    [Fact]
+    public void An_isolated_note_is_one_place_on_the_sixth_string()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Note, Root = 9 };
+        Assert.True(vm.Dots.Count > 1);
+        vm.IsolateShape = true;
+        var dot = Assert.Single(vm.Dots);
+        Assert.Equal((0, 5), (dot.StringIndex, dot.Fret));
+        Assert.False(vm.IsShapePickerVisible);
+        var played = NeckRoute.For(vm.Board, vm.Current, vm.ShapeOptions[0].Shape.Positions(vm.Board, vm.Current));
+        Assert.Equal((0, 5), (played.Steps.Single().Notes[0].StringIndex, played.Steps.Single().Notes[0].Fret));
     }
 }
