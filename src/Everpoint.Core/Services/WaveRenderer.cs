@@ -38,6 +38,36 @@ public sealed class WaveRenderer : IAudioPlayer
         public int StringIndex { get; } = stringIndex;
         /// <summary>Absolute sample where it is damped; int.MaxValue = rings out.</summary>
         public int End { get; set; } = int.MaxValue;
+        /// <summary>The note it sounds, if it can go on into another one by a slide.</summary>
+        public StringSound? Sound { get; init; }
+    }
+
+    /// <summary>
+    /// What a plucked string is to sound like. Known completely only when the whole phrase has been read: a slide
+    /// carries the same sound on to the next note, so it is synthesised from here as late as possible.
+    /// </summary>
+    internal sealed class StringSound(double frequency, int seed, Articulation? technique, double seconds, PluckOptions? options, int stringIndex)
+    {
+        public double Frequency { get; } = frequency;
+        public PitchPath? Path { get; private set; }
+        /// <summary>Slid away to nowhere, cut short or a harmonic: nothing can be reached from it by a slide.</summary>
+        public bool IsOver { get; set; }
+        /// <summary>Seconds after which it is damped (null = rings out).</summary>
+        public double? StopsAt { get; set; }
+
+        /// <summary>Where slides have brought it, in semitones from its own pitch.</summary>
+        public double Semitones => Path?.Semitones ?? 0;
+
+        public PitchPath Slide() => Path ??= new PitchPath(seconds, technique);
+
+        public float[] Make(Instrument instrument)
+        {
+            var random = new Random(seed);
+            var o = StopsAt is null && Path is null ? options : (options ?? PluckOptions.Normal) with { StopsAt = StopsAt, Path = Path };
+            var samples = instrument.Pluck(Frequency, random, technique, Path?.Seconds ?? seconds, o, stringIndex);
+            Path?.Shape(samples);
+            return samples;
+        }
     }
 
     private readonly List<Voice> _voices = [];
@@ -99,7 +129,9 @@ public sealed class WaveRenderer : IAudioPlayer
         var offset = 0;
         foreach (var note in notes)
         {
-            AddNote(_cursor + offset, note, note.IsOpen ? null : articulation);
+            var technique = note.IsOpen ? null : articulation;
+            if (SlideOn(_cursor, note, technique)) continue; // the hand moves the whole chord at once: no strum
+            AddNote(_cursor + offset, note, technique);
             offset += strum;
         }
         _cursor += ToSamples(durationMs);
@@ -112,7 +144,7 @@ public sealed class WaveRenderer : IAudioPlayer
     public void PlayAt(double seconds, PlayedNote note, Articulation? articulation = null)
     {
         var start = (int)Math.Round(seconds * SampleRate);
-        AddNote(start, note, articulation);
+        if (!SlideOn(start, note, articulation)) AddNote(start, note, articulation);
         _cursor = Math.Max(_cursor, start);
     }
 
@@ -125,42 +157,87 @@ public sealed class WaveRenderer : IAudioPlayer
         var seconds = note.HoldMs / 1000.0;
 
         var seed = _random.Next();
-        Func<float[]> samples;
         if (style is { Dead: true })
         {
             var scale = style.Accent < 0 ? 0.5 : 1;
-            samples = () => Instrument.Thump(new Random(seed), scale);
-        }
-        else
-        {
-            var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
-            var technique = WithSlide(articulation, style, seconds);
-            var options = Options(style);
-            if (style is not { LetRing: true }) // it will be damped at its length: tell the instrument
-                options = (options ?? PluckOptions.Normal) with { StopsAt = seconds * (style is { Staccato: true } ? 0.5 : 1.0) };
-            var stringIndex = note.StringIndex;
-            samples = () => Instrument.Pluck(frequency, new Random(seed), technique, seconds, options, stringIndex);
+            var thump = Add(() => Instrument.Thump(new Random(seed), scale), start, note.StringIndex);
+            if (!style.LetRing) Damp(thump, start, note);
+            return;
         }
 
-        var voice = Add(samples, start, note.StringIndex);
-        if (style is not { LetRing: true })
+        var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
+        // "let ring" ends where the finger slides off the note
+        var rings = style is { LetRing: true } && !LeavesToNowhere(note);
+        var sound = new StringSound(frequency, seed, articulation, seconds, Options(style), note.StringIndex)
         {
-            // a note stops after its length (staccato: half of it) unless it is marked "let ring"
-            var hold = ToSamples((int)(note.HoldMs * (style is { Staccato: true } ? 0.5 : 1.0)));
-            voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
+            StopsAt = rings ? null : seconds * (style is { Staccato: true } ? 0.5 : 1.0), // tell the instrument: it needs no more
+            IsOver = style is { PalmMute: true } or { Staccato: true } or { HarmonicShift: not 0 },
+        };
+        if (style is { SlideFrom: not 0 })
+        {
+            // a shift slide: the note before glides here, then this one is picked; otherwise it comes out of nowhere
+            var before = Ringing(start, note.StringIndex);
+            if (before is { Sound: { } from } && Math.Abs(Semitones(from.Frequency, frequency) - from.Semitones + style.SlideFrom) < 0.5)
+                from.Slide().GlideTo(Semitones(from.Frequency, frequency), (start - before.Start) / (double)SampleRate);
+            else
+                sound.Slide().EnterFrom(Math.Clamp(style.SlideFrom * 4 / 3, -5, 5));
         }
+        if (LeavesToNowhere(note)) SlideAway(sound, style!);
+
+        var voice = Add(() => sound.Make(Instrument), start, note.StringIndex, sound);
+        if (!rings) Damp(voice, start, note);
     }
+
+    /// <summary>A note stops after its length (staccato: half of it) unless it is marked "let ring".</summary>
+    private static void Damp(Voice voice, int start, PlayedNote note)
+    {
+        var hold = ToSamples((int)(note.HoldMs * (note.Style is { Staccato: true } ? 0.5 : 1.0)));
+        voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
+    }
+
+    // ---- Slides ----
+
+    /// <summary>The longest one sound is carried on by slides, in seconds.</summary>
+    private const double LongestSlide = 12;
+
+    /// <summary>
+    /// A legato slide: the string goes on sounding and its pitch flows to this note, nothing is plucked.
+    /// False when there is nothing to slide from (the start of a loop, a muted note): then it is a soft note of its own.
+    /// </summary>
+    private bool SlideOn(int start, PlayedNote note, Articulation? articulation)
+    {
+        if (note.Style is not { Legato: true, SlideFrom: not 0, Dead: false, PalmMute: false, HarmonicShift: 0 } style) return false;
+        if (Ringing(start, note.StringIndex) is not { Sound: { } sound } voice) return false;
+        var at = (start - voice.Start) / (double)SampleRate;
+        var seconds = note.HoldMs / 1000.0;
+        if (at < 0.02 || at + seconds > LongestSlide) return false;
+
+        sound.Slide().SlideTo(Semitones(sound.Frequency, note.Frequency), at, seconds, articulation);
+        sound.IsOver = style.Staccato;
+        voice.End = int.MaxValue;
+        var rings = style.LetRing && !LeavesToNowhere(note);
+        sound.StopsAt = rings ? null : at + seconds * (style.Staccato ? 0.5 : 1);
+        if (!rings) Damp(voice, start, note);
+        if (LeavesToNowhere(note)) SlideAway(sound, style);
+        return true;
+    }
+
+    private static void SlideAway(StringSound sound, NoteStyle style)
+    {
+        sound.Slide().LeaveToNowhere(style.SlideOut);
+        sound.IsOver = true;
+    }
+
+    private static bool LeavesToNowhere(PlayedNote note) => note is { IsOpen: false, Style: { SlideOut: not 0, Staccato: false } };
+
+    /// <summary>The note still sounding on a string right before a moment, if a finger can slide on from it.</summary>
+    private Voice? Ringing(int start, int stringIndex) =>
+        stringIndex >= 0 && _ringing.TryGetValue(stringIndex, out var voice) && voice is { Sound.IsOver: false } && voice.Start < start &&
+        voice.End >= start - ToSamples(StrumMs) ? voice : null;
+
+    private static double Semitones(double from, double to) => 12 * Math.Log2(to / from);
 
     public void Rest(int durationMs) => _cursor += ToSamples(durationMs);
-
-    /// <summary>A slide into the note: its pitch starts away from the target and glides in quickly.</summary>
-    private static Articulation? WithSlide(Articulation? articulation, NoteStyle? style, double seconds)
-    {
-        if (style is not { SlideFrom: not 0 } s) return articulation;
-        var glide = Math.Min(0.6, 0.09 / Math.Max(seconds, 0.05)); // ~90 ms, as a fraction of the note
-        var curve = new List<BendPoint> { new(0, s.SlideFrom), new(glide, 0) };
-        return (articulation ?? new Articulation()) with { Curve = articulation?.Curve ?? curve };
-    }
 
     private static PluckOptions? Options(NoteStyle? style)
     {
@@ -168,13 +245,14 @@ public sealed class WaveRenderer : IAudioPlayer
         var volume = style.Accent > 0 ? 1.35 : style.Accent < 0 ? 0.55 : 1.0;
         if (style.HarmonicShift != 0) return new PluckOptions(volume * 0.8, Brightness: 0.25, PluckPosition: 0.5); // bell-like
         if (style.PalmMute) return new PluckOptions(volume * 0.9, Brightness: 0.3, MaxFeedback: 0.975, Muted: true); // "chug"
+        if (style is { Legato: true, SlideFrom: not 0 }) return new PluckOptions(volume * 0.45, Brightness: 0.3);              // softer still
         if (style.Legato) return new PluckOptions(volume * 0.6, Brightness: 0.45);                                // no pick attack
         return new PluckOptions(volume);
     }
 
-    private Voice Add(Func<float[]> samples, int start, int stringIndex)
+    private Voice Add(Func<float[]> samples, int start, int stringIndex, StringSound? sound = null)
     {
-        var voice = new Voice(start, samples, stringIndex);
+        var voice = new Voice(start, samples, stringIndex) { Sound = sound };
         if (stringIndex >= 0)
         {
             // one note per string: a new note silences the previous one on that string

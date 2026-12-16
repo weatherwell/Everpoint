@@ -367,6 +367,41 @@ public class PlaybackTests
     }
 
     [Fact]
+    public void Slides_of_a_step_are_chosen_in_one_menu()
+    {
+        var (vm, _) = PhraseOfFourQuarters();
+        vm.SelectStepCommand.Execute(0);
+        Assert.False(vm.CanSlideOn);                       // nothing before the first step
+        Assert.True(vm.CanSlide);
+        vm.IsSlideFromBelow = true;
+        Assert.Equal(-3, vm.PhraseSteps[0].Notes[0].Style!.SlideFrom);
+        Assert.False(vm.IsSlideOn);
+        vm.IsSlideFromAbove = true;                        // one or the other
+        Assert.False(vm.IsSlideFromBelow);
+        vm.IsSlideDown = true;
+        Assert.True(vm.HasSlide && vm.IsSlideDown && vm.IsSlideFromAbove);
+        Assert.Equal("sl sl↘", vm.PhraseSteps[0].Marks);
+
+        for (var i = 1; i < 4; i++)
+        {
+            vm.SelectStepCommand.Execute(i);
+            var before = vm.PhraseSteps[i - 1].Notes[0];
+            var note = vm.PhraseSteps[i].Notes[0];
+            Assert.Equal(before.StringIndex == note.StringIndex && before.Midi != note.Midi, vm.CanSlideOn);
+            if (!vm.CanSlideOn) continue;
+            vm.IsSlideOn = true;
+            Assert.Equal((true, (double)(before.Midi - note.Midi)), (vm.PhraseSteps[i].Notes[0].Style!.Legato, vm.PhraseSteps[i].Notes[0].Style!.SlideFrom));
+            Assert.True(vm.IsSlideOn);
+            Assert.False(vm.IsLegato || vm.IsSlideFromAbove || vm.IsSlideFromBelow); // a slide is a thing of its own
+            vm.IsLegato = true;
+            Assert.False(vm.IsSlideOn);
+            vm.IsSlideOn = true;
+            vm.IsSlideOn = false;
+            Assert.False(vm.HasSlide || vm.IsLegato);
+        }
+    }
+
+    [Fact]
     public void A_tied_step_cannot_be_styled_and_does_not_break_the_preview()
     {
         var (vm, sound) = PhraseOfFourQuarters();

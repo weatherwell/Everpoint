@@ -220,11 +220,17 @@ public class Phrase : MusicElement
             while (last + 1 < _steps.Count && _steps[last + 1].Tied) last++;
             var hold = MsBetween(starts[i], starts[last] + _steps[last].Duration.Value);
             var notes = step.Strummed
-                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style, IsOpen: n.Fret == 0))
+                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, Held(n, last), IsOpen: n.Fret == 0))
                 .ToList();
             player.PlayNotes(notes, ms, step.Technique is { IsNone: false } t ? t : null);
         }
     }
+
+    /// <summary>The style of a note held through ties up to step <paramref name="last"/>: a slide away is written where it ends.</summary>
+    private NoteStyle? Held(VoicingNote note, int last) =>
+        _steps[last] is { Tied: true } end && end.Notes.FirstOrDefault(n => n.StringIndex == note.StringIndex)?.Style is { SlideOut: not 0 and var away }
+            ? (note.Style ?? new NoteStyle()) with { SlideOut = away }
+            : note.Style;
 
     public override string Describe() =>
         IsEmpty

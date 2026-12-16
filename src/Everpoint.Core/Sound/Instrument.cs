@@ -60,9 +60,9 @@ public abstract class Instrument
         var buffer = new float[period];
         for (var i = 0; i < period; i++) buffer[i] = excitation[i] - 0.9f * excitation[(i + shift) % period];
 
-        if (articulation is { IsNone: false })
+        if (Movement(articulation, noteSeconds, o) is { } shiftAt)
         {
-            var moving = PluckMoving(frequency, buffer, articulation, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume,
+            var moving = PluckMoving(frequency, buffer, shiftAt, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume,
                 Heard(int.MaxValue, o));
             return o.Muted ? Mute(moving, frequency) : moving;
         }
@@ -96,6 +96,18 @@ public abstract class Instrument
         const double margin = 0.03; // the damping itself takes 12 ms, and no note is shorter than that
         return Math.Min(total, (int)(WaveRenderer.SampleRate * (Math.Max(stops, 0.012) + margin)));
     }
+
+    /// <summary>The pitch over time (semitones at a second) of a note that bends, shakes or slides; null = it stays.</summary>
+    protected static Func<double, double>? Movement(Articulation? articulation, double noteSeconds, PluckOptions options)
+    {
+        if (options.Path is { } path) return path.ShiftAt;
+        if (articulation is not { IsNone: false } a) return null;
+        var length = Math.Max(noteSeconds, 0.3);
+        return t => a.ShiftAt(t, length);
+    }
+
+    /// <summary>A moving pitch is worked out once in so many samples (a third of a millisecond) and runs straight in between.</summary>
+    protected const int MovementStep = 16;
 
     /// <summary>How long a palm-muted note is heard at all.</summary>
     protected const double MutedSeconds = 0.45;
@@ -149,7 +161,7 @@ public abstract class Instrument
     /// Karplus–Strong with a delay that changes length while the string rings: a shorter loop is a higher note,
     /// exactly what pushing a string sideways does. Fractional lengths are read by linear interpolation.
     /// </summary>
-    private float[] PluckMoving(double frequency, float[] excitation, Articulation articulation, double noteSeconds,
+    private float[] PluckMoving(double frequency, float[] excitation, Func<double, double> shiftAt, double noteSeconds,
         float feedback, float volume, int heard)
     {
         var rate = WaveRenderer.SampleRate;
@@ -168,10 +180,12 @@ public abstract class Instrument
             return i + 1 < made ? y[i] + frac * (y[i + 1] - y[i]) : y[i];
         }
 
-        for (var n = start; n < made; n++)
+        double DelayAt(int n) => rate / (frequency * Math.Pow(2, shiftAt(n / (double)rate) / 12));
+
+        double delay = DelayAt(start), step = 0;
+        for (var n = start; n < made; n++, delay += step)
         {
-            var t = n / (double)rate;
-            var delay = rate / (frequency * Math.Pow(2, articulation.ShiftAt(t, noteSeconds) / 12));
+            if ((n - start) % MovementStep == 0) step = (DelayAt(n + MovementStep) - delay) / MovementStep;
             var p = n - delay;
             y[n] = g * 0.5f * (Read(p) + Read(p - 1));
         }
@@ -281,8 +295,9 @@ public sealed class AmpState
 /// <summary>Per-note changes to a pluck: softer (legato), darker and shorter (palm mute), louder (accent)…</summary>
 /// <param name="StopsAt">Seconds after which the note will be damped anyway (not let ring): nothing later needs rendering.</param>
 /// <param name="Muted">Palm-muted: dark and dying away within a fraction of a second.</param>
+/// <param name="Path">Slides: the pitch follows this way instead of the articulation.</param>
 public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null,
-    double? StopsAt = null, bool Muted = false)
+    double? StopsAt = null, bool Muted = false, PitchPath? Path = null)
 {
     public static PluckOptions Normal { get; } = new();
 }
@@ -317,16 +332,16 @@ public sealed class SynthLead : Instrument
 
         double phase1 = random.NextDouble(), phase2 = random.NextDouble();
         double low1 = 0, low2 = 0;                    // two one-pole stages = a 12 dB filter
-        var noteLength = Math.Max(noteSeconds, 0.3);
-        var moving = articulation is { IsNone: false } ? articulation : null;
-        var f = frequency;
+        var shiftAt = Movement(articulation, noteSeconds, o);
+        double f = shiftAt is null ? frequency : frequency * Math.Pow(2, shiftAt(0) / 12), step = 0;
         var k = 0.0;
         // the envelope and the filter's sweep fall by the same factor every sample: no exponent to work out each time
         double fall = 1, fallStep = Math.Exp(-1 / (decay * rate)), sweep = 1, sweepStep = Math.Exp(-1 / (0.35 * rate));
-        for (var n = 0; n < output.Length; n++, fall *= fallStep, sweep *= sweepStep)
+        for (var n = 0; n < output.Length; n++, fall *= fallStep, sweep *= sweepStep, f += step)
         {
             var t = n / (double)rate;
-            if (moving is not null) f = frequency * Math.Pow(2, moving.ShiftAt(t, noteLength) / 12);
+            if (shiftAt is not null && n % MovementStep == 0)
+                step = (frequency * Math.Pow(2, shiftAt((n + MovementStep) / (double)rate) / 12) - f) / MovementStep;
 
             phase1 += f * 1.003 / rate; phase1 -= Math.Floor(phase1);
             phase2 += f * 0.997 / rate; phase2 -= Math.Floor(phase2);

@@ -21,6 +21,16 @@
       <GradientStop Color="#40191A20" Offset="0.7" />
       <GradientStop Color="#4A15161B" Offset="1" />
     </LinearGradientBrush>
+      <LinearGradientBrush x:Key="ToneBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFB37A" Offset="0" />
+        <GradientStop Color="#FF8FB8" Offset="0.55" />
+        <GradientStop Color="#BE9BFF" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="ToneGlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#2EFFB37A" Offset="0" />
+        <GradientStop Color="#2EFF8FB8" Offset="0.55" />
+        <GradientStop Color="#2EBE9BFF" Offset="1" />
+      </LinearGradientBrush>
     <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0%,0%" EndPoint="30%,100%">
       <GradientStop Color="#75FFFFFF" Offset="0" />
       <GradientStop Color="#26FFFFFF" Offset="0.35" />
@@ -336,6 +346,9 @@
         <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.18" /></Transitions>
       </Setter>
     </Style>
+    <Style Selector="Panel.tight Button.segment">
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
     <Style Selector="Button.segment /template/ ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
     </Style>
@@ -515,6 +528,66 @@
       <Setter Property="Background" Value="#335B7CFF" />
       <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- the same look for a button that opens a menu; lit while something in it is on -->
+    <Style Selector="Button.chip">
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.chip:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.chip.on /template/ ContentPresenter">
+      <Setter Property="Background" Value="#335B7CFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="Path.chevron">
+      <Setter Property="Data" Value="M 0,0 L 4,4 L 8,0" />
+      <Setter Property="Stroke" Value="{StaticResource TextBrush}" />
+      <Setter Property="StrokeThickness" Value="1.6" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- the tone in the header: glass, with a rim in the logo's colours so that it is noticed -->
+    <Style Selector="Button.tone">
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{StaticResource ToneGlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ToneBrush}" />
+      <Setter Property="BorderThickness" Value="1.2" />
+    </Style>
+    <Style Selector="Button.tone.small">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.tone /template/ ContentPresenter, Button.tone:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource ToneBrush}" />
+    </Style>
+    <Style Selector="ListBox.tones">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Width" Value="270" />
+    </Style>
+    <Style Selector="ListBox.tones ListBoxItem">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,9" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.tones ListBoxItem:selected /template/ ContentPresenter, ListBox.tones ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ToneGlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ToneBrush}" />
     </Style>
 
     <!-- Round accent play button, like the reference's send button -->

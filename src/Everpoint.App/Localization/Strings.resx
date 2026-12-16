@@ -235,4 +235,19 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Settings_FollowNotes" xml:space="preserve"><value>Neck follows the notes</value></data>
   <data name="Tip_FollowNotes" xml:space="preserve"><value>When the neck is wider than the screen, it scrolls by itself to the chosen shape and to the note that plays</value></data>
   <data name="Tip_FileMenu" xml:space="preserve"><value>Import, save, library, export</value></data>
+  <data name="Style_Slide" xml:space="preserve"><value>Slide</value></data>
+  <data name="Tip_Slide" xml:space="preserve"><value>Slides: from the previous note, out of nowhere or away to nowhere</value></data>
+  <data name="Slide_On" xml:space="preserve"><value>From the previous note</value></data>
+  <data name="Tip_SlideOn" xml:space="preserve"><value>The sound flows on to this note without a new pick</value></data>
+  <data name="Slide_In" xml:space="preserve"><value>Into the note, out of nowhere</value></data>
+  <data name="Slide_FromBelow" xml:space="preserve"><value>↗ From below</value></data>
+  <data name="Tip_SlideFromBelow" xml:space="preserve"><value>From the headstock's side: up in pitch</value></data>
+  <data name="Slide_FromAbove" xml:space="preserve"><value>↘ From above</value></data>
+  <data name="Tip_SlideFromAbove" xml:space="preserve"><value>From the body's side: down in pitch</value></data>
+  <data name="Slide_Out" xml:space="preserve"><value>Away from the note, to nowhere</value></data>
+  <data name="Slide_Down" xml:space="preserve"><value>↘ Down</value></data>
+  <data name="Tip_SlideDown" xml:space="preserve"><value>Towards the headstock: down in pitch</value></data>
+  <data name="Slide_Up" xml:space="preserve"><value>↗ Up</value></data>
+  <data name="Tip_SlideUp" xml:space="preserve"><value>Towards the body: up in pitch</value></data>
+  <data name="Tip_Tone" xml:space="preserve"><value>Guitar tone</value></data>
 </root>

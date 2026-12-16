@@ -235,4 +235,19 @@
   <data name="Settings_FollowNotes" xml:space="preserve"><value>Гриф стежить за нотами</value></data>
   <data name="Tip_FollowNotes" xml:space="preserve"><value>Коли гриф ширший за екран, він сам прокручується до обраної форми й до ноти, що звучить</value></data>
   <data name="Tip_FileMenu" xml:space="preserve"><value>Імпорт, збереження, бібліотека, експорт</value></data>
+  <data name="Style_Slide" xml:space="preserve"><value>Слайд</value></data>
+  <data name="Tip_Slide" xml:space="preserve"><value>Слайди: від попередньої ноти, нізвідки або в нікуди</value></data>
+  <data name="Slide_On" xml:space="preserve"><value>Від попередньої ноти</value></data>
+  <data name="Tip_SlideOn" xml:space="preserve"><value>Звук плавно перетікає в цю ноту без нового удару медіатором</value></data>
+  <data name="Slide_In" xml:space="preserve"><value>До ноти, нізвідки</value></data>
+  <data name="Slide_FromBelow" xml:space="preserve"><value>↗ Знизу</value></data>
+  <data name="Tip_SlideFromBelow" xml:space="preserve"><value>З боку голови грифа: вгору за звуком</value></data>
+  <data name="Slide_FromAbove" xml:space="preserve"><value>↘ Згори</value></data>
+  <data name="Tip_SlideFromAbove" xml:space="preserve"><value>З боку корпусу: вниз за звуком</value></data>
+  <data name="Slide_Out" xml:space="preserve"><value>Від ноти, в нікуди</value></data>
+  <data name="Slide_Down" xml:space="preserve"><value>↘ Вниз</value></data>
+  <data name="Tip_SlideDown" xml:space="preserve"><value>До голови грифа: вниз за звуком</value></data>
+  <data name="Slide_Up" xml:space="preserve"><value>↗ Вгору</value></data>
+  <data name="Tip_SlideUp" xml:space="preserve"><value>До корпусу: вгору за звуком</value></data>
+  <data name="Tip_Tone" xml:space="preserve"><value>Тембр гітари</value></data>
 </root>

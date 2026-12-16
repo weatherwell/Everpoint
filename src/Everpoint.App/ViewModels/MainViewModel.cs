@@ -722,7 +722,11 @@ public sealed partial class MainViewModel : ViewModelBase
         var held = step with { Tied = false, Duration = new NoteDuration(Math.Max(1, (int)Math.Round(seconds * Bpm / 60 * 16)), 64) }; // at least ~0.8 s to hear it (beats × 16 = 64ths)
         Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
             step.Technique, held.Duration.ToMilliseconds((int)Bpm) / 1000.0);
-        Play(new Phrase([held], (int)Bpm, _phrase.BeatsPerBar));
+        // a note slid into is heard together with the one it comes from
+        var from = SelectedStep > 0 && SelectedStep < _phrase.Steps.Count && ReferenceEquals(_phrase.Steps[SelectedStep], step) && IsSlideOn
+            ? _phrase.Steps[SelectedStep - 1] with { Tied = false, Duration = NoteDuration.Quarter }
+            : null;
+        Play(new Phrase(from is null ? [held] : [from, held], (int)Bpm, _phrase.BeatsPerBar));
     }
 
     // ---- Playback speed ----
@@ -785,7 +789,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool IsPalmMute { get => StepStyle.PalmMute; set => SetStyle(s => s with { PalmMute = value, Dead = value && s.Dead }); }
     public bool IsDead { get => StepStyle.Dead; set => SetStyle(s => s with { Dead = value }); }
     public bool IsStaccato { get => StepStyle.Staccato; set => SetStyle(s => s with { Staccato = value, LetRing = !value && s.LetRing }); }
-    public bool IsLegato { get => StepStyle.Legato; set => SetStyle(s => s with { Legato = value }); }
+    public bool IsLegato { get => StepStyle is { Legato: true, SlideFrom: 0 }; set => SetStyle(s => s with { Legato = value, SlideFrom = value ? 0 : s.SlideFrom }); }
     public bool IsAccent { get => StepStyle.Accent > 0; set => SetStyle(s => s with { Accent = value ? 1 : 0 }); }
     public bool IsGhost { get => StepStyle.Accent < 0; set => SetStyle(s => s with { Accent = value ? -1 : 0 }); }
 
@@ -793,14 +797,17 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool CanStyle => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
 
     /// <summary>Changes how every note of the selected step is played, then plays the step.</summary>
-    private void SetStyle(Func<NoteStyle, NoteStyle> change)
+    private void SetStyle(Func<NoteStyle, NoteStyle> change) => SetStyle((_, style) => change(style));
+
+    private void SetStyle(Func<VoicingNote?, NoteStyle, NoteStyle> changeNote)
     {
+        NoteStyle change(NoteStyle style) => changeNote(null, style);
         if (Exploring) { _exploreStyle = change(_exploreStyle); OnStyleChanged(); return; } // only for the notes you try out
         if (!CanStyle) return;
         var step = _phrase.Steps[SelectedStep];
         var updated = step with
         {
-            Notes = step.Notes.Select(n => n with { Style = change(n.Style ?? new NoteStyle()) }).ToList(),
+            Notes = step.Notes.Select(n => n with { Style = changeNote(n, n.Style ?? new NoteStyle()) }).ToList(),
         };
         var marks = updated.Notes.SelectMany(n => n.Style!.Marks).Distinct().ToList();
         updated = updated with { Marks = marks.Count == 0 ? null : string.Join(" ", marks) };
@@ -810,7 +817,8 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void OnStyleChanged()
     {
-        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsLegato), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle) })
+        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsLegato), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle),
+            nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide) })
             OnPropertyChanged(name);
     }
 

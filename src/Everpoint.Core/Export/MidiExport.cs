@@ -136,7 +136,7 @@ public static class MidiExport
     private static long Ticks(double whole) => (long)Math.Round(whole * TicksPerWhole);
 
     private static int Velocity(NoteStyle? style) =>
-        style is null ? 96 : style.Accent > 0 ? 120 : style.PalmMute ? 80 : style.Legato ? 84 : 96;
+        style is null ? 96 : style.Accent > 0 ? 120 : style.PalmMute ? 80 : style is { Legato: true, SlideFrom: not 0 } ? 72 : style.Legato ? 84 : 96;
 
     private static void Note(List<Event> events, int channel, long from, long to, int midi, int velocity)
     {

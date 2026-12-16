@@ -394,7 +394,9 @@ public sealed class PhraseLaneView : Control
                         g.EndFigure(false);
                     }
                     ctx.DrawGeometry(null, new Pen(MutedBrush, 1.4), arc);
-                    Text(ctx, $"({note.Fret})", new Point(rect.X + 16, Y(note.StringIndex)), 10, MutedBrush);
+                    var held = new Point(rect.X + 16, Y(note.StringIndex));
+                    Text(ctx, $"({note.Fret})", held, 10, MutedBrush);
+                    if (note.Style is { SlideOut: not 0 } away) DrawSlides(ctx, steps, i, note.StringIndex, away with { SlideFrom = 0 }, held);
                 }
             }
             else if (step.IsRest)
@@ -409,10 +411,32 @@ public sealed class PhraseLaneView : Control
                     var label = note.Fret.ToString(CultureInfo.InvariantCulture);
                     ctx.DrawRectangle(FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
                     Text(ctx, label, center, 12, TextBrush);
+                    if (note.Style is { } style) DrawSlides(ctx, steps, i, note.StringIndex, style, center);
                 }
             }
         }
     }
+
+    /// <summary>
+    /// Slides as printed tabs show them: a slanted line before the fret number (from the note before, or a short one out of
+    /// nowhere) or after it. "/" goes up in pitch, "\\" down.
+    /// </summary>
+    private void DrawSlides(DrawingContext ctx, IReadOnlyList<PhraseStep> steps, int index, int stringIndex, NoteStyle style, Point center)
+    {
+        void Line(double x0, double x1, bool up) =>
+            ctx.DrawLine(SlidePen, new Point(x0, center.Y + (up ? 5 : -5)), new Point(x1, center.Y + (up ? -5 : 5)));
+
+        if (style.SlideFrom != 0)
+        {
+            var connected = index > 0 && steps[index - 1].Notes.Any(n => n.StringIndex == stringIndex) && (style.Legato || Math.Abs(style.SlideFrom) != 3);
+            var from = connected ? _startX[index - 1] + (steps[index - 1].Tied ? 32 : 24) : center.X - 21;
+            Line(Math.Min(from, center.X - 17), center.X - 10, style.SlideFrom < 0);
+        }
+        var goesOn = index + 1 < steps.Count && steps[index + 1].Tied; // then it is drawn where the tie ends
+        if (style.SlideOut != 0 && !goesOn) Line(center.X + 11, center.X + 22, style.SlideOut > 0);
+    }
+
+    private static readonly IPen SlidePen = new Pen(new SolidColorBrush(Color.Parse("#FF8FB8")), 1.8, lineCap: PenLineCap.Round);
 
     /// <summary>"P.M. -------|": the label on the first note of a run, a dashed line to its last note, a tick at the end.</summary>
     private void DrawSpanMarks(DrawingContext ctx, double from, double to)

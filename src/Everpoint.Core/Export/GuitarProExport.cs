@@ -150,7 +150,7 @@ public static class GuitarProExport
                     // ±3 with another pitch before it: a slide in from nowhere. Anything else came from the note before,
                     // even if that one was changed since.
                     var slides = style.SlideFrom != 0 && before.Midi != note.Midi;
-                    if (slides && (Math.Abs(style.SlideFrom) != 3 || Math.Abs(before.Midi - note.Midi - style.SlideFrom) < 1e-9))
+                    if (slides && (style.Legato || Math.Abs(style.SlideFrom) != 3 || Math.Abs(before.Midi - note.Midi - style.SlideFrom) < 1e-9))
                     {
                         before.Cell.Out[note.StringIndex] = new Link(style.Legato ? 2 : 1, false);
                         cell.SlidInto.Add(note.StringIndex);
@@ -457,6 +457,7 @@ public static class GuitarProExport
                     foreach (var (name, value) in Bend(technique, seconds)) properties.Add(Property(name, new XElement("Float", Decimal(value))));
                 }
             }
+            if (last && !cell.TiedOn && style.SlideOut != 0) slide |= style.SlideOut < 0 ? 4 : 8; // out downwards / upwards
             if (slide != 0) properties.Add(Property("Slide", new XElement("Flags", slide)));
 
             var accent = !struck ? 0 : (style.Staccato ? 1 : 0) | (style.Accent > 0 ? 8 : 0);

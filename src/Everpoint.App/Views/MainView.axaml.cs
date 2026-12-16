@@ -80,13 +80,16 @@ public partial class MainView : UserControl
         }
         BottomBar.IsVisible = compact;
         SectionList.Classes.Set("tight", compact);
-        // header on a phone: file menu, view switch in the exact middle, settings (no room for the logo)
+        // header on a phone: file menu, view switch between, tone and settings (no room for the logo)
         HeaderLeft.IsVisible = !compact;
         HeaderRight.Children.Remove(ViewSwitches);
         Header.Children.Remove(ViewSwitches);
         if (compact) Header.Children.Insert(0, ViewSwitches);
-        else HeaderRight.Children.Insert(0, ViewSwitches);
-        Grid.SetColumnSpan(ViewSwitches, compact ? 3 : 1);
+        else HeaderRight.Children.Insert(1, ViewSwitches);
+        Grid.SetColumn(ViewSwitches, compact ? 1 : 0); // between the file menu and the tone
+        ViewSwitches.Classes.Set("tight", compact);
+        HeaderRight.Spacing = compact ? 6 : 12;
+        HeaderRight.Margin = new Avalonia.Thickness(compact ? 0 : 8, 0, 0, 0);
         ViewSwitches.HorizontalAlignment = compact ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Stretch;
         FileMenuButton.IsVisible = compact;
         if (compact) WorkGrid.Children.Remove(Rail); // not just hidden: its binding would show it again
@@ -214,12 +217,18 @@ public partial class MainView : UserControl
     public ScrollViewer PageScroller => Page;
     public Control PageContent => PageBody;
 
+    /// <summary>From this width of the header even the longest tone's name leaves the sections in the middle.</summary>
+    private const double ToneNameFrom = 1446;
+
     /// <summary>
     /// The root picker spans the whole header and sits in the exact middle of the window while the logo and the
     /// controls on the right leave it room; in a narrower window it moves into the middle column, between them.
     /// </summary>
     private void FitHeader()
     {
+        // the tone by name where the sections stay in the middle all the same; else only its sign
+        ToneName.IsVisible = ToneChevron.IsVisible = !_compact && Header.Bounds.Width >= ToneNameFrom;
+        ToneButton.Classes.Set("small", !ToneName.IsVisible);
         if (SectionSwitch.Parent != Header) return; // at the bottom on a phone
         var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
         var symmetric = SectionSwitch.Bounds.Width + 2 * side <= Header.Bounds.Width;

@@ -11,14 +11,19 @@ namespace Everpoint.Core.Model;
 /// <param name="Dead">A muted "x": a percussive click without pitch.</param>
 /// <param name="Staccato">Cut short: about half its written length.</param>
 /// <param name="Legato">Hammer-on / pull-off / legato slide: sounds without a new pick attack.</param>
-/// <param name="SlideFrom">Glides into the note from this many semitones away (−3 = from below).</param>
+/// <param name="SlideFrom">
+/// Slides into the note from this many semitones away. With <paramref name="Legato"/> the note before flows into it
+/// without a new pick; without, it is picked on arrival. ±3 with no such note before it: out of nowhere, −3 from below
+/// (the headstock's side), 3 from above (the body's side).
+/// </param>
 /// <param name="HarmonicShift">A harmonic: sounds this many semitones above the fretted pitch, bell-like.</param>
 /// <param name="Accent">1 = accented (louder), −1 = ghost note (quieter).</param>
+/// <param name="SlideOut">Slides away to nowhere at its end: −1 down, towards the headstock, 1 up, towards the body.</param>
 public sealed record NoteStyle(
     bool LetRing = false, bool PalmMute = false, bool Dead = false, bool Staccato = false, bool Legato = false,
-    double SlideFrom = 0, int HarmonicShift = 0, int Accent = 0)
+    double SlideFrom = 0, int HarmonicShift = 0, int Accent = 0, int SlideOut = 0)
 {
-    /// <summary>Tab symbols for the strip: "LR", "PM", "x", "h/p", "sl", "harm.", "stac.", ">".</summary>
+    /// <summary>Tab symbols for the strip: "LR", "PM", "x", "h/p", "sl", "sl↘", "harm.", "stac.", ">".</summary>
     [JsonIgnore]
     public IEnumerable<string> Marks
     {
@@ -26,8 +31,9 @@ public sealed record NoteStyle(
         {
             if (PalmMute) yield return "PM";
             if (Dead) yield return "x";
-            if (Legato) yield return "h/p";
             if (SlideFrom != 0) yield return "sl";
+            else if (Legato) yield return "h/p";
+            if (SlideOut != 0) yield return SlideOut < 0 ? "sl↘" : "sl↗";
             if (HarmonicShift != 0) yield return "harm.";
             if (Staccato) yield return "stac.";
             if (Accent > 0) yield return ">";

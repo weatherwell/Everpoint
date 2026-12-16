@@ -31,8 +31,10 @@ public static class TextTab
             var cell = new string[strings];
             foreach (var note in step.Notes)
                 if (!step.Tied && note.StringIndex < strings)
-                    cell[note.StringIndex] = note.Style?.Dead == true ? "x" : note.Fret.ToString()
-                        + (step.Technique is { BendSemitones: > 0 } ? "b" : "");
+                    cell[note.StringIndex] = note.Style?.Dead == true ? "x"
+                        : note.Style switch { { SlideFrom: < 0 } => "/", { SlideFrom: > 0 } => "\\", _ => "" } // up the neck, down
+                          + note.Fret + (step.Technique is { BendSemitones: > 0 } ? "b" : "")
+                          + note.Style?.SlideOut switch { < 0 => "\\", > 0 => "/", _ => "" };
             bars[^1].Add(cell);
         }
 

@@ -172,6 +172,7 @@ public sealed class GuitarProFile
             if (track.Index == exceptTrack) continue;
             var hits = new List<BackingHit>();
             var ringing = new Dictionary<(int String, int Midi), int>(); // where a tie continues: index in hits
+            var slides = new Dictionary<int, (int Midi, bool Legato)>();
             var barStart = 0.0;
             foreach (var index in order)
             {
@@ -194,14 +195,18 @@ public sealed class GuitarProFile
                                 if (!int.TryParse(Prop(props, "Midi", "Number"), out var midi)) continue;
                                 var stringIndex = int.TryParse(Prop(props, "String", "String"), out var s) ? s : -1;
                                 var key = (stringIndex, midi);
+                                var read = ReadStyle(note, props, stringIndex, 0, midi, slides);
                                 if (note.Element("Tie")?.Attribute("destination")?.Value == "true" && ringing.TryGetValue(key, out var tied))
                                 {
-                                    hits[tied] = hits[tied] with { LengthWhole = at + length - hits[tied].StartWhole };
+                                    hits[tied] = hits[tied] with
+                                    {
+                                        LengthWhole = at + length - hits[tied].StartWhole,
+                                        Style = hits[tied].Style! with { SlideOut = read.SlideOut },
+                                    };
                                     continue;
                                 }
-                                var style = new NoteStyle(LetRing: note.Element("LetRing") is not null,
-                                    PalmMute: props.ContainsKey("PalmMuted"), Dead: props.ContainsKey("Muted"),
-                                    Accent: note.Element("AntiAccent") is not null ? -1 : 0);
+                                var style = new NoteStyle(read.LetRing, read.PalmMute, read.Dead, Legato: read.Legato, SlideFrom: read.SlideFrom,
+                                    Accent: Math.Min(read.Accent, 0), SlideOut: read.SlideOut);
                                 ringing[key] = hits.Count;
                                 hits.Add(new BackingHit(at, length, midi, stringIndex, style));
                             }
@@ -276,7 +281,7 @@ public sealed class GuitarProFile
                 !int.TryParse(Prop(props, "Fret", "Fret"), out var fret) ||
                 !int.TryParse(Prop(props, "Midi", "Number"), out var midi)) continue;
             if (notes.Any(n => n.StringIndex == stringIndex)) continue; // one note per string
-            var style = ReadStyle(note, props, stringIndex, fret, midi);
+            var style = ReadStyle(note, props, stringIndex, fret, midi, _pendingSlides);
             notes.Add(new VoicingNote(stringIndex, fret, midi, style));
             foreach (var m in style.Marks) if (!marks.Contains(m)) marks.Add(m);
 
@@ -294,21 +299,23 @@ public sealed class GuitarProFile
 
     /// <summary>
     /// How the note is played. Guitar Pro flags: Accent 1 = staccato, 4/8 = accents; AntiAccent = ghost note;
-    /// Slide 1 = shift slide to the next note, 2 = legato slide to it, 16 = slide in from below, 32 = from above.
+    /// Slide 1 = shift slide to the next note, 2 = legato slide to it, 4 = slide out downwards, 8 = upwards,
+    /// 16 = slide in from below, 32 = from above.
     /// </summary>
-    private NoteStyle ReadStyle(XElement note, Dictionary<string, XElement> props, int stringIndex, int fret, int midi)
+    private NoteStyle ReadStyle(XElement note, Dictionary<string, XElement> props, int stringIndex, int fret, int midi,
+        Dictionary<int, (int Midi, bool Legato)> pendingSlides)
     {
         var accentFlags = int.TryParse(note.Element("Accent")?.Value, out var a) ? a : 0;
         var slideFlags = int.TryParse(Prop(props, "Slide", "Flags"), out var f) ? f : 0;
 
         double slideFrom = (slideFlags & 16) != 0 ? -3 : (slideFlags & 32) != 0 ? 3 : 0;
         var legato = props.ContainsKey("HopoDestination");
-        if (_pendingSlides.Remove(stringIndex, out var from))
+        if (pendingSlides.Remove(stringIndex, out var from))
         {
             slideFrom = from.Midi - midi;
             legato |= from.Legato;
         }
-        if ((slideFlags & 3) != 0) _pendingSlides[stringIndex] = (midi, (slideFlags & 2) != 0);
+        if ((slideFlags & 3) != 0) pendingSlides[stringIndex] = (midi, (slideFlags & 2) != 0);
 
         return new NoteStyle(
             LetRing: note.Element("LetRing") is not null,
@@ -318,7 +325,8 @@ public sealed class GuitarProFile
             Legato: legato,
             SlideFrom: slideFrom,
             HarmonicShift: props.ContainsKey("Harmonic") ? HarmonicShift(props, fret) : 0,
-            Accent: (accentFlags & 12) != 0 ? 1 : note.Element("AntiAccent") is not null ? -1 : 0);
+            Accent: (accentFlags & 12) != 0 ? 1 : note.Element("AntiAccent") is not null ? -1 : 0,
+            SlideOut: (slideFlags & 4) != 0 ? -1 : (slideFlags & 8) != 0 ? 1 : 0);
     }
 
     /// <summary>

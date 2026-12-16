@@ -129,8 +129,33 @@
           </Button.Flyout>
         </Button>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
+          <!-- the guitar's tone: the name only where there is room for it (see FitHeader) -->
+          <!-- the list stays open after a choice: each tone is heard at once and the next can be tried -->
+          <Button x:Name="ToneButton" Classes="tone" ToolTip.Tip="{x:Static loc:Strings.Tip_Tone}"
+                  AutomationProperties.Name="{x:Static loc:Strings.Settings_Tone}">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Path Data="M 8,0 C 12,0 16,1.2 16,4.2 C 16,8.6 11.2,17 8,17 C 4.8,17 0,8.6 0,4.2 C 0,1.2 4,0 8,0 Z"
+                    Fill="{StaticResource ToneBrush}" VerticalAlignment="Center" />
+              <TextBlock x:Name="ToneName" Text="{Binding SelectedTone.Label}" VerticalAlignment="Center" />
+              <Path x:Name="ToneChevron" Classes="chevron" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <ListBox Classes="tones" ItemsSource="{Binding Tones}" SelectedItem="{Binding SelectedTone}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                        <TextBlock Classes="muted" Text="{Binding Hint}" FontSize="12" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <!-- two-way switches like the theory sections: the light glides to the chosen side -->
-          <!-- (on a phone they stand in the exact middle of the header) -->
+          <!-- (on a phone they stand in the middle of the header, between the round buttons) -->
           <Panel x:Name="ViewSwitches" VerticalAlignment="Center">
             <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsShapeSwitch}">
               <ctl:SlidingHighlight>
@@ -157,7 +182,7 @@
           <Button x:Name="SettingsButton" Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSettingsOpened">
-                <!-- tall menu: about down to the tone is visible, the rest scrolls, so it never leaves a small window -->
+                <!-- tall menu: about down to the colours is visible, the rest scrolls, so it never leaves a small window -->
                 <ScrollViewer x:Name="SettingsScroller" MaxHeight="540" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="SettingsBody" Width="300" Spacing="8" Margin="6,6,14,6">
 
@@ -257,16 +282,6 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-
-                  <!-- Guitar tone -->
-                  <TextBlock Text="{x:Static loc:Strings.Settings_Tone}" Margin="0,8,0,0" />
-                  <ListBox Classes="pills" ItemsSource="{Binding Tones}" SelectedItem="{Binding SelectedTone}">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:Choice">
-                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
 
                   <!-- Faint upcoming notes -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Ghosts}" Margin="0,8,0,0" />
@@ -535,6 +550,29 @@
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Dead}" IsChecked="{Binding IsDead}" ToolTip.Tip="{x:Static loc:Strings.Tip_Dead}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Staccato}" IsChecked="{Binding IsStaccato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Staccato}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Legato}" IsChecked="{Binding IsLegato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Legato}" />
+                  <Button Classes="chip" Classes.on="{Binding HasSlide}" ToolTip.Tip="{x:Static loc:Strings.Tip_Slide}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="{x:Static loc:Strings.Style_Slide}" />
+                      <Path Classes="chevron" />
+                    </StackPanel>
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Spacing="8">
+                          <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_On}" IsChecked="{Binding IsSlideOn}" IsEnabled="{Binding CanSlideOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideOn}" />
+                          <TextBlock Classes="muted" FontSize="12" Margin="2,6,0,0" Text="{x:Static loc:Strings.Slide_In}" />
+                          <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanSlide}">
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_FromBelow}" IsChecked="{Binding IsSlideFromBelow}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideFromBelow}" />
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_FromAbove}" IsChecked="{Binding IsSlideFromAbove}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideFromAbove}" />
+                          </StackPanel>
+                          <TextBlock Classes="muted" FontSize="12" Margin="2,6,0,0" Text="{x:Static loc:Strings.Slide_Out}" />
+                          <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanSlide}">
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_Down}" IsChecked="{Binding IsSlideDown}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideDown}" />
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_Up}" IsChecked="{Binding IsSlideUp}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideUp}" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Accent}" IsChecked="{Binding IsAccent}" ToolTip.Tip="{x:Static loc:Strings.Tip_Accent}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Ghost}" IsChecked="{Binding IsGhost}" ToolTip.Tip="{x:Static loc:Strings.Tip_Ghost}" />
                 </StackPanel></ScrollViewer>
