@@ -264,4 +264,6 @@
   <data name="Featured_BluesShuffle_By" xml:space="preserve"><value>Exercise: rhythm with a swing</value></data>
   <data name="Featured_Gallop" xml:space="preserve"><value>Metal gallop in E</value></data>
   <data name="Featured_Gallop_By" xml:space="preserve"><value>Exercise: palm mute and power chords</value></data>
+  <data name="Instrument_Distortion" xml:space="preserve"><value>Distortion</value></data>
+  <data name="InstrumentInfo_Distortion" xml:space="preserve"><value>Electric guitar, high gain: heavy, tight, roaring</value></data>
 </root>

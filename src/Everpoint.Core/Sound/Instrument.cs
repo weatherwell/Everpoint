@@ -21,49 +21,44 @@ public abstract class Instrument
     /// <summary>One-line description for a tooltip.</summary>
     public abstract string Description { get; }
 
-    /// <summary>How long a note rings, in seconds.</summary>
-    public virtual double RingSeconds => 1.6;
+    /// <summary>How long a note left to ring is heard, in seconds.</summary>
+    public virtual double RingSeconds => 3;
 
-    /// <summary>Energy kept on every pass through the string (closer to 1 = longer sustain).</summary>
-    protected virtual double Feedback => 0.996;
+    /// <summary>Seconds in which a low string's note falls by 60 dB; higher notes die away sooner.</summary>
+    protected virtual double Sustain => 14;
 
-    /// <summary>0…1: how bright the pluck is (a soft finger is dark, a pick is bright).</summary>
-    protected virtual double Brightness => 1.0;
+    /// <summary>How quickly the bright overtones go (per second): a dull string loses them at once, a new one keeps them.</summary>
+    protected virtual double Dullness => 3;
+
+    /// <summary>Up to where (Hz) the pluck itself is bright: a fingertip is round, a pick sharp.</summary>
+    protected virtual double PluckHz => 3200;
+
+    /// <summary>How much of the pluck is the scrape of the pick (noise) rather than the string let go.</summary>
+    protected virtual double Scrape => 0.62;
 
     /// <summary>Where the string is plucked, as a fraction of its length from the bridge (0.5 = middle, soft).</summary>
     protected virtual double PluckPosition => 0.18;
 
-    public virtual float Volume => 0.35f;
+    /// <summary>A harmonic: how loud, and how much of the open-sounding string is left under it (a driven amp turns that into a growl).</summary>
+    protected virtual (double Volume, double Under) Harmonics => (0.9, 0.15);
+
+    public virtual float Volume => 0.3f;
 
     /// <summary>The sound of one plucked note at a frequency; with an articulation its pitch moves (bend, vibrato).</summary>
     public virtual float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
         PluckOptions? options = null)
     {
         var o = options ?? PluckOptions.Normal;
-        var rate = WaveRenderer.SampleRate;
-        var period = Math.Max(2, (int)Math.Round(rate / frequency));
-        var brightness = Math.Clamp(Brightness * o.Brightness, 0.02, 1);
-        var pluckPosition = o.PluckPosition ?? PluckPosition;
-        var volume = Volume * (float)o.Volume;
-        var feedbackValue = Math.Min(Feedback, o.MaxFeedback);
-
-        // excitation: noise, low-passed for a softer attack…
-        var excitation = new float[period];
-        var smooth = 0.0;
-        for (var i = 0; i < period; i++)
-        {
-            smooth += brightness * (random.NextDouble() * 2 - 1 - smooth);
-            excitation[i] = (float)smooth;
-        }
-        // …with the notch a pick position makes (plucking at 1/n of the string cancels every n-th harmonic)
-        var shift = Math.Clamp((int)(period * pluckPosition), 1, period - 1);
-        var buffer = new float[period];
-        for (var i = 0; i < period; i++) buffer[i] = excitation[i] - 0.9f * excitation[(i + shift) % period];
+        const int rate = WaveRenderer.SampleRate;
+        var volume = Volume * (float)(o.Volume * (o.Harmonic > 1 ? Harmonics.Volume : 1));
+        var loop = LoopFor(frequency, o.MaxFeedback);
+        var excitation = Excite((int)Math.Ceiling(rate / frequency), random, o);
 
         if (Movement(articulation, noteSeconds, o) is { } shiftAt)
         {
-            var moving = PluckMoving(frequency, buffer, shiftAt, Math.Max(noteSeconds, 0.3), (float)feedbackValue, volume,
-                Heard(int.MaxValue, o));
+            var seconds = Math.Max(noteSeconds, 0.3);
+            var length = Math.Max((int)(rate * RingSeconds), (int)(rate * (seconds + 0.3)));
+            var moving = Finish(RingMoving(frequency, excitation, shiftAt, loop, Heard(length, o)), length, volume);
             return o.Muted ? Mute(moving, frequency) : moving;
         }
 
@@ -71,19 +66,126 @@ public abstract class Instrument
         // dying away naturally, instead of being cut off after the usual ring time
         var held = Math.Min(o.StopsAt ?? noteSeconds, 16);
         var total = (int)(rate * (o.Muted ? Math.Min(RingSeconds, MutedSeconds) : Math.Max(RingSeconds, held + 0.15)));
-        var output = new float[Heard(total, o)];
-        var half = (float)feedbackValue * 0.5f;
-        var fadeFrom = total - rate / 10; // fade the very end so the tail stops cleanly
-        var at = 0;
+        var made = Heard(total, o);
+        // a string swings in two directions, up and down and sideways, very slightly out of tune with each other:
+        // the sound breathes a little as it dies away
+        var string1 = Ring(frequency, excitation, loop, made);
+        var string2 = Ring(frequency * 1.0006, excitation, (loop.Gain * loop.Gain, loop.Smooth), made);
+        for (var n = 0; n < string1.Length; n++) string1[n] = string1[n] * 0.7f + string2[n] * 0.3f;
+        var output = Finish(string1, total, volume);
+        return o.Muted ? Mute(output, frequency) : output;
+    }
+
+    /// <summary>What one way round the string does to its sound: how much is left, and how much of each sample is smoothed into the next.</summary>
+    private (float Gain, float Smooth) LoopFor(double frequency, double maxFeedback)
+    {
+        var sustain = Sustain * Math.Pow(110 / Math.Max(frequency, 60), 0.6);
+        var gain = Math.Min(Math.Exp(-6.9 / (sustain * frequency)), maxFeedback);
+        // the overtones around 3 kHz go at the same speed on every string (as far as smoothing two samples can do it)
+        var loss = Math.Min(Dullness / (frequency * (1 - Math.Cos(2 * Math.PI * 3000 / WaveRenderer.SampleRate))), 0.25);
+        return ((float)gain, (float)(0.5 - Math.Sqrt(0.25 - loss)));
+    }
+
+    /// <summary>
+    /// One period of the string as it is let go: two kinks running apart from where the pick was, and the pick's scrape;
+    /// rounded by how soft the pick is. Always equally loud. A harmonic keeps only the overtones that have a still
+    /// point under the finger, with a little of the rest.
+    /// </summary>
+    private float[] Excite(int period, Random random, PluckOptions o)
+    {
+        var shift = Math.Clamp((int)(period * (o.PluckPosition ?? PluckPosition) * (0.92 + 0.16 * random.NextDouble())), 1, period - 1);
+        var noise = new double[period];
+        for (var i = 0; i < period; i++) noise[i] = (random.NextDouble() * 2 - 1) * 1.73 * Scrape;
+        noise[period / 8] += Math.Sqrt(period) * (1 - Scrape);
+
+        var pluck = new double[period];
+        var mean = 0.0;
+        for (var i = 0; i < period; i++) mean += pluck[i] = noise[i] - 0.9 * noise[(i + shift) % period];
+        mean /= period;
+
+        var k = 1 - Math.Exp(-2 * Math.PI * PluckHz * (o.Harmonic > 1 ? 2 : 1) * o.Brightness / WaveRenderer.SampleRate);
+        var smooth = 0.0;
+        for (var i = -period; i < period; i++) // twice round: the end joins the beginning
+        {
+            smooth += k * (pluck[(i + period) % period] - mean - smooth);
+            if (i >= 0) noise[i] = smooth;
+        }
+
+        if (o.Harmonic > 1)
+        {
+            var under = Harmonics.Under;
+            for (var i = 0; i < period; i++)
+            {
+                var sum = 0.0;
+                for (var part = 0; part < o.Harmonic; part++) sum += noise[(i + part * period / o.Harmonic) % period];
+                pluck[i] = sum / o.Harmonic;
+            }
+            var (loudOwn, loudAll) = (Loudness(pluck), Loudness(noise));
+            for (var i = 0; i < period; i++) noise[i] = pluck[i] / loudOwn + noise[i] / loudAll * under;
+        }
+
+        var scale = 0.5 / Loudness(noise);
+        return [.. noise.Select(v => (float)(v * scale))];
+    }
+
+    private static double Loudness(double[] x)
+    {
+        var sum = 1e-12;
+        foreach (var v in x) sum += v * v;
+        return Math.Sqrt(sum / x.Length);
+    }
+
+    private const int Before = 8; // room for the samples before the start
+
+    /// <summary>The pluck, with its own end written before it as if it had been going round already.</summary>
+    private static float[] Start(float[] excitation, int made)
+    {
+        var y = new float[made + Before];
+        var period = excitation.Length;
+        for (var i = 0; i < Math.Min(Before + period, y.Length); i++) y[i] = excitation[((i - Before) % period + period) % period];
+        return y;
+    }
+
+    /// <summary>
+    /// The string ringing at a steady pitch. The loop is exactly as long as the note asks for, also between two samples
+    /// (four neighbours weighed by a curve through them), or high notes would be audibly out of tune.
+    /// </summary>
+    private static float[] Ring(double frequency, float[] excitation, (float Gain, float Smooth) loop, int made)
+    {
+        var y = Start(excitation, made);
+        var delay = WaveRenderer.SampleRate / frequency - loop.Smooth;
+        var whole = (int)delay;
+        var (a, b, c, d) = Weights((float)(delay - whole));
+        // the curve and the smoothing in one: five neighbours
+        float g = loop.Gain, s = loop.Smooth, r = 1 - s;
+        float w0 = g * r * a, w1 = g * (r * b + s * a), w2 = g * (r * c + s * b), w3 = g * (r * d + s * c), w4 = g * s * d;
+        for (var n = Before + excitation.Length; n < y.Length; n++)
+        {
+            var i = n - whole;
+            y[n] = w0 * y[i + 1] + w1 * y[i] + w2 * y[i - 1] + w3 * y[i - 2] + w4 * y[i - 3];
+        }
+        return y;
+    }
+
+    /// <summary>Weights of four neighbouring samples (one later, the two around, one earlier) for a point between the middle two.</summary>
+    private static (float, float, float, float) Weights(float x) =>
+        (-x * (x - 1) * (x - 2) / 6, (x + 1) * (x - 1) * (x - 2) / 2, -(x + 1) * x * (x - 2) / 2, (x + 1) * x * (x - 1) / 6);
+
+    /// <summary>Cuts what stood before the start, sets the volume, rounds the very first moment and lets the end fade.</summary>
+    private static float[] Finish(float[] y, int total, float volume)
+    {
+        var output = new float[y.Length - Before];
+        const int touch = WaveRenderer.SampleRate / 1500;
+        var fade = Math.Min(WaveRenderer.SampleRate / 2, total / 4);
+        var fadeFrom = total - fade;
         for (var n = 0; n < output.Length; n++)
         {
-            var next = at + 1 < period ? at + 1 : 0;
-            var sample = buffer[at];
-            buffer[at] = half * (sample + buffer[next]);
-            at = next;
-            output[n] = n < fadeFrom ? sample * volume : sample * volume * ((float)(total - n) / (total - fadeFrom));
+            var v = y[n + Before] * volume;
+            if (n < touch) v *= (n + 1) / (float)touch;
+            if (n >= fadeFrom) v *= (float)(total - n) / fade;
+            output[n] = v;
         }
-        return o.Muted ? Mute(output, frequency) : output;
+        return output;
     }
 
     /// <summary>
@@ -93,7 +195,7 @@ public abstract class Instrument
     protected static int Heard(int total, PluckOptions options)
     {
         if (options.StopsAt is not { } stops) return total;
-        const double margin = 0.03; // the damping itself takes 12 ms, and no note is shorter than that
+        const double margin = 0.02 + WaveRenderer.ReleaseSeconds; // the note's end is not a cut either
         return Math.Min(total, (int)(WaveRenderer.SampleRate * (Math.Max(stops, 0.012) + margin)));
     }
 
@@ -131,7 +233,7 @@ public abstract class Instrument
             low2 += k * (low1 - low2);
             var t = n / (double)rate;
             var envelope = Math.Exp(-t / 0.085) * (n > length - rate / 50 ? (length - n) / (rate / 50.0) : 1);
-            muted[n] = (float)(low2 * envelope * 3.5); // the filter takes the bright attack out: a chug is still played hard
+            muted[n] = (float)(low2 * envelope * 2.2); // the filter takes the bright attack out: a chug is still played hard
         }
         return muted;
     }
@@ -158,43 +260,32 @@ public abstract class Instrument
     }
 
     /// <summary>
-    /// Karplus–Strong with a delay that changes length while the string rings: a shorter loop is a higher note,
-    /// exactly what pushing a string sideways does. Fractional lengths are read by linear interpolation.
+    /// The same string while its length changes: a shorter loop is a higher note, exactly what pushing a string sideways
+    /// or sliding along it does.
     /// </summary>
-    private float[] PluckMoving(double frequency, float[] excitation, Func<double, double> shiftAt, double noteSeconds,
-        float feedback, float volume, int heard)
+    private static float[] RingMoving(double frequency, float[] excitation, Func<double, double> shiftAt, (float Gain, float Smooth) loop, int made)
     {
-        var rate = WaveRenderer.SampleRate;
-        var start = excitation.Length;
-        var total = Math.Max((int)(rate * RingSeconds), (int)(rate * (noteSeconds + 0.3)));
-        var made = Math.Min(total, heard);
-        var y = new float[made];
-        Array.Copy(excitation, y, Math.Min(start, made));
-        var g = feedback;
+        const int rate = WaveRenderer.SampleRate;
+        var y = Start(excitation, made);
+        var start = Before + excitation.Length;
 
-        float Read(double position)
-        {
-            if (position < 0) return 0;
-            var i = (int)position;
-            var frac = (float)(position - i);
-            return i + 1 < made ? y[i] + frac * (y[i + 1] - y[i]) : y[i];
-        }
-
-        double DelayAt(int n) => rate / (frequency * Math.Pow(2, shiftAt(n / (double)rate) / 12));
+        double DelayAt(int n) => rate / (frequency * Math.Pow(2, shiftAt((n - Before) / (double)rate) / 12)) - loop.Smooth;
 
         double delay = DelayAt(start), step = 0;
-        for (var n = start; n < made; n++, delay += step)
+        float g = loop.Gain, s = loop.Smooth, before = y[start - 1];
+        for (var n = start; n < y.Length; n++, delay += step)
         {
             if ((n - start) % MovementStep == 0) step = (DelayAt(n + MovementStep) - delay) / MovementStep;
-            var p = n - delay;
-            y[n] = g * 0.5f * (Read(p) + Read(p - 1));
-        }
-
-        var fadeFrom = total - rate / 10;
-        for (var n = 0; n < made; n++)
-        {
-            var fade = n < fadeFrom ? 1f : (float)(total - n) / (total - fadeFrom);
-            y[n] *= volume * fade;
+            var whole = (int)delay;
+            var i = n - whole;
+            float now = 0;
+            if (i >= 2) // a slide from below starts with a loop longer than the pluck: nothing has come round yet
+            {
+                var (a, b, c, d) = Weights((float)(delay - whole));
+                now = a * y[i + 1] + b * y[i] + c * y[i - 1] + d * y[i - 2];
+            }
+            y[n] = g * ((1 - s) * now + s * before);
+            before = now;
         }
         return y;
     }
@@ -212,7 +303,7 @@ public abstract class Instrument
 
     /// <summary>All tones, in the order shown in the menu.</summary>
     public static IReadOnlyList<Instrument> All { get; } =
-        [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric(), new SynthLead()];
+        [new SteelAcoustic(), new NylonGuitar(), new CleanElectric(), new OverdriveElectric(), new DistortionElectric(), new SynthLead()];
 
     /// <summary>The tones offered in the app.</summary>
     public static IReadOnlyList<Instrument> Available => All;
@@ -232,11 +323,16 @@ public abstract class Instrument
     }
 }
 
-/// <summary>Steel-string acoustic: bright pick attack, medium sustain (the original Everpoint sound).</summary>
+/// <summary>Steel-string acoustic: bright pick attack, medium sustain, the wooden body's own low resonances.</summary>
 public sealed class SteelAcoustic : Instrument
 {
     public override string Name => CoreText.Instrument_Acoustic;
     public override string Description => CoreText.InstrumentInfo_Acoustic;
+
+    private static readonly Biquad[] Body =
+        [Biquad.HighPass(65), Biquad.Peak(105, 2.2, 4), Biquad.Peak(210, 2.5, 3.5), Biquad.Peak(420, 1.5, -2.5), Biquad.Peak(4800, 0.8, 3)];
+
+    public override void Process(Span<float> mix, AmpState state) => state.Run(mix, Body);
 }
 
 /// <summary>Classical guitar: nylon strings plucked with fingers — darker, rounder, shorter.</summary>
@@ -244,10 +340,18 @@ public sealed class NylonGuitar : Instrument
 {
     public override string Name => CoreText.Instrument_Nylon;
     public override string Description => CoreText.InstrumentInfo_Nylon;
-    public override double RingSeconds => 1.3;
-    protected override double Feedback => 0.993;
-    protected override double Brightness => 0.35;
-    protected override double PluckPosition => 0.33;
+    public override double RingSeconds => 2.4;
+    public override float Volume => 0.25f;
+    protected override double Sustain => 8;
+    protected override double Dullness => 7;
+    protected override double PluckHz => 1100;
+    protected override double Scrape => 0.55;
+    protected override double PluckPosition => 0.3;
+
+    private static readonly Biquad[] Body =
+        [Biquad.HighPass(60), Biquad.Peak(98, 2, 4.5), Biquad.Peak(195, 2.2, 4), Biquad.Peak(390, 1.5, 1.5), Biquad.LowPass(7000)];
+
+    public override void Process(Span<float> mix, AmpState state) => state.Run(mix, Body);
 }
 
 /// <summary>Electric guitar through a clean amp: long sustain, smooth top, a touch of warmth.</summary>
@@ -255,49 +359,65 @@ public sealed class CleanElectric : Instrument
 {
     public override string Name => CoreText.Instrument_Clean;
     public override string Description => CoreText.InstrumentInfo_Clean;
-    public override double RingSeconds => 2.4;
-    protected override double Feedback => 0.9985;
-    protected override double Brightness => 0.6;
-    protected override double PluckPosition => 0.12;
+    public override double RingSeconds => 4;
+    protected override double Sustain => 25;
+    protected override double Dullness => 2.5;
+    protected override double PluckHz => 2400;
+    protected override double Scrape => 0.55;
+    protected override double PluckPosition => 0.14;
+
+    private static readonly Biquad[] Speaker = [Biquad.HighPass(75), Biquad.Peak(400, 0.8, -2), Biquad.Peak(2500, 0.9, 3), Biquad.LowPass(5500)];
 
     public override void Process(Span<float> mix, AmpState state)
     {
         for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.5f) / 1.5f; // valve warmth
-        LowPass(mix, 6000, ref state.Filters[0]);
+        state.Run(mix, Speaker);
     }
 }
 
-/// <summary>Electric guitar through a driven amp: compressed, sustaining, harmonically rich.</summary>
+/// <summary>Electric guitar through a driven amp: compressed, sustaining, harmonically rich, the single notes still sing.</summary>
 public sealed class OverdriveElectric : Instrument
 {
     public override string Name => CoreText.Instrument_Overdrive;
     public override string Description => CoreText.InstrumentInfo_Overdrive;
-    public override double RingSeconds => 2.6;
-    protected override double Feedback => 0.9992;
-    protected override double Brightness => 0.75;
-    protected override double PluckPosition => 0.1;
+    public override double RingSeconds => 4;
+    protected override double Sustain => 30;
+    protected override double Dullness => 3;
+    protected override double PluckHz => 2800;
+    protected override double Scrape => 0.55;
+    protected override double PluckPosition => 0.12;
+    protected override (double Volume, double Under) Harmonics => (1.8, 0.3);
 
-    public override void Process(Span<float> mix, AmpState state)
-    {
-        LowPass(mix, 3500, ref state.Filters[0]);                            // tame pick noise before the drive
-        for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 9f); // soft clipping = distortion
-        LowPass(mix, 4200, ref state.Filters[1]);                            // speaker cabinet
-        for (var i = 0; i < mix.Length; i++) mix[i] *= 0.55f;
-    }
+    private static readonly DrivenAmp Amp = new(tightHz: 110, middleDb: 5, first: 6, second: 2, scoopDb: 0, topHz: 4800, level: 0.34);
+
+    public override void Process(Span<float> mix, AmpState state) => Amp.Process(mix, state);
 }
 
-/// <summary>What an amp remembers between two pieces of sound: the last output of each of its filters.</summary>
-public sealed class AmpState
+/// <summary>High gain: tight lows, hollowed middle, everything clipped hard: power chords, chugs and screaming harmonics.</summary>
+public sealed class DistortionElectric : Instrument
 {
-    public float[] Filters { get; } = new float[4];
+    public override string Name => CoreText.Instrument_Distortion;
+    public override string Description => CoreText.InstrumentInfo_Distortion;
+    public override double RingSeconds => 4;
+    protected override double Sustain => 30;
+    protected override double Dullness => 2.5;
+    protected override double PluckHz => 3200;
+    protected override double Scrape => 0.6;
+    protected override double PluckPosition => 0.09;
+    protected override (double Volume, double Under) Harmonics => (2, 0.35);
+
+    private static readonly DrivenAmp Amp = new(tightHz: 170, middleDb: 4, first: 28, second: 5, scoopDb: -4, topHz: 5200, level: 0.27);
+
+    public override void Process(Span<float> mix, AmpState state) => Amp.Process(mix, state);
 }
 
 /// <summary>Per-note changes to a pluck: softer (legato), darker and shorter (palm mute), louder (accent)…</summary>
 /// <param name="StopsAt">Seconds after which the note will be damped anyway (not let ring): nothing later needs rendering.</param>
 /// <param name="Muted">Palm-muted: dark and dying away within a fraction of a second.</param>
+/// <param name="Harmonic">A harmonic: only every n-th overtone of the string sounds (2 = an octave up).</param>
 /// <param name="Path">Slides: the pitch follows this way instead of the articulation.</param>
 public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null,
-    double? StopsAt = null, bool Muted = false, PitchPath? Path = null)
+    double? StopsAt = null, bool Muted = false, PitchPath? Path = null, int Harmonic = 0)
 {
     public static PluckOptions Normal { get; } = new();
 }
@@ -319,6 +439,7 @@ public sealed class SynthLead : Instrument
         PluckOptions? options = null)
     {
         var o = options ?? PluckOptions.Normal;
+        if (o.Harmonic > 1) frequency *= o.Harmonic;
         var rate = WaveRenderer.SampleRate;
         var seconds = o.Muted ? MutedSeconds : Math.Max(RingSeconds, noteSeconds + 0.3);
         var total = (int)(rate * seconds);
@@ -377,10 +498,11 @@ public sealed class BassGuitar : Instrument
 {
     public override string Name => CoreText.Instrument_Bass;
     public override string Description => CoreText.InstrumentInfo_Bass;
-    public override double RingSeconds => 2.2;
-    protected override double Feedback => 0.9985;
-    protected override double Brightness => 0.35;
-    protected override double PluckPosition => 0.3;
+    public override double RingSeconds => 3;
+    protected override double Sustain => 20;
+    protected override double Dullness => 7;
+    protected override double PluckHz => 1100;
+    protected override double PluckPosition => 0.25;
     public override float Volume => 0.5f;
 
     public override void Process(Span<float> mix, AmpState state)

@@ -264,4 +264,6 @@
   <data name="Featured_BluesShuffle_By" xml:space="preserve"><value>Вправа: ритм зі свінгом</value></data>
   <data name="Featured_Gallop" xml:space="preserve"><value>Металевий галоп в E</value></data>
   <data name="Featured_Gallop_By" xml:space="preserve"><value>Вправа: palm mute і квінтакорди</value></data>
+  <data name="Instrument_Distortion" xml:space="preserve"><value>Дисторшн</value></data>
+  <data name="InstrumentInfo_Distortion" xml:space="preserve"><value>Електрогітара, високий гейн: важко, щільно, з ревом</value></data>
 </root>

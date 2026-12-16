@@ -11,6 +11,44 @@ function context() {
   return ctx;
 }
 
+// ---- The room ----
+// What a guitar sounds like dry, right at the ear, is never heard in life: a small room answers from both sides. The
+// browser works it out by itself, outside the page's thread. The metronome and the count-in stay dry.
+const ROOM = 0.2;        // how loud the room is beside the guitar
+const ROOM_SECONDS = 1.3;
+let output = null;
+
+function room() {
+  if (output) return output;
+  const c = context();
+  output = c.createGain();
+  output.gain.value = 0.94;
+  output.connect(c.destination);
+
+  const length = Math.round(ROOM_SECONDS * RATE);
+  const answer = c.createBuffer(2, length, RATE);
+  for (let side = 0; side < 2; side++) {
+    const data = answer.getChannelData(side);
+    let dull = 0, deep = 0;
+    for (let i = Math.round(0.012 * RATE); i < length; i++) {
+      const t = i / RATE;
+      const bright = 0.55 * Math.exp(-t * 2.6) + 0.06;      // the far walls send back less and less of the top
+      dull += bright * (Math.random() * 2 - 1 - dull);
+      deep += 0.03 * (dull - deep);                         // without the lows: they would only muddy it
+      data[i] = (dull - deep) * Math.exp(-t * 5.8) / Math.sqrt(bright) * Math.min(1, (length - i) / (0.1 * RATE));
+    }
+    // the nearest walls, at a little different time on each side
+    for (const [ms, level] of side ? [[13, 0.9], [23, -0.6], [37, 0.45]] : [[16, 0.9], [27, 0.6], [41, -0.45]])
+      data[Math.round(ms / 1000 * RATE)] += level;
+  }
+  const walls = c.createConvolver();
+  walls.buffer = answer;
+  const send = c.createGain();
+  send.gain.value = ROOM;
+  output.connect(send).connect(walls).connect(c.destination);
+  return output;
+}
+
 // a phone allows sound only from a touch itself, and the app starts a song a moment after one
 for (const touch of ["pointerup", "touchend", "keydown"]) document.addEventListener(touch, () => context(), { capture: true });
 
@@ -41,7 +79,7 @@ function toBuffer(view) {
 }
 
 /** Plays samples on a channel, replacing what it played; returns the length in seconds. */
-export function play(name, samplesView, loop) {
+export function play(name, samplesView, loop, dry = name === "metronome") {
   const ch = channels.get(name) ?? {};
   channels.set(name, ch);
   ch.buffer = toBuffer(samplesView);
@@ -51,7 +89,7 @@ export function play(name, samplesView, loop) {
   const source = c.createBufferSource();
   source.buffer = ch.buffer;
   source.loop = loop;
-  source.connect(c.destination);
+  source.connect(dry ? c.destination : room());
   source.start(at);
   source.onended = () => { if (ch.source === source) ch.source = null; };
   ch.source = source;
@@ -102,7 +140,7 @@ export function songStart(from, paused) {
   songStop();
   const c = context();
   const gain = c.createGain();
-  gain.connect(c.destination);
+  gain.connect(room());
   if (from > 0) { // from the middle of ringing notes: a hard start would click
     gain.gain.setValueAtTime(0, c.currentTime);
     gain.gain.linearRampToValueAtTime(1, c.currentTime + 0.045);
@@ -151,7 +189,7 @@ export function songResume() {
   song.paused = false;
   song.next = 0;
   song.gain = context().createGain();
-  song.gain.connect(ctx.destination);
+  song.gain.connect(room());
   song.pieces.forEach(p => schedule(p, Math.max(0, Math.round(song.at - p.from))));
 }
 
@@ -171,7 +209,7 @@ function fade(s) {
 
 /** Plays a count-in; a paused song resumed within it starts right when it ends. Returns the seconds it takes. */
 export function countIn(samplesView) {
-  const seconds = play("once", samplesView, false);
+  const seconds = play("once", samplesView, false, true);
   countInEnd = channels.get("once").startedAt + seconds;
   return countInEnd - context().currentTime;
 }

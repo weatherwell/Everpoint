@@ -22,6 +22,17 @@ public sealed class WaveRenderer : IAudioPlayer
     /// <summary>How quickly a damped note fades out (a hard cut would click).</summary>
     internal const int DampSamples = SampleRate * 12 / 1000;
 
+    /// <summary>How long a note takes to die once its time is up and nothing else is played on its string: a finger lifted, not a cut.</summary>
+    internal const double ReleaseSeconds = 0.09;
+    private const int ReleaseSamples = (int)(SampleRate * ReleaseSeconds);
+
+    /// <summary>How loud a note still is some samples after its end.</summary>
+    internal static float Fading(long after, int fade)
+    {
+        var left = 1 - after / (float)fade;
+        return left * left;
+    }
+
     /// <summary>
     /// One note on the timeline. Its sound is made only when first needed (each note has its own random
     /// generator, so neither the order nor making it again matters): a stream can start in the middle of a song without
@@ -38,6 +49,8 @@ public sealed class WaveRenderer : IAudioPlayer
         public int StringIndex { get; } = stringIndex;
         /// <summary>Absolute sample where it is damped; int.MaxValue = rings out.</summary>
         public int End { get; set; } = int.MaxValue;
+        /// <summary>How many samples it takes to die after <see cref="End"/>.</summary>
+        public int Fade { get; set; } = DampSamples;
         /// <summary>The note it sounds, if it can go on into another one by a slide.</summary>
         public StringSound? Sound { get; init; }
     }
@@ -165,7 +178,10 @@ public sealed class WaveRenderer : IAudioPlayer
             return;
         }
 
-        var frequency = note.Frequency * (style is { HarmonicShift: not 0 } ? Math.Pow(2, style.HarmonicShift / 12.0) : 1);
+        // a harmonic is a whole number of the string's own vibration: the string is tuned so that this one is exactly in pitch
+        var frequency = style is { HarmonicShift: not 0 }
+            ? note.Frequency * Math.Pow(2, style.HarmonicShift / 12.0) / Overtone(style)
+            : note.Frequency;
         // "let ring" ends where the finger slides off the note
         var rings = style is { LetRing: true } && !LeavesToNowhere(note);
         var sound = new StringSound(frequency, seed, articulation, seconds, Options(style), note.StringIndex)
@@ -193,6 +209,7 @@ public sealed class WaveRenderer : IAudioPlayer
     {
         var hold = ToSamples((int)(note.HoldMs * (note.Style is { Staccato: true } ? 0.5 : 1.0)));
         voice.End = Math.Min(voice.End, start + Math.Max(hold, DampSamples));
+        voice.Fade = note.Style is { Staccato: true } or { PalmMute: true } or { Dead: true } ? DampSamples * 2 : ReleaseSamples;
     }
 
     // ---- Slides ----
@@ -239,11 +256,13 @@ public sealed class WaveRenderer : IAudioPlayer
 
     public void Rest(int durationMs) => _cursor += ToSamples(durationMs);
 
+    private static int Overtone(NoteStyle style) => Math.Max(1, (int)Math.Round(Math.Pow(2, style.HarmonicShift / 12.0)));
+
     private static PluckOptions? Options(NoteStyle? style)
     {
         if (style is null) return null;
         var volume = style.Accent > 0 ? 1.35 : style.Accent < 0 ? 0.55 : 1.0;
-        if (style.HarmonicShift != 0) return new PluckOptions(volume * 0.8, Brightness: 0.25, PluckPosition: 0.5); // bell-like
+        if (style.HarmonicShift != 0) return new PluckOptions(volume, Harmonic: Overtone(style));
         if (style.PalmMute) return new PluckOptions(volume * 0.9, Brightness: 0.3, MaxFeedback: 0.975, Muted: true); // "chug"
         if (style is { Legato: true, SlideFrom: not 0 }) return new PluckOptions(volume * 0.45, Brightness: 0.3);              // softer still
         if (style.Legato) return new PluckOptions(volume * 0.6, Brightness: 0.45);                                // no pick attack
@@ -256,7 +275,11 @@ public sealed class WaveRenderer : IAudioPlayer
         if (stringIndex >= 0)
         {
             // one note per string: a new note silences the previous one on that string
-            if (_ringing.TryGetValue(stringIndex, out var previous)) previous.End = Math.Min(previous.End, start);
+            if (_ringing.TryGetValue(stringIndex, out var previous) && (long)previous.End + previous.Fade > start)
+            {
+                previous.End = Math.Min(previous.End, start);
+                previous.Fade = DampSamples;
+            }
             _ringing[stringIndex] = voice;
         }
         _voices.Add(voice);
@@ -268,7 +291,7 @@ public sealed class WaveRenderer : IAudioPlayer
     {
         var length = _cursor;
         foreach (var v in _voices)
-            length = Math.Max(length, Math.Min(v.Start + v.Samples.Length, v.End == int.MaxValue ? int.MaxValue : v.End + DampSamples));
+            length = Math.Max(length, Math.Min(v.Start + v.Samples.Length, v.End == int.MaxValue ? int.MaxValue : v.End + v.Fade));
         var mix = new float[length];
         foreach (var v in _voices)
         {
@@ -280,8 +303,8 @@ public sealed class WaveRenderer : IAudioPlayer
                 if (at >= v.End)
                 {
                     var into = at - v.End;
-                    if (into >= DampSamples) break;
-                    gain = 1 - into / (float)DampSamples;
+                    if (into >= v.Fade) break;
+                    gain = Fading(into, v.Fade);
                 }
                 mix[at] += v.Samples[i] * gain;
             }

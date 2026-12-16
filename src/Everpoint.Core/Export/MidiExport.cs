@@ -22,6 +22,7 @@ public static class MidiExport
         Sound.SteelAcoustic => 25,
         Sound.CleanElectric => 27,
         Sound.OverdriveElectric => 29,
+        Sound.DistortionElectric => 30,
         Sound.SynthLead => 81,
         Sound.BassGuitar => 33,
         _ => 25,

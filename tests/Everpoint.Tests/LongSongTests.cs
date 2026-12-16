@@ -75,7 +75,7 @@ public class LongSongTests
         var instrument = (Instrument)Activator.CreateInstance(tone)!;
         var whole = instrument.Pluck(220, new Random(1), null, 0.1);
         var damped = instrument.Pluck(220, new Random(1), null, 0.1, new PluckOptions(StopsAt: 0.1));
-        Assert.InRange(damped.Length, WaveRenderer.SampleRate * 0.112, WaveRenderer.SampleRate * 0.2);
+        Assert.InRange(damped.Length, WaveRenderer.SampleRate * 0.112, WaveRenderer.SampleRate * 0.22);
         Assert.Equal(whole.Take(damped.Length), damped);
     }
 }

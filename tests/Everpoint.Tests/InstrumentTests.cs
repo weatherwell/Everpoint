@@ -61,8 +61,8 @@ public class InstrumentTests
     }
 
     [Fact]
-    public void Five_tones_are_offered() =>
-        Assert.Equal(["Acoustic", "Nylon", "Clean electric", "Overdrive", "Synth"], Instrument.All.Select(i => i.Name));
+    public void Six_tones_are_offered() =>
+        Assert.Equal(["Acoustic", "Nylon", "Clean electric", "Overdrive", "Distortion", "Synth"], Instrument.All.Select(i => i.Name));
 
     [Fact]
     public void Synth_follows_a_bend_and_sustains()

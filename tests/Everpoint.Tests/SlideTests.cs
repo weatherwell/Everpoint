@@ -56,7 +56,7 @@ public class SlideTests
     }
 
     [Theory]
-    [InlineData(0), InlineData(1), InlineData(2), InlineData(4)]
+    [InlineData(0), InlineData(1), InlineData(2), InlineData(5)]
     public void Picked_is_louder_than_hammered_and_that_louder_than_slid(int tone)
     {
         double Second(NoteStyle? style) =>

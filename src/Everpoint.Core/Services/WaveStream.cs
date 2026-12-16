@@ -37,7 +37,10 @@ public sealed class WaveStream
         Loop = loop;
         _notes = new Lane(this, renderer.Voices.Select(v => new Item(v.Start, v.End, v, null)));
         _clicks = new Lane(this, renderer.Overlays.Select(o => new Item(o.Start, int.MaxValue, null, o.Samples)));
-        Position = Math.Clamp(startSample, 0, Math.Max(Length - 1, 0));
+        // in the middle of a song the amp and the guitar's body are already sounding: play the last moment before, unheard
+        var start = Math.Clamp(startSample, 0, Math.Max(Length - 1, 0));
+        var before = Math.Min(start, WaveRenderer.SampleRate / 5);
+        Position = start - before;
         _notes.Seek(Position);
         _clicks.Seek(Position);
         foreach (var (part, gain) in backing ?? [])
@@ -46,6 +49,7 @@ public sealed class WaveStream
             lane.Seek(Position);
             _parts.Add(new Part(lane, part.Instrument, new AmpState(), gain));
         }
+        if (before > 0) Read(new float[before]);
     }
 
     /// <summary>Length of the timeline in samples (one time round when looping).</summary>
@@ -113,6 +117,7 @@ public sealed class WaveStream
     private readonly record struct Item(int Start, int End, WaveRenderer.Voice? Voice, float[]? Fixed)
     {
         public float[] Samples => Voice?.Samples ?? Fixed!;
+        public int Fade => Voice?.Fade ?? WaveRenderer.DampSamples;
         public bool IsMade => Voice?.IsMade ?? true;
     }
 
@@ -146,7 +151,7 @@ public sealed class WaveStream
                 {
                     var start = item.Start + offset;
                     if (start >= t || start < t - MaxRingSamples) continue;
-                    if (item.End != int.MaxValue && item.End + offset + WaveRenderer.DampSamples <= t) continue;
+                    if (item.End != int.MaxValue && item.End + offset + item.Fade <= t) continue;
                     var samples = item.Samples;
                     if (start + samples.Length <= t) { Forget(item); continue; }
                     _active.Add((item, offset, samples));
@@ -173,18 +178,17 @@ public sealed class WaveStream
                 _next++;
             }
 
-            const int damp = WaveRenderer.DampSamples;
             for (var k = _active.Count - 1; k >= 0; k--)
             {
                 var (item, offset, samples) = _active[k];
                 var start = item.Start + offset;
                 var end = item.End == int.MaxValue ? long.MaxValue : item.End + offset;
-                var stop = Math.Min(start + samples.Length, end == long.MaxValue ? long.MaxValue : end + damp);
+                var stop = Math.Min(start + samples.Length, end == long.MaxValue ? long.MaxValue : end + item.Fade);
                 var a = Math.Max(from, start);
                 var b = Math.Min(to, stop);
                 for (var x = a; x < b; x++)
                 {
-                    var gain = x < end ? 1f : 1 - (x - end) / (float)damp;
+                    var gain = x < end ? 1f : WaveRenderer.Fading(x - end, item.Fade);
                     output[(int)(x - from)] += samples[x - start] * gain;
                 }
                 if (stop <= to)
