@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- the app itself (views, view models, services), shared by the desktop and the browser builds -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
