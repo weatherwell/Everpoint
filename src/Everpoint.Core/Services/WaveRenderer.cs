@@ -178,15 +178,15 @@ public sealed class WaveRenderer : IAudioPlayer
         }
 
         // a harmonic is a whole number of the string's own vibration: the string is tuned so that this one is exactly in pitch
-        var frequency = style is { HarmonicShift: not 0 }
-            ? note.Frequency * Math.Pow(2, style.HarmonicShift / 12.0) / Overtone(style)
+        var frequency = style is { IsHarmonic: true }
+            ? note.Frequency * Math.Pow(2, style.HarmonicShift / 12.0) / Harmonics.Overtone(style)
             : note.Frequency;
         // "let ring" ends where the finger slides off the note
         var rings = style is { LetRing: true } && !LeavesToNowhere(note);
         var sound = new StringSound(frequency, seed, note.Technique, seconds, Options(style), note.StringIndex)
         {
             StopsAt = rings ? null : seconds * (style is { Staccato: true } ? 0.5 : 1.0), // tell the instrument: it needs no more
-            IsOver = style is { PalmMute: true } or { Staccato: true } or { HarmonicShift: not 0 },
+            IsOver = style is { PalmMute: true } or { Staccato: true } or { IsHarmonic: true },
         };
         if (style is { SlideFrom: not 0 })
         {
@@ -222,7 +222,7 @@ public sealed class WaveRenderer : IAudioPlayer
     /// </summary>
     private bool SlideOn(int start, PlayedNote note)
     {
-        if (note.Style is not { Legato: true, SlideFrom: not 0, Dead: false, PalmMute: false, HarmonicShift: 0 } style) return false;
+        if (note.Style is not { Legato: true, SlideFrom: not 0, Dead: false, PalmMute: false, IsHarmonic: false } style) return false;
         if (Ringing(start, note.StringIndex) is not { Sound: { } sound } voice) return false;
         var at = (start - voice.Start) / (double)SampleRate;
         var seconds = note.HoldMs / 1000.0;
@@ -255,13 +255,24 @@ public sealed class WaveRenderer : IAudioPlayer
 
     public void Rest(int durationMs) => _cursor += ToSamples(durationMs);
 
-    private static int Overtone(NoteStyle style) => Math.Max(1, (int)Math.Round(Math.Pow(2, style.HarmonicShift / 12.0)));
-
     private static PluckOptions? Options(NoteStyle? style)
     {
         if (style is null) return null;
         var volume = style.Accent > 0 ? 1.35 : style.Accent < 0 ? 0.55 : 1.0;
-        if (style.HarmonicShift != 0) return new PluckOptions(volume, Harmonic: Overtone(style));
+        if (style.IsHarmonic)
+        {
+            var o = new PluckOptions(volume, Harmonic: Harmonics.Overtone(style));
+            return style.Harmonic switch
+            {
+                HarmonicKind.Natural => o with { Under = 0.15 },                                            // nothing but the bell
+                HarmonicKind.Artificial => o with { Under = 0.3, Brightness = 0.7, Volume = volume * 0.9 }, // plucked with another finger
+                HarmonicKind.Tap => o with { Under = 0.7, Brightness = 0.45, Volume = volume * 0.85 },      // no pick at all
+                HarmonicKind.Semi => o with { LetsThrough = true },
+                HarmonicKind.Feedback => o with { Under = 0.5, Brightness = 0.3 },
+                HarmonicKind.Pinch => o with { Under = 0.5 }, // the squeal alone, the note choked
+                _ => o,
+            };
+        }
         if (style.PalmMute) return new PluckOptions(volume * 0.9, Brightness: 0.3, MaxFeedback: 0.975, Muted: true); // "chug"
         if (style is { Legato: true, SlideFrom: not 0 }) return new PluckOptions(volume * 0.45, Brightness: 0.3);              // softer still
         if (style.Legato) return new PluckOptions(volume * 0.6, Brightness: 0.45);                                // no pick attack

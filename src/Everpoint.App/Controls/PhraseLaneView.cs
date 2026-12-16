@@ -426,7 +426,7 @@ public sealed class PhraseLaneView : Control
                     var label = note.Style is { Dead: true } ? "x" : note.Fret.ToString(CultureInfo.InvariantCulture);
                     var chosen = i == SelectedIndex && note.StringIndex == SelectedString;
                     ctx.DrawRectangle(chosen ? ChosenBg : FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
-                    Text(ctx, label, center, 12, chosen ? ChosenText : TextBrush);
+                    Text(ctx, label, center, 12, chosen ? ChosenText : note.Style is { IsHarmonic: true } ? AccentBrush : TextBrush);
                     if (step.Notes.Count > 1 && note.Technique is { IsNone: false } technique) DrawTechnique(ctx, technique, center);
                     if (note.Style is { } style) DrawSlides(ctx, steps, i, note.StringIndex, style, center);
                 }

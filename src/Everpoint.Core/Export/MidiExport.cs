@@ -48,7 +48,8 @@ public static class MidiExport
             {
                 if (note.Style?.Dead == true) continue; // a muted "x" has no pitch
                 var end = note.Style?.Staccato == true ? from + (to - from) / 2 : to;
-                Note(main, 0, from, end, note.Midi, Velocity(note.Style));
+                Note(main, 0, from, end, Sounding(note.Midi, note.Style), Velocity(note.Style));
+                if (note.Style?.Harmonic == HarmonicKind.Semi) Note(main, 0, from, end, note.Midi, Velocity(note.Style)); // both are heard
             }
         }
         tracks.Add(main);
@@ -70,7 +71,7 @@ public static class MidiExport
             foreach (var hit in part.Hits)
             {
                 var from = Ticks(hit.StartWhole);
-                Note(events, ch, from, Math.Max(from + 1, Ticks(hit.StartWhole + hit.LengthWhole)), hit.Midi, Velocity(hit.Style));
+                Note(events, ch, from, Math.Max(from + 1, Ticks(hit.StartWhole + hit.LengthWhole)), Sounding(hit.Midi, hit.Style), Velocity(hit.Style));
             }
             tracks.Add(events);
         }
@@ -135,6 +136,8 @@ public static class MidiExport
     private sealed record Event(long Tick, int Order, byte[] Data);
 
     private static long Ticks(double whole) => (long)Math.Round(whole * TicksPerWhole);
+
+    private static int Sounding(int midi, NoteStyle? style) => midi + (style?.HarmonicShift ?? 0);
 
     private static int Velocity(NoteStyle? style) =>
         style is null ? 96 : style.Accent > 0 ? 120 : style.PalmMute ? 80 : style is { Legato: true, SlideFrom: not 0 } ? 72 : style.Legato ? 84 : 96;

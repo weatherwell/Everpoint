@@ -121,7 +121,7 @@ Build something and press Save.</value></data>
   <data name="Header_Speed" xml:space="preserve"><value>Speed</value></data>
   <data name="Style_LetRing" xml:space="preserve"><value>Let ring</value></data>
   <data name="Style_PalmMute" xml:space="preserve"><value>Palm mute</value></data>
-  <data name="Style_Dead" xml:space="preserve"><value>Dead (x)</value></data>
+  <data name="Style_Dead" xml:space="preserve"><value>Dead note</value></data>
   <data name="Style_Staccato" xml:space="preserve"><value>Staccato</value></data>
   <data name="Style_HammerOn" xml:space="preserve"><value>Hammer-on</value></data>
   <data name="Style_PullOff" xml:space="preserve"><value>Pull-off</value></data>
@@ -275,4 +275,26 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Status_VideoBlocked" xml:space="preserve"><value>The browser didn’t let the video start: press play on the video itself</value></data>
   <data name="Status_VideoRefused" xml:space="preserve"><value>YouTube doesn’t play this video here. Try another upload of the song</value></data>
   <data name="Beta" xml:space="preserve"><value>beta</value></data>
+  <data name="Style_Harmonic" xml:space="preserve"><value>Harmonic</value></data>
+  <data name="Tip_Harmonic" xml:space="preserve"><value>Harmonics: natural, tapped, artificial, pinch and semi-harmonic</value></data>
+  <data name="Harmonic_Natural" xml:space="preserve"><value>Natural</value></data>
+  <data name="Tip_HarmonicNatural" xml:space="preserve"><value>Touch the open string lightly right over the fret. Frets 2, 3, 4, 5, 7, 9, 12, 16, 19 and 24</value></data>
+  <data name="Harmonic_Tap" xml:space="preserve"><value>Tapped</value></data>
+  <data name="Tip_HarmonicTap" xml:space="preserve"><value>Hold the note and tap the same string over a fret further up</value></data>
+  <data name="Harmonic_ByPick" xml:space="preserve"><value>Artificial, with the picking hand</value></data>
+  <data name="Harmonic_Artificial" xml:space="preserve"><value>Artificial</value></data>
+  <data name="Tip_HarmonicArtificial" xml:space="preserve"><value>One finger touches the string further up, another plucks it: a soft bell</value></data>
+  <data name="Harmonic_Pinch" xml:space="preserve"><value>Pinch</value></data>
+  <data name="Tip_HarmonicPinch" xml:space="preserve"><value>The thumb brushes the string right after the pick: the note itself is choked, only the squeal is left</value></data>
+  <data name="Harmonic_Semi" xml:space="preserve"><value>Semi-harmonic</value></data>
+  <data name="Tip_HarmonicSemi" xml:space="preserve"><value>A pinch that lets the note through: both the note and the squeal are heard</value></data>
+  <data name="Harmonic_Height" xml:space="preserve"><value>Sounds higher by</value></data>
+  <data name="Harmonic_Octave" xml:space="preserve"><value>Octave</value></data>
+  <data name="HarmonicHint_Octave" xml:space="preserve"><value>Touched 12 frets above the note</value></data>
+  <data name="Harmonic_OctaveFifth" xml:space="preserve"><value>Octave + fifth</value></data>
+  <data name="HarmonicHint_OctaveFifth" xml:space="preserve"><value>Touched 7 frets above the note</value></data>
+  <data name="Harmonic_TwoOctaves" xml:space="preserve"><value>2 octaves</value></data>
+  <data name="HarmonicHint_TwoOctaves" xml:space="preserve"><value>Touched 5 frets above the note</value></data>
+  <data name="Harmonic_TwoOctavesThird" xml:space="preserve"><value>2 octaves + third</value></data>
+  <data name="HarmonicHint_TwoOctavesThird" xml:space="preserve"><value>Touched 4 frets above the note</value></data>
 </root>

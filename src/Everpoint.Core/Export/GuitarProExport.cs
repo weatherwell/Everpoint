@@ -445,7 +445,7 @@ public static class GuitarProExport
                 var slidInto = cell.SlidInto.Contains(note.StringIndex);
                 if (style.Legato && !slidInto) On("HopoDestination");
                 if (style.SlideFrom != 0 && !slidInto) slide |= style.SlideFrom < 0 ? 16 : 32; // in from below / from above
-                if (Harmonic(style.HarmonicShift, note.Fret) is var (type, touch))
+                if (Harmonic(style, note.Fret) is var (type, touch))
                 {
                     On("Harmonic");
                     properties.Add(Property("HarmonicType", new XElement("HType", type)));
@@ -583,16 +583,14 @@ public static class GuitarProExport
         return result;
     }
 
-    /// <summary>Where a string is touched for its harmonics, n = 2…8, and how far above the open string they sound.</summary>
-    private static readonly (double Touch, int Above)[] HarmonicPoints = [(12, 12), (7, 19), (5, 24), (4, 28), (3.2, 31), (2.7, 34), (2.4, 36)];
-
-    private static (string Type, double Touch)? Harmonic(int shift, int fret)
+    /// <summary>The kind of a harmonic and where the string is touched for it, as the file writes them.</summary>
+    private static (string Type, double Touch)? Harmonic(NoteStyle style, int fret)
     {
-        if (shift == 0) return null;
-        foreach (var (touch, above) in HarmonicPoints)
-            if (above - fret == shift && Math.Abs(touch - fret) < 0.7) return ("natural", touch);
-        foreach (var (touch, above) in HarmonicPoints)
-            if (above == shift) return ("artificial", touch);
+        if (!style.IsHarmonic) return null;
+        // moved to another string, or saved without a kind: whatever sounds the same
+        foreach (var kind in new[] { style.Harmonic, HarmonicKind.Natural, HarmonicKind.Artificial })
+            if (kind != HarmonicKind.None && Harmonics.Touch(kind, style.HarmonicShift, fret) is { } touch)
+                return (kind.ToString().ToLowerInvariant(), touch);
         return null;
     }
 

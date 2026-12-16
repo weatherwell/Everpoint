@@ -11,7 +11,7 @@ public class GuitarProExportTests
 {
     private static readonly Fretboard Board = new();
 
-    private static GuitarProFile Open(byte[] gp)
+    internal static GuitarProFile Open(byte[] gp)
     {
         var path = Path.Combine(Path.GetTempPath(), $"everpoint-{Guid.NewGuid():N}.gp");
         File.WriteAllBytes(path, gp);
@@ -64,8 +64,8 @@ public class GuitarProExportTests
         [
             Step(NoteDuration.Quarter, 3, 7, technique: new Articulation(2)), Step(NoteDuration.Quarter, 3, 7, technique: new Articulation(3, Release: true, Vibrato: true)),
             Step(NoteDuration.Quarter, 4, 5), Step(NoteDuration.Quarter, 4, 8, new NoteStyle(SlideFrom: -3)),
-            Step(NoteDuration.Quarter, 2, 12, new NoteStyle(SlideFrom: 3)), Step(NoteDuration.Quarter, 1, 7, new NoteStyle(HarmonicShift: 12)),
-            Step(NoteDuration.Half, 1, 3, new NoteStyle(HarmonicShift: 24, Staccato: true, Accent: -1)),
+            Step(NoteDuration.Quarter, 2, 12, new NoteStyle(SlideFrom: 3)), Step(NoteDuration.Quarter, 1, 7, new NoteStyle(HarmonicShift: 12, Harmonic: HarmonicKind.Natural)),
+            Step(NoteDuration.Half, 1, 3, new NoteStyle(HarmonicShift: 24, Staccato: true, Accent: -1, Harmonic: HarmonicKind.Pinch)),
         ]);
         var back = Open(GuitarProExport.FromPhrase(phrase, "x", Tuning.Standard, 27)).ToPhrase(0);
         SameSteps(phrase, back);

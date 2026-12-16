@@ -51,8 +51,9 @@ public partial class MainViewModel
     /// <summary>One tried-out note: its length is the chosen duration, its style and bend the chosen ones.</summary>
     private void PlayExplored(int stringIndex, int fret)
     {
-        var plain = _exploreStyle == new NoteStyle();
-        var note = new VoicingNote(stringIndex, fret, Board.GetMidiAt(stringIndex, fret)) { Style = plain ? null : _exploreStyle, Technique = _exploreTechnique.IsNone || fret == 0 ? null : _exploreTechnique };
+        var style = _exploreStyle.At(fret);
+        var plain = style == new NoteStyle();
+        var note = new VoicingNote(stringIndex, fret, Board.GetMidiAt(stringIndex, fret)) { Style = plain ? null : style, Technique = _exploreTechnique.IsNone || fret == 0 ? null : _exploreTechnique };
         var step = new PhraseStep(CurrentDuration, [note]);
         var tempo = (int)Bpm;
         var seconds = step.Duration.ToMilliseconds(tempo) / 1000.0;

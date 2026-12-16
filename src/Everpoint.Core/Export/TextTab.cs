@@ -33,7 +33,7 @@ public static class TextTab
                 if (!step.Tied && note.StringIndex < strings)
                     cell[note.StringIndex] = note.Style?.Dead == true ? "x"
                         : note.Style switch { { SlideFrom: < 0 } => "/", { SlideFrom: > 0 } => "\\", _ => PhraseStep.LegatoMark(note, i > 0 ? phrase.Steps[i - 1] : null) ?? "" } // up the neck, down
-                          + note.Fret + (note.Technique is { MaxBend: > 0 } ? "b" : "")
+                          + FretOf(note) + (note.Technique is { MaxBend: > 0 } ? "b" : "")
                           + note.Style?.SlideOut switch { < 0 => "\\", > 0 => "/", _ => "" };
             bars[^1].Add(cell);
         }
@@ -56,4 +56,9 @@ public static class TextTab
         }
         return sb.ToString();
     }
+
+    /// <summary>The fret, in the brackets tabs put round harmonics: a natural one, or one made with the picking hand.</summary>
+    private static string FretOf(VoicingNote note) =>
+        note.Style is not { IsHarmonic: true } style ? $"{note.Fret}"
+        : style.Harmonic == HarmonicKind.Natural ? $"<{note.Fret}>" : $"[{note.Fret}]";
 }

@@ -596,6 +596,36 @@
                       </Flyout>
                     </Button.Flyout>
                   </Button>
+                  <Button Classes="chip" Classes.on="{Binding HasHarmonic}" ToolTip.Tip="{x:Static loc:Strings.Tip_Harmonic}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="{x:Static loc:Strings.Style_Harmonic}" />
+                      <Path Classes="chevron" />
+                    </StackPanel>
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Spacing="8">
+                          <StackPanel Orientation="Horizontal">
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Harmonic_Natural}" IsChecked="{Binding IsNaturalHarmonic}" IsEnabled="{Binding CanNaturalHarmonic}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{x:Static loc:Strings.Tip_HarmonicNatural}" />
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Harmonic_Tap}" IsChecked="{Binding IsTapHarmonic}" ToolTip.Tip="{x:Static loc:Strings.Tip_HarmonicTap}" />
+                          </StackPanel>
+                          <TextBlock Classes="muted" FontSize="12" Margin="2,6,0,0" Text="{x:Static loc:Strings.Harmonic_ByPick}" />
+                          <StackPanel Orientation="Horizontal">
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Harmonic_Artificial}" IsChecked="{Binding IsArtificialHarmonic}" ToolTip.Tip="{x:Static loc:Strings.Tip_HarmonicArtificial}" />
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Harmonic_Pinch}" IsChecked="{Binding IsPinchHarmonic}" ToolTip.Tip="{x:Static loc:Strings.Tip_HarmonicPinch}" />
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Harmonic_Semi}" IsChecked="{Binding IsSemiHarmonic}" ToolTip.Tip="{x:Static loc:Strings.Tip_HarmonicSemi}" />
+                          </StackPanel>
+                          <TextBlock Classes="muted" FontSize="12" Margin="2,6,0,0" Text="{x:Static loc:Strings.Harmonic_Height}" />
+                          <ListBox Classes="pills" MaxWidth="330" HorizontalAlignment="Left" IsEnabled="{Binding CanChooseHarmonicHeight}" ItemsSource="{Binding HarmonicHeights}" SelectedItem="{Binding SelectedHarmonicHeight}">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate x:DataType="vm:Choice">
+                                <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Accent}" IsChecked="{Binding IsAccent}" ToolTip.Tip="{x:Static loc:Strings.Tip_Accent}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Ghost}" IsChecked="{Binding IsGhost}" ToolTip.Tip="{x:Static loc:Strings.Tip_Ghost}" />
                 </StackPanel></ScrollViewer>

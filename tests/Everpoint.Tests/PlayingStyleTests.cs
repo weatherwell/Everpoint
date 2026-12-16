@@ -134,7 +134,8 @@ public class PlayingStyleTests
         Assert.Equal(-1, pulled.Accent);                // ghost note
 
         Assert.Equal(12, steps[3].Notes[0].Style!.HarmonicShift); // natural harmonic at the 7th fret: an octave above the fretted B
-        Assert.Contains("harm.", steps[3].Marks);
+        Assert.Equal(HarmonicKind.Natural, steps[3].Notes[0].Style!.Harmonic);
+        Assert.Contains("N.H.", steps[3].Marks);
         Assert.Contains("sl", steps[1].Marks);
     }
 }

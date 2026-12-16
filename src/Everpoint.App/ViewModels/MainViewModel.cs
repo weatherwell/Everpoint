@@ -822,7 +822,7 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         get => AllNotes(s => s.Dead);
         // a click without pitch: there is nothing to slide to or to hammer on
-        set => SetStyle(s => value ? s with { Dead = true, Legato = false, SlideFrom = 0, SlideOut = 0 } : s with { Dead = false });
+        set => SetStyle(s => value ? s with { Dead = true, Legato = false, SlideFrom = 0, SlideOut = 0, Harmonic = HarmonicKind.None, HarmonicShift = 0 } : s with { Dead = false });
     }
     public bool IsStaccato { get => AllNotes(s => s.Staccato); set => SetStyle(s => s with { Staccato = value, LetRing = !value && s.LetRing }); }
     public bool IsAccent { get => AllNotes(s => s.Accent > 0); set => SetStyle(s => s with { Accent = value ? 1 : 0 }); }
@@ -847,7 +847,9 @@ public sealed partial class MainViewModel : ViewModelBase
     private void OnStyleChanged()
     {
         foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsHammerOn), nameof(IsPullOff), nameof(CanHammerOn), nameof(CanPullOff), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle),
-            nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide) })
+            nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide),
+            nameof(HasHarmonic), nameof(CanNaturalHarmonic), nameof(IsNaturalHarmonic), nameof(IsArtificialHarmonic), nameof(IsPinchHarmonic), nameof(IsSemiHarmonic), nameof(IsTapHarmonic),
+            nameof(CanChooseHarmonicHeight), nameof(SelectedHarmonicHeight) })
             OnPropertyChanged(name);
     }
 

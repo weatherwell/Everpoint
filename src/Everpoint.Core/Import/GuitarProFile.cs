@@ -327,6 +327,10 @@ public sealed class GuitarProFile
         }
         if ((slideFlags & 3) != 0) pendingSlides[stringIndex] = (midi, (slideFlags & 2) != 0);
 
+        var harmonic = !props.ContainsKey("Harmonic") ? HarmonicKind.None
+            : Enum.TryParse<HarmonicKind>(Prop(props, "HarmonicType", "HType"), ignoreCase: true, out var kind) ? kind
+            : HarmonicKind.Natural;
+
         return new NoteStyle(
             LetRing: note.Element("LetRing") is not null,
             PalmMute: props.ContainsKey("PalmMuted"),
@@ -334,22 +338,20 @@ public sealed class GuitarProFile
             Staccato: (accentFlags & 1) != 0,
             Legato: legato,
             SlideFrom: slideFrom,
-            HarmonicShift: props.ContainsKey("Harmonic") ? HarmonicShift(props, fret) : 0,
+            HarmonicShift: harmonic == HarmonicKind.None ? 0 : HarmonicShift(props, harmonic, fret),
             Accent: (accentFlags & 12) != 0 ? 1 : note.Element("AntiAccent") is not null ? -1 : 0,
-            SlideOut: (slideFlags & 4) != 0 ? -1 : (slideFlags & 8) != 0 ? 1 : 0);
+            SlideOut: (slideFlags & 4) != 0 ? -1 : (slideFlags & 8) != 0 ? 1 : 0,
+            Harmonic: harmonic);
     }
 
     /// <summary>
     /// Semitones a harmonic sounds above the fretted note. Touching the string at 1/n of its length
     /// gives the n-th harmonic (12·log2 n semitones above the open string): fret 12 → n = 2, fret 7 → 3, fret 5 → 4…
     /// </summary>
-    private static int HarmonicShift(Dictionary<string, XElement> props, int fret)
+    private static int HarmonicShift(Dictionary<string, XElement> props, HarmonicKind kind, int fret)
     {
         var at = double.TryParse(Prop(props, "HarmonicFret", "HFret"), NumberStyles.Float, CultureInfo.InvariantCulture, out var h) ? h : 12;
-        var n = Enumerable.Range(2, 7).MinBy(k => Math.Abs(-12 * Math.Log2(1 - 1.0 / k) - at));
-        var aboveTouchPoint = (int)Math.Round(12 * Math.Log2(n));
-        var natural = Prop(props, "HarmonicType", "HType") is null or "natural" or "Natural";
-        return natural ? aboveTouchPoint - fret : aboveTouchPoint; // natural: measured from the open string
+        return Harmonics.Above(at) - (kind == HarmonicKind.Natural ? fret : 0); // natural: measured from the open string
     }
 
     /// <summary>Bend curve (values: 100 = a whole tone = 2 semitones; offsets: 0…100 % of the note) and vibrato.</summary>

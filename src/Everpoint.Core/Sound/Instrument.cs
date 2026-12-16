@@ -113,7 +113,7 @@ public abstract class Instrument
 
         if (o.Harmonic > 1)
         {
-            var under = Harmonics.Under;
+            var under = o.LetsThrough ? 1.4 : Harmonics.Under * o.Under;
             for (var i = 0; i < period; i++)
             {
                 var sum = 0.0;
@@ -415,9 +415,11 @@ public sealed class DistortionElectric : Instrument
 /// <param name="StopsAt">Seconds after which the note will be damped anyway (not let ring): nothing later needs rendering.</param>
 /// <param name="Muted">Palm-muted: dark and dying away within a fraction of a second.</param>
 /// <param name="Harmonic">A harmonic: only every n-th overtone of the string sounds (2 = an octave up).</param>
+/// <param name="Under">A harmonic: how much of the string's own note is left under it, against the instrument's usual.</param>
+/// <param name="LetsThrough">A harmonic with the string's own note as loud as itself (semi-harmonic).</param>
 /// <param name="Path">Slides: the pitch follows this way instead of the articulation.</param>
 public sealed record PluckOptions(double Volume = 1, double Brightness = 1, double MaxFeedback = 1, double? PluckPosition = null,
-    double? StopsAt = null, bool Muted = false, PitchPath? Path = null, int Harmonic = 0)
+    double? StopsAt = null, bool Muted = false, PitchPath? Path = null, int Harmonic = 0, double Under = 1, bool LetsThrough = false)
 {
     public static PluckOptions Normal { get; } = new();
 }
@@ -439,6 +441,12 @@ public sealed class SynthLead : Instrument
         PluckOptions? options = null)
     {
         var o = options ?? PluckOptions.Normal;
+        if (o is { Harmonic: > 1, LetsThrough: true })
+        {
+            var over = Pluck(frequency, random, articulation, noteSeconds, o with { LetsThrough = false });
+            var own = Pluck(frequency, random, articulation, noteSeconds, o with { LetsThrough = false, Harmonic = 0 });
+            return [.. over.Zip(own, (a, b) => a * 0.8f + b * 0.35f)];
+        }
         if (o.Harmonic > 1) frequency *= o.Harmonic;
         var rate = WaveRenderer.SampleRate;
         var seconds = o.Muted ? MutedSeconds : Math.Max(RingSeconds, noteSeconds + 0.3);

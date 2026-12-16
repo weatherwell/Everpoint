@@ -121,7 +121,7 @@
   <data name="Header_Speed" xml:space="preserve"><value>Швидкість</value></data>
   <data name="Style_LetRing" xml:space="preserve"><value>Нехай звучить</value></data>
   <data name="Style_PalmMute" xml:space="preserve"><value>Глушіння</value></data>
-  <data name="Style_Dead" xml:space="preserve"><value>Мертва (x)</value></data>
+  <data name="Style_Dead" xml:space="preserve"><value>Мертва нота</value></data>
   <data name="Style_Staccato" xml:space="preserve"><value>Стакато</value></data>
   <data name="Style_HammerOn" xml:space="preserve"><value>Хамер-он</value></data>
   <data name="Style_PullOff" xml:space="preserve"><value>Пул-оф</value></data>
@@ -275,4 +275,26 @@
   <data name="Status_VideoBlocked" xml:space="preserve"><value>Браузер не дозволив запустити відео: натисніть відтворення на самому відео</value></data>
   <data name="Status_VideoRefused" xml:space="preserve"><value>YouTube не відтворює тут це відео. Спробуйте інше завантаження пісні</value></data>
   <data name="Beta" xml:space="preserve"><value>бета</value></data>
+  <data name="Style_Harmonic" xml:space="preserve"><value>Флажолет</value></data>
+  <data name="Tip_Harmonic" xml:space="preserve"><value>Флажолети: натуральний, теповий, штучний, медіаторний і напівфлажолет</value></data>
+  <data name="Harmonic_Natural" xml:space="preserve"><value>Натуральний</value></data>
+  <data name="Tip_HarmonicNatural" xml:space="preserve"><value>Легкий дотик до відкритої струни просто над ладом. Лади 2, 3, 4, 5, 7, 9, 12, 16, 19 і 24</value></data>
+  <data name="Harmonic_Tap" xml:space="preserve"><value>Теповий</value></data>
+  <data name="Tip_HarmonicTap" xml:space="preserve"><value>Тримай ноту й коротко вдар по тій самій струні над ладом вище</value></data>
+  <data name="Harmonic_ByPick" xml:space="preserve"><value>Штучні, правою рукою</value></data>
+  <data name="Harmonic_Artificial" xml:space="preserve"><value>Штучний</value></data>
+  <data name="Tip_HarmonicArtificial" xml:space="preserve"><value>Один палець торкається струни вище, інший її щипає: м’який дзвін</value></data>
+  <data name="Harmonic_Pinch" xml:space="preserve"><value>Медіаторний</value></data>
+  <data name="Tip_HarmonicPinch" xml:space="preserve"><value>Великий палець торкається струни одразу після медіатора: сама нота глушиться, лишається тільки виск</value></data>
+  <data name="Harmonic_Semi" xml:space="preserve"><value>Напівфлажолет</value></data>
+  <data name="Tip_HarmonicSemi" xml:space="preserve"><value>Медіаторний, що не глушить ноту: чути і її, і виск</value></data>
+  <data name="Harmonic_Height" xml:space="preserve"><value>Звучить вище на</value></data>
+  <data name="Harmonic_Octave" xml:space="preserve"><value>Октаву</value></data>
+  <data name="HarmonicHint_Octave" xml:space="preserve"><value>Дотик на 12 ладів вище ноти</value></data>
+  <data name="Harmonic_OctaveFifth" xml:space="preserve"><value>Октаву + квінту</value></data>
+  <data name="HarmonicHint_OctaveFifth" xml:space="preserve"><value>Дотик на 7 ладів вище ноти</value></data>
+  <data name="Harmonic_TwoOctaves" xml:space="preserve"><value>2 октави</value></data>
+  <data name="HarmonicHint_TwoOctaves" xml:space="preserve"><value>Дотик на 5 ладів вище ноти</value></data>
+  <data name="Harmonic_TwoOctavesThird" xml:space="preserve"><value>2 октави + терцію</value></data>
+  <data name="HarmonicHint_TwoOctavesThird" xml:space="preserve"><value>Дотик на 4 лади вище ноти</value></data>
 </root>
