@@ -45,13 +45,14 @@ public class AddToEditorTests
         var vm = WithPhrase();
         vm.SelectStepCommand.Execute(0);
         vm.ModeIndex = (int)mode;
+        var pitches = vm.Current.GetPitchClasses().Order().ToList();
         vm.AddToEditorCommand.Execute(null);
 
-        Assert.Equal((int)mode, vm.ModeIndex); // still in Theory
-        Assert.IsNotType<Phrase>(vm.Current);
+        Assert.Equal((int)BuildMode.Phrase, vm.ModeIndex); // the editor opens with it
+        Assert.Same(vm.Phrase, vm.Current);
         Assert.Equal(4, vm.PhraseSteps.Count);
         Assert.Equal(1, vm.SelectedStep);
-        Assert.Equal(vm.Current.GetPitchClasses().Order(), vm.PhraseSteps[1].Notes.Select(n => n.PitchClass).Distinct().Order());
+        Assert.Equal(pitches, vm.PhraseSteps[1].Notes.Select(n => n.PitchClass).Distinct().Order());
         Assert.Equal([1, 2, 3], vm.PhraseSteps.Where((_, i) => i != 1).Select(s => s.Notes[0].Fret));
     }
 
@@ -69,11 +70,13 @@ public class AddToEditorTests
         Assert.All(up, s => Assert.Single(s.Notes));
         Assert.Equal(up.Select(s => s.Notes[0].Midi).Order(), up.Select(s => s.Notes[0].Midi));
 
+        vm.ModeIndex = (int)BuildMode.Chord;
         vm.IsArpeggioReversed = true; // and from the top
         vm.AddToEditorCommand.Execute(null);
         var down = vm.PhraseSteps.Skip(3 + up.Count).Take(up.Count).Select(s => s.Notes[0].Midi).ToList();
         Assert.Equal(down.OrderDescending(), down);
 
+        vm.ModeIndex = (int)BuildMode.Chord;
         vm.IsArpeggio = false; // one strum, reversed: an upstroke
         vm.AddToEditorCommand.Execute(null);
         Assert.True(vm.PhraseSteps[vm.SelectedStep].Upstroke);
@@ -96,7 +99,6 @@ public class AddToEditorTests
         Assert.Equal(midi.Order(), midi);
         Assert.Equal(12, midi[^1] - midi[0]);
 
-        vm.ModeIndex = (int)BuildMode.Phrase; // ⌘Z works in the editor
         vm.UndoCommand.Execute(null);
         Assert.Equal([1, 2, 3], Frets(vm));
     }

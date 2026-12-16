@@ -36,7 +36,7 @@ public class PlaybackTests
             return Task.CompletedTask;
         }
         public void SeekPhrase(double whole) => Calls.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"seek {whole:0.###}"));
-        public bool IsPhrasePlaying => true;
+        public bool IsPhrasePlaying { get; set; } = true;
         public bool IsPhrasePaused => false;
         public double? PhrasePositionWhole => Position;
     }
@@ -113,6 +113,63 @@ public class PlaybackTests
         }
         sound.Calls.Clear();
         return (vm, sound);
+    }
+
+    [Theory]
+    [InlineData(BuildMode.Scale)]
+    [InlineData(BuildMode.Chord)]
+    [InlineData(BuildMode.Interval)]
+    [InlineData(BuildMode.Note)]
+    public void Theory_played_once_stops_at_the_second_press(BuildMode mode)
+    {
+        var sound = new FakeSound();
+        var vm = new MainViewModel(sound) { ModeIndex = (int)mode };
+        vm.PlayCommand.Execute(null);
+        Assert.StartsWith("phrase Acoustic", sound.Calls.Last());
+        Assert.EndsWith("from 0", sound.Calls.Last()); // not looped
+        Assert.Equal("■", vm.PlayButtonText);
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("stop", sound.Calls.Last());
+        Assert.Equal("▶", vm.PlayButtonText);
+    }
+
+    [Fact]
+    public void Other_notes_end_what_is_played_once_but_the_tempo_does_not()
+    {
+        var sound = new FakeSound();
+        var vm = new MainViewModel(sound) { ModeIndex = (int)BuildMode.Scale };
+        vm.PlayCommand.Execute(null);
+        vm.ArpeggioBpm = 90;
+        Assert.Equal("■", vm.PlayButtonText);
+        Assert.Equal(90, sound.LastPhrase!.Tempo);
+        vm.SelectRootCommand.Execute(2);
+        Assert.Equal("▶", vm.PlayButtonText);
+        Assert.Equal("stop", sound.Calls.Last());
+    }
+
+    [Fact]
+    public void After_writing_the_last_step_the_whole_phrase_is_played()
+    {
+        var (vm, sound) = PhraseOfFourQuarters();
+        vm.IsStaccato = true;
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("phrase Acoustic 100bpm from 0", sound.Calls.Last());
+        vm.StopPhraseCommand.Execute(null);
+
+        vm.AddStepCommand.Execute(null); // an empty one at the end changes nothing
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("phrase Acoustic 100bpm from 0", sound.Calls.Last());
+        vm.StopPhraseCommand.Execute(null);
+
+        vm.SelectStepCommand.Execute(3); // chosen by hand: from there
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("phrase Acoustic 100bpm from 0.75", sound.Calls.Last());
+        vm.StopPhraseCommand.Execute(null);
+
+        vm.SelectStepCommand.Execute(1);
+        vm.IsStaccato = true; // edited in the middle: from there, as before
+        vm.PlayCommand.Execute(null);
+        Assert.Equal("phrase Acoustic 100bpm from 0.25", sound.Calls.Last());
     }
 
     [Fact]

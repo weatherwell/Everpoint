@@ -27,7 +27,11 @@ public sealed partial class MainViewModel
         while (at < _phrase.Steps.Count && _phrase.Steps[at].Tied) at++; // not between a note and the tie that holds it
         var phrase = _phrase;
         for (var i = 0; i < added.Count; i++) phrase = phrase.Insert(at + i, added[i]);
-        SetPhrase(phrase, at + added.Count - 1, stay: true); // one undo takes it all back; the next one goes after it
-        Status = string.Format(Strings.Status_AddedToEditor, Current.Name, at + 1);
+        var name = Current.Name;
+        IsExploring = false; // Explore would show the phrase only faintly
+        ModeIndex = (int)BuildMode.Phrase; // the editor opens, so the result is seen right away
+        SetPhrase(phrase, at + added.Count - 1); // one undo takes it all back; the next one goes after it
+        RevealFrets(added);
+        Status = string.Format(Strings.Status_AddedToEditor, name, at + 1);
     }
 }

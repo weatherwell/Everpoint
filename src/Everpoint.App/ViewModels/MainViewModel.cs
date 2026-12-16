@@ -819,8 +819,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public ICommand ClearPhraseCommand { get; private set; } = null!;
     public ICommand SelectStepCommand { get; private set; } = null!;
 
-    /// <param name="stay">Added from Theory: the phrase changes, what is on screen doesn't.</param>
-    private void SetPhrase(Phrase phrase, int selectedStep, bool stay = false)
+    private void SetPhrase(Phrase phrase, int selectedStep)
     {
         if (!ReferenceEquals(phrase, _phrase) && !_restoringHistory)
         {
@@ -837,7 +836,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _applying = true;
         try
         {
-            if (!stay) ModeIndex = (int)BuildMode.Phrase;
+            ModeIndex = (int)BuildMode.Phrase;
         }
         finally
         {
@@ -845,6 +844,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         SelectedStep = Math.Clamp(selectedStep, -1, phrase.Steps.Count - 1);
         _lastStep = SelectedStep;
+        _playFromHere = false;
         OnPropertyChanged(nameof(Phrase));
         OnPropertyChanged(nameof(PhraseSteps));
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
@@ -858,7 +858,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
         OnTechniqueChanged();
-        if (!stay) Current = phrase;
+        Current = phrase;
         _shownTempoScale = double.NaN; // another phrase: show its tempo here afresh
         OnTempoHereChanged();
     }
@@ -883,6 +883,7 @@ public sealed partial class MainViewModel : ViewModelBase
         var outsideRange = HasRange && (index < RangeStart || index > RangeEnd);
         if (outsideRange) ClearRange();
         SelectedStep = _lastStep = index;
+        _playFromHere = true;
         if (PhraseState != PlayState.Stopped && _playingPhrase is not null)
         {
             if (outsideRange)
@@ -1020,6 +1021,7 @@ public sealed partial class MainViewModel : ViewModelBase
         var wasPlaying = PhraseState == PlayState.Playing;
         StopPhrase();
         SelectedStep = HasRange && (at < first || at > last) ? first : at;
+        _playFromHere = true;
         if (wasPlaying) TogglePhrasePlayback(_phrase);
     }
 
@@ -1053,6 +1055,12 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public ICommand StopPhraseCommand { get; private set; } = null!;
 
+    /// <summary>
+    /// The step was chosen by hand, not left selected by an edit. After writing the last step ▶ plays the whole phrase
+    /// from the start: that step alone is never what you want to hear.
+    /// </summary>
+    private bool _playFromHere;
+
     private void TogglePhrasePlayback(Phrase phrase)
     {
         switch (PhraseState)
@@ -1078,6 +1086,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _playingPhrase = part.WithTempo(EffectiveTempo); // the metronome's tempo × speed
         PhraseState = PlayState.Playing;
         var from = HasRange && (SelectedStep < RangeStart || SelectedStep > RangeEnd) ? 0 : Math.Max(0, SelectedStep - _playOffset);
+        if (!_playFromHere && part.Steps.Skip(from + 1).All(s => s.IsRest)) from = 0;
         _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, from), countIn: IsCountIn); // from the selected step
     }
 
@@ -1938,7 +1947,7 @@ public sealed partial class MainViewModel : ViewModelBase
             TogglePhrasePlayback(phrase);
             return;
         }
-        if (PlayLooped()) return;
+        if (PlayTheory()) return;
         // played the way a guitarist would on the neck shown, every note lighting up as it sounds
         var route = TheoryRoute();
         if (route.IsEmpty) { Play(Current); return; }
@@ -1954,7 +1963,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>
     /// Lights up each note of a route on the neck the moment it sounds, as if it were plucked by hand; the strings of
-    /// a chord one after another from the thickest, with the renderer's strum delay. Pressing ▶ again starts over.
+    /// a chord one after another from the thickest, with the renderer's strum delay. Only with the system player; otherwise <see cref="FollowArpeggio"/> does it.
     /// </summary>
     private async Task LightRouteAsync(Phrase route)
     {

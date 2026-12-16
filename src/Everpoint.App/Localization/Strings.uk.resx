@@ -46,7 +46,7 @@
   <data name="Labels_Degrees" xml:space="preserve"><value>Ступені</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Готово</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} · струна {1}, лад {2}</value></data>
-  <data name="Tip_Play" xml:space="preserve"><value>Відтворити (пробіл)</value></data>
+  <data name="Tip_Play" xml:space="preserve"><value>Відтворити / зупинити (пробіл)</value></data>
   <data name="Error_Sound" xml:space="preserve"><value>Не вдалося відтворити звук. Подробиці записано в журнал.</value></data>
   <data name="Button_Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="Button_Library" xml:space="preserve"><value>Бібліотека</value></data>
