@@ -270,7 +270,6 @@ public sealed class GuitarProFile
         var duration = ReadRhythm(beat.Element("Rhythm")?.Attribute("ref")?.Value);
         var notes = new List<VoicingNote>();
         var marks = new List<string>();
-        Articulation? technique = null;
         var allTiedIn = true;
 
         foreach (var noteId in Ids(beat.Element("Notes")?.Value))
@@ -282,16 +281,15 @@ public sealed class GuitarProFile
                 !int.TryParse(Prop(props, "Midi", "Number"), out var midi)) continue;
             if (notes.Any(n => n.StringIndex == stringIndex)) continue; // one note per string
             var style = ReadStyle(note, props, stringIndex, fret, midi, _pendingSlides);
-            notes.Add(new VoicingNote(stringIndex, fret, midi, style));
+            notes.Add(new VoicingNote(stringIndex, fret, midi, style, fret > 0 ? ReadTechnique(note, props) : null));
             foreach (var m in style.Marks) if (!marks.Contains(m)) marks.Add(m);
 
             if (note.Element("Tie")?.Attribute("destination")?.Value != "true") allTiedIn = false;
-            technique = Merge(technique, ReadTechnique(note, props));
         }
 
         var tied = notes.Count > 0 && allTiedIn && previous is { IsRest: false };
         return new PhraseStep(duration, notes.OrderBy(n => n.StringIndex).ToList(), tied,
-            tied ? null : technique, marks.Count == 0 ? null : string.Join(" ", marks));
+            Marks: marks.Count == 0 ? null : string.Join(" ", marks));
     }
 
     /// <summary>Slides that lead into the next note on a string: string → (pitch it comes from, legato?).</summary>
@@ -365,9 +363,6 @@ public sealed class GuitarProFile
         }
         return curve is null && !vibrato ? null : new Articulation(Vibrato: vibrato, Curve: curve);
     }
-
-    private static Articulation? Merge(Articulation? a, Articulation? b) =>
-        a is null ? b : b is null ? a : a with { Vibrato = a.Vibrato || b.Vibrato, Curve = a.Curve ?? b.Curve };
 
     private NoteDuration ReadRhythm(string? id)
     {

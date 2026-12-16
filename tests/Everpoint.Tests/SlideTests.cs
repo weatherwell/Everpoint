@@ -124,6 +124,6 @@ public class SlideTests
         public List<PlayedNote> Notes { get; } = [];
         public void PlayTone(double frequency, int durationMs) { }
         public void PlayTogether(IEnumerable<double> frequencies, int durationMs) { }
-        public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs, Articulation? articulation) => Notes.AddRange(notes);
+        public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs) => Notes.AddRange(notes);
     }
 }

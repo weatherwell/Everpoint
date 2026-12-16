@@ -201,7 +201,7 @@ public static class MidiExport
         public void PlayTone(double frequency, int durationMs) => Add([frequency], durationMs, durationMs);
         public void PlayTogether(IEnumerable<double> frequencies, int durationMs) => Add(frequencies, durationMs, durationMs);
 
-        public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs, Articulation? articulation = null)
+        public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs)
         {
             foreach (var n in notes) Notes.Add((_cursor, n.HoldMs, Midi(n.Frequency)));
             _cursor += durationMs;

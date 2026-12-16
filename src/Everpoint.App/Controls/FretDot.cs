@@ -1,3 +1,5 @@
+using Everpoint.Core.Model;
+
 namespace Everpoint.App.Controls;
 
 /// <summary>A highlighted point drawn on the fretboard.</summary>
@@ -6,11 +8,18 @@ namespace Everpoint.App.Controls;
 public sealed record FretDot(int StringIndex, int Fret, string Label, int Degree, bool IsGhost = false);
 
 /// <summary>A string that has just been plucked at a fret. <see cref="Serial"/> makes every pluck a new value.</summary>
-/// <param name="Technique">Bend / vibrato to animate on the string (null = a plain pluck).</param>
+/// <param name="Techniques">Bends / vibrato to animate, by string (null = plain plucks).</param>
 /// <param name="NoteSeconds">How long the note lasts (a release happens near its end).</param>
 public sealed record SoundingString(IReadOnlyList<(int StringIndex, int Fret)> Strings, int Serial,
-    Everpoint.Core.Model.Articulation? Technique = null, double NoteSeconds = 0)
+    IReadOnlyDictionary<int, Articulation>? Techniques = null, double NoteSeconds = 0)
 {
+    /// <summary>The notes of a step, each with its own bend.</summary>
+    public static SoundingString Of(PhraseStep step, int serial, double noteSeconds)
+    {
+        var bent = step.Notes.Where(n => n is { Fret: > 0, Technique.IsNone: false }).ToDictionary(n => n.StringIndex, n => n.Technique!);
+        return new([.. step.Notes.Select(n => (n.StringIndex, n.Fret))], serial, bent.Count > 0 ? bent : null, noteSeconds);
+    }
+
     public SoundingString(int stringIndex, int fret, int serial) : this([(stringIndex, fret)], serial) { }
 
     public int StringIndex => Strings[0].StringIndex;

@@ -130,7 +130,8 @@ public static class GuitarProExport
 
         /// <summary>Two steps with the same key are written the same way.</summary>
         public string Key => _key ??= string.Join('|', Step.Duration, Step.Tied, TiedOn,
-            string.Join(',', Step.Notes), Step.Technique is { } t ? $"{t.BendSemitones} {t.Release} {t.Vibrato} {string.Join(',', t.Curve ?? [])}" : "",
+            string.Join(',', Step.Notes.Select(n => n with { Technique = null })),
+            string.Join(',', Step.Notes.Select(n => n.Technique is { } t ? $"{t.BendSemitones} {t.Release} {t.Vibrato} {string.Join(',', t.Curve ?? [])}" : "")),
             string.Join(',', Out), string.Join(',', SlidInto));
     }
 
@@ -450,7 +451,7 @@ public static class GuitarProExport
                     properties.Add(Property("HarmonicType", new XElement("HType", type)));
                     properties.Add(Property("HarmonicFret", new XElement("HFret", Decimal(touch))));
                 }
-                if (note.Fret > 0 && cell.Step.Technique is { MaxBend: > 0 } technique)
+                if (note.Technique is { MaxBend: > 0 } technique)
                 {
                     On("Bended");
                     var seconds = phrase.SecondsAt(cell.End.Value) - phrase.SecondsAt(cell.Start.Value);
@@ -466,7 +467,7 @@ public static class GuitarProExport
                 properties,
                 tiedIn || tiedOn ? new XElement("Tie", new XAttribute("origin", tiedOn), new XAttribute("destination", tiedIn)) : null,
                 struck && style.Accent < 0 ? new XElement("AntiAccent", "Normal") : null,
-                note.Fret > 0 && struck && cell.Step.Technique is { Vibrato: true } ? new XElement("Vibrato", "Slight") : null,
+                struck && note.Technique is { Vibrato: true } ? new XElement("Vibrato", "Slight") : null,
                 style.LetRing ? new XElement("LetRing") : null,
                 accent == 0 ? null : new XElement("Accent", accent));
         }

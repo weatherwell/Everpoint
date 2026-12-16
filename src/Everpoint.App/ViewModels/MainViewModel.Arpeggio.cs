@@ -156,6 +156,6 @@ public partial class MainViewModel
         var before = Current is Scale ? [] : route.Steps.Take(index).SelectMany(s => s.Notes);
         var strings = before.Concat(route.Steps[index].Strummed.Take(reached)).Select(n => (n.StringIndex, n.Fret)).ToList();
         var left = route.SecondsAt(route.Length) - route.SecondsAt(whole);
-        Sounding = new SoundingString(strings, ++_pluckSerial, null, left);
+        Sounding = new SoundingString(strings, ++_pluckSerial, NoteSeconds: left);
     }
 }

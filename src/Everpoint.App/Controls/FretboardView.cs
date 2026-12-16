@@ -293,8 +293,8 @@ public sealed class FretboardView : Control
             if (Sounding is null) return 0;
             var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
             // a bent / vibrato note stays lit (more slowly fading) for as long as it lasts
-            var length = Sounding.Technique is { IsNone: false } ? Math.Max(RingSeconds, Sounding.NoteSeconds + 0.6) : RingSeconds;
-            var speed = Sounding.Technique is { IsNone: false } ? 2.2 * RingSeconds / length : 2.2;
+            var length = Sounding.Techniques is not null ? Math.Max(RingSeconds, Sounding.NoteSeconds + 0.6) : RingSeconds;
+            var speed = Sounding.Techniques is not null ? 2.2 * RingSeconds / length : 2.2;
             return t >= length ? 0 : Math.Exp(-t * speed) * (1 - t / length);
         }
     }
@@ -304,7 +304,7 @@ public sealed class FretboardView : Control
     /// </summary>
     private double BendOffset(int stringIndex, int fret)
     {
-        if (fret == 0 || Sounding is not { Technique: { IsNone: false } technique } snd || !snd.Strings.Contains((stringIndex, fret)))
+        if (fret == 0 || Sounding is not { Techniques: { } bent } snd || !bent.TryGetValue(stringIndex, out var technique) || !snd.Strings.Contains((stringIndex, fret)))
             return 0;
         var t = (DateTime.UtcNow - _ringStart).TotalSeconds;
         if (t > snd.NoteSeconds + 0.4) return 0;

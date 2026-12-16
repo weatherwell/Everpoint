@@ -32,8 +32,8 @@ public static class TextTab
             foreach (var note in step.Notes)
                 if (!step.Tied && note.StringIndex < strings)
                     cell[note.StringIndex] = note.Style?.Dead == true ? "x"
-                        : note.Style switch { { SlideFrom: < 0 } => "/", { SlideFrom: > 0 } => "\\", _ => "" } // up the neck, down
-                          + note.Fret + (step.Technique is { BendSemitones: > 0 } ? "b" : "")
+                        : note.Style switch { { SlideFrom: < 0 } => "/", { SlideFrom: > 0 } => "\\", _ => PhraseStep.LegatoMark(note, i > 0 ? phrase.Steps[i - 1] : null) ?? "" } // up the neck, down
+                          + note.Fret + (note.Technique is { MaxBend: > 0 } ? "b" : "")
                           + note.Style?.SlideOut switch { < 0 => "\\", > 0 => "/", _ => "" };
             bars[^1].Add(cell);
         }

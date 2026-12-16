@@ -487,12 +487,12 @@ public class MainViewModelTests
         vm.IsRelease = true;
         vm.IsVibrato = true;
 
-        Assert.Equal(new Articulation(2, true, true), vm.PhraseSteps[0].Technique);
-        Assert.Equal("Full", vm.SelectedBend.Label);
+        Assert.Equal(new Articulation(2, true, true), vm.PhraseSteps[0].Notes[0].Technique);
+        Assert.Equal("Full", vm.SelectedBend!.Label);
 
         vm.SelectedBend = vm.Bends[0];
         vm.IsRelease = false;
         vm.IsVibrato = false;
-        Assert.Null(vm.PhraseSteps[0].Technique);        // nothing left = no technique
+        Assert.Null(vm.PhraseSteps[0].Notes[0].Technique);        // nothing left = no technique
     }
 }

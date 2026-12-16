@@ -122,11 +122,11 @@ public class GuitarProTests
         Assert.Equal(47, p.Steps[0].Notes[1].Midi);
 
         var open = p.Steps[1];
-        Assert.Null(open.Technique);                            // the file has vibrato here, but an open string can't be shaken
+        Assert.All(open.Notes, n => Assert.Null(n.Technique));                            // the file has vibrato here, but an open string can't be shaken
         Assert.Equal("PM", open.Marks);
         Assert.True(p.Steps[2].IsRest);
 
-        var bend = p.Steps[3].Technique!;
+        var bend = p.Steps[3].Notes[0].Technique!;
         Assert.Equal(2.0, bend.MaxBend);                        // 100 in the file = a whole tone
         Assert.Equal(1.0, bend.ShiftAt(0.25 * 0.625, 0.625), 2);     // half way up at a quarter of the note
         Assert.Equal("↑full", bend.Mark);

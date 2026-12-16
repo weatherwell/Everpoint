@@ -45,7 +45,7 @@ public class TempoAndClickTests
     [Fact]
     public void A_part_of_the_song_keeps_the_tempo_it_has_there()
     {
-        Assert.Equal(60, SlowingDown().Range(8, 10).Tempo);
+        Assert.Equal(60, SlowingDown().Range(8, 10).TempoAt(0));
     }
 
     [Fact]

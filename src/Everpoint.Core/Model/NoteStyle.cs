@@ -44,4 +44,6 @@ public sealed record NoteStyle(
 
 /// <summary>A note handed to an audio player: pitch, string, how long it is held, and how it is played.</summary>
 /// <param name="IsOpen">An open string: a bend or vibrato of the notes it sounds with leaves it alone.</param>
-public sealed record PlayedNote(double Frequency, int StringIndex, int HoldMs, NoteStyle? Style = null, bool IsOpen = false);
+/// <param name="Technique">Its own bend and/or vibrato.</param>
+public sealed record PlayedNote(double Frequency, int StringIndex, int HoldMs, NoteStyle? Style = null, bool IsOpen = false,
+    Articulation? Technique = null);

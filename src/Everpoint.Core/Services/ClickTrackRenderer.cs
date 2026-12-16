@@ -56,22 +56,10 @@ public static class ClickTrackRenderer
     /// <param name="accents">Accent the first beat of each bar.</param>
     public static void AddPhraseClicks(WaveRenderer renderer, Phrase phrase, bool accents)
     {
-        var bars = phrase.Bars is { Count: > 0 } own
-            ? own.Select(b => (b.Numerator, b.Denominator)).ToList()
-            : Enumerable.Repeat((phrase.BeatsPerBar, 4), Math.Max(1, phrase.BarCount)).ToList();
         var accent = Click(true);
         var plain = Click(false);
-        var t = 0.0;
-        foreach (var (beats, unit) in bars)
-        {
-            for (var b = 0; b < beats; b++)
-            {
-                var whole = t + b / (double)unit;
-                if (whole >= phrase.Length - 1e-9) return;
-                renderer.AddOverlay(accents && b == 0 ? accent : plain, (int)Math.Round(phrase.SecondsAt(whole) * WaveRenderer.SampleRate));
-            }
-            t += beats / (double)unit;
-        }
+        foreach (var (at, first) in phrase.Beats())
+            renderer.AddOverlay(accents && first ? accent : plain, (int)Math.Round(phrase.SecondsAt(at) * WaveRenderer.SampleRate));
     }
 
     private static short[] RenderSamples(int bpm, int total, int beatsPerBar)

@@ -6,7 +6,10 @@ using Everpoint.Core.Exceptions;
 namespace Everpoint.Core.Model;
 
 /// <summary>One fretted note of a voicing: a string, a fret and the exact pitch (MIDI).</summary>
-public sealed record VoicingNote(int StringIndex, int Fret, int Midi, NoteStyle? Style = null)
+/// <param name="Style">How it is played (muted, slid into…), apart from the notes it sounds with.</param>
+/// <param name="Technique">Its own bend and/or vibrato: in a unison bend one string moves and the other stays.</param>
+public sealed record VoicingNote(int StringIndex, int Fret, int Midi, NoteStyle? Style = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Articulation? Technique = null)
 {
     [JsonIgnore]
     public int PitchClass => NoteNames.Mod12(Midi);

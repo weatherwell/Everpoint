@@ -103,7 +103,7 @@ public class ArticulationTests
             var repo = new JsonElementRepository(Path.Combine(dir, "library.json"));
             repo.Save(new SavedConstruction("Bend", phrase));
             var loaded = (Phrase)repo.LoadAll()[0].Element;
-            Assert.Equal(new Articulation(2, true, true), loaded.Steps[0].Technique);
+            Assert.Equal(new Articulation(2, true, true), loaded.Steps[0].Notes[0].Technique);
         }
         finally
         {

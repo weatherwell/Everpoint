@@ -8,7 +8,8 @@ namespace Everpoint.Core.Model;
 /// <summary>
 /// One step of a melody: notes that start together (none = a rest) and how long they last.
 /// A <see cref="Tied"/> step continues the previous step's notes without striking them again.
-/// <see cref="Technique"/> adds a bend and/or vibrato.
+/// Every note is played its own way (<see cref="VoicingNote.Style"/>, <see cref="VoicingNote.Technique"/>);
+/// <see cref="Technique"/> is a bend or vibrato for all of them at once, which a phrase hands on to its notes.
 /// </summary>
 /// <see cref="Marks"/> are tab symbols not played yet (PM, x, h/p, sl, LR, harm.) — shown in the tab strip.
 public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote> Notes, bool Tied = false,
@@ -38,8 +39,38 @@ public sealed record PhraseStep(NoteDuration Duration, IReadOnlyList<VoicingNote
         var existing = Notes.FirstOrDefault(n => n.StringIndex == stringIndex);
         var rest = Notes.Where(n => n.StringIndex != stringIndex).ToList();
         if (existing is null || existing.Fret != fret)
-            rest.Add(new VoicingNote(stringIndex, fret, board.GetMidiAt(stringIndex, fret)));
-        return this with { Notes = rest.OrderBy(n => n.StringIndex).ToList() };
+            // the finger moves along the string: the note is still bent the same way
+            rest.Add(new VoicingNote(stringIndex, fret, board.GetMidiAt(stringIndex, fret), Technique: existing?.Technique));
+        return WithNotes(rest.OrderBy(n => n.StringIndex).ToList());
+    }
+
+    /// <summary>The same step with other notes; its marks follow them.</summary>
+    public PhraseStep WithNotes(IReadOnlyList<VoicingNote> notes)
+    {
+        var marks = notes.SelectMany(n => n.Style?.Marks ?? []).Distinct().ToList();
+        return this with { Notes = notes, Marks = marks.Count == 0 ? null : string.Join(" ", marks) };
+    }
+
+    /// <summary>
+    /// "h" or "p" for a note sounded without a pick: pulled off when the note before it on the string is higher,
+    /// hammered on otherwise. Null for any other note.
+    /// </summary>
+    public static string? LegatoMark(VoicingNote note, PhraseStep? before) =>
+        note.Style is not { Legato: true, SlideFrom: 0 } ? null
+        : before?.Notes.FirstOrDefault(n => n.StringIndex == note.StringIndex) is { } from && from.Fret > note.Fret ? "p" : "h";
+
+    /// <summary>Bends and vibrato on the notes themselves: only where a finger holds the string, and never on a tie.</summary>
+    internal PhraseStep TechniqueOnNotes()
+    {
+        if (Technique is null && Notes.All(n => n.Technique is null || !Tied && n is { Fret: > 0, Technique.IsNone: false })) return this;
+        return this with
+        {
+            Technique = null,
+            Notes = Notes.Select(n => n with
+            {
+                Technique = !Tied && n.Fret > 0 && (n.Technique ?? Technique) is { IsNone: false } own ? own : null,
+            }).ToList(),
+        };
     }
 }
 
@@ -57,7 +88,7 @@ public class Phrase : MusicElement
     public Phrase(IReadOnlyList<PhraseStep> steps, int tempo = DefaultTempo, int beatsPerBar = 4,
         IReadOnlyList<PhraseBar>? bars = null, string? title = null) : base(FirstPitchClass(steps))
     {
-        _steps = steps.Select(s => s.Technique is null || s.CanBend ? s : s with { Technique = null }).ToList();
+        _steps = steps.Select(s => s.TechniqueOnNotes()).ToList();
         Tempo = tempo;
         BeatsPerBar = beatsPerBar;
         Bars = bars;
@@ -220,9 +251,9 @@ public class Phrase : MusicElement
             while (last + 1 < _steps.Count && _steps[last + 1].Tied) last++;
             var hold = MsBetween(starts[i], starts[last] + _steps[last].Duration.Value);
             var notes = step.Strummed
-                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, Held(n, last), IsOpen: n.Fret == 0))
+                .Select(n => new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, Held(n, last), IsOpen: n.Fret == 0, n.Technique))
                 .ToList();
-            player.PlayNotes(notes, ms, step.Technique is { IsNone: false } t ? t : null);
+            player.PlayNotes(notes, ms);
         }
     }
 
@@ -236,7 +267,7 @@ public class Phrase : MusicElement
         IsEmpty
             ? CoreText.Phrase_HintEmpty
             : Loc.Format(CoreText.Phrase_Summary, Loc.Plural(CoreText.Plural_Step, _steps.Count), Loc.Plural(CoreText.Plural_Bar, BarCount), BeatsPerBar, Tempo) +
-              string.Join("  ·  ", _steps.Take(16).Select(s => (s.Tied ? CoreText.Phrase_Tie + " " : "") + (s.IsRest ? CoreText.Phrase_Rest : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + (s.Technique is { IsNone: false } t ? " " + t.Mark : ""))) + (_steps.Count > 16 ? "  …" : "");
+              string.Join("  ·  ", _steps.Take(16).Select(s => (s.Tied ? CoreText.Phrase_Tie + " " : "") + (s.IsRest ? CoreText.Phrase_Rest : string.Join("+", s.Notes.Select(n => NoteNames.ToName(n.PitchClass)))) + " " + s.Duration + string.Concat(s.Notes.Select(n => n.Technique?.Mark).OfType<string>().Distinct().Select(m => " " + m)))) + (_steps.Count > 16 ? "  …" : "");
 
     public override void Validate()
     {
@@ -253,7 +284,7 @@ public class Phrase : MusicElement
 
     // ---- Editing: a phrase is immutable, every edit returns a new one ----
 
-    public Phrase WithTempo(int tempo) => new(_steps, tempo, BeatsPerBar, Bars, Title);
+    public Phrase WithTempo(int tempo) => new(_steps, tempo, BeatsPerBar, Bars, Title) { _beats = _beats };
 
     public Phrase WithMeter(int beatsPerBar) => new(_steps, Tempo, beatsPerBar, null, Title); // own bars are replaced by a regular meter
 
@@ -295,8 +326,49 @@ public class Phrase : MusicElement
         last = Math.Clamp(last, first, Math.Max(0, _steps.Count - 1));
         var steps = _steps.Skip(first).Take(last - first + 1).ToList();
         if (steps.Count > 0 && steps[0].Tied) steps[0] = steps[0] with { Tied = false };
-        var tempo = (int)Math.Round(TempoAt(StepStarts()[first])); // the part keeps the tempo it has in the song
-        return new Phrase(steps, Math.Clamp(tempo, 5, 600), BeatsPerBar, null, Title);
+        if (steps.Count == 0) return new Phrase(steps, Tempo, BeatsPerBar, null, Title);
+        double from = StepTimes[first], to = StepTimes[last + 1];
+        // the part may begin and end inside a bar: what is left of each bar keeps its tempo…
+        List<PhraseBar>? bars = null;
+        if (Bars is { Count: > 0 } own)
+        {
+            bars = [];
+            var starts = BarTimes(own).Whole;
+            for (var i = 0; i < own.Count; i++)
+            {
+                var length = Math.Min(to, i + 1 < own.Count ? starts[i + 1] : Math.Max(to, starts[i] + own[i].Length)) - Math.Max(from, starts[i]);
+                if (length > 1e-6) bars.Add(new PhraseBar((int)Math.Round(length * FinestBeat), FinestBeat, TempoScale: own[i].TempoScale));
+            }
+        }
+        return new Phrase(steps, Tempo, BeatsPerBar, bars, Title)
+        {
+            // …and the metronome its place in it
+            _beats = Beats().Where(b => b.At > from - 1e-9 && b.At < to - 1e-9).Select(b => (b.At - from, b.First)).ToList(),
+        };
+    }
+
+    /// <summary>A whole note in parts so small that any duration is a whole number of them (128ths, triplets, quintuplets, septuplets).</summary>
+    private const int FinestBeat = 128 * 3 * 5 * 7;
+
+    private IReadOnlyList<(double At, bool First)>? _beats; // of a part that may begin inside a bar
+
+    /// <summary>The metronome's beats, in whole notes; First = the bar begins there.</summary>
+    public IEnumerable<(double At, bool First)> Beats()
+    {
+        if (_beats is not null) return _beats;
+        return Counted();
+
+        IEnumerable<(double, bool)> Counted()
+        {
+            var t = 0.0;
+            for (var bar = 0; t < Length - 1e-9; bar++)
+            {
+                if (Bars is { Count: > 0 } own && bar >= own.Count) yield break;
+                var (beats, unit) = Bars is { Count: > 0 } bars ? (bars[bar].Numerator, bars[bar].Denominator) : (BeatsPerBar, 4);
+                for (var b = 0; b < beats && t + b / (double)unit < Length - 1e-9; b++) yield return (t + b / (double)unit, b == 0);
+                t += beats / (double)unit;
+            }
+        }
     }
 
     public Phrase RemoveAt(int index)

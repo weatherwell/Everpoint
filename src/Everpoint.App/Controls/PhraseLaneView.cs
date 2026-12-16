@@ -36,6 +36,18 @@ public sealed class PhraseLaneView : Control
         AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<(double Start, string Name)>?>(nameof(Sections));
 
     /// <summary>First and last step of the practice range (−1 = none), drawn as a band with A and B.</summary>
+    /// <summary>The chosen note of the selected step, by its string; −1 = all of them.</summary>
+    public static readonly StyledProperty<int> SelectedStringProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(SelectedString), -1);
+
+    public int SelectedString { get => GetValue(SelectedStringProperty); set => SetValue(SelectedStringProperty, value); }
+
+    /// <summary>A click on a fret number of a chord: (step, string).</summary>
+    public static readonly StyledProperty<ICommand?> SelectNoteCommandProperty =
+        AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectNoteCommand));
+
+    public ICommand? SelectNoteCommand { get => GetValue(SelectNoteCommandProperty); set => SetValue(SelectNoteCommandProperty, value); }
+
     public static readonly StyledProperty<int> RangeStartProperty =
         AvaloniaProperty.Register<PhraseLaneView, int>(nameof(RangeStart), -1);
 
@@ -76,7 +88,7 @@ public sealed class PhraseLaneView : Control
     static PhraseLaneView()
     {
         AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
-            RangeStartProperty, RangeEndProperty);
+            RangeStartProperty, RangeEndProperty, SelectedStringProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
     }
 
@@ -223,8 +235,11 @@ public sealed class PhraseLaneView : Control
                 labelsEnd = symbolLeft + width;
             }
             // one-note marks (x, h/p, sl, >, bends); P.M. and let ring are drawn as lines above
-            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => SpanMarks.All(sm => sm.Mark != m)) ?? [];
-            var marks = string.Join(" ", (step.Technique is { IsNone: false } technique ? [technique.Mark] : Array.Empty<string>()).Concat(own));
+            // (a muted "x" stands in place of the fret number, and h or p depends on the note before)
+            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => m is not ("x" or "h/p") && SpanMarks.All(sm => sm.Mark != m)) ?? [];
+            var before = i > 0 ? steps[i - 1] : null;
+            var marks = step.Tied ? "" : string.Join(" ", step.Notes.Select(n => n.Technique?.Mark).Concat(step.Notes.Select(n => PhraseStep.LegatoMark(n, before)))
+                .OfType<string>().Distinct().Concat(own));
             if (marks.Length == 0) continue;
             var markLeft = Math.Max(left + 20, labelsEnd + 4);
             var markWidth = Label(marks, 10, AccentBrush).Width;
@@ -355,7 +370,7 @@ public sealed class PhraseLaneView : Control
             double a = _startX[ShownStart], b = _startX[ShownEnd + 1];
             var band = new Rect(a - 1, top - 14, b - a + 2, bottom - top + 28);
             ctx.DrawRectangle(RangeBrush, RangePen, band, 8, 8);
-            // grips on both edges: drag them to move the loop's start or end by whole bars
+            // grips on both edges: drag them to move the loop's start or end
             foreach (var gx in new[] { band.X, band.Right })
                 ctx.DrawRectangle(RangeTextBrush, null, new Rect(gx - 2, band.Center.Y - 12, 4, 24), 2, 2);
         }
@@ -408,9 +423,11 @@ public sealed class PhraseLaneView : Control
                 foreach (var note in step.Notes)
                 {
                     var center = new Point(rect.X + 11, Y(note.StringIndex));
-                    var label = note.Fret.ToString(CultureInfo.InvariantCulture);
-                    ctx.DrawRectangle(FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
-                    Text(ctx, label, center, 12, TextBrush);
+                    var label = note.Style is { Dead: true } ? "x" : note.Fret.ToString(CultureInfo.InvariantCulture);
+                    var chosen = i == SelectedIndex && note.StringIndex == SelectedString;
+                    ctx.DrawRectangle(chosen ? ChosenBg : FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
+                    Text(ctx, label, center, 12, chosen ? ChosenText : TextBrush);
+                    if (step.Notes.Count > 1 && note.Technique is { IsNone: false } technique) DrawTechnique(ctx, technique, center);
                     if (note.Style is { } style) DrawSlides(ctx, steps, i, note.StringIndex, style, center);
                 }
             }
@@ -435,6 +452,38 @@ public sealed class PhraseLaneView : Control
         var goesOn = index + 1 < steps.Count && steps[index + 1].Tied; // then it is drawn where the tie ends
         if (style.SlideOut != 0 && !goesOn) Line(center.X + 11, center.X + 22, style.SlideOut > 0);
     }
+
+    /// <summary>In a chord: which of its notes is bent (an arrow curving up beside the number) or shaken (a small wave).</summary>
+    private static void DrawTechnique(DrawingContext ctx, Articulation technique, Point center)
+    {
+        double x = center.X + 10, y = center.Y;
+        var line = new StreamGeometry();
+        using (var g = line.Open())
+        {
+            if (technique.MaxBend > 0)
+            {
+                g.BeginFigure(new Point(x, y + 3), false);
+                g.QuadraticBezierTo(new Point(x + 6, y + 3), new Point(x + 6, y - 6));
+                g.EndFigure(false);
+                g.BeginFigure(new Point(x + 3.5, y - 3), false);
+                g.LineTo(new Point(x + 6, y - 6.5));
+                g.LineTo(new Point(x + 8.5, y - 3));
+                g.EndFigure(false);
+            }
+            else
+            {
+                g.BeginFigure(new Point(x, y), false);
+                g.QuadraticBezierTo(new Point(x + 1.75, y - 5), new Point(x + 3.5, y));
+                g.QuadraticBezierTo(new Point(x + 5.25, y + 5), new Point(x + 7, y));
+                g.EndFigure(false);
+            }
+        }
+        ctx.DrawGeometry(null, TechniquePen, line);
+    }
+
+    private static readonly IPen TechniquePen = new Pen(new SolidColorBrush(Color.Parse("#FFB37A")), 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+    private static readonly IBrush ChosenBg = new SolidColorBrush(Color.Parse("#ECEEF3"));
+    private static readonly IBrush ChosenText = new SolidColorBrush(Color.Parse("#101116"));
 
     private static readonly IPen SlidePen = new Pen(new SolidColorBrush(Color.Parse("#FF8FB8")), 1.8, lineCap: PenLineCap.Round);
 
@@ -483,7 +532,7 @@ public sealed class PhraseLaneView : Control
     private static void Text(DrawingContext ctx, string text, Point center, double size, IBrush brush) =>
         Labels.DrawCentered(ctx, Label(text, size, brush), center);
 
-    // ---- The loop's edges: drag them a whole bar at a time (at least one bar) ----
+    // ---- The loop's edges: drag them a step at a time (at least one step) ----
 
     private enum Edge { None, Start, End }
     private Edge _dragging;
@@ -498,37 +547,21 @@ public sealed class PhraseLaneView : Control
         if (Steps is not { } steps || RangeStart < 0 || RangeEnd < RangeStart || RangeEnd >= steps.Count) return Edge.None;
         Layout();
         double left = _startX[RangeStart], right = _startX[RangeEnd + 1];
-        if (Math.Abs(p.X - left) <= 8) return Edge.Start;
-        if (Math.Abs(p.X - right) <= 8) return Edge.End;
+        // the middle of a short loop stays free for its step
+        var inside = Math.Min(8, (right - left) / 4);
+        if (p.X >= left - 8 && p.X <= left + inside) return Edge.Start;
+        if (p.X <= right + 8 && p.X >= right - inside) return Edge.End;
         return Edge.None;
     }
-
-    /// <summary>The bar line (in whole notes) nearest to x, within the phrase.</summary>
-    private double NearestBar(double x, IReadOnlyList<double> bars)
-    {
-        var best = bars[0];
-        foreach (var b in bars) if (Math.Abs(X(b) - x) < Math.Abs(X(best) - x)) best = b;
-        return best;
-    }
-
-    private int StepAtWhole(double whole) =>
-        Math.Clamp(Array.FindIndex(_startWhole, w => w >= whole - 1e-9), 0, _startWhole.Length - 1);
 
     private void Drag(Point p)
     {
         if (Steps is not { Count: > 0 } steps) return;
         Layout();
-        var total = _startWhole[^1];
-        var bars = (BarStarts ?? []).Where(b => b <= total + 1e-9).Append(total).Distinct().OrderBy(b => b).ToList();
-        if (bars.Count < 2) return;
-        var startWhole = _startWhole[RangeStart];
-        var endWhole = _startWhole[RangeEnd + 1];
-        var bar = NearestBar(p.X, bars);
-        if (_dragging == Edge.Start) startWhole = Math.Min(bar, bars.Last(b => b < endWhole - 1e-9));   // at least one bar
-        else endWhole = Math.Max(bar, bars.First(b => b > startWhole + 1e-9));
-        var first = StepAtWhole(startWhole);
-        var last = Math.Max(first, StepAtWhole(endWhole) - 1);
-        if (_preview != (first, last)) { _preview = (first, last); InvalidateVisual(); }
+        var edge = 0; // the nearest border between two steps
+        for (var i = 1; i <= steps.Count; i++) if (Math.Abs(_startX[i] - p.X) < Math.Abs(_startX[edge] - p.X)) edge = i;
+        var loop = _dragging == Edge.Start ? (Math.Min(edge, RangeEnd), RangeEnd) : (RangeStart, Math.Max(edge - 1, RangeStart)); // at least one step
+        if (_preview != loop) { _preview = loop; InvalidateVisual(); }
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -550,6 +583,12 @@ public sealed class PhraseLaneView : Control
         e.Handled = true;
     }
 
+    /// <summary>The string of the fret number under the pointer, in a step with several notes.</summary>
+    private int? NoteAt(PhraseStep step, int index, Point p) =>
+        step is { Tied: false, Notes.Count: > 1 } && Math.Abs(p.X - (_startX[index] + 13)) <= 13
+            ? step.Notes.Where(n => Math.Abs(Y(n.StringIndex) - p.Y) <= StringGap / 2).Select(n => (int?)n.StringIndex).FirstOrDefault()
+            : null;
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -569,7 +608,11 @@ public sealed class PhraseLaneView : Control
             if (x < _startX[i + 1])
             {
                 _clicking = true;
-                try { if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i); }
+                try
+                {
+                    if (NoteAt(steps[i], i, e.GetPosition(this)) is { } note && SelectNoteCommand?.CanExecute((i, note)) == true) SelectNoteCommand.Execute((i, note));
+                    else if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i);
+                }
                 finally { _clicking = false; }
                 e.Handled = true;
                 return;

@@ -43,7 +43,7 @@ public sealed class SavedSongTests : IDisposable
     }
 
     private static List<string> Notes(MainViewModel vm) =>
-        vm.PhraseSteps.Select(s => $"{s.Duration} {s.Tied} {string.Join(' ', s.Notes.Select(n => $"{n.StringIndex}:{n.Fret}"))} {s.Technique?.Mark}").ToList();
+        vm.PhraseSteps.Select(s => $"{s.Duration} {s.Tied} {string.Join(' ', s.Notes.Select(n => $"{n.StringIndex}:{n.Fret}"))} {string.Join(" ", s.Notes.Select(n => n.Technique?.Mark))}").ToList();
 
     [Fact]
     public void Edits_tempo_and_tuning_of_a_song_are_kept()

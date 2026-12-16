@@ -136,15 +136,14 @@ public sealed class WaveRenderer : IAudioPlayer
     }
 
     /// <summary>Notes of a tab step: one per string, each with how it is played.</summary>
-    public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs, Articulation? articulation = null)
+    public void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs)
     {
         var strum = notes.Count > 1 ? ToSamples(StrumMs) : 0;
         var offset = 0;
         foreach (var note in notes)
         {
-            var technique = note.IsOpen ? null : articulation;
-            if (SlideOn(_cursor, note, technique)) continue; // the hand moves the whole chord at once: no strum
-            AddNote(_cursor + offset, note, technique);
+            if (SlideOn(_cursor, note)) continue; // the hand moves the whole chord at once: no strum
+            AddNote(_cursor + offset, note);
             offset += strum;
         }
         _cursor += ToSamples(durationMs);
@@ -154,17 +153,17 @@ public sealed class WaveRenderer : IAudioPlayer
     /// A note at a moment of its own (seconds from the start) instead of after the previous one — for parts read
     /// from a score note by note, like the other tracks of a song. The timeline grows to include it.
     /// </summary>
-    public void PlayAt(double seconds, PlayedNote note, Articulation? articulation = null)
+    public void PlayAt(double seconds, PlayedNote note)
     {
         var start = (int)Math.Round(seconds * SampleRate);
-        if (!SlideOn(start, note, articulation)) AddNote(start, note, articulation);
+        if (!SlideOn(start, note)) AddNote(start, note);
         _cursor = Math.Max(_cursor, start);
     }
 
     /// <summary>Makes the timeline at least this long (a part that must loop together with another one).</summary>
     public void ExtendTo(double seconds) => _cursor = Math.Max(_cursor, (int)Math.Round(seconds * SampleRate));
 
-    private void AddNote(int start, PlayedNote note, Articulation? articulation)
+    private void AddNote(int start, PlayedNote note)
     {
         var style = note.Style;
         var seconds = note.HoldMs / 1000.0;
@@ -184,7 +183,7 @@ public sealed class WaveRenderer : IAudioPlayer
             : note.Frequency;
         // "let ring" ends where the finger slides off the note
         var rings = style is { LetRing: true } && !LeavesToNowhere(note);
-        var sound = new StringSound(frequency, seed, articulation, seconds, Options(style), note.StringIndex)
+        var sound = new StringSound(frequency, seed, note.Technique, seconds, Options(style), note.StringIndex)
         {
             StopsAt = rings ? null : seconds * (style is { Staccato: true } ? 0.5 : 1.0), // tell the instrument: it needs no more
             IsOver = style is { PalmMute: true } or { Staccato: true } or { HarmonicShift: not 0 },
@@ -221,7 +220,7 @@ public sealed class WaveRenderer : IAudioPlayer
     /// A legato slide: the string goes on sounding and its pitch flows to this note, nothing is plucked.
     /// False when there is nothing to slide from (the start of a loop, a muted note): then it is a soft note of its own.
     /// </summary>
-    private bool SlideOn(int start, PlayedNote note, Articulation? articulation)
+    private bool SlideOn(int start, PlayedNote note)
     {
         if (note.Style is not { Legato: true, SlideFrom: not 0, Dead: false, PalmMute: false, HarmonicShift: 0 } style) return false;
         if (Ringing(start, note.StringIndex) is not { Sound: { } sound } voice) return false;
@@ -229,7 +228,7 @@ public sealed class WaveRenderer : IAudioPlayer
         var seconds = note.HoldMs / 1000.0;
         if (at < 0.02 || at + seconds > LongestSlide) return false;
 
-        sound.Slide().SlideTo(Semitones(sound.Frequency, note.Frequency), at, seconds, articulation);
+        sound.Slide().SlideTo(Semitones(sound.Frequency, note.Frequency), at, seconds, note.Technique);
         sound.IsOver = style.Staccato;
         voice.End = int.MaxValue;
         var rings = style.LetRing && !LeavesToNowhere(note);

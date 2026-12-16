@@ -392,12 +392,12 @@ public class PlaybackTests
             vm.IsSlideOn = true;
             Assert.Equal((true, (double)(before.Midi - note.Midi)), (vm.PhraseSteps[i].Notes[0].Style!.Legato, vm.PhraseSteps[i].Notes[0].Style!.SlideFrom));
             Assert.True(vm.IsSlideOn);
-            Assert.False(vm.IsLegato || vm.IsSlideFromAbove || vm.IsSlideFromBelow); // a slide is a thing of its own
-            vm.IsLegato = true;
+            Assert.False(vm.IsHammerOn || vm.IsPullOff || vm.IsSlideFromAbove || vm.IsSlideFromBelow); // a slide is a thing of its own
+            vm.IsHammerOn = vm.CanHammerOn; vm.IsPullOff = vm.CanPullOff;
             Assert.False(vm.IsSlideOn);
             vm.IsSlideOn = true;
             vm.IsSlideOn = false;
-            Assert.False(vm.HasSlide || vm.IsLegato);
+            Assert.False(vm.HasSlide || vm.IsHammerOn || vm.IsPullOff);
         }
     }
 

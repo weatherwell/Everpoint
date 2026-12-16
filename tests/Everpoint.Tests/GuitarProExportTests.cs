@@ -69,8 +69,8 @@ public class GuitarProExportTests
         ]);
         var back = Open(GuitarProExport.FromPhrase(phrase, "x", Tuning.Standard, 27)).ToPhrase(0);
         SameSteps(phrase, back);
-        Assert.Equal("↑full", back.Steps[0].Technique!.Mark);
-        Assert.Equal("↑1½↓ ~", back.Steps[1].Technique!.Mark);
+        Assert.Equal("↑full", back.Steps[0].Notes[0].Technique!.Mark);
+        Assert.Equal("↑1½↓ ~", back.Steps[1].Notes[0].Technique!.Mark);
         Assert.Equal([-3, 3], new[] { 3, 4 }.Select(i => back.Steps[i].Notes[0].Style!.SlideFrom));
         Assert.Equal([12, 24], new[] { 5, 6 }.Select(i => back.Steps[i].Notes[0].Style!.HarmonicShift));
         Assert.Equal(-1, back.Steps[6].Notes[0].Style!.Accent);
@@ -84,7 +84,7 @@ public class GuitarProExportTests
         using var zip = new ZipArchive(new MemoryStream(gp));
         using var reader = new StreamReader(zip.GetEntry("Content/score.gpif")!.Open());
         Assert.Equal(1, reader.ReadToEnd().Split("\"Bended\"").Length - 1);
-        Assert.Null(new Phrase([Step(NoteDuration.Whole, 5, 0, technique: new Articulation(Vibrato: true))]).Steps[0].Technique);
+        Assert.Null(new Phrase([Step(NoteDuration.Whole, 5, 0, technique: new Articulation(Vibrato: true))]).Steps[0].Notes[0].Technique);
     }
 
     // ---- An imported song ----

@@ -647,6 +647,7 @@ public sealed partial class MainViewModel : ViewModelBase
         private set
         {
             if (!SetField(ref _selectedStep, value)) return;
+            _selectedString = -1; // another step: all of its notes
             OnPropertyChanged(nameof(HasSelectedStep));
             OnTempoHereChanged();
             OnCurrentPartChanged();
@@ -671,48 +672,67 @@ public sealed partial class MainViewModel : ViewModelBase
         new(3, "1½", Strings.BendHint_3),
     ];
 
-    private Articulation SelectedTechnique =>
-        Exploring ? _exploreTechnique :
-        HasSelectedStep ? _phrase.Steps[SelectedStep].Technique ?? new Articulation() : new Articulation();
+    /// <summary>The bends of the chosen notes that a finger holds (an open string can't be bent).</summary>
+    private IReadOnlyList<Articulation> ChosenTechniques =>
+        Exploring ? [_exploreTechnique]
+        : [.. StyledNotes.Where(x => x.Note is { Fret: > 0 }).Select(x => x.Note!.Technique ?? new Articulation())];
 
-    public Choice SelectedBend
+    /// <summary>None chosen while the notes are bent differently.</summary>
+    public Choice? SelectedBend
     {
-        get => Bends.First(b => (int)b.Value == SelectedTechnique.BendSemitones);
-        set { if (value is not null) SetTechnique(SelectedTechnique with { BendSemitones = (int)value.Value }); }
+        get => ChosenTechniques.Select(BendOf).Distinct().ToList() switch
+        {
+            [] => Bends[0],
+            [var bend] => Bends.First(b => (int)b.Value == bend),
+            _ => null,
+        };
+        set { if (value is not null) SetTechnique(t => Simple(t) with { BendSemitones = (int)value.Value }); }
     }
 
     public bool IsRelease
     {
-        get => SelectedTechnique.Release;
-        set => SetTechnique(SelectedTechnique with { Release = value });
+        get => ChosenTechniques is { Count: > 0 } all && all.All(t => Simple(t).Release);
+        set => SetTechnique(t => Simple(t) with { Release = value });
     }
 
     public bool IsVibrato
     {
-        get => SelectedTechnique.Vibrato;
-        set => SetTechnique(SelectedTechnique with { Vibrato = value });
+        get => ChosenTechniques is { Count: > 0 } all && all.All(t => t.Vibrato);
+        set => SetTechnique(t => t with { Vibrato = value });
     }
 
-    public bool CanUseTechnique => Exploring || HasSelectedStep && _phrase.Steps[SelectedStep] is { CanBend: true, Tied: false };
+    public bool CanUseTechnique => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].Tied && ChosenTechniques.Count > 0;
 
-    /// <summary>Puts a technique on the selected step and plays that step so you hear and see it.</summary>
-    private void SetTechnique(Articulation technique)
+    /// <summary>The bend in the picker that is nearest to a bend drawn as a curve in a file.</summary>
+    private static int BendOf(Articulation t) => t.Curve is { Count: > 0 } ? Math.Clamp((int)Math.Ceiling(t.MaxBend - 0.25), 0, 3) : t.BendSemitones;
+
+    /// <summary>The same without a curve: what the picker changes must not be overruled by it.</summary>
+    private static Articulation Simple(Articulation t) => t.Curve is { Count: > 0 } curve
+        ? new Articulation(BendOf(t), curve[^1].Semitones < t.MaxBend - 0.25, t.Vibrato)
+        : t;
+
+    /// <summary>Changes the bend of the chosen notes and plays the step so you hear and see it.</summary>
+    private void SetTechnique(Func<Articulation, Articulation> change)
     {
         if (Exploring)
         {
-            _exploreTechnique = technique;
-            OnPropertyChanged(nameof(SelectedBend));
-            OnPropertyChanged(nameof(IsRelease));
-            OnPropertyChanged(nameof(IsVibrato));
+            _exploreTechnique = change(_exploreTechnique);
+            OnBendChanged();
             return;
         }
-        if (!CanUseTechnique || technique == SelectedTechnique) return;
-        var step = _phrase.Steps[SelectedStep] with { Technique = technique.IsNone ? null : technique };
+        if (!CanUseTechnique || ChosenTechniques.All(t => change(t) == t)) return;
+        var step = _phrase.Steps[SelectedStep];
+        step = step.WithNotes(step.Notes.Select(n => IsChosen(n) && n.Fret > 0 ? n with { Technique = change(n.Technique ?? new Articulation()) } : n).ToList());
         SetPhrase(_phrase.Replace(SelectedStep, step), SelectedStep);
+        PreviewStep(_phrase.Steps[SelectedStep]);
+    }
+
+    private void OnBendChanged()
+    {
         OnPropertyChanged(nameof(SelectedBend));
         OnPropertyChanged(nameof(IsRelease));
         OnPropertyChanged(nameof(IsVibrato));
-        PreviewStep(step);
+        OnPropertyChanged(nameof(CanUseTechnique));
     }
 
     private void PreviewStep(PhraseStep step)
@@ -720,8 +740,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (step.IsRest || step.Tied) return;
         var seconds = Math.Max(0.8, step.Duration.ToMilliseconds((int)Bpm) / 1000.0);
         var held = step with { Tied = false, Duration = new NoteDuration(Math.Max(1, (int)Math.Round(seconds * Bpm / 60 * 16)), 64) }; // at least ~0.8 s to hear it (beats × 16 = 64ths)
-        Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
-            step.Technique, held.Duration.ToMilliseconds((int)Bpm) / 1000.0);
+        Sounding = SoundingString.Of(step, ++_pluckSerial, held.Duration.ToMilliseconds((int)Bpm) / 1000.0);
         // a note slid into is heard together with the one it comes from
         var from = SelectedStep > 0 && SelectedStep < _phrase.Steps.Count && ReferenceEquals(_phrase.Steps[SelectedStep], step) && IsSlideOn
             ? _phrase.Steps[SelectedStep - 1] with { Tied = false, Duration = NoteDuration.Quarter }
@@ -780,44 +799,40 @@ public sealed partial class MainViewModel : ViewModelBase
 
     // ---- Playing style of the selected step's notes ----
 
-    /// <summary>Style of the selected step (notes made in Everpoint start plain: they stop at their length).</summary>
-    private NoteStyle StepStyle =>
-        Exploring ? _exploreStyle :
-        HasSelectedStep && _phrase.Steps[SelectedStep].Notes.FirstOrDefault() is { } n ? n.Style ?? new NoteStyle() : new NoteStyle();
+    /// <summary>Every chosen note is played like this.</summary>
+    private bool AllNotes(Func<NoteStyle, bool> isSo) => StyledNotes.ToList() is { Count: > 0 } all && all.All(x => isSo(x.Style));
 
-    public bool IsLetRing { get => StepStyle.LetRing; set => SetStyle(s => s with { LetRing = value }); }
-    public bool IsPalmMute { get => StepStyle.PalmMute; set => SetStyle(s => s with { PalmMute = value, Dead = value && s.Dead }); }
-    public bool IsDead { get => StepStyle.Dead; set => SetStyle(s => s with { Dead = value }); }
-    public bool IsStaccato { get => StepStyle.Staccato; set => SetStyle(s => s with { Staccato = value, LetRing = !value && s.LetRing }); }
-    public bool IsLegato { get => StepStyle is { Legato: true, SlideFrom: 0 }; set => SetStyle(s => s with { Legato = value, SlideFrom = value ? 0 : s.SlideFrom }); }
-    public bool IsAccent { get => StepStyle.Accent > 0; set => SetStyle(s => s with { Accent = value ? 1 : 0 }); }
-    public bool IsGhost { get => StepStyle.Accent < 0; set => SetStyle(s => s with { Accent = value ? -1 : 0 }); }
+    public bool IsLetRing { get => AllNotes(s => s.LetRing); set => SetStyle(s => s with { LetRing = value }); }
+    public bool IsPalmMute { get => AllNotes(s => s.PalmMute); set => SetStyle(s => s with { PalmMute = value }); }
+    public bool IsDead
+    {
+        get => AllNotes(s => s.Dead);
+        // a click without pitch: there is nothing to slide to or to hammer on
+        set => SetStyle(s => value ? s with { Dead = true, Legato = false, SlideFrom = 0, SlideOut = 0 } : s with { Dead = false });
+    }
+    public bool IsStaccato { get => AllNotes(s => s.Staccato); set => SetStyle(s => s with { Staccato = value, LetRing = !value && s.LetRing }); }
+    public bool IsAccent { get => AllNotes(s => s.Accent > 0); set => SetStyle(s => s with { Accent = value ? 1 : 0 }); }
+    public bool IsGhost { get => AllNotes(s => s.Accent < 0); set => SetStyle(s => s with { Accent = value ? -1 : 0 }); }
 
     /// <summary>Notes to style: not a rest, and not a tie (a tie only holds the previous step's notes).</summary>
     public bool CanStyle => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
 
-    /// <summary>Changes how every note of the selected step is played, then plays the step.</summary>
+    /// <summary>Changes how the chosen notes of the selected step are played, then plays the step.</summary>
     private void SetStyle(Func<NoteStyle, NoteStyle> change) => SetStyle((_, style) => change(style));
 
-    private void SetStyle(Func<VoicingNote?, NoteStyle, NoteStyle> changeNote)
+    private void SetStyle(Func<VoicingNote?, NoteStyle, NoteStyle> change)
     {
-        NoteStyle change(NoteStyle style) => changeNote(null, style);
-        if (Exploring) { _exploreStyle = change(_exploreStyle); OnStyleChanged(); return; } // only for the notes you try out
+        if (Exploring) { _exploreStyle = change(null, _exploreStyle); OnStyleChanged(); return; } // only for the notes you try out
         if (!CanStyle) return;
         var step = _phrase.Steps[SelectedStep];
-        var updated = step with
-        {
-            Notes = step.Notes.Select(n => n with { Style = changeNote(n, n.Style ?? new NoteStyle()) }).ToList(),
-        };
-        var marks = updated.Notes.SelectMany(n => n.Style!.Marks).Distinct().ToList();
-        updated = updated with { Marks = marks.Count == 0 ? null : string.Join(" ", marks) };
-        SetPhrase(_phrase.Replace(SelectedStep, updated), SelectedStep);
-        PreviewStep(updated);
+        step = step.WithNotes(step.Notes.Select(n => IsChosen(n) ? n with { Style = change(n, n.Style ?? new NoteStyle()) } : n).ToList());
+        SetPhrase(_phrase.Replace(SelectedStep, step), SelectedStep);
+        PreviewStep(_phrase.Steps[SelectedStep]);
     }
 
     private void OnStyleChanged()
     {
-        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsLegato), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle),
+        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsHammerOn), nameof(IsPullOff), nameof(CanHammerOn), nameof(CanPullOff), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle),
             nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide) })
             OnPropertyChanged(name);
     }
@@ -852,6 +867,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         SelectedStep = Math.Clamp(selectedStep, -1, phrase.Steps.Count - 1);
         _lastStep = SelectedStep;
+        if (!HasSelectedStep || phrase.Steps[SelectedStep].Notes.All(n => n.StringIndex != _selectedString)) _selectedString = -1; // taken off
         _playFromHere = false;
         OnPropertyChanged(nameof(Phrase));
         OnPropertyChanged(nameof(PhraseSteps));
@@ -891,6 +907,7 @@ public sealed partial class MainViewModel : ViewModelBase
         var outsideRange = HasRange && (index < RangeStart || index > RangeEnd);
         if (outsideRange) ClearRange();
         SelectedStep = _lastStep = index;
+        _selectedString = -1;
         _playFromHere = true;
         if (PhraseState != PlayState.Stopped && _playingPhrase is not null)
         {
@@ -924,11 +941,9 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void OnTechniqueChanged()
     {
+        OnNoteTargetsChanged();
         OnStyleChanged();
-        OnPropertyChanged(nameof(SelectedBend));
-        OnPropertyChanged(nameof(IsRelease));
-        OnPropertyChanged(nameof(IsVibrato));
-        OnPropertyChanged(nameof(CanUseTechnique));
+        OnBendChanged();
     }
 
     private void ApplyDurationToSelectedStep()
@@ -974,7 +989,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>
     /// Loop, as in Songsterr: switching it on puts a loop over the bar being played (or selected); both its edges
-    /// can then be dragged in the tab strip, a whole bar at a time. Switching it off plays the whole phrase again.
+    /// can then be dragged in the tab strip, down to a single step. Switching it off plays the whole phrase again.
     /// </summary>
     public bool IsLooping
     {
@@ -1008,7 +1023,7 @@ public sealed partial class MainViewModel : ViewModelBase
         return (Math.Min(first, step), Math.Max(last, step));
     }
 
-    /// <summary>Dragging an edge of the loop in the tab strip: the new first and last step (whole bars).</summary>
+    /// <summary>Dragging an edge of the loop in the tab strip: the new first and last step.</summary>
     public ICommand SetLoopCommand => _setLoopCommand ??= new RelayCommand(p =>
     {
         if (p is not ValueTuple<int, int> (var first, var last) || first < 0 || last < first || last >= _phrase.Steps.Count) return;
@@ -1088,7 +1103,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
 
         if (phrase.IsEmpty) return;
-        // a loop (whole bars) plays on its own; otherwise the whole phrase
+        // a loop plays on its own; otherwise the whole phrase
         _playOffset = HasRange ? RangeStart : 0;
         var part = HasRange ? phrase.Range(RangeStart, RangeEnd) : phrase;
         _playingPhrase = part.WithTempo(EffectiveTempo); // the metronome's tempo × speed
@@ -1156,6 +1171,7 @@ public sealed partial class MainViewModel : ViewModelBase
         var interval = TimeSpan.FromMilliseconds(OperatingSystem.IsBrowser() ? 20 : 10);
         _fallbackClock = _sound.IsLowLatency ? null : System.Diagnostics.Stopwatch.StartNew();
         _cursorTimer?.Stop();
+        var lastPosition = 0.0;
         _cursorTimer = new Avalonia.Threading.DispatcherTimer { Interval = interval };
         _cursorTimer.Tick += (_, _) =>
         {
@@ -1176,13 +1192,14 @@ public sealed partial class MainViewModel : ViewModelBase
             }
 
             var index = phrase.StepAt(position + 1e-9);
-            if (index < 0 || index + _playOffset == PlayingStep) return;
+            var again = position < lastPosition - 1e-6 && PlayingStep == _playOffset; // a loop of one step starts over
+            lastPosition = position;
+            if (index < 0 || index + _playOffset == PlayingStep && !again) return;
             PlayingStep = index + _playOffset;
             RevealFrets(phrase.Steps.Skip(index).Take(FretsLookAhead));
             var step = phrase.Steps[index];
             if (step.Notes.Count > 0 && !step.Tied) // a tie keeps ringing, no new pluck
-                Sounding = new SoundingString(step.Notes.Select(n => (n.StringIndex, n.Fret)).ToList(), ++_pluckSerial,
-                    step.Technique, phrase.SecondsAt(starts[index] + step.Duration.Value) - phrase.SecondsAt(starts[index]));
+                Sounding = SoundingString.Of(step, ++_pluckSerial, phrase.SecondsAt(starts[index] + step.Duration.Value) - phrase.SecondsAt(starts[index]));
             // only the dots follow the playing step; the names, the notes and the shapes of the phrase stay as they are
             if (Current is Phrase shown) ShowPhraseDots(shown);
             else Refresh();
@@ -1196,7 +1213,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private int _playOffset;   // index of the playing part's first step in the whole phrase
     private bool _isCountIn;
 
-    /// <summary>First and last step of the loop (whole bars); −1 = none.</summary>
+    /// <summary>First and last step of the loop; −1 = none.</summary>
     public int RangeStart => _rangeStart;
     public int RangeEnd => _rangeEnd;
     public bool HasRange => _rangeStart >= 0 && _rangeEnd >= _rangeStart && _rangeEnd < _phrase.Steps.Count;
@@ -1991,7 +2008,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 var wait = when - clock.Elapsed.TotalSeconds;
                 if (wait > 0.002) await Task.Delay(TimeSpan.FromSeconds(wait));
                 if (serial != _routeSerial) return; // played again or something else
-                Sounding = new SoundingString(strings.Take(k + 1).ToList(), ++_pluckSerial, null, hold - (when - at));
+                Sounding = new SoundingString(strings.Take(k + 1).ToList(), ++_pluckSerial, NoteSeconds: hold - (when - at));
             }
         }
     }
@@ -2060,7 +2077,7 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>Puts a loaded element into the pickers (tab, root, type, chips) and shows it.</summary>
-    private void Apply(MusicElement element)
+    internal void Apply(MusicElement element)
     {
         if (element is Voicing voicing)
         {

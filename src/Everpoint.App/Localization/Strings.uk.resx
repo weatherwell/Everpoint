@@ -89,7 +89,7 @@
   <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Перетворити цю позицію на власний акорд (одна нота на струну), який можна змінювати</value></data>
   <data name="Status_VoicingFromShape" xml:space="preserve"><value>Власний акорд зроблено з позиції «{0}» — клацайте по грифу, щоб його змінити</value></data>
   <data name="Tab_Phrase" xml:space="preserve"><value>Фраза</value></data>
-  <data name="Hint_PhraseMode" xml:space="preserve"><value>Клацайте ноти на грифі, щоб додати їх у виділений крок (кілька нот — акорд); повторний клік прибирає ноту. Enter додає наступний крок; крок без нот — пауза. Тривалість, прийоми гри й підтяжки застосовуються до виділеного кроку. Клацніть крок у табулатурі, щоб виділити його, — під час відтворення гра перескочить туди. Фраза звучить у темпі метронома × Швидкість; пробіл — відтворення і пауза.</value></data>
+  <data name="Hint_PhraseMode" xml:space="preserve"><value>Клацайте ноти на грифі, щоб додати їх у виділений крок (кілька нот — акорд); повторний клік прибирає ноту. Enter додає наступний крок; крок без нот — пауза. Тривалість застосовується до виділеного кроку, прийоми гри й підтяжки — до всіх його нот або до однієї: виберіть її в рядку «Ноти» або клацніть її число в табулатурі. Клацніть крок у табулатурі, щоб виділити його, — під час відтворення гра перескочить туди. Фраза звучить у темпі метронома × Швидкість; пробіл — відтворення і пауза.</value></data>
   <data name="Header_Duration" xml:space="preserve"><value>Тривалість</value></data>
   <data name="Dotted" xml:space="preserve"><value>З крапкою</value></data>
   <data name="Tip_Dotted" xml:space="preserve"><value>У півтора раза довше (♩. = ♩ + ♪)</value></data>
@@ -100,7 +100,7 @@
   <data name="Tie" xml:space="preserve"><value>Ліга</value></data>
   <data name="Tip_Tie" xml:space="preserve"><value>Тримати ноти попереднього кроку, а не грати їх знову</value></data>
   <data name="Loop" xml:space="preserve"><value>Повтор</value></data>
-  <data name="Tip_Loop" xml:space="preserve"><value>Повторювати такт, що грає (або вибраний); потягніть краї петлі в табулатурі, щоб охопити більше тактів</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>Повторювати такт, що грає (або вибраний); потягніть краї петлі в табулатурі, щоб подовжити її або скоротити аж до одного кроку</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Тембр</value></data>
   <data name="Release" xml:space="preserve"><value>Відпускання</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Підтягнути, потримати й повернути струну назад</value></data>
@@ -123,14 +123,20 @@
   <data name="Style_PalmMute" xml:space="preserve"><value>Глушіння</value></data>
   <data name="Style_Dead" xml:space="preserve"><value>Мертва (x)</value></data>
   <data name="Style_Staccato" xml:space="preserve"><value>Стакато</value></data>
-  <data name="Style_Legato" xml:space="preserve"><value>Легато (h/p)</value></data>
+  <data name="Style_HammerOn" xml:space="preserve"><value>Хамер-он</value></data>
+  <data name="Style_PullOff" xml:space="preserve"><value>Пул-оф</value></data>
   <data name="Style_Accent" xml:space="preserve"><value>Акцент</value></data>
   <data name="Style_Ghost" xml:space="preserve"><value>Примарна</value></data>
   <data name="Tip_LetRing" xml:space="preserve"><value>Звучить, доки струну не зачеплять знову</value></data>
   <data name="Tip_PalmMute" xml:space="preserve"><value>Приглушити ребром правої долоні: темно й коротко</value></data>
   <data name="Tip_Dead" xml:space="preserve"><value>Приглушений клацаючий звук без висоти</value></data>
   <data name="Tip_Staccato" xml:space="preserve"><value>Коротко: половина тривалості</value></data>
-  <data name="Tip_Legato" xml:space="preserve"><value>Хамер-он / пул-оф: без нового удару медіатором</value></data>
+  <data name="Tip_HammerOn" xml:space="preserve"><value>Палець б’є по вищій ноті без нового удару медіатором: попередня нота на цій струні має бути нижчою</value></data>
+  <data name="Tip_PullOff" xml:space="preserve"><value>Палець зривається на нижчу ноту без нового удару медіатором: попередня нота на цій струні має бути вищою</value></data>
+  <data name="Header_Notes" xml:space="preserve"><value>Ноти</value></data>
+  <data name="Notes_All" xml:space="preserve"><value>Усі ноти</value></data>
+  <data name="Tip_NotesAll" xml:space="preserve"><value>Прийоми гри й підтяжки діють на всі ноти кроку</value></data>
+  <data name="Tip_NoteTarget" xml:space="preserve"><value>Лише нота на струні {0}, лад {1}</value></data>
   <data name="Tip_Accent" xml:space="preserve"><value>Голосніше</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Примарна нота: тихіше</value></data>
   <data name="Header_Playing" xml:space="preserve"><value>Гра</value></data>

@@ -25,8 +25,9 @@ public interface IAudioPlayer
     /// Notes started together (a single note or a chord) with their strings, hold times and playing styles,
     /// then advance by <paramref name="durationMs"/>. Default: plays them plainly.
     /// </summary>
-    void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs, Articulation? articulation = null)
+    void PlayNotes(IReadOnlyList<PlayedNote> notes, int durationMs)
     {
+        var articulation = notes.Select(n => n.Technique).FirstOrDefault(t => t is { IsNone: false });
         var freqs = notes.Select(n => n.Frequency).ToList();
         switch (freqs.Count)
         {

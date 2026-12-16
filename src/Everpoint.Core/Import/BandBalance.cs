@@ -53,7 +53,7 @@ public static class BandBalance
             if (step.Tied || step.IsRest) continue;
             var seconds = phrase.SecondsAt(starts[i]);
             var hold = (int)Math.Round((phrase.SecondsAt(starts[i] + step.Duration.Value) - seconds) * 1000);
-            events.AddRange(step.Notes.Select(n => (seconds, new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style))));
+            events.AddRange(step.Notes.Select(n => (seconds, new PlayedNote(Note.FrequencyOfMidi(n.Midi), n.StringIndex, hold, n.Style, Technique: n.Technique))));
         }
         return events;
     }

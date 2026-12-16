@@ -40,10 +40,8 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(PhraseLaneOpacity));
         OnPropertyChanged(nameof(IsLaneActive));
         OnStyleChanged();
-        OnPropertyChanged(nameof(SelectedBend));
-        OnPropertyChanged(nameof(IsRelease));
-        OnPropertyChanged(nameof(IsVibrato));
-        OnPropertyChanged(nameof(CanUseTechnique));
+        OnNoteTargetsChanged();
+        OnBendChanged();
         Refresh();
     }
 
@@ -54,11 +52,11 @@ public partial class MainViewModel
     private void PlayExplored(int stringIndex, int fret)
     {
         var plain = _exploreStyle == new NoteStyle();
-        var note = new VoicingNote(stringIndex, fret, Board.GetMidiAt(stringIndex, fret)) { Style = plain ? null : _exploreStyle };
-        var step = new PhraseStep(CurrentDuration, [note], Technique: _exploreTechnique.IsNone || fret == 0 ? null : _exploreTechnique);
+        var note = new VoicingNote(stringIndex, fret, Board.GetMidiAt(stringIndex, fret)) { Style = plain ? null : _exploreStyle, Technique = _exploreTechnique.IsNone || fret == 0 ? null : _exploreTechnique };
+        var step = new PhraseStep(CurrentDuration, [note]);
         var tempo = (int)Bpm;
         var seconds = step.Duration.ToMilliseconds(tempo) / 1000.0;
-        Sounding = new SoundingString([(stringIndex, fret)], ++_pluckSerial, step.Technique,
+        Sounding = SoundingString.Of(step, ++_pluckSerial,
             _exploreStyle.Staccato ? seconds / 2 : plain || _exploreStyle.LetRing ? Math.Max(seconds, 1.2) : seconds);
         Play(new Phrase([step], tempo, _phrase.BeatsPerBar));
     }
