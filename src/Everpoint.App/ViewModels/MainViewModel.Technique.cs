@@ -30,6 +30,7 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(IsNotTechnique));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(ShowsPhraseRows));
+            OnPropertyChanged(nameof(ShowsVideo));
             OnPropertyChanged(nameof(IsRootPickerActive));
             OnPropertyChanged(nameof(RootPickerOpacity));
             OnPropertyChanged(nameof(ShowsShapeSwitch));

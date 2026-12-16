@@ -102,7 +102,7 @@ public sealed class GuitarProFile
     }
 
     /// <summary>The tempo a track's phrase gets.</summary>
-    internal int PhraseTempo => Math.Clamp(Tempo, 20, 300);
+    public int PhraseTempo => Math.Clamp(Tempo, 20, 300);
 
     /// <summary>A bar as it is played: which bar of the file it is, and its steps, each with the beats it was read from
     /// (grace notes before it included; none = a rest that fills the bar up).</summary>
@@ -118,7 +118,7 @@ public sealed class GuitarProFile
         foreach (var index in PlayOrder(masterBars))
         {
             var masterBar = masterBars[index];
-            var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
+            var (num, den) = TimeOf(index, masterBar);
             var steps = new List<(PhraseStep, IReadOnlyList<string>)>();
             var barIds = Ids(masterBar.Element("Bars")?.Value);
             var missing = new Fraction(num, den);
@@ -177,7 +177,7 @@ public sealed class GuitarProFile
             foreach (var index in order)
             {
                 var masterBar = masterBars[index];
-                var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
+                var (num, den) = TimeOf(index, masterBar);
                 var barIds = Ids(masterBar.Element("Bars")?.Value);
                 if (track.Index < barIds.Count && _bars.TryGetValue(barIds[track.Index], out var bar))
                     foreach (var voiceId in Ids(bar.Element("Voices")?.Value).Where(v => v != "-1"))
@@ -400,15 +400,20 @@ public sealed class GuitarProFile
     private static string? Prop(Dictionary<string, XElement> props, string name, string child) =>
         props.TryGetValue(name, out var p) ? p.Element(child)?.Value.Trim() : null;
 
-    private int ReadTempo() => (int)Math.Round(TempoChanges().FirstOrDefault().Bpm is > 0 and var bpm ? bpm : Phrase.DefaultTempo);
+    private int ReadTempo() => (int)Math.Round(TempoChanges().FirstOrDefault() is { Bpm: > 0 } first ? first.Bpm : Phrase.DefaultTempo);
+
+    /// <param name="At">Where it happens, in bars: 12.5 = in the middle of the 13th bar.</param>
+    /// <param name="Gradual">From here the tempo moves evenly towards the next change.</param>
+    private sealed record TempoChange(double At, double Bpm, bool Gradual);
 
     /// <summary>
-    /// Tempo automations: (bar, quarter-note BPM), in order. The second number of a value is the beat unit
-    /// (1 eighth, 2 quarter, 3 dotted quarter, 4 half, 5 dotted half). A change in the middle of a bar counts from that bar.
+    /// Tempo automations in quarter-note BPM, in order. The second number of a value is the beat unit
+    /// (1 eighth, 2 quarter, 3 dotted quarter, 4 half, 5 dotted half).
     /// </summary>
-    private List<(int Bar, double Bpm)> TempoChanges()
+    private List<TempoChange> TempoChanges()
     {
-        var list = new List<(int, double)>();
+        var list = new List<TempoChange>();
+        var bars = _root.Element("MasterBars")?.Elements("MasterBar").ToList() ?? [];
         foreach (var a in _root.Element("MasterTrack")?.Element("Automations")?.Elements("Automation") ?? [])
         {
             if (a.Element("Type")?.Value != "Tempo") continue;
@@ -417,21 +422,69 @@ public sealed class GuitarProFile
             var unit = parts.Length > 1 && int.TryParse(parts[1], out var u) ? u : 2;
             var quarters = unit switch { 1 => 0.5, 3 => 1.5, 4 => 2, 5 => 3, _ => 1 };
             var bar = int.TryParse(a.Element("Bar")?.Value, out var b) ? b : 0;
-            list.Add((bar, bpm * quarters));
+            // a part of the bar (0…1), or ticks, 960 to a quarter note, as some programs write it
+            _ = double.TryParse(a.Element("Position")?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var position);
+            if (position > 1)
+            {
+                var (num, den) = bar < bars.Count ? ParseTime(bars[bar].Element("Time")?.Value) : (4, 4);
+                position /= 960 * 4.0 * num / den;
+            }
+            list.Add(new TempoChange(bar + Math.Clamp(position, 0, 1), bpm * quarters, a.Element("Linear")?.Value == "true"));
         }
-        return list.OrderBy(t => t.Item1).ToList();
+        return list.OrderBy(t => t.At).ToList();
     }
 
-    private List<(int Bar, double Bpm)>? _tempoChanges;
+    private List<TempoChange>? _tempoChanges;
 
-    /// <summary>Quarter-note BPM in force at a bar.</summary>
+    /// <summary>
+    /// Quarter-note BPM of a bar. One that changes tempo on its way gets the steady tempo that takes exactly as long,
+    /// so the song stays together with its recording.
+    /// </summary>
     internal double TempoAtBar(int bar)
     {
         _tempoChanges ??= TempoChanges();
-        var bpm = (double)Tempo;
-        foreach (var (at, value) in _tempoChanges)
-            if (at <= bar) bpm = value; else break;
-        return bpm;
+        var now = _tempoChanges.FindLastIndex(c => c.At <= bar + 1e-6);
+        var steady = now < 0 || !_tempoChanges[now].Gradual || now + 1 == _tempoChanges.Count;
+        if (steady && !_tempoChanges.Any(c => c.At > bar + 1e-6 && c.At < bar + 1 - 1e-6)) return now < 0 ? Tempo : _tempoChanges[now].Bpm;
+        const int slices = 96;
+        return slices / Enumerable.Range(0, slices).Sum(i => 1 / TempoAt(bar + (i + 0.5) / slices));
+    }
+
+    private double TempoAt(double at)
+    {
+        var now = _tempoChanges!.FindLastIndex(c => c.At <= at + 1e-6);
+        if (now < 0) return Tempo;
+        var change = _tempoChanges[now];
+        if (!change.Gradual || now + 1 == _tempoChanges.Count) return change.Bpm;
+        var next = _tempoChanges[now + 1];
+        return change.Bpm + (next.Bpm - change.Bpm) * (at - change.At) / Math.Max(next.At - change.At, 1e-6);
+    }
+
+    /// <summary>
+    /// The time signature a bar is played with. A pickup bar is written in the song's meter but lasts only as long as
+    /// the notes in it.
+    /// </summary>
+    private (int Num, int Den) TimeOf(int index, XElement masterBar)
+    {
+        var (num, den) = ParseTime(masterBar.Element("Time")?.Value);
+        if (index != 0 || _root.Element("MasterTrack")?.Element("Anacrusis") is null) return (num, den);
+        var longest = Fraction.Zero;
+        foreach (var barId in Ids(masterBar.Element("Bars")?.Value))
+        {
+            if (!_bars.TryGetValue(barId, out var bar)) continue;
+            foreach (var voiceId in Ids(bar.Element("Voices")?.Value))
+            {
+                if (!_voices.TryGetValue(voiceId, out var voice)) continue;
+                var length = Fraction.Zero;
+                foreach (var beatId in Ids(voice.Element("Beats")?.Value))
+                    if (_beats.TryGetValue(beatId, out var beat) && beat.Element("GraceNotes") is null)
+                        length += ReadRhythm(beat.Element("Rhythm")?.Attribute("ref")?.Value);
+                if (longest < length) longest = length;
+            }
+        }
+        if (longest <= Fraction.Zero || !(longest < new Fraction(num, den))) return (num, den);
+        var played = longest.ToDuration();
+        return den % played.Denominator == 0 ? (played.Numerator * den / played.Denominator, den) : (played.Numerator, played.Denominator);
     }
 
     private static IReadOnlyList<int> ReadTuning(XElement track) =>

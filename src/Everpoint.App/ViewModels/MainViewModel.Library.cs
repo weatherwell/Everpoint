@@ -29,6 +29,7 @@ public partial class MainViewModel
             if (same is not null && _repository.SongPath(same.SongFile!) is not null)
             {
                 _origin = new Origin(same.Title, same.SongFile, BuildMode.Phrase);
+                SetVideo(same.VideoId, same.VideoShift);
                 return;
             }
             var copy = _repository.AddSong(path);

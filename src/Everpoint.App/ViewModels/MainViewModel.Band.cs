@@ -52,6 +52,7 @@ public sealed partial class MainViewModel
     private void SyncBand()
     {
         if (_sound is null) return;
+        SyncVideo();
         var parts = IsBandOn || IsBackingTrack ? BandParts() : [];
         var starts = _phrase.StepStarts();
         var from = _playOffset > 0 && _playOffset < starts.Count ? starts[_playOffset] : 0;

@@ -256,4 +256,22 @@ The most basic and simple technical technique on the electric guitar is the **do
   <data name="Slide_Up" xml:space="preserve"><value>↗ Up</value></data>
   <data name="Tip_SlideUp" xml:space="preserve"><value>Towards the body: up in pitch</value></data>
   <data name="Tip_Tone" xml:space="preserve"><value>Guitar tone</value></data>
+  <data name="Original" xml:space="preserve"><value>Original</value></data>
+  <data name="Tip_Original" xml:space="preserve"><value>Hear the song’s own recording from YouTube instead of Everpoint’s sound; the tabs and the neck follow it</value></data>
+  <data name="Video_Title" xml:space="preserve"><value>Add the original recording</value></data>
+  <data name="Video_Hint" xml:space="preserve"><value>Paste a YouTube link to the studio recording of this song. A live version, a cover or a music video may not match the tabs.</value></data>
+  <data name="Video_WrongLink" xml:space="preserve"><value>This doesn’t look like a link to a YouTube video</value></data>
+  <data name="Video_Find" xml:space="preserve"><value>Find it on YouTube</value></data>
+  <data name="Video_Agreement" xml:space="preserve"><value>The video is shown by YouTube’s own player, which gets your IP address and may store data in your browser. By adding it you agree to the YouTube Terms of Service and to how Google and Everpoint handle data.</value></data>
+  <data name="Video_YouTubeTerms" xml:space="preserve"><value>YouTube Terms of Service</value></data>
+  <data name="Video_GooglePrivacy" xml:space="preserve"><value>Google Privacy Policy</value></data>
+  <data name="Video_OurPrivacy" xml:space="preserve"><value>Everpoint privacy</value></data>
+  <data name="Video_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Video_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Video_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Video_Shift" xml:space="preserve"><value>Start, s</value></data>
+  <data name="Tip_VideoShift" xml:space="preserve"><value>The second of the video at which the first bar begins. The tabs run ahead of the music: add a little; they lag behind: take away. Hold to move faster.</value></data>
+  <data name="Button_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Status_VideoBlocked" xml:space="preserve"><value>The browser didn’t let the video start: press play on the video itself</value></data>
+  <data name="Status_VideoRefused" xml:space="preserve"><value>YouTube doesn’t play this video here. Try another upload of the song</value></data>
 </root>

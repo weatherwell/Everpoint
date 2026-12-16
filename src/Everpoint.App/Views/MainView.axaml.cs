@@ -119,7 +119,15 @@ public partial class MainView : UserControl
         (compact ? PageBody : Frame).Children.Add(Footer);
         Grid.SetRow(Footer, compact ? 5 : 3);
         Grid.SetRow(TransportRow, compact ? 2 : 1);
-        Grid.SetRow(Tabs, compact ? 3 : 2);
+        Grid.SetRow(TabsRow, compact ? 3 : 2);
+        // the video: beside the tabs ⇄ over the scrolling page, in sight with the neck and the tabs alike
+        ((Panel)(compact ? TabsRow : PageDock)).Children.Remove(VideoCard);
+        DockPanel.SetDock(VideoCard, Dock.Top);
+        ((Panel)(compact ? PageDock : TabsRow)).Children.Insert(compact ? 0 : 1, VideoCard);
+        VideoCard.Margin = compact ? new Avalonia.Thickness(0, 0, 0, 8) : new Avalonia.Thickness(8, 0, 0, 0);
+        VideoPlace.FillsWidth = compact;
+        VideoPlace.Window = compact ? PageDock : Page;
+        FitTabsToVideo();
         Grid.SetRow(EditorPanel, compact ? 4 : 0);
         Transport.Margin = new Avalonia.Thickness(0, compact ? 0 : 8, 0, 0);
         EditorPanel.Margin = new Avalonia.Thickness(0, 0, compact ? 0 : 10, 0);
@@ -136,6 +144,13 @@ public partial class MainView : UserControl
             ShowRoot();
         }, Avalonia.Threading.DispatcherPriority.Background);
     }
+
+    /// <summary>The tabs are never lower than the smallest player allowed beside them.</summary>
+    private void FitTabsToVideo() =>
+        Tabs.MinHeight = !_compact && DataContext is MainViewModel { ShowsVideo: true } ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : 0;
+
+    private void ShowVideo() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        VideoCard.BringIntoView(new Avalonia.Rect(VideoCard.Bounds.Size)), Avalonia.Threading.DispatcherPriority.Background); // once it has its size
 
     /// <summary>What the tallest section (the editor) needs besides the neck: its panels, playback and the tabs.</summary>
     private const double TallestWithoutNeck = 480;
@@ -165,12 +180,21 @@ public partial class MainView : UserControl
     public void Attach(MainViewModel vm, IDialogService dialogs)
     {
         vm.AttachDialogs(dialogs);
+        (VideoPlace.Player, VideoPlace.Dialogs) = (vm.Video, DialogLayer);
+        VideoPlace.Window ??= Page;
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
         DataContext = vm;
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot();
             if (e.PropertyName == nameof(MainViewModel.TopicText)) Motion.FadeIn(TopicView);
+            if (e.PropertyName == nameof(MainViewModel.ShowsVideo))
+            {
+                FitTabsToVideo();
+                if (vm.ShowsVideo) ShowVideo();
+            }
+            // a video plays only where it is seen
+            if (e.PropertyName == nameof(MainViewModel.PhraseState) && vm is { ShowsVideo: true, PhraseState: MainViewModel.PlayState.Playing }) ShowVideo();
         };
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
         _follower = new NeckFollower(NeckScroller, Board, () => vm.FollowNotes);

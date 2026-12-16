@@ -27,6 +27,9 @@ public interface IDialogService
     /// <summary>Lets the user choose one of the tracks. Returns its index or null.</summary>
     Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks);
 
+    /// <summary>A link to the song's recording on YouTube. Returns the video's id or null.</summary>
+    Task<string?> AskVideoAsync(string songTitle) => Task.FromResult<string?>(null);
+
     /// <summary>Name, version, thanks and third-party licences.</summary>
     Task ShowAboutAsync();
 }

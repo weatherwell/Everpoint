@@ -256,4 +256,22 @@
   <data name="Slide_Up" xml:space="preserve"><value>↗ Вгору</value></data>
   <data name="Tip_SlideUp" xml:space="preserve"><value>До корпусу: вгору за звуком</value></data>
   <data name="Tip_Tone" xml:space="preserve"><value>Тембр гітари</value></data>
+  <data name="Original" xml:space="preserve"><value>Оригінал</value></data>
+  <data name="Tip_Original" xml:space="preserve"><value>Слухати оригінальний запис пісні з YouTube замість звуку Everpoint; таби та гриф ідуть за ним</value></data>
+  <data name="Video_Title" xml:space="preserve"><value>Додати оригінальний запис</value></data>
+  <data name="Video_Hint" xml:space="preserve"><value>Вставте посилання YouTube на студійний запис цієї пісні. Концертна версія, кавер або кліп можуть не збігтися з табами.</value></data>
+  <data name="Video_WrongLink" xml:space="preserve"><value>Це не схоже на посилання на відео YouTube</value></data>
+  <data name="Video_Find" xml:space="preserve"><value>Знайти на YouTube</value></data>
+  <data name="Video_Agreement" xml:space="preserve"><value>Відео показує власний програвач YouTube: він отримує вашу IP-адресу й може зберігати дані у вашому браузері. Додаючи відео, ви погоджуєтеся з Умовами використання YouTube і з тим, як Google та Everpoint обробляють дані.</value></data>
+  <data name="Video_YouTubeTerms" xml:space="preserve"><value>Умови використання YouTube</value></data>
+  <data name="Video_GooglePrivacy" xml:space="preserve"><value>Політика конфіденційності Google</value></data>
+  <data name="Video_OurPrivacy" xml:space="preserve"><value>Конфіденційність Everpoint</value></data>
+  <data name="Video_Add" xml:space="preserve"><value>Додати</value></data>
+  <data name="Video_Change" xml:space="preserve"><value>Змінити</value></data>
+  <data name="Video_Remove" xml:space="preserve"><value>Прибрати</value></data>
+  <data name="Video_Shift" xml:space="preserve"><value>Початок, с</value></data>
+  <data name="Tip_VideoShift" xml:space="preserve"><value>Секунда відео, з якої починається перший такт. Таби випереджають музику: додайте трохи; відстають: зменште. Утримуйте, щоб змінювати швидше.</value></data>
+  <data name="Button_Paste" xml:space="preserve"><value>Вставити</value></data>
+  <data name="Status_VideoBlocked" xml:space="preserve"><value>Браузер не дозволив запустити відео: натисніть відтворення на самому відео</value></data>
+  <data name="Status_VideoRefused" xml:space="preserve"><value>YouTube не відтворює тут це відео. Спробуйте інше завантаження пісні</value></data>
 </root>

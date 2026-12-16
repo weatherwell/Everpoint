@@ -63,11 +63,18 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <param name="sound">Null = silent (design time, tests).</param>
     /// <param name="repository">Null = no library.</param>
+    /// <param name="video">Null = no videos (outside a browser).</param>
     public MainViewModel(ISoundService? sound = null, IElementRepository? repository = null, IMetronome? metronome = null,
-        PreferencesStore? preferences = null)
+        PreferencesStore? preferences = null, IVideoPlayer? video = null)
     {
         _preferences = preferences;
-        _sound = sound;
+        if (video is not null && sound is not null)
+        {
+            _video = video;
+            _sound = _videoSound = new VideoSound(sound, video);
+            video.Changed += OnVideoEvent;
+        }
+        else _sound = sound;
         _metronome = metronome;
         _repository = repository;
         Board = new Fretboard(fretCount: 24); // the neck picture has 24 frets
@@ -125,7 +132,8 @@ public sealed partial class MainViewModel : ViewModelBase
             _origin = null;    // a new phrase from scratch
             StopPhrase();      // nothing left to play
             _song = null;
-            OnPropertyChanged(nameof(HasSong));
+            SetVideo(null, 0);
+            OnSongChanged();
             SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1); // undoable: ⌘Z brings it back
         });
         SelectStepCommand = new RelayCommand(SelectStep);
@@ -352,13 +360,14 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <param name="savedTuning">The open strings its frets are for.</param>
     public void OpenSong(GuitarProFile file, int track, Phrase? saved = null, IReadOnlyList<int>? savedTuning = null)
     {
+        SetVideo(null, 0); // the one before had its own
         _song = file;
         ApplyTuning(savedTuning ?? file.Tracks[track].Tuning);
         TrackChoices = file.Tracks.Where(t => t.IsSixStringGuitar).Select(t => new Choice(t.Index, t.Name, t.InstrumentType)).ToList();
         _selectedTrack = TrackChoices.FirstOrDefault(c => (int)c.Value == track);
         OnPropertyChanged(nameof(TrackChoices));
         OnPropertyChanged(nameof(SelectedTrack));
-        OnPropertyChanged(nameof(HasSong));
+        OnSongChanged();
         ImportPhrase(saved ?? file.ToPhrase(track));
         RevealFirstNotes();
     }
@@ -478,9 +487,10 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(ShowsShapeSwitch));
             OnPropertyChanged(nameof(ShowsExploreSwitch));
             OnPropertyChanged(nameof(ShowsPhraseRows));
+            OnPropertyChanged(nameof(ShowsVideo));
             OnPropertyChanged(nameof(PhraseLaneOpacity));
             OnPropertyChanged(nameof(PlayButtonText));
-            OnPropertyChanged(nameof(HasSong));
+            OnSongChanged();
             OnPropertyChanged(nameof(CanEditAsVoicing));
             OnPropertyChanged(nameof(AddButtonSpan));
             OnPropertyChanged(nameof(CanArpeggiate));
@@ -1110,7 +1120,7 @@ public sealed partial class MainViewModel : ViewModelBase
         PhraseState = PlayState.Playing;
         var from = HasRange && (SelectedStep < RangeStart || SelectedStep > RangeEnd) ? 0 : Math.Max(0, SelectedStep - _playOffset);
         if (!_playFromHere && part.Steps.Skip(from + 1).All(s => s.IsRest)) from = 0;
-        _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, from), countIn: IsCountIn); // from the selected step
+        _ = StartPhraseAsync(_playingPhrase, StepStart(_playingPhrase, from), countIn: IsCountIn && IsSynthesised); // from the selected step
     }
 
     private async Task StartPhraseAsync(Phrase phrase, double startWhole, bool countIn = false)
@@ -2046,6 +2056,8 @@ public sealed partial class MainViewModel : ViewModelBase
                 Id = existing?.Id ?? Guid.NewGuid(),
                 SongFile = song,
                 Track = song is null ? null : SelectedTrack?.Value as int?,
+                VideoId = song is null ? null : _videoId,
+                VideoShift = song is null ? 0 : _videoShift,
             };
             if (existing is not null) _repository.Replace(item);
             else _repository.Save(item);
@@ -2065,7 +2077,10 @@ public sealed partial class MainViewModel : ViewModelBase
         var chosen = await _dialogs.ShowLibraryAsync();
         if (chosen is null) return;
         if (chosen.SongFile is { } songFile && _repository?.SongPath(songFile) is { } path && TryOpenSongCopy(path, chosen))
+        {
             _origin = new Origin(chosen.Title, songFile, BuildMode.Phrase);
+            SetVideo(chosen.VideoId, chosen.VideoShift);
+        }
         else
         {
             if (chosen is { Element: Phrase _, Tuning: { } strings }) ApplyTuning(strings);
@@ -2087,7 +2102,8 @@ public sealed partial class MainViewModel : ViewModelBase
         if (element is Phrase phrase)
         {
             _song = null; // a phrase of its own: an opened song's band doesn't belong to it
-            OnPropertyChanged(nameof(HasSong));
+            SetVideo(null, 0);
+            OnSongChanged();
             Bpm = phrase.Tempo;
             _selectedMeter = Meters.FirstOrDefault(m => (int)m.Value == phrase.BeatsPerBar) ?? _selectedMeter;
             OnPropertyChanged(nameof(SelectedMeter));

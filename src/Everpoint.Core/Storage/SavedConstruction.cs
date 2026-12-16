@@ -35,4 +35,14 @@ public sealed class SavedConstruction
     /// it was only imported, never saved by hand, so it opens just as its file has it.
     /// </summary>
     public IReadOnlyList<int>? Tuning { get; init; }
+
+    /// <summary>A song's recording on YouTube (the video's id) and the second of it at which the first bar begins.</summary>
+    public string? VideoId { get; init; }
+    public double VideoShift { get; init; }
+
+    /// <summary>The same entry with another recording, or none (null).</summary>
+    public SavedConstruction WithVideo(string? id, double shift) => new(Title, Element, CreatedAt)
+    {
+        Id = Id, SongFile = SongFile, Track = Track, Tuning = Tuning, VideoId = id, VideoShift = id is null ? 0 : shift,
+    };
 }

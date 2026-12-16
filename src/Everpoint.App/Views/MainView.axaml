@@ -331,7 +331,8 @@
            in a wide but low window the neck gives up some height so the tab strip always fits ===== -->
       <!-- the neck keeps its size whatever the window's height: on a screen too low for everything the page scrolls
            (out to the window's edges, so the panels' shadows aren't cut off) -->
-      <ScrollViewer x:Name="Page" Grid.Row="1" Margin="-14,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <DockPanel x:Name="PageDock" Grid.Row="1">
+      <ScrollViewer x:Name="Page" Margin="-14,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Top">
 
         <!-- Work area: modes | editor | info -->
@@ -686,11 +687,13 @@
                 <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
                 <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
                         ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding HasSong}"
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Original}" IsVisible="{Binding CanUseVideo}"
+                              IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding ShowsBand}"
                               IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding HasSong}"
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding ShowsBand}"
                               IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}"
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.CountIn}" IsVisible="{Binding IsSynthesised}"
                               IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
                               IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
@@ -717,12 +720,15 @@
                 <Button Grid.Column="3" Classes="ghost even" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}"><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Grid.Column="4" Classes="ghost even" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
               </Grid>
-              <UniformGrid Grid.Row="2" Rows="1" ColumnSpacing="8">
-                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.CountIn}" IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
+              <StackPanel Grid.Row="2" Spacing="10">
+              <UniformGrid Rows="1" ColumnSpacing="8">
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.CountIn}" IsChecked="{Binding IsCountIn}" IsVisible="{Binding IsSynthesised}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
-                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Band}" IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" IsVisible="{Binding HasSong}" />
-                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.BackingTrack}" IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" IsVisible="{Binding HasSong}" />
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Band}" IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" IsVisible="{Binding ShowsBand}" />
+                <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.BackingTrack}" IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" IsVisible="{Binding ShowsBand}" />
               </UniformGrid>
+              <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Original}" IsVisible="{Binding CanUseVideo}" IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}" />
+              </StackPanel>
             </Grid>
           </Panel>
         </Border>
@@ -746,7 +752,8 @@
                            FretClickedCommand="{Binding FretClickedCommand}" />
         </ScrollViewer>
         <!-- Phrase as a tab strip: block width = duration  -->
-        <Border x:Name="Tabs" Grid.Row="2" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
+        <Grid x:Name="TabsRow" Grid.Row="2" ColumnDefinitions="*,Auto">
+        <Border x:Name="Tabs" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
                 IsVisible="{Binding ShowsPhraseRows}" ctl:Motion.FadesIn="True">
           <DockPanel>
           <!-- the song's parts (Intro, Chorus…) above the tabs: click to jump there; a long list scrolls sideways,
@@ -782,8 +789,28 @@
           </ScrollViewer>
           </DockPanel>
         </Border>
+        <!-- the song's recording: exactly as high as the tabs beside it; on a phone it stays over the page (the code-behind moves it) -->
+        <Border x:Name="VideoCard" Grid.Column="1" Classes="glass" Padding="6" CornerRadius="16" Margin="8,0,0,0" IsVisible="{Binding ShowsVideo}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <ctl:VideoView x:Name="VideoPlace" />
+            <Grid Grid.Column="1" Width="62" RowDefinitions="Auto,*,Auto">
+              <StackPanel Spacing="4" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShift}">
+                <TextBlock Text="{x:Static loc:Strings.Video_Shift}" Classes="muted" FontSize="11" TextAlignment="Center" />
+                <RepeatButton Classes="shift" Content="+" Command="{Binding ShiftVideoCommand}" CommandParameter="0.05" />
+                <TextBlock Text="{Binding VideoShiftText}" FontSize="13" TextAlignment="Center" />
+                <RepeatButton Classes="shift" Content="−" Command="{Binding ShiftVideoCommand}" CommandParameter="-0.05" />
+              </StackPanel>
+              <StackPanel Grid.Row="2" Spacing="4">
+                <Button Classes="foot" Padding="0,4" HorizontalAlignment="Center" Content="{x:Static loc:Strings.Video_Change}" Command="{Binding ChangeVideoCommand}" />
+                <Button Classes="foot" Padding="0,4" HorizontalAlignment="Center" Content="{x:Static loc:Strings.Video_Remove}" Command="{Binding RemoveVideoCommand}" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        </Grid>
       </Grid>
       </ScrollViewer>
+      </DockPanel>
     </Grid>
     <!-- browser: dialogs appear here, over the page (the desktop opens windows instead) -->
     <Panel x:Name="DialogLayer" IsVisible="False" Focusable="False" />

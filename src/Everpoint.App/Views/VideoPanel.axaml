@@ -1,0 +1,26 @@
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.VideoPanel"
+        DialogWidth="480">
+  <StackPanel Margin="20" Spacing="14">
+    <TextBlock Text="{x:Static loc:Strings.Video_Hint}" TextWrapping="Wrap" />
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <TextBox x:Name="Link" PlaceholderText="https://www.youtube.com/watch?v=…" TextChanged="OnLinkChanged" />
+      <Button Grid.Column="1" Content="{x:Static loc:Strings.Button_Paste}" Click="OnPaste" VerticalAlignment="Stretch" VerticalContentAlignment="Center" />
+    </Grid>
+    <TextBlock x:Name="Wrong" IsVisible="False" Text="{x:Static loc:Strings.Video_WrongLink}" Foreground="#FF8FB8" FontSize="13" TextWrapping="Wrap" />
+    <Button Classes="foot" Padding="0,4" x:Name="Find" Content="{x:Static loc:Strings.Video_Find}" Click="OnFind" HorizontalAlignment="Left" />
+    <TextBlock Text="{x:Static loc:Strings.Video_Agreement}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+    <WrapPanel ItemSpacing="14" LineSpacing="2" Margin="0,-8,0,0">
+      <Button Classes="foot" Padding="0,4" Tag="https://www.youtube.com/t/terms" Content="{x:Static loc:Strings.Video_YouTubeTerms}" Click="OnPage" />
+      <Button Classes="foot" Padding="0,4" Tag="https://policies.google.com/privacy" Content="{x:Static loc:Strings.Video_GooglePrivacy}" Click="OnPage" />
+      <Button Classes="foot" Padding="0,4" Tag="privacy.html#youtube" Content="{x:Static loc:Strings.Video_OurPrivacy}" Click="OnPage" />
+    </WrapPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:Strings.Button_Cancel}" IsCancel="True" Click="OnCancel" />
+      <Button x:Name="Add" Classes="primary" IsDefault="True" Content="{x:Static loc:Strings.Video_Add}" Click="OnAdd" />
+    </StackPanel>
+  </StackPanel>
+</ctl:DialogPanel>

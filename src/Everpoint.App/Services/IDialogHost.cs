@@ -111,7 +111,12 @@ public sealed class OverlayDialogHost(Panel layer, Control page, Action? beforeS
             layer.Children.Remove(dim);
             card.Child = null;
             layer.IsVisible = layer.Children.Count > 0;
-            if (!layer.IsVisible) page.KeyBindings.AddRange(shortcuts);
+            if (!layer.IsVisible)
+            {
+                page.KeyBindings.AddRange(shortcuts);
+                page.Focusable = true;
+                page.Focus(NavigationMethod.Pointer); // or the keys would go nowhere until the next click
+            }
             done.TrySetResult(answer);
         }
         void OnKey(object? sender, KeyEventArgs e)

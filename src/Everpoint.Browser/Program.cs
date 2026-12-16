@@ -16,7 +16,7 @@ internal sealed partial class Program
 {
     private static async Task Main(string[] args)
     {
-        await WebAudio.LoadAsync();
+        await Task.WhenAll(WebAudio.LoadAsync(), YouTubePlayer.LoadAsync());
         await BrowserFiles.StartAsync(Path.GetDirectoryName(JsonElementRepository.DefaultPath)!);
         AppSettings.Load().ApplyLanguage(); // before any text is created
         MainView.Site = new Uri(args[0]);
@@ -39,7 +39,7 @@ internal sealed partial class Program
         var view = new MainView();
         var library = new JsonElementRepository(JsonElementRepository.DefaultPath);
         var preferences = new PreferencesStore();
-        var vm = new MainViewModel(new BrowserSound(), library, new BrowserMetronome(), preferences);
+        var vm = new MainViewModel(new BrowserSound(), library, new BrowserMetronome(), preferences, new YouTubePlayer());
         vm.RestartRequested += (_, _) =>
         {
             preferences.Flush();

@@ -78,6 +78,8 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
         File.Delete(path);
     }
 
+    public async Task<string?> AskVideoAsync(string songTitle) => await host.ShowAsync(new VideoPanel(songTitle)) as string;
+
     public Task ShowAboutAsync() => host.ShowAsync(new AboutPanel());
 
     public async Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks) =>
