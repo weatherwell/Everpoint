@@ -156,9 +156,18 @@
           </Button>
           <!-- two-way switches like the theory sections: the light glides to the chosen side -->
           <!-- (on a phone they stand in the middle of the header, between the round buttons) -->
+          <!-- one frame for both: it grows or shrinks to the other switch, the tone beside it gliding along -->
           <Panel x:Name="ViewSwitches" VerticalAlignment="Center">
-            <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsShapeSwitch}">
-              <ctl:SlidingHighlight>
+            <ctl:GlidingWidth>
+            <Border Classes="segments small" VerticalAlignment="Center">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="ShowsShapeSwitch" />
+                  <Binding Path="ShowsExploreSwitch" />
+                </MultiBinding>
+              </Border.IsVisible>
+              <Border CornerRadius="16" ClipToBounds="True"><Panel>
+              <ctl:SlidingHighlight HorizontalAlignment="Left" IsVisible="{Binding ShowsShapeSwitch}" ctl:Motion.FadesIn="True">
                 <StackPanel Orientation="Horizontal" Spacing="2">
                   <Button Classes="segment" Classes.selected="{Binding !IsolateShape}" Content="{x:Static loc:Strings.Whole_Neck}"
                           Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:False}" />
@@ -166,9 +175,7 @@
                           Command="{Binding SetIsolateShapeCommand}" CommandParameter="{x:True}" />
                 </StackPanel>
               </ctl:SlidingHighlight>
-            </Border>
-            <Border Classes="segments small" VerticalAlignment="Center" IsVisible="{Binding ShowsExploreSwitch}">
-              <ctl:SlidingHighlight>
+              <ctl:SlidingHighlight HorizontalAlignment="Left" IsVisible="{Binding ShowsExploreSwitch}" ctl:Motion.FadesIn="True">
                 <StackPanel Orientation="Horizontal" Spacing="2">
                   <Button Classes="segment" Classes.selected="{Binding !IsExploring}" Content="{x:Static loc:Strings.Edit}"
                           Command="{Binding SetExploringCommand}" CommandParameter="{x:False}" />
@@ -177,7 +184,9 @@
                           Command="{Binding SetExploringCommand}" CommandParameter="{x:True}" />
                 </StackPanel>
               </ctl:SlidingHighlight>
+              </Panel></Border>
             </Border>
+            </ctl:GlidingWidth>
           </Panel>
           <Button x:Name="SettingsButton" Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>

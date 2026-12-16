@@ -64,17 +64,39 @@ public static class Motion
     }
 }
 
+/// <summary>As tall as its child, but a new height is reached gradually, so what stands below glides instead of jumping.</summary>
+public sealed class GlidingHeight : GlidingSize
+{
+    protected override bool Sideways => false;
+}
+
+/// <summary>As wide as its child, but a new width is reached gradually, so what stands beside it glides instead of jumping.</summary>
+public sealed class GlidingWidth : GlidingSize
+{
+    protected override bool Sideways => true;
+}
+
 /// <summary>
-/// As tall as its child, but a new height is reached gradually, so what stands below glides instead of jumping.
-/// A new width (a resized window) or coming back into view takes effect at once.
+/// Takes the size of its child gradually, in one direction. A change across it (a resized window) or coming back
+/// into view takes effect at once.
 /// </summary>
-public sealed class GlidingHeight : Decorator
+public abstract class GlidingSize : Decorator
 {
     private static readonly TimeSpan Glide = TimeSpan.FromMilliseconds(240);
 
-    private double _shown = double.NaN, _from, _to, _width;
+    private double _shown = double.NaN, _from, _to, _across;
+    private Size _available;
     private TimeSpan? _start;
     private bool _gliding, _stepping;
+
+    private const int StepsToSettle = 4;
+    private int _steps;
+
+    protected abstract bool Sideways { get; }
+
+    private double Along(Size size) => Sideways ? size.Width : size.Height;
+    private double Across(Size size) => Sideways ? size.Height : size.Width;
+    private Size WithAlong(Size size, double along) => Sideways ? size.WithWidth(along) : size.WithHeight(along);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -94,32 +116,40 @@ public sealed class GlidingHeight : Decorator
         if (_gliding && _stepping)
         {
             _stepping = false;
+            // what has just been shown for the first time is complete only a frame or two later: the goal may still move
+            if (_steps <= StepsToSettle) _to = Along(base.MeasureOverride(_available));
             return Squeezed();
         }
         var size = base.MeasureOverride(availableSize);
-        if (double.IsNaN(_shown) || availableSize.Width != _width || TopLevel.GetTopLevel(this) is not { } top)
+        if (double.IsNaN(_shown) || Across(availableSize) != _across || TopLevel.GetTopLevel(this) is not { } top)
         {
-            _shown = _to = size.Height;
+            _shown = _to = Along(size);
             SetGliding(false);
         }
-        else if (Math.Abs(size.Height - _to) > 0.5)
+        else if (Math.Abs(Along(size) - _to) > 0.5)
         {
-            (_from, _to, _start) = (_shown, size.Height, null);
+            // a panel deep inside may not have reported its new size yet, and asked with the same room it repeats the old
+            // one; asked with another room first, it measures anew. Else the way would end short of the goal and a second,
+            // smaller move would follow
+            base.MeasureOverride(WithAlong(availableSize, _shown));
+            size = base.MeasureOverride(availableSize);
+            (_from, _to, _start, _steps) = (_shown, Along(size), null, 0);
             if (!_gliding) top.RequestAnimationFrame(Step);
             SetGliding(true);
         }
         _stepping = false;
-        _width = availableSize.Width;
+        (_available, _across) = (availableSize, Across(availableSize));
         return _gliding ? Squeezed() : size;
     }
 
-    /// <summary>The child laid out in the height of this moment: its panels really are that tall, lower edge and all.</summary>
-    private Size Squeezed() => base.MeasureOverride(new Size(_width, _shown)).WithHeight(_shown);
+    /// <summary>The child laid out in the size of this moment: its panels really are that big, edges and all.</summary>
+    private Size Squeezed() => WithAlong(base.MeasureOverride(WithAlong(_available, _shown)), _shown);
 
     private void Step(TimeSpan now)
     {
         if (!_gliding) return;
         var t = Math.Min(1, (now - (_start ??= now)) / Glide);
+        _steps++;
         _shown = _from + (_to - _from) * (1 - Math.Pow(1 - t, 3)); // eases out
         if (t >= 1 || TopLevel.GetTopLevel(this) is not { } top) SetGliding(false);
         else top.RequestAnimationFrame(Step);
@@ -131,7 +161,7 @@ public sealed class GlidingHeight : Decorator
     private void SetGliding(bool gliding)
     {
         _gliding = gliding;
-        ClipToBounds = gliding;
+        ClipToBounds = gliding && !Sideways; // sideways the contents are clipped within their frame
         PseudoClasses.Set(":gliding", gliding);
     }
 }
