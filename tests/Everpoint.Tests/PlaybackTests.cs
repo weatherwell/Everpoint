@@ -318,7 +318,7 @@ public class PlaybackTests
 
         Assert.True(vm.SetTuning(dropD));
         Assert.Equal([7, 9, 10, 12], vm.PhraseSteps.Select(s => s.Notes[0].Fret)); // same notes, two frets higher
-        Assert.Contains(vm.Dots, d => d is { StringIndex: 0, Fret: 7 });
+        Assert.Contains(vm.Dots, d => d is { StringIndex: 0, Fret: 12 });          // the selected one
 
         // in Drop D put the low D (open string) into the phrase, then try to go back to standard
         vm.AddStepCommand.Execute(null);
@@ -450,12 +450,13 @@ public class PlaybackTests
     }
 
     [Fact]
-    public void Off_shows_only_the_selected_step()
+    public void Upcoming_notes_are_off_until_switched_on()
     {
         var (vm, _) = PhraseOfFourQuarters();
         vm.SelectStepCommand.Execute(1);
-        Assert.Contains(vm.Dots, d => d.IsGhost);
-        vm.SelectedGhostMode = vm.GhostModes.Single(m => m.Label == "Off");
+        Assert.Equal("Off", vm.SelectedGhostMode.Label);
         Assert.DoesNotContain(vm.Dots, d => d.IsGhost);
+        vm.SelectedGhostMode = vm.GhostModes.Single(m => m.Label == "Auto");
+        Assert.Contains(vm.Dots, d => d.IsGhost);
     }
 }

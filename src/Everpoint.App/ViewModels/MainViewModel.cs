@@ -1763,7 +1763,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public Choice SelectedGhostMode
     {
-        get => _ghostMode ??= GhostModes[0];
+        get => _ghostMode ??= GhostModes[^1]; // off: the neck shows just the note being played
         set { if (value is not null && SetField(ref _ghostMode, value)) Refresh(); }
     }
 

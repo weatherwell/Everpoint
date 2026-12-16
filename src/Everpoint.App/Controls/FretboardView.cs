@@ -107,6 +107,12 @@ public sealed class FretboardView : Control
     private static readonly IBrush InlayBrush = new SolidColorBrush(Color.Parse("#1EFFFFFF"));
     private static readonly Color NumberColor = Color.Parse("#66FFFFFF");
 
+    private static readonly TimeSpan RingFrame = TimeSpan.FromMilliseconds(OperatingSystem.IsBrowser() ? 33 : 16);
+    private static readonly TimeSpan FadeFrame = TimeSpan.FromMilliseconds(16);
+
+    private readonly DotMotion _motion = new();
+    private static double Now => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+
     private readonly DispatcherTimer _ringTimer;
     private DateTime _ringStart;
 
@@ -122,10 +128,12 @@ public sealed class FretboardView : Control
     {
         Cursor = new Cursor(StandardCursorType.Hand);
         // in the browser the same thread makes the sound: the glow moves 30 times a second there, enough for the eye
-        _ringTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(OperatingSystem.IsBrowser() ? 33 : 16), DispatcherPriority.Render, (_, _) =>
+        _ringTimer = new DispatcherTimer(RingFrame, DispatcherPriority.Render, (_, _) =>
         {
-            if (RingLevel <= 0) _ringTimer!.Stop();
-            InvalidateVisual();
+            var moving = _motion.IsMoving(Now);
+            if (!moving) _ringTimer!.Interval = RingFrame;
+            if (RingLevel <= 0 && !moving) _ringTimer!.Stop();
+            InvalidateVisual(); // once more at the end: everything at rest
         });
     }
 
@@ -195,6 +203,14 @@ public sealed class FretboardView : Control
         if (change.Property == SoundingProperty && Sounding is not null)
         {
             _ringStart = DateTime.UtcNow;
+            _ringTimer.Start();
+        }
+        else if (change.Property == DotsProperty)
+        {
+            var seconds = _motion.Update(Dots, Now, animate: IsEffectivelyVisible && change.OldValue is not null);
+            if (seconds <= 0) return;
+            // a slow fade is drawn at the screen's full pace; a fast run's, two frames long, isn't worth it on a phone
+            if (seconds >= 0.08) _ringTimer.Interval = FadeFrame;
             _ringTimer.Start();
         }
     }
@@ -440,9 +456,6 @@ public sealed class FretboardView : Control
     private FretDot? DotAt(int stringIndex, int fret) => Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == fret && !d.IsGhost)
                                                          ?? Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == fret);
 
-    private FretDot? OpenDot(int stringIndex) => Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == 0 && !d.IsGhost)
-                                                ?? Dots?.FirstOrDefault(d => d.StringIndex == stringIndex && d.Fret == 0);
-
     /// <summary>The colour as light through glass: a little more saturated and brighter.</summary>
     private static Color Vivid(Color c)
     {
@@ -459,66 +472,94 @@ public sealed class FretboardView : Control
     private void DrawOpenStringNames(DrawingContext ctx)
     {
         if (OpenStringNames is not { } names) return;
+        var now = Now;
         var x = OpenZone / 2 - 9;
         for (var s = 0; s < StringCount && s < names.Count; s++)
         {
             var y = StringY(s, FretX(0));
-            var dot = OpenDot(s);
-            var color = dot is null ? Color.FromArgb(89, 255, 255, 255)
-                : ColorFor(dot.Degree) is var c && dot.IsGhost ? Color.FromArgb(115, c.R, c.G, c.B) : c;
+            var faint = Color.FromArgb(89, 255, 255, 255);
+            var shown = _motion.At(s, 0);
+            if (shown is not null && shown.IsMoving(now))
+            {
+                var level = shown.Level(now);
+                using (ctx.PushOpacity(1 - level)) DrawText(ctx, names[s], new Point(x, y), 15, faint, FontWeight.SemiBold);
+                using (ctx.PushOpacity(level)) DrawText(ctx, names[s], new Point(x, y), 15, ColorFor(shown.Dot.Degree), FontWeight.SemiBold);
+                continue;
+            }
+            var color = shown is null or { IsLeaving: true } ? faint
+                : ColorFor(shown.Dot.Degree) is var c && shown.Dot.IsGhost ? Color.FromArgb(115, c.R, c.G, c.B) : c;
             DrawText(ctx, names[s], new Point(x, y), 15, color, FontWeight.SemiBold);
         }
     }
 
     private void DrawDots(DrawingContext ctx)
     {
-        if (Dots is null) return;
-        foreach (var dot in Dots)
+        var now = Now;
+        _motion.Tidy(now);
+        foreach (var shown in _motion.Dots)
         {
+            var dot = shown.Dot;
             if (dot.StringIndex >= StringCount || dot.Fret > FretCount) continue;
             if (dot.Fret == 0) continue; // shown as the coloured string name instead
             var x = CellX(dot.Fret);
-            var c = new Point(x, StringY(dot.StringIndex, x) + BendOffset(dot.StringIndex, dot.Fret)); // the finger moves with the bend
+            if (!shown.IsLeaving) shown.Offset = BendOffset(dot.StringIndex, dot.Fret); // the finger moves with the bend
+            var c = new Point(x, StringY(dot.StringIndex, x) + shown.Offset);
             var radius = DotRadius(dot.Fret, x);
-            var color = ColorFor(dot.Degree);
-            var fade = dot.IsGhost ? 0.3 : 1.0;
-            // A piece of the same glass as the panels, tinted: a soft glow around it, see-through colour with a diagonal
-            // sheen, the light gathering softly along its inside edge and on top. No outline.
-            var vivid = Vivid(color);
-            Color V(byte alpha) => Color.FromArgb((byte)(alpha * fade), vivid.R, vivid.G, vivid.B);
-            Color W(byte alpha) => Color.FromArgb((byte)(alpha * fade), 255, 255, 255);
-
-            ctx.DrawEllipse(new RadialGradientBrush
+            if (!shown.IsMoving(now))
             {
-                GradientStops = { new GradientStop(V(0), 0.518), new GradientStop(V(110), 0.53), new GradientStop(V(38), 0.72), new GradientStop(V(0), 1) },
-            }, null, c, radius * 1.9, radius * 1.9);
-
-            // the tinted glass: bright at the top left, deeper towards the bottom right
-            ctx.DrawEllipse(new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0.1, 0.05, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.9, 0.95, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(V(220), 0), new GradientStop(V(145), 0.5), new GradientStop(V(95), 1) },
-            }, null, c, radius, radius);
-
-            // the panels' soft inner glow, along the edge
-            ctx.DrawEllipse(new RadialGradientBrush
-            {
-                GradientStops = { new GradientStop(V(0), 0.5), new GradientStop(V(50), 0.8), new GradientStop(V(95), 1) },
-            }, null, c, radius, radius);
-
-            // and their sheen
-            ctx.DrawEllipse(new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0.6, 0.75, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(W(70), 0), new GradientStop(W(16), 0.4), new GradientStop(W(0), 0.8) },
-            }, null, c, radius, radius);
-
-            var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
-            if (!dot.IsGhost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, Color.FromArgb(120, 0, 0, 0));
-            DrawDotText(ctx, dot.Label, c, size, dot.IsGhost ? Color.FromArgb(115, 255, 255, 255) : Colors.White);
+                DrawDot(ctx, dot, c, radius, ColorFor(dot.Degree), dot.IsGhost);
+                continue;
+            }
+            // coming or going: the dot in full, as opaque as it is there so far
+            var scale = shown.Scale(now);
+            using (ctx.PushOpacity(shown.Level(now)))
+            using (ctx.PushTransform(Matrix.CreateTranslation(-c.X, -c.Y) * Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(c.X, c.Y)))
+                DrawDot(ctx, dot, c, radius, Blend(ColorFor(shown.FromDegree), ColorFor(dot.Degree), shown.Progress(now)), ghost: false);
         }
+    }
+
+    private static Color Blend(Color a, Color b, double t) =>
+        Color.FromRgb((byte)Lerp(a.R, b.R, t), (byte)Lerp(a.G, b.G, t), (byte)Lerp(a.B, b.B, t));
+
+    private static void DrawDot(DrawingContext ctx, FretDot dot, Point c, double radius, Color color, bool ghost)
+    {
+        var fade = ghost ? DotMotion.Ghost : 1.0;
+        // A piece of the same glass as the panels, tinted: a soft glow around it, see-through colour with a diagonal
+        // sheen, the light gathering softly along its inside edge and on top. No outline.
+        var vivid = Vivid(color);
+        Color V(byte alpha) => Color.FromArgb((byte)(alpha * fade), vivid.R, vivid.G, vivid.B);
+        Color W(byte alpha) => Color.FromArgb((byte)(alpha * fade), 255, 255, 255);
+
+        ctx.DrawEllipse(new RadialGradientBrush
+        {
+            GradientStops = { new GradientStop(V(0), 0.518), new GradientStop(V(110), 0.53), new GradientStop(V(38), 0.72), new GradientStop(V(0), 1) },
+        }, null, c, radius * 1.9, radius * 1.9);
+
+        // the tinted glass: bright at the top left, deeper towards the bottom right
+        ctx.DrawEllipse(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.1, 0.05, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.9, 0.95, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(V(220), 0), new GradientStop(V(145), 0.5), new GradientStop(V(95), 1) },
+        }, null, c, radius, radius);
+
+        // the panels' soft inner glow, along the edge
+        ctx.DrawEllipse(new RadialGradientBrush
+        {
+            GradientStops = { new GradientStop(V(0), 0.5), new GradientStop(V(50), 0.8), new GradientStop(V(95), 1) },
+        }, null, c, radius, radius);
+
+        // and their sheen
+        ctx.DrawEllipse(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.6, 0.75, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(W(70), 0), new GradientStop(W(16), 0.4), new GradientStop(W(0), 0.8) },
+        }, null, c, radius, radius);
+
+        var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
+        if (!ghost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, Color.FromArgb(120, 0, 0, 0));
+        DrawDotText(ctx, dot.Label, c, size, ghost ? Color.FromArgb(115, 255, 255, 255) : Colors.White);
     }
 
     private static void DrawDotText(DrawingContext ctx, string text, Point center, double size, Color color) =>

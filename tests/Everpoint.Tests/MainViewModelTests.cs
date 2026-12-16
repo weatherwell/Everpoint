@@ -388,8 +388,7 @@ public class MainViewModelTests
         vm.SelectStepCommand.Execute(0);
 
         Assert.Equal(0, vm.SelectedStep);
-        Assert.Single(vm.Dots, d => !d.IsGhost);
-        Assert.Single(vm.Dots, d => d.IsGhost);
+        Assert.False(Assert.Single(vm.Dots).IsGhost);          // no upcoming notes unless asked for
         Assert.Equal(vm.PhraseSteps[0].Duration, vm.CurrentDuration);
 
         vm.DeleteStepCommand.Execute(null);

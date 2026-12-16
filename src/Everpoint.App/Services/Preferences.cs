@@ -22,7 +22,8 @@ public sealed class Preferences
     public int? Bpm { get; set; }
     /// <summary>Metronome accent: 4, 3 or 0 (even clicks).</summary>
     public int? Meter { get; set; }
-    public string? UpcomingNotes { get; set; }
+    /// <summary>Upcoming notes on the neck. Under a new name since they are off by default: before, "Auto" was saved for everyone.</summary>
+    public string? PreviewNotes { get; set; }
     public bool? CountIn { get; set; }
     public bool? Loop { get; set; }
     /// <summary>Other tracks of an opened song play along.</summary>

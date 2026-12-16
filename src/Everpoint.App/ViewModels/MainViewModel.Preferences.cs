@@ -42,7 +42,7 @@ public sealed partial class MainViewModel
             if (p.ShowDegrees is { } degrees) ShowDegrees = degrees;
             if (p.Bpm is { } bpm) Bpm = bpm;
             if (Meters.FirstOrDefault(m => (int)m.Value == p.Meter) is { } meter) SelectedMeter = meter;
-            if (GhostModes.FirstOrDefault(g => g.Value.ToString() == p.UpcomingNotes) is { } ghost) SelectedGhostMode = ghost;
+            if (GhostModes.FirstOrDefault(g => g.Value.ToString() == p.PreviewNotes) is { } ghost) SelectedGhostMode = ghost;
             if (p.CountIn is { } countIn) IsCountIn = countIn;
             if (p.Band is { } band) IsBandOn = band;
             if (p.BackingTrack is { } backing) IsBackingTrack = backing;
@@ -74,7 +74,7 @@ public sealed partial class MainViewModel
         ShowDegrees = ShowDegrees,
         Bpm = (int)Bpm,
         Meter = (int)SelectedMeter.Value,
-        UpcomingNotes = SelectedGhostMode.Value.ToString(),
+        PreviewNotes = SelectedGhostMode.Value.ToString(),
         CountIn = IsCountIn,
         Band = IsBandOn,
         BackingTrack = IsBackingTrack,
