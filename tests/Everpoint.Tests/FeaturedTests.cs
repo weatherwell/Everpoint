@@ -20,7 +20,7 @@ public class FeaturedTests
         Assert.Equal(piece.Tempo, phrase.Tempo);
         var bars = phrase.Bars?.Sum(b => b.Length) ?? phrase.BarCount * phrase.BarLength;
         Assert.Equal(bars, phrase.Length, 6);
-        Assert.All(phrase.Steps.SelectMany(s => s.Notes), n => Assert.InRange(n.Fret, 0, 15)); // on the neck even at its shortest
+        Assert.All(phrase.Steps.SelectMany(s => s.Notes), n => Assert.InRange(n.Fret, 0, 19)); // on the neck as it is shown at first
     }
 
     [Theory]
@@ -52,7 +52,8 @@ public class FeaturedTests
 
         repository.Save(new SavedConstruction("Mine", new Note("A")));
         library = new LibraryViewModel(repository);
-        Assert.False(library.IsFeatured);
+        Assert.True(library.IsFeatured); // the first tab, always
+        library.ShowFeaturedCommand.Execute(false);
         Assert.Equal("Mine", Assert.Single(library.Items).Title);
         library.ShowFeaturedCommand.Execute(true);
         Assert.Null(library.Selected);
@@ -60,5 +61,56 @@ public class FeaturedTests
 
         Assert.False(new LibraryViewModel(repository, saveTitle: "X").IsFeatured); // saving: only one's own
         File.Delete(path);
+    }
+
+    [Fact]
+    public void The_runs_stay_in_A_minor_and_never_strike_a_note_twice()
+    {
+        var notes = Piece("ScaleRuns").Phrase.Steps.Select(s => Assert.Single(s.Notes)).ToList();
+        Assert.All(notes, n => Assert.Contains(n.PitchClass, new[] { 9, 11, 0, 2, 4, 5, 7 }));
+        Assert.All(notes.Zip(notes.Skip(1)), p => Assert.NotEqual(p.First.Midi, p.Second.Midi));
+        Assert.All(notes.Zip(notes.Skip(1)).Where(p => p.First.StringIndex == p.Second.StringIndex), p => Assert.InRange(Math.Abs(p.First.Fret - p.Second.Fret), 1, 5));
+    }
+
+    [Theory]
+    [InlineData("OpenRoad", "C E G B", 0)]
+    [InlineData("OpenRoad", "Fmaj7 F A C E", 3)]
+    [InlineData("JazzInC", "Dm9 D F C E", 0)]
+    [InlineData("JazzInC", "G13 G F B E", 1)]
+    [InlineData("JazzInC", "A7♭13 A G C# F", 3)]
+    [InlineData("FunkInE", "E9 E G# D F#", 0)]
+    [InlineData("FunkInE", "A13 G C# F# A", 4)]
+    public void The_chord_named_over_a_bar_is_the_one_in_it(string key, string chord, int bar)
+    {
+        var phrase = Piece(key).Phrase;
+        var name = phrase.Bars![bar].Section;
+        var names = chord.Split(' ');
+        Assert.Equal(names[0], name);
+        var (start, end) = (bar * phrase.Bars[0].Length, (bar + 1) * phrase.Bars[0].Length);
+        var sounding = phrase.Steps.Zip(phrase.StepStarts()).Where(s => s.Second >= start - 1e-9 && s.Second < end - 1e-9)
+            .SelectMany(s => s.First.Notes).Where(n => n.Style?.Dead != true).Select(n => NoteNames.ToName(n.PitchClass)).Distinct();
+        Assert.Equal((key == "OpenRoad" && bar == 0 ? "C E G" : string.Join(' ', names.Skip(1))).Split(' ').Order(), sounding.Order());
+    }
+
+    [Fact]
+    public void The_app_starts_with_a_piece_and_keeps_the_users_own_tone()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ep-{Guid.NewGuid():N}.json");
+        var vm = new MainViewModel(preferences: new Everpoint.App.Services.PreferencesStore(path));
+        var own = vm.Tones[3];
+        vm.SelectedTone = own;
+        vm.SetTuning(Tuning.Presets[1]); // Drop D
+        vm.OpenStartPiece();
+        Assert.True(vm.IsPhraseMode);
+        Assert.Equal(FeaturedCatalogue.Start.Title, vm.SongTitle);
+        Assert.Equal("SteelAcoustic", ((Everpoint.Core.Sound.Instrument)vm.SelectedTone.Value).Id);
+        Assert.Equal(Tuning.Standard.OpenStringsMidi, vm.Board.Tuning.OpenStringsMidi);
+        Assert.True(vm.InvitesToPlay);
+        vm.PlayCommand.Execute(null);
+        Assert.False(vm.InvitesToPlay);
+
+        vm.ClearPhraseCommand.Execute(null); // on to something of one's own
+        Assert.Same(own, vm.SelectedTone);
+        Assert.Equal(Tuning.Presets[1].OpenStringsMidi, vm.Board.Tuning.OpenStringsMidi);
     }
 }

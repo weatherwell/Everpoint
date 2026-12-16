@@ -182,7 +182,8 @@ public partial class MainView : UserControl
         vm.AttachDialogs(dialogs);
         (VideoPlace.Player, VideoPlace.Dialogs) = (vm.Video, DialogLayer);
         VideoPlace.Window ??= Page;
-        vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // start: A minor pentatonic, box 1
+        vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // what Theory shows first: A minor pentatonic, box 1
+        vm.OpenStartPiece();
         DataContext = vm;
         vm.PropertyChanged += (_, e) =>
         {

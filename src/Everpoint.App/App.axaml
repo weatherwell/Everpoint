@@ -607,6 +607,33 @@
       <Setter Property="Foreground" Value="White" />
     </Style>
 
+    <Style Selector="Button.play.large">
+      <Setter Property="Width" Value="60" />
+      <Setter Property="Height" Value="60" />
+      <Setter Property="CornerRadius" Value="30" />
+      <Setter Property="FontSize" Value="23" />
+    </Style>
+    <!-- the light behind it: steady, and breathing until something has been played -->
+    <Style Selector="Ellipse.halo">
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Opacity" Value="0.45" />
+      <Setter Property="Fill">
+        <RadialGradientBrush>
+          <GradientStop Color="#FF7C6BFF" Offset="0.5" />
+          <GradientStop Color="#807C6BFF" Offset="0.72" />
+          <GradientStop Color="#007C6BFF" Offset="1" />
+        </RadialGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Ellipse.halo.inviting">
+      <Style.Animations>
+        <Animation Duration="0:0:1.4" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.3" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
     <!-- Dialogs: a glass card (in the browser) or window (on the desktop) -->
     <Style Selector="Border.dialog">
       <Setter Property="Background" Value="{StaticResource DialogBrush}" />

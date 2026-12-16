@@ -23,10 +23,10 @@
     <Border Classes="segments small" HorizontalAlignment="Left" Margin="0,0,0,12" IsVisible="{Binding IsBrowsing}">
       <ctl:SlidingHighlight>
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button Classes="segment" Classes.selected="{Binding !IsFeatured}" Content="{x:Static loc:Strings.Library_Mine}"
-                  Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:False}" />
           <Button Classes="segment" Classes.selected="{Binding IsFeatured}" Content="{x:Static loc:Strings.Library_Featured}"
                   Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:True}" />
+          <Button Classes="segment" Classes.selected="{Binding !IsFeatured}" Content="{x:Static loc:Strings.Library_Mine}"
+                  Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:False}" />
         </StackPanel>
       </ctl:SlidingHighlight>
     </Border>

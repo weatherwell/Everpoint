@@ -64,10 +64,10 @@ public sealed partial class MainViewModel
 
     private Preferences CurrentPreferences() => new()
     {
-        Tone = ((Instrument)SelectedTone.Value).Id,
+        Tone = ((Instrument)(_ownTone ?? SelectedTone).Value).Id,
         DegreeColors = [.. ColorSlots.OrderBy(s => s.Degree).Select(s => s.Color.ToString())],
         VisibleFrets = (int)(_chosenFrets > 0 ? _chosenFrets : VisibleFrets),
-        Tuning = [.. Board.Tuning.OpenStringsMidi.Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s)],
+        Tuning = [.. (_ownTuning ?? Board.Tuning.OpenStringsMidi).Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s)],
         FlipNeck = FlipNeck,
         ColoredStrings = ColoredStrings,
         FollowNotes = FollowNotes,

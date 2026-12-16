@@ -40,6 +40,10 @@ public sealed class SavedConstruction
     public string? VideoId { get; init; }
     public double VideoShift { get; init; }
 
+    /// <summary>The tone a piece that comes with the app is written for.</summary>
+    [JsonIgnore]
+    public string? Tone { get; init; }
+
     /// <summary>The same entry with another recording, or none (null).</summary>
     public SavedConstruction WithVideo(string? id, double shift) => new(Title, Element, CreatedAt)
     {

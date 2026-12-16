@@ -266,4 +266,12 @@
   <data name="Featured_Gallop_By" xml:space="preserve"><value>Вправа: palm mute і квінтакорди</value></data>
   <data name="Instrument_Distortion" xml:space="preserve"><value>Дисторшн</value></data>
   <data name="InstrumentInfo_Distortion" xml:space="preserve"><value>Електрогітара, високий гейн: важко, щільно, з ревом</value></data>
+  <data name="Featured_OpenRoad" xml:space="preserve"><value>Відкрита дорога</value></data>
+  <data name="Featured_OpenRoad_By" xml:space="preserve"><value>Акустика: акорди перебором, потім боєм</value></data>
+  <data name="Featured_ScaleRuns" xml:space="preserve"><value>Гамові пасажі</value></data>
+  <data name="Featured_ScaleRuns_By" xml:space="preserve"><value>Шред: швидкі пасажі по всьому грифу</value></data>
+  <data name="Featured_FunkInE" xml:space="preserve"><value>Фанк у мі</value></data>
+  <data name="Featured_FunkInE_By" xml:space="preserve"><value>Фанк: нонакорди, приглушені струни, відповідь унизу</value></data>
+  <data name="Featured_JazzInC" xml:space="preserve"><value>Джаз у до</value></data>
+  <data name="Featured_JazzInC_By" xml:space="preserve"><value>Джаз: акорди ii–V–I і свінгова лінія</value></data>
 </root>

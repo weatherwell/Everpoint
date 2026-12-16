@@ -653,7 +653,14 @@
               <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
               <TextBlock IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
                          TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
-              <StackPanel Grid.Row="2" Spacing="4" IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True">
+              <DockPanel Grid.Row="2" IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True">
+              <!-- the first thing to press: it glows until something has been played -->
+              <Panel DockPanel.Dock="Right" Width="92" Height="92" Margin="8,0,0,0" VerticalAlignment="Bottom">
+                <Ellipse Classes="halo" Classes.inviting="{Binding InvitesToPlay}" />
+                <Button Classes="play large" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding PlayButtonText}"
+                        Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+              </Panel>
+              <StackPanel Spacing="4" VerticalAlignment="Bottom">
                 <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
                           HorizontalAlignment="Stretch" MinHeight="30" FontSize="14" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
                   <ComboBox.ItemTemplate>
@@ -666,6 +673,7 @@
                 <TextBlock Text="{Binding PhraseFacts}" FontSize="15" Margin="0,4,0,0" />
                 <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" MaxLines="3" />
               </StackPanel>
+              </DockPanel>
             </Grid>
             </DockPanel>
           </Border>

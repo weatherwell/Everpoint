@@ -133,6 +133,8 @@ public sealed partial class MainViewModel : ViewModelBase
             StopPhrase();      // nothing left to play
             _song = null;
             SetVideo(null, 0);
+            LendTone(null);
+            if (_ownTuning is { } own) ApplyTuning(own);
             OnSongChanged();
             SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1); // undoable: ⌘Z brings it back
         });
@@ -190,6 +192,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// </param>
     public bool SetTuning(Tuning tuning, bool retuneNotes = true)
     {
+        if (!_loadingPreferences) _ownTuning = null; // another tuning on purpose
         Voicing voicing = _voicing;
         Phrase phrase = _phrase;
         Phrase? playing = _playingPhrase;
@@ -361,6 +364,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public void OpenSong(GuitarProFile file, int track, Phrase? saved = null, IReadOnlyList<int>? savedTuning = null)
     {
         SetVideo(null, 0); // the one before had its own
+        LendTone(null);
         _song = file;
         ApplyTuning(savedTuning ?? file.Tracks[track].Tuning);
         TrackChoices = file.Tracks.Where(t => t.IsSixStringGuitar).Select(t => new Choice(t.Index, t.Name, t.InstrumentType)).ToList();
@@ -992,7 +996,14 @@ public sealed partial class MainViewModel : ViewModelBase
     public PlayState PhraseState
     {
         get => _phraseState;
-        private set { if (SetField(ref _phraseState, value)) OnPropertyChanged(nameof(PlayButtonText)); }
+        private set
+        {
+            if (!SetField(ref _phraseState, value)) return;
+            OnPropertyChanged(nameof(PlayButtonText));
+            if (value != PlayState.Playing || _hasPlayed) return;
+            _hasPlayed = true;
+            OnPropertyChanged(nameof(InvitesToPlay));
+        }
     }
 
     public string PlayButtonText => IsPhraseMode && PhraseState == PlayState.Playing ? "❚❚" : !IsPhraseMode && _arpeggioPlaying ? "■" : "▶";
@@ -1358,6 +1369,7 @@ public sealed partial class MainViewModel : ViewModelBase
         set
         {
             if (value is null || !SetField(ref _selectedTone, value)) return;
+            if (!_loadingPreferences) _ownTone = null; // chosen by hand: this is the user's own now
             if (_sound is null) return;
             _sound.Instrument = (Instrument)value.Value;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase); // the song carries on in the new tone
@@ -2076,6 +2088,15 @@ public sealed partial class MainViewModel : ViewModelBase
         if (_dialogs is null) return;
         var chosen = await _dialogs.ShowLibraryAsync();
         if (chosen is null) return;
+        OpenConstruction(chosen);
+        Status = string.Format(Strings.Status_Opened, chosen.Title);
+        Logger.Info($"Opened from library: {chosen.Title}");
+    }
+
+    private void OpenConstruction(SavedConstruction chosen)
+    {
+        StopPhrase();
+        LendTone(chosen.Tone);
         if (chosen.SongFile is { } songFile && _repository?.SongPath(songFile) is { } path && TryOpenSongCopy(path, chosen))
         {
             _origin = new Origin(chosen.Title, songFile, BuildMode.Phrase);
@@ -2087,8 +2108,6 @@ public sealed partial class MainViewModel : ViewModelBase
             Apply(chosen.Element);
             _origin = new Origin(chosen.Title, null, _mode);
         }
-        Status = string.Format(Strings.Status_Opened, chosen.Title);
-        Logger.Info($"Opened from library: {chosen.Title}");
     }
 
     /// <summary>Puts a loaded element into the pickers (tab, root, type, chips) and shows it.</summary>

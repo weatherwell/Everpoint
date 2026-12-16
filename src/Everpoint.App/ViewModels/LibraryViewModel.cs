@@ -44,8 +44,8 @@ public sealed class LibraryViewModel : ViewModelBase
         _title = saveTitle ?? "";
         DeleteCommand = new RelayCommand(Delete);
         ShowFeaturedCommand = new RelayCommand(p => { if (p is bool featured) IsFeatured = featured; });
+        _isFeatured = IsBrowsing; // saving: only among one's own
         Reload();
-        if (IsBrowsing && IsEmpty && Status == "") IsFeatured = true; // nothing saved yet: something to open all the same
     }
 
     public ObservableCollection<LibraryItemViewModel> Items { get; } = [];

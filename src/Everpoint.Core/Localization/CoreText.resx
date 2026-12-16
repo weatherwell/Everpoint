@@ -266,4 +266,12 @@
   <data name="Featured_Gallop_By" xml:space="preserve"><value>Exercise: palm mute and power chords</value></data>
   <data name="Instrument_Distortion" xml:space="preserve"><value>Distortion</value></data>
   <data name="InstrumentInfo_Distortion" xml:space="preserve"><value>Electric guitar, high gain: heavy, tight, roaring</value></data>
+  <data name="Featured_OpenRoad" xml:space="preserve"><value>Open Road</value></data>
+  <data name="Featured_OpenRoad_By" xml:space="preserve"><value>Acoustic: picked chords, then strummed</value></data>
+  <data name="Featured_ScaleRuns" xml:space="preserve"><value>Scale Runs</value></data>
+  <data name="Featured_ScaleRuns_By" xml:space="preserve"><value>Shred: fast runs all over the neck</value></data>
+  <data name="Featured_FunkInE" xml:space="preserve"><value>Funk in E</value></data>
+  <data name="Featured_FunkInE_By" xml:space="preserve"><value>Funk: ninth chords, muted strings, a low answer</value></data>
+  <data name="Featured_JazzInC" xml:space="preserve"><value>Jazz in C</value></data>
+  <data name="Featured_JazzInC_By" xml:space="preserve"><value>Jazz: ii–V–I chords and a swinging line</value></data>
 </root>

@@ -53,7 +53,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(CurrentPart));
     }
 
-    public bool HasSongParts => _song is not null && SongParts.Count > 0;
+    public bool HasSongParts => SongParts.Count > 0;
 
     /// <summary>Clicking a part: select its first step (playback jumps there) and put it at the left of the tab strip.</summary>
     public ICommand GoToPartCommand => _goToPartCommand ??= new RelayCommand(p =>
