@@ -52,4 +52,7 @@ public interface ISoundService
 
     /// <summary>Position of the phrase being played, in whole notes from its start.</summary>
     double? PhrasePositionWhole { get; }
+
+    /// <summary>The same for the eye: what to show now so that it is seen together with its sound.</summary>
+    double? PictureWhole => PhrasePositionWhole;
 }

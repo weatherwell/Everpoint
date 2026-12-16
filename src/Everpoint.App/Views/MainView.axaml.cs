@@ -97,7 +97,7 @@ public partial class MainView : UserControl
         EditorGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,340");
         EditorGrid.MaxHeight = compact ? double.PositiveInfinity : 450;
         Grid.SetColumn(InfoFollow, compact ? 0 : 1);
-        PageBody.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto,Auto,Auto,Auto" : "Auto,Auto,Auto");
+        PageBody.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto,Auto,Auto,Auto,Auto" : "Auto,Auto,Auto");
         if (compact)
         {
             WorkGrid.Children.Remove(TransportRow);
@@ -112,6 +112,9 @@ public partial class MainView : UserControl
             WorkGrid.Children.Add(TransportRow);
             EditorGrid.Children.Insert(0, EditorPanel);
         }
+        ((Panel)Footer.Parent!).Children.Remove(Footer);
+        (compact ? PageBody : Frame).Children.Add(Footer);
+        Grid.SetRow(Footer, compact ? 5 : 3);
         Grid.SetRow(TransportRow, compact ? 2 : 1);
         Grid.SetRow(Tabs, compact ? 3 : 2);
         Grid.SetRow(EditorPanel, compact ? 4 : 0);
@@ -141,7 +144,7 @@ public partial class MainView : UserControl
     private void AlignTop()
     {
         var spare = Page.Bounds.Height - TallestWithoutNeck - NeckScroller.Bounds.Height;
-        PageBody.Margin = new Avalonia.Thickness(14, _compact ? 0 : Math.Max(0, Math.Floor(spare / 2)), 14, 14);
+        PageBody.Margin = new Avalonia.Thickness(14, _compact ? 0 : Math.Max(0, Math.Floor(spare / 2)), 14, _compact ? 14 : 2);
     }
 
     /// <summary>Where the twelve don't fit: scrolls the root notes so that the chosen one is in sight.</summary>
@@ -168,6 +171,15 @@ public partial class MainView : UserControl
         };
         Board.FretMenuRequested += (_, e) => ShowBuildMenu(vm, e);
         _follower = new NeckFollower(NeckScroller, Board, () => vm.FollowNotes);
+    }
+
+    /// <summary>Where the site's own pages (terms, privacy, contact) are; the browser says which site it runs on.</summary>
+    public static Uri Site { get; set; } = new("https://everpoint.me/");
+
+    private void OnSitePage(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string page })
+            _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(Site, page)); // in a new tab: what is on the neck stays
     }
 
     /// <summary>The settings menu always opens at its top (focusing a control inside would scroll it a little).</summary>

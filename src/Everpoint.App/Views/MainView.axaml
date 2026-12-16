@@ -64,10 +64,19 @@
         </RadialGradientBrush>
       </Border.Background>
     </Border>
-    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+    <Grid x:Name="Frame" RowDefinitions="Auto,*,Auto,Auto" Margin="14">
 
       <!-- phone: the three sections move down here, under the thumb (the code-behind moves the switch) -->
       <Border x:Name="BottomBar" Grid.Row="2" IsVisible="False" Margin="0,10,0,0" />
+
+      <!-- wide: at the bottom of the window; on a phone at the end of the page (the code-behind moves it) -->
+      <WrapPanel x:Name="Footer" Grid.Row="3" HorizontalAlignment="Center" ItemsAlignment="Center" Margin="0,4,0,-8">
+        <Button Classes="foot" Content="{x:Static loc:Strings.About_Short}" Command="{Binding AboutCommand}" />
+        <Button Classes="foot" Content="{x:Static loc:Strings.Footer_Terms}" Tag="terms.html" Click="OnSitePage" />
+        <Button Classes="foot" Content="{x:Static loc:Strings.Footer_Privacy}" Tag="privacy.html" Click="OnSitePage" />
+        <Button Classes="foot" Content="{x:Static loc:Strings.Footer_Feedback}" Tag="contact.html#feedback" Click="OnSitePage" />
+        <Button Classes="foot" Content="{x:Static loc:Strings.Footer_Issue}" Tag="contact.html#issue" Click="OnSitePage" />
+      </WrapPanel>
 
       <!-- ===== Top bar: logo, root notes, label switch, settings ===== -->
       <!-- the root picker spans all columns (exact middle of the window); when the window is too narrow for that,
@@ -295,8 +304,6 @@
                   <!-- Neck orientation -->
                   <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
                                 OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,8,0,0" />
-
-                  <Button Classes="ghost" Content="{x:Static loc:Strings.About_Menu}" Command="{Binding AboutCommand}" Margin="0,8,0,0" />
                 </StackPanel>
                 </ScrollViewer>
               </Flyout>
@@ -309,7 +316,7 @@
            in a wide but low window the neck gives up some height so the tab strip always fits ===== -->
       <!-- the neck keeps its size whatever the window's height: on a screen too low for everything the page scrolls
            (out to the window's edges, so the panels' shadows aren't cut off) -->
-      <ScrollViewer x:Name="Page" Grid.Row="1" Margin="-14,0,-14,-14" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <ScrollViewer x:Name="Page" Grid.Row="1" Margin="-14,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Top">
 
         <!-- Work area: modes | editor | info -->

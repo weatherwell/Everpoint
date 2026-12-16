@@ -141,7 +141,7 @@ public partial class MainViewModel
     {
         if (_arpeggio is not { } route || _sound is null) return;
         if (!IsArpeggioLooped && !_sound.IsPhrasePlaying) { StopArpeggio(); return; } // rung out
-        if (_sound.PhrasePositionWhole is not { } whole) return;
+        if (_sound.PictureWhole is not { } whole) return;
         if (!IsArpeggioLooped && whole >= route.Length - 1e-9) return; // the last notes ring on
         var starts = route.StepStarts();
         whole %= route.Length;

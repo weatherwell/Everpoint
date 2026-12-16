@@ -14,6 +14,23 @@ function context() {
 // a phone allows sound only from a touch itself, and the app starts a song a moment after one
 for (const touch of ["pointerup", "touchend", "keydown"]) document.addEventListener(touch, () => context(), { capture: true });
 
+// ---- Sound and picture together ----
+// From the moment the app looks where the music is, a lit dot needs about this long to be on the screen: the timer, the
+// drawing, the screen's own frame. The speakers have their delay too, small on a phone, long over Bluetooth.
+const PICTURE = 0.065;
+let speakers = null; // seconds, smoothed: browsers report it a little differently every time
+
+function speakerDelay() {
+  const c = context();
+  const reported = c.outputLatency || c.baseLatency || 0;
+  if (c.state !== "running" || !(reported < 1)) return speakers ?? 0;
+  speakers = speakers === null || !c.outputLatency ? reported : speakers + (reported - speakers) * 0.03;
+  return speakers;
+}
+
+/** When a sound started by a touch should begin, for its dot to be seen at the same moment: at once over slow speakers. */
+const withPicture = () => context().currentTime + Math.max(0, PICTURE - speakerDelay());
+
 function toBuffer(view) {
   const pcm = new Int16Array(view.slice().buffer); // a copy: the .NET memory may move
   const c = context();
@@ -29,15 +46,16 @@ export function play(name, samplesView, loop) {
   channels.set(name, ch);
   ch.buffer = toBuffer(samplesView);
   const c = context();
-  ch.source?.stop();
+  const at = withPicture();
+  ch.source?.stop(at);
   const source = c.createBufferSource();
   source.buffer = ch.buffer;
   source.loop = loop;
   source.connect(c.destination);
-  source.start();
+  source.start(at);
   source.onended = () => { if (ch.source === source) ch.source = null; };
   ch.source = source;
-  ch.startedAt = c.currentTime;
+  ch.startedAt = at;
   return ch.buffer.duration;
 }
 
@@ -57,7 +75,8 @@ const aligned = (time) => Math.ceil(time * RATE - 1e-3) / RATE; // between two s
 function schedule(piece, skip) {
   const c = context();
   let at = song.next;
-  if (at < c.currentTime + 0.005) at = Math.max(c.currentTime + 0.03, countInEnd); // the first piece, or it came late
+  if (at < c.currentTime + 0.005) at = Math.max(c.currentTime + 0.03, countInEnd, song.fresh ? withPicture() : 0); // the first piece, or it came late
+  song.fresh = false;
   at = aligned(at);
   const source = c.createBufferSource();
   source.buffer = piece.buffer;
@@ -68,10 +87,9 @@ function schedule(piece, skip) {
   song.next = piece.at + piece.buffer.length / RATE;
 }
 
-/** The sample being heard now, counted from the start of the song (a loop keeps counting). */
-function songAt() {
+/** The sample being played now, counted from the start of the song (a loop keeps counting). */
+function songAt(now = context().currentTime) {
   if (song.paused) return song.at;
-  const now = context().currentTime;
   for (let i = song.pieces.length - 1; i >= 0; i--) {
     const p = song.pieces[i];
     if (p.at <= now) return p.from + Math.min(p.buffer.length, (now - p.at) * RATE);
@@ -89,7 +107,7 @@ export function songStart(from, paused) {
     gain.gain.setValueAtTime(0, c.currentTime);
     gain.gain.linearRampToValueAtTime(1, c.currentTime + 0.045);
   }
-  song = { gain, pieces: [], next: 0, paused, at: from, ended: false };
+  song = { gain, pieces: [], next: 0, paused, at: from, ended: false, fresh: from === 0 };
 }
 
 export function songPush(samplesView, from) {
@@ -102,7 +120,7 @@ export function songPush(samplesView, from) {
   if (song.paused) return;
   schedule(piece, 0);
   const now = ctx.currentTime;
-  while (song.pieces.length > 1 && song.pieces[1].at < now - 0.2) song.pieces.shift(); // played
+  while (song.pieces.length > 1 && song.pieces[1].at < now - 0.8) song.pieces.shift(); // played
 }
 
 /** Nothing more will come: the song is over when its last piece is. */
@@ -115,6 +133,8 @@ export function songAhead() {
 }
 
 export function songPosition() { return song ? songAt() : -1; }
+/** The sample that will be heard when what is drawn now is seen. */
+export function songPicture() { return song ? songAt(context().currentTime + PICTURE - speakerDelay()) : -1; }
 export function songIsPaused() { return !!song?.paused; }
 export function songIsPlaying() { return !!song && !song.paused && !(song.ended && context().currentTime >= song.next); }
 
@@ -164,6 +184,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ct
 // for checking the page by hand: what each channel holds and plays
 globalThis.everpointAudio = () => ({
   state: ctx?.state,
+  speakers, reported: ctx?.outputLatency,
   song: song && { seconds: songAt() / RATE, ahead: songAhead(), playing: songIsPlaying(), paused: song.paused, pieces: song.pieces.length },
   ...Object.fromEntries([...channels].map(([name, ch]) => [name, { seconds: ch.buffer?.duration ?? 0, playing: !!ch.source }])),
 });

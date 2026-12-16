@@ -152,15 +152,15 @@ public sealed class BrowserSound : ISoundService
     public bool IsPhrasePlaying => WebAudio.IsSongPlaying();
     public bool IsPhrasePaused => WebAudio.IsSongPaused();
 
-    public double? PhrasePositionWhole
+    public double? PhrasePositionWhole => WholeAt(WebAudio.SongPosition());
+    public double? PictureWhole => WholeAt(WebAudio.SongPicture());
+
+    private double? WholeAt(double sample)
     {
-        get
-        {
-            if (_recording is not { } recording || WebAudio.SongPosition() is not (>= 0 and var sample)) return null;
-            var length = recording.Main.TimelineSamples;
-            if (length > 0 && sample >= length) sample = _loop ? sample % length : length;
-            return recording.Phrase.WholeAt(sample / WaveRenderer.SampleRate);
-        }
+        if (_recording is not { } recording || sample < 0) return null;
+        var length = recording.Main.TimelineSamples;
+        if (length > 0 && sample >= length) sample = _loop ? sample % length : length;
+        return recording.Phrase.WholeAt(sample / WaveRenderer.SampleRate);
     }
 }
 

@@ -170,6 +170,11 @@ Build something and press Save.</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Undo (⌘Z / Ctrl+Z)</value></data>
   <data name="Tip_Redo" xml:space="preserve"><value>Redo (⇧⌘Z / Ctrl+Y)</value></data>
   <data name="About_Menu" xml:space="preserve"><value>About Everpoint</value></data>
+  <data name="About_Short" xml:space="preserve"><value>About</value></data>
+  <data name="Footer_Terms" xml:space="preserve"><value>Terms of Use</value></data>
+  <data name="Footer_Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Footer_Feedback" xml:space="preserve"><value>Share Feedback</value></data>
+  <data name="Footer_Issue" xml:space="preserve"><value>Report an Issue</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>An interactive guitar fretboard: scales, chords, phrases and Guitar Pro tabs</value></data>
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="About_LibrariesWeb" xml:space="preserve"><value>Built with .NET, Avalonia, SkiaSharp and HarfBuzz.</value></data>

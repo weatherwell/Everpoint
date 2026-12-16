@@ -610,6 +610,18 @@
       <Setter Property="Background" Value="#7391FF" />
       <Setter Property="Foreground" Value="White" />
     </Style>
+    <!-- the quiet links under the page -->
+    <Style Selector="Button.foot">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+    <Style Selector="Button.foot:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
     <Style Selector="Button.ghost">
       <Setter Property="Padding" Value="16,8" />
       <Setter Property="CornerRadius" Value="14" />

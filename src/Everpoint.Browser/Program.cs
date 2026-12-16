@@ -19,6 +19,7 @@ internal sealed partial class Program
         await WebAudio.LoadAsync();
         await BrowserFiles.StartAsync(Path.GetDirectoryName(JsonElementRepository.DefaultPath)!);
         AppSettings.Load().ApplyLanguage(); // before any text is created
+        MainView.Site = new Uri(args[0]);
         AboutPanel.NoticesPage = new Uri(new Uri(args[0]), "licenses.txt"); // the page's address comes from main.js
         App.Start = ShowView;
         await BuildAvaloniaApp().WithInterFont().StartBrowserAppAsync("out");

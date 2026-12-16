@@ -170,6 +170,11 @@
   <data name="Tip_Undo" xml:space="preserve"><value>Скасувати (⌘Z / Ctrl+Z)</value></data>
   <data name="Tip_Redo" xml:space="preserve"><value>Повторити (⇧⌘Z / Ctrl+Y)</value></data>
   <data name="About_Menu" xml:space="preserve"><value>Про Everpoint</value></data>
+  <data name="About_Short" xml:space="preserve"><value>Про застосунок</value></data>
+  <data name="Footer_Terms" xml:space="preserve"><value>Умови використання</value></data>
+  <data name="Footer_Privacy" xml:space="preserve"><value>Приватність</value></data>
+  <data name="Footer_Feedback" xml:space="preserve"><value>Залишити відгук</value></data>
+  <data name="Footer_Issue" xml:space="preserve"><value>Повідомити про проблему</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Інтерактивний гриф гітари: гами, акорди, фрази й табулатури Guitar Pro</value></data>
   <data name="About_Version" xml:space="preserve"><value>Версія {0}</value></data>
   <data name="About_LibrariesWeb" xml:space="preserve"><value>Створено з .NET, Avalonia, SkiaSharp і HarfBuzz.</value></data>

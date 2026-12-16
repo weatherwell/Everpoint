@@ -34,6 +34,8 @@ internal static partial class WebAudio
     [JSImport("songAhead", Module)] public static partial double SongAhead();
     /// <summary>The sample being heard now (a loop keeps counting); −1 without a song.</summary>
     [JSImport("songPosition", Module)] public static partial double SongPosition();
+    /// <summary>The sample that will be heard when what is drawn now is seen: earlier over slow speakers (Bluetooth); −1 without a song.</summary>
+    [JSImport("songPicture", Module)] public static partial double SongPicture();
     [JSImport("songIsPlaying", Module)] public static partial bool IsSongPlaying();
     [JSImport("songIsPaused", Module)] public static partial bool IsSongPaused();
     [JSImport("songPause", Module)] public static partial void PauseSong();

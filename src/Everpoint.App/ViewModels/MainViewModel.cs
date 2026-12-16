@@ -1155,7 +1155,7 @@ public sealed partial class MainViewModel : ViewModelBase
             if (_fallbackClock is null)
             {
                 if (!_sound.IsPhrasePlaying && !_sound.IsPhrasePaused) { StopPhrase(); return; } // reached the end
-                position = _sound.PhrasePositionWhole ?? 0;
+                position = _sound.PictureWhole ?? 0;
             }
             else
             {
