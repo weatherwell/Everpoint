@@ -38,4 +38,9 @@ public class RepeatTests
     public void An_ending_can_serve_several_passes() =>
         // |: A |1.2. B :|3. C   (played three times)
         Assert.Equal([0, 1, 0, 1, 0, 2], Order(Open, Ending("1 2") + Close(3), Ending("3")));
+
+    [Fact]
+    public void A_longer_ending_is_left_out_whole() =>
+        // |: A |1.2. B | C :|3. D | E   (the number stands only over B)
+        Assert.Equal([0, 1, 2, 0, 1, 2, 0, 3, 4], Order(Open, Ending("1 2"), Close(3), Ending("3"), ""));
 }

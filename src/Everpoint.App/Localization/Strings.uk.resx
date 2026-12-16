@@ -256,7 +256,7 @@
   <data name="Slide_Up" xml:space="preserve"><value>↗ Вгору</value></data>
   <data name="Tip_SlideUp" xml:space="preserve"><value>До корпусу: вгору за звуком</value></data>
   <data name="Tip_Tone" xml:space="preserve"><value>Тембр гітари</value></data>
-  <data name="Original" xml:space="preserve"><value>Оригінал</value></data>
+  <data name="Original" xml:space="preserve"><value>Оригінальне аудіо</value></data>
   <data name="Tip_Original" xml:space="preserve"><value>Слухати оригінальний запис пісні з YouTube замість звуку Everpoint; таби та гриф ідуть за ним</value></data>
   <data name="Video_Title" xml:space="preserve"><value>Додати оригінальний запис</value></data>
   <data name="Video_Hint" xml:space="preserve"><value>Вставте посилання YouTube на студійний запис цієї пісні. Концертна версія, кавер або кліп можуть не збігтися з табами.</value></data>
@@ -274,4 +274,5 @@
   <data name="Button_Paste" xml:space="preserve"><value>Вставити</value></data>
   <data name="Status_VideoBlocked" xml:space="preserve"><value>Браузер не дозволив запустити відео: натисніть відтворення на самому відео</value></data>
   <data name="Status_VideoRefused" xml:space="preserve"><value>YouTube не відтворює тут це відео. Спробуйте інше завантаження пісні</value></data>
+  <data name="Beta" xml:space="preserve"><value>бета</value></data>
 </root>

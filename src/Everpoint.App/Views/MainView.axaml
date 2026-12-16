@@ -687,8 +687,13 @@
                 <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
                 <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
                         ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
-                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Original}" IsVisible="{Binding CanUseVideo}"
-                              IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}" />
+                <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" IsVisible="{Binding CanUseVideo}"
+                              IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="{x:Static loc:Strings.Original}" VerticalAlignment="Center" />
+                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Beta}" />
+                  </StackPanel>
+                </ToggleButton>
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding ShowsBand}"
                               IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding ShowsBand}"
@@ -727,7 +732,12 @@
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Band}" IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" IsVisible="{Binding ShowsBand}" />
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.BackingTrack}" IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" IsVisible="{Binding ShowsBand}" />
               </UniformGrid>
-              <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Original}" IsVisible="{Binding CanUseVideo}" IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}" />
+              <ToggleButton Classes="chip even" IsVisible="{Binding CanUseVideo}" IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="{x:Static loc:Strings.Original}" VerticalAlignment="Center" />
+                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Beta}" />
+                  </StackPanel>
+                </ToggleButton>
               </StackPanel>
             </Grid>
           </Panel>

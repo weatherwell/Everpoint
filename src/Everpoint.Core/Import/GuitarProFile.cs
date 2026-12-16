@@ -247,6 +247,18 @@ public sealed class GuitarProFile
                     Endings: endings);
         }).ToList();
 
+        // only the first bar of a longer ending carries its number: the rest, up to the closing repeat, belong to it
+        var ending = -1;
+        for (var i = 0; i < bars.Count; i++)
+        {
+            if (bars[i].Endings != 0) ending = i;
+            else if (bars[i].Start) ending = -1;
+            if (!bars[i].End) continue;
+            if (ending >= 0)
+                for (var j = ending + 1; j <= i; j++) bars[j] = bars[j] with { Endings = bars[ending].Endings };
+            ending = -1;
+        }
+
         var order = new List<int>();
         var groupStart = 0; // where the current repeated part begins
         var pass = 1;       // which time through it this is
