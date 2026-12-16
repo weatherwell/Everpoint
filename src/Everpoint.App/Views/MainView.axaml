@@ -653,14 +653,7 @@
               <!-- phrase / song: the title on top, the track and the facts at the bottom of the panel -->
               <TextBlock IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True" Text="{Binding SongTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
                          TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
-              <DockPanel Grid.Row="2" IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True">
-              <!-- the first thing to press: it glows until something has been played -->
-              <Panel DockPanel.Dock="Right" Width="92" Height="92" Margin="8,0,0,0" VerticalAlignment="Bottom">
-                <Ellipse Classes="halo" Classes.inviting="{Binding InvitesToPlay}" />
-                <Button Classes="play large" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{Binding PlayButtonText}"
-                        Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-              </Panel>
-              <StackPanel Spacing="4" VerticalAlignment="Bottom">
+              <StackPanel Grid.Row="2" Spacing="4" IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True">
                 <ComboBox IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
                           HorizontalAlignment="Stretch" MinHeight="30" FontSize="14" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
                   <ComboBox.ItemTemplate>
@@ -673,7 +666,6 @@
                 <TextBlock Text="{Binding PhraseFacts}" FontSize="15" Margin="0,4,0,0" />
                 <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" MaxLines="3" />
               </StackPanel>
-              </DockPanel>
             </Grid>
             </DockPanel>
           </Border>
@@ -684,15 +676,18 @@
         <!-- Transport row, under the rail, editor and info.
              Mirrored: step editing on the left, playback on the right, the play button at the far right. -->
         <ctl:GlidingHeight x:Name="TransportRow" Grid.Row="1" Grid.ColumnSpan="2">
-        <Border x:Name="Transport" Classes="glass" CornerRadius="28" Padding="16,6,8,6" Margin="0,8,0,0"
+        <Border x:Name="Transport" Classes="glass" CornerRadius="28" Padding="16,6" Margin="0,8,0,0"
                 IsVisible="{Binding ShowsPhraseRows}" ctl:Motion.FadesIn="True">
           <Panel>
             <DockPanel x:Name="WideTransport">
-              <Button DockPanel.Dock="Right" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
-                      ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
-              <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center" Margin="0,0,14,0"
-                          IsVisible="{Binding IsPhraseMode}">
-                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" TextAlignment="Right" />
+              <!-- play leads its group: nearer to the middle than to the edge. Its light breathes until something has been played -->
+              <DockPanel DockPanel.Dock="Right">
+              <Panel DockPanel.Dock="Left" Margin="18,0,18,0" Width="48" Height="48" VerticalAlignment="Center">
+                <Ellipse Classes="halo" Classes.inviting="{Binding InvitesToPlay}" Margin="-14" />
+                <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+              </Panel>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
+                <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" MinWidth="96" />
                 <Slider Width="100" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center"
                         ToolTip.Tip="{x:Static loc:Strings.Header_Speed}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" IsVisible="{Binding CanUseVideo}"
@@ -711,6 +706,7 @@
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
                               IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
               </WrapPanel>
+              </DockPanel>
               <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
                 <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
@@ -724,7 +720,10 @@
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                 <TextBlock Text="{Binding SpeedText}" VerticalAlignment="Center" />
                 <Slider Grid.Column="1" Minimum="10" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SpeedPercent}" VerticalAlignment="Center" />
-                <Button Grid.Column="2" Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" />
+                <Panel Grid.Column="2" Width="48" Height="48" VerticalAlignment="Center">
+                  <Ellipse Classes="halo" Classes.inviting="{Binding InvitesToPlay}" Margin="-14" />
+                  <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
+                </Panel>
               </Grid>
               <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
                 <Button Classes="ghost even main" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" />

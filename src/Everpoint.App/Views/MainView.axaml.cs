@@ -135,7 +135,7 @@ public partial class MainView : UserControl
 
         WideTransport.IsVisible = !compact;
         PhoneTransport.IsVisible = compact;
-        Transport.Padding = compact ? new Avalonia.Thickness(14, 12) : new Avalonia.Thickness(16, 6, 8, 6);
+        Transport.Padding = compact ? new Avalonia.Thickness(14, 12) : new Avalonia.Thickness(16, 6);
         FitHeader();
         AlignTop();
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -256,7 +256,9 @@ public partial class MainView : UserControl
         ToneButton.Classes.Set("small", !ToneName.IsVisible);
         if (SectionSwitch.Parent != Header) return; // at the bottom on a phone
         var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
-        var symmetric = SectionSwitch.Bounds.Width + 2 * side <= Header.Bounds.Width;
+        // between them it gives way rather than lie over the logo
+        SectionSwitch.Width = Math.Clamp(Header.Bounds.Width - HeaderLeft.Bounds.Width - HeaderRight.Bounds.Width - 24, 400, 542);
+        var symmetric = SectionSwitch.Width + 2 * side <= Header.Bounds.Width;
         Grid.SetColumn(SectionSwitch, symmetric ? 0 : 1);
         Grid.SetColumnSpan(SectionSwitch, symmetric ? 3 : 1);
     }
