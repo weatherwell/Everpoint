@@ -56,6 +56,8 @@
   <data name="Button_Open" xml:space="preserve"><value>Відкрити</value></data>
   <data name="Save_Title" xml:space="preserve"><value>Зберегти побудову</value></data>
   <data name="Save_Prompt" xml:space="preserve"><value>Дайте назву, щоб потім її знайти:</value></data>
+  <data name="Library_Mine" xml:space="preserve"><value>Моя бібліотека</value></data>
+  <data name="Library_Featured" xml:space="preserve"><value>Добірка</value></data>
   <data name="Library_Title" xml:space="preserve"><value>Бібліотека</value></data>
   <data name="Library_Empty" xml:space="preserve"><value>Тут поки нічого немає.
 Побудуйте щось і натисніть «Зберегти».</value></data>

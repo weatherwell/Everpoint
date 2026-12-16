@@ -19,14 +19,24 @@
       <Setter Property="BorderThickness" Value="1" />
     </Style>
   </ctl:DialogPanel.Styles>
-  <Grid RowDefinitions="*,Auto,Auto,Auto" Margin="20">
-    <Grid>
+  <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" Margin="20">
+    <Border Classes="segments small" HorizontalAlignment="Left" Margin="0,0,0,12" IsVisible="{Binding IsBrowsing}">
+      <ctl:SlidingHighlight>
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="segment" Classes.selected="{Binding !IsFeatured}" Content="{x:Static loc:Strings.Library_Mine}"
+                  Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:False}" />
+          <Button Classes="segment" Classes.selected="{Binding IsFeatured}" Content="{x:Static loc:Strings.Library_Featured}"
+                  Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:True}" />
+        </StackPanel>
+      </ctl:SlidingHighlight>
+    </Border>
+    <Grid Grid.Row="1">
       <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" DoubleTapped="OnOpen">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LibraryItemViewModel">
             <Grid ColumnDefinitions="*,Auto">
-              <StackPanel>
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+              <StackPanel Margin="0,0,8,0">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Kind}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
               </StackPanel>
               <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="12" VerticalAlignment="Center"
@@ -39,16 +49,16 @@
                  HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
                  Foreground="{StaticResource MutedTextBrush}" />
     </Grid>
-    <TextBlock Grid.Row="1" Text="{Binding Status}" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
+    <TextBlock Grid.Row="2" Text="{Binding Status}" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
                TextWrapping="Wrap" />
     <!-- saving: the name to save under (pick an item above to save over it) -->
-    <StackPanel Grid.Row="2" Spacing="6" Margin="0,12,0,0" IsVisible="{Binding IsSaving}">
+    <StackPanel Grid.Row="3" Spacing="6" Margin="0,12,0,0" IsVisible="{Binding IsSaving}">
       <TextBlock Text="{x:Static loc:Strings.Save_Prompt}" />
       <TextBox x:Name="TitleBox" Text="{Binding Title}" />
     </StackPanel>
-    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Content="{x:Static loc:Strings.Button_Delete}" Command="{Binding DeleteCommand}"
-              IsEnabled="{Binding HasSelection}" />
+              IsEnabled="{Binding CanDelete}" IsVisible="{Binding IsDeleteVisible}" />
       <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" IsVisible="{Binding IsBrowsing}" />
       <Button Classes="primary" Content="{x:Static loc:Strings.Button_Open}" IsDefault="{Binding IsBrowsing}"
               IsEnabled="{Binding HasSelection}" Click="OnOpen" IsVisible="{Binding IsBrowsing}" />

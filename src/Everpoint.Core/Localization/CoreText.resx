@@ -232,4 +232,36 @@
   <data name="InstrumentInfo_Bass" xml:space="preserve"><value>Electric bass for the backing band</value></data>
   <data name="Instrument_Drums" xml:space="preserve"><value>Drums</value></data>
   <data name="InstrumentInfo_Drums" xml:space="preserve"><value>Synthesised drum kit for the backing band</value></data>
+  <data name="Featured_OdeToJoy" xml:space="preserve"><value>Ode to Joy</value></data>
+  <data name="Featured_OdeToJoy_By" xml:space="preserve"><value>Ludwig van Beethoven</value></data>
+  <data name="Featured_FurElise" xml:space="preserve"><value>Für Elise (opening)</value></data>
+  <data name="Featured_FurElise_By" xml:space="preserve"><value>Ludwig van Beethoven</value></data>
+  <data name="Featured_MinuetInG" xml:space="preserve"><value>Minuet in G</value></data>
+  <data name="Featured_MinuetInG_By" xml:space="preserve"><value>Christian Petzold</value></data>
+  <data name="Featured_BourreeEMinor" xml:space="preserve"><value>Bourrée in E minor (theme)</value></data>
+  <data name="Featured_BourreeEMinor_By" xml:space="preserve"><value>Johann Sebastian Bach</value></data>
+  <data name="Featured_CanonInD" xml:space="preserve"><value>Canon in D (arpeggios)</value></data>
+  <data name="Featured_CanonInD_By" xml:space="preserve"><value>Johann Pachelbel</value></data>
+  <data name="Featured_MountainKing" xml:space="preserve"><value>In the Hall of the Mountain King</value></data>
+  <data name="Featured_MountainKing_By" xml:space="preserve"><value>Edvard Grieg</value></data>
+  <data name="Featured_Greensleeves" xml:space="preserve"><value>Greensleeves</value></data>
+  <data name="Featured_Greensleeves_By" xml:space="preserve"><value>Traditional, England</value></data>
+  <data name="Featured_AmazingGrace" xml:space="preserve"><value>Amazing Grace</value></data>
+  <data name="Featured_AmazingGrace_By" xml:space="preserve"><value>Traditional, USA</value></data>
+  <data name="Featured_DrunkenSailor" xml:space="preserve"><value>Drunken Sailor</value></data>
+  <data name="Featured_DrunkenSailor_By" xml:space="preserve"><value>Traditional sea shanty</value></data>
+  <data name="Featured_Sakura" xml:space="preserve"><value>Sakura Sakura</value></data>
+  <data name="Featured_Sakura_By" xml:space="preserve"><value>Traditional, Japan</value></data>
+  <data name="Featured_Spider" xml:space="preserve"><value>Chromatic spider</value></data>
+  <data name="Featured_Spider_By" xml:space="preserve"><value>Exercise: four fingers, every string</value></data>
+  <data name="Featured_PentatonicTriplets" xml:space="preserve"><value>Pentatonic triplets</value></data>
+  <data name="Featured_PentatonicTriplets_By" xml:space="preserve"><value>Exercise: A minor pentatonic, box 1</value></data>
+  <data name="Featured_ThreePerString" xml:space="preserve"><value>Three notes per string</value></data>
+  <data name="Featured_ThreePerString_By" xml:space="preserve"><value>Exercise: A natural minor</value></data>
+  <data name="Featured_Fingerpicking" xml:space="preserve"><value>Fingerpicking in C</value></data>
+  <data name="Featured_Fingerpicking_By" xml:space="preserve"><value>Exercise: C, Am, Fmaj7, G</value></data>
+  <data name="Featured_BluesShuffle" xml:space="preserve"><value>12-bar blues shuffle in A</value></data>
+  <data name="Featured_BluesShuffle_By" xml:space="preserve"><value>Exercise: rhythm with a swing</value></data>
+  <data name="Featured_Gallop" xml:space="preserve"><value>Metal gallop in E</value></data>
+  <data name="Featured_Gallop_By" xml:space="preserve"><value>Exercise: palm mute and power chords</value></data>
 </root>

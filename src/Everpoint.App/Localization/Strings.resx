@@ -56,6 +56,8 @@
   <data name="Button_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Save_Title" xml:space="preserve"><value>Save construction</value></data>
   <data name="Save_Prompt" xml:space="preserve"><value>Name it so you can find it later:</value></data>
+  <data name="Library_Mine" xml:space="preserve"><value>My library</value></data>
+  <data name="Library_Featured" xml:space="preserve"><value>Featured</value></data>
   <data name="Library_Title" xml:space="preserve"><value>Library</value></data>
   <data name="Library_Empty" xml:space="preserve"><value>Nothing saved yet.
 Build something and press Save.</value></data>

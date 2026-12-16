@@ -232,4 +232,36 @@
   <data name="InstrumentInfo_Bass" xml:space="preserve"><value>Бас-гітара для акомпанементу</value></data>
   <data name="Instrument_Drums" xml:space="preserve"><value>Барабани</value></data>
   <data name="InstrumentInfo_Drums" xml:space="preserve"><value>Синтезовані барабани для акомпанементу</value></data>
+  <data name="Featured_OdeToJoy" xml:space="preserve"><value>Ода до радості</value></data>
+  <data name="Featured_OdeToJoy_By" xml:space="preserve"><value>Людвіг ван Бетховен</value></data>
+  <data name="Featured_FurElise" xml:space="preserve"><value>До Елізи (початок)</value></data>
+  <data name="Featured_FurElise_By" xml:space="preserve"><value>Людвіг ван Бетховен</value></data>
+  <data name="Featured_MinuetInG" xml:space="preserve"><value>Менует соль мажор</value></data>
+  <data name="Featured_MinuetInG_By" xml:space="preserve"><value>Крістіан Петцольд</value></data>
+  <data name="Featured_BourreeEMinor" xml:space="preserve"><value>Бурре мі мінор (тема)</value></data>
+  <data name="Featured_BourreeEMinor_By" xml:space="preserve"><value>Йоганн Себастьян Бах</value></data>
+  <data name="Featured_CanonInD" xml:space="preserve"><value>Канон ре мажор (арпеджіо)</value></data>
+  <data name="Featured_CanonInD_By" xml:space="preserve"><value>Йоганн Пахельбель</value></data>
+  <data name="Featured_MountainKing" xml:space="preserve"><value>У печері гірського короля</value></data>
+  <data name="Featured_MountainKing_By" xml:space="preserve"><value>Едвард Гріг</value></data>
+  <data name="Featured_Greensleeves" xml:space="preserve"><value>Greensleeves</value></data>
+  <data name="Featured_Greensleeves_By" xml:space="preserve"><value>Народна, Англія</value></data>
+  <data name="Featured_AmazingGrace" xml:space="preserve"><value>Amazing Grace</value></data>
+  <data name="Featured_AmazingGrace_By" xml:space="preserve"><value>Народна, США</value></data>
+  <data name="Featured_DrunkenSailor" xml:space="preserve"><value>Drunken Sailor</value></data>
+  <data name="Featured_DrunkenSailor_By" xml:space="preserve"><value>Народна морська пісня</value></data>
+  <data name="Featured_Sakura" xml:space="preserve"><value>Сакура</value></data>
+  <data name="Featured_Sakura_By" xml:space="preserve"><value>Народна, Японія</value></data>
+  <data name="Featured_Spider" xml:space="preserve"><value>Хроматичний павук</value></data>
+  <data name="Featured_Spider_By" xml:space="preserve"><value>Вправа: чотири пальці, усі струни</value></data>
+  <data name="Featured_PentatonicTriplets" xml:space="preserve"><value>Пентатоніка тріолями</value></data>
+  <data name="Featured_PentatonicTriplets_By" xml:space="preserve"><value>Вправа: ля-мінорна пентатоніка, бокс 1</value></data>
+  <data name="Featured_ThreePerString" xml:space="preserve"><value>Три ноти на струну</value></data>
+  <data name="Featured_ThreePerString_By" xml:space="preserve"><value>Вправа: натуральний ля мінор</value></data>
+  <data name="Featured_Fingerpicking" xml:space="preserve"><value>Перебір у до мажорі</value></data>
+  <data name="Featured_Fingerpicking_By" xml:space="preserve"><value>Вправа: C, Am, Fmaj7, G</value></data>
+  <data name="Featured_BluesShuffle" xml:space="preserve"><value>Блюзовий шафл на 12 тактів в A</value></data>
+  <data name="Featured_BluesShuffle_By" xml:space="preserve"><value>Вправа: ритм зі свінгом</value></data>
+  <data name="Featured_Gallop" xml:space="preserve"><value>Металевий галоп в E</value></data>
+  <data name="Featured_Gallop_By" xml:space="preserve"><value>Вправа: palm mute і квінтакорди</value></data>
 </root>

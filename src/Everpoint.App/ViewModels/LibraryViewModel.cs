@@ -10,11 +10,12 @@ using Everpoint.App.Localization;
 namespace Everpoint.App.ViewModels;
 
 /// <summary>One row in the library list.</summary>
-public sealed class LibraryItemViewModel(SavedConstruction item)
+/// <param name="featured">A piece that comes with the app: who it is by instead of what it is, its tempo instead of a date.</param>
+public sealed class LibraryItemViewModel(SavedConstruction item, FeaturedPiece? featured = null)
 {
     public SavedConstruction Item { get; } = item;
     public string Title => Item.Title;
-    public string Kind => $"{KindName(Item.Element)} · {Item.Element.Name}";
+    public string Kind => featured is not null ? featured.By : $"{KindName(Item.Element)} · {Item.Element.Name}";
 
     private static string KindName(MusicElement element) => element switch
     {
@@ -26,7 +27,7 @@ public sealed class LibraryItemViewModel(SavedConstruction item)
         Phrase => Strings.Tab_Phrase,
         _ => element.GetType().Name,
     };
-    public string Date => Item.CreatedAt.ToString("g");
+    public string Date => featured is not null ? $"{featured.Meter} · {featured.Tempo} BPM" : Item.CreatedAt.ToString("g");
 }
 
 public sealed class LibraryViewModel : ViewModelBase
@@ -42,7 +43,9 @@ public sealed class LibraryViewModel : ViewModelBase
         IsSaving = saveTitle is not null;
         _title = saveTitle ?? "";
         DeleteCommand = new RelayCommand(Delete);
+        ShowFeaturedCommand = new RelayCommand(p => { if (p is bool featured) IsFeatured = featured; });
         Reload();
+        if (IsBrowsing && IsEmpty && Status == "") IsFeatured = true; // nothing saved yet: something to open all the same
     }
 
     public ObservableCollection<LibraryItemViewModel> Items { get; } = [];
@@ -54,11 +57,32 @@ public sealed class LibraryViewModel : ViewModelBase
         {
             if (!SetField(ref _selected, value)) return;
             OnPropertyChanged(nameof(HasSelection));
+            OnPropertyChanged(nameof(CanDelete));
             if (IsSaving && value is not null) Title = value.Title; // saving over an item: pick it in the list
         }
     }
 
     public bool HasSelection => Selected is not null;
+    public bool CanDelete => HasSelection && !IsFeatured;
+
+    private bool _isFeatured;
+
+    /// <summary>The pieces that come with the app instead of the user's own.</summary>
+    public bool IsFeatured
+    {
+        get => _isFeatured;
+        private set
+        {
+            if (!SetField(ref _isFeatured, value)) return;
+            Selected = null;
+            OnPropertyChanged(nameof(CanDelete));
+            OnPropertyChanged(nameof(IsDeleteVisible));
+            Reload();
+        }
+    }
+
+    public bool IsDeleteVisible => !IsFeatured;
+    public ICommand ShowFeaturedCommand { get; }
 
     /// <summary>Opened from Save: a title field and a Save button instead of Open.</summary>
     public bool IsSaving { get; }
@@ -86,6 +110,12 @@ public sealed class LibraryViewModel : ViewModelBase
     private void Reload()
     {
         Items.Clear();
+        if (IsFeatured)
+        {
+            foreach (var piece in FeaturedCatalogue.Pieces) Items.Add(new LibraryItemViewModel(piece.ToConstruction(), piece));
+            OnPropertyChanged(nameof(IsEmpty));
+            return;
+        }
         try
         {
             foreach (var item in _repository.LoadAll().OrderByDescending(i => i.CreatedAt))
@@ -100,7 +130,7 @@ public sealed class LibraryViewModel : ViewModelBase
 
     private void Delete()
     {
-        if (Selected is null) return;
+        if (!CanDelete || Selected is null) return;
         try
         {
             _repository.Delete(Selected.Item.Id);
