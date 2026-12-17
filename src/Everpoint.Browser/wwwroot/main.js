@@ -18,6 +18,7 @@ const language = chosenLanguage();
 // Between two text boxes Avalonia also focuses its own container for a moment, which puts the keyboard away. So: going
 // from text box to text box the focus stays on the field, the field is focused once more when the tap ends, and it is
 // hidden (which also puts the keyboard away) only when no text box takes over.
+// Chrome on an iPhone is Safari inside, so the same goes for it.
 new MutationObserver((_, observer) => {
   const field = document.querySelector(".avalonia-input-element");
   if (!field) return;
@@ -36,8 +37,13 @@ new MutationObserver((_, observer) => {
     clearTimeout(leaving);
     focus.apply(this, options);
   };
+  // A field that already has the focus without a keyboard (a dialog focuses its first text box by itself, or the keyboard
+  // was put away) doesn't bring it up when focused again: it has to lose the focus first, within the tap.
+  const keyboardUp = () => visualViewport && visualViewport.height < innerHeight * 0.8;
   addEventListener("touchend", () => {
-    if (typing() && document.activeElement !== field) field.focus({ preventScroll: true });
+    if (!typing() || keyboardUp()) return;
+    if (document.activeElement === field) field.blur();
+    field.focus({ preventScroll: true });
   }, { capture: true, passive: true });
   let display, kind = Object.getPrototypeOf(field.style);
   while (kind && !(display = Object.getOwnPropertyDescriptor(kind, "display"))) kind = Object.getPrototypeOf(kind);
