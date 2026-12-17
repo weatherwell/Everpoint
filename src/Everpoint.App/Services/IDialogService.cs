@@ -15,6 +15,9 @@ public interface IDialogService
     /// <summary>After the export was written to the path given by <see cref="PickExportFileAsync"/> (the browser downloads it).</summary>
     Task FinishExportAsync(string path) => Task.CompletedTask;
 
+    /// <summary>A link to copy (its part after the site's address; null = there is none) and what to know about it.</summary>
+    Task ShowShareAsync(string? link, string message) => Task.CompletedTask;
+
     /// <summary>"Something called … is already in the library — overwrite it?"</summary>
     Task<bool> ConfirmOverwriteAsync(string title) => Task.FromResult(true);
 

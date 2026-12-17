@@ -1,0 +1,51 @@
+using System.Windows.Input;
+using Everpoint.App.Localization;
+using Everpoint.Core.Export;
+using Everpoint.Core.Model;
+using Everpoint.Core.Sound;
+using Everpoint.Core.Storage;
+
+namespace Everpoint.App.ViewModels;
+
+/// <summary>Share: the phrase as a link that has all of it inside, and opening such a link. Nothing is stored anywhere.</summary>
+public sealed partial class MainViewModel
+{
+    private ICommand? _shareCommand;
+    public ICommand ShareCommand => _shareCommand ??= new RelayCommand(async () => await ShareAsync());
+
+    private async Task ShareAsync()
+    {
+        if (_dialogs is null || !IsPhraseMode) return;
+        if (_phrase.IsEmpty)
+        {
+            Status = Strings.Share_Empty;
+            return;
+        }
+        // as with ▶: a selected part is meant when there is one
+        var part = HasRange ? _phrase.Range(RangeStart, RangeEnd) : _phrase;
+        var title = _origin is { } o && o.Mode == _mode ? o.Title : HasSong ? SongTitle : _phrase.Title;
+        var shared = new Phrase(part.Steps, (int)Bpm, part.BeatsPerBar, part.Bars, title);
+        var link = PhraseLink.Write(shared, Board.Tuning.OpenStringsMidi, ((Instrument)SelectedTone.Value).Id);
+        await _dialogs.ShowShareAsync(link is null ? null : PhraseLink.Prefix + link,
+            link is null ? HasRange ? Strings.Share_PartTooLong : Strings.Share_TooLong
+            : HasRange ? Strings.Share_PartHint : Strings.Share_Hint);
+    }
+
+    /// <summary>
+    /// Opens the phrase in the address the app was started with (its part after #). False: there is none. A link that was
+    /// cut off on its way says so.
+    /// </summary>
+    public bool OpenShared(string? fragment)
+    {
+        if (fragment is null || !fragment.StartsWith(PhraseLink.Prefix, StringComparison.Ordinal)) return false;
+        if (PhraseLink.Read(fragment) is not { } shared || shared.Tuning.Count != Board.StringCount)
+        {
+            OpenStartPiece();
+            Status = Strings.Share_Damaged;
+            return true;
+        }
+        OpenLent(new SavedConstruction(shared.Phrase.Name, shared.Phrase) { Tuning = shared.Tuning, Tone = shared.Tone });
+        Status = Strings.Share_Opened;
+        return true;
+    }
+}

@@ -80,6 +80,9 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
 
     public async Task<string?> AskVideoAsync(string songTitle) => await host.ShowAsync(new VideoPanel(songTitle)) as string;
 
+    public Task ShowShareAsync(string? link, string message) =>
+        host.ShowAsync(new SharePanel(link is null ? null : new Uri(MainView.Site, "./").GetLeftPart(UriPartial.Path) + link, message));
+
     public Task ShowAboutAsync() => host.ShowAsync(new AboutPanel());
 
     public async Task<int?> PickTrackAsync(string songTitle, IReadOnlyList<GpTrack> tracks) =>

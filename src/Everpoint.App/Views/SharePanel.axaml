@@ -1,0 +1,19 @@
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.SharePanel"
+        DialogWidth="460">
+  <StackPanel Margin="20" Spacing="16">
+    <TextBlock x:Name="Message" TextWrapping="Wrap" />
+    <Border x:Name="LinkBox" CornerRadius="12" Background="{StaticResource HoverBrush}" Padding="12,10">
+      <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <SelectableTextBlock x:Name="Link" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" />
+      </ScrollViewer>
+    </Border>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" />
+      <Button x:Name="Copy" Classes="primary" IsDefault="True" Content="{x:Static loc:Strings.Share_Copy}" Click="OnCopy" />
+    </StackPanel>
+  </StackPanel>
+</ctl:DialogPanel>

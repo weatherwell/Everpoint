@@ -125,6 +125,7 @@
               <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Library}" Command="{Binding LibraryCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Export}" Command="{Binding ExportCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.Button_Share}" Command="{Binding ShareCommand}" IsEnabled="{Binding IsPhraseMode}" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>
@@ -354,6 +355,7 @@
               <Button Classes="nav" Command="{Binding SaveCommand}" Content="{x:Static loc:Strings.Button_Save}" />
               <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
               <Button Classes="nav" Command="{Binding ExportCommand}" Content="{x:Static loc:Strings.Button_Export}" />
+              <Button Classes="nav" Command="{Binding ShareCommand}" Content="{x:Static loc:Strings.Button_Share}" IsEnabled="{Binding IsPhraseMode}" />
             </StackPanel>
           </Border>
 

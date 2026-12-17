@@ -18,14 +18,20 @@ public partial class MainViewModel
     /// <summary>The app opens with something to play: one press of ▶ and the neck comes alive.</summary>
     public void OpenStartPiece()
     {
+        OpenLent(FeaturedCatalogue.Start.ToConstruction());
+        Status = Localization.Strings.Status_Ready;
+    }
+
+    /// <summary>Opens a piece without taking its tone, tuning and tempo for the user's own choice.</summary>
+    private void OpenLent(SavedConstruction piece)
+    {
         var own = Board.Tuning.OpenStringsMidi;
         var loading = _loadingPreferences;
         _loadingPreferences = true; // not a choice of the user's: nothing to remember
         try
         {
-            OpenConstruction(FeaturedCatalogue.Start.ToConstruction());
+            OpenConstruction(piece);
             if (!own.SequenceEqual(Board.Tuning.OpenStringsMidi)) _ownTuning = own;
-            Status = Localization.Strings.Status_Ready;
         }
         finally
         {

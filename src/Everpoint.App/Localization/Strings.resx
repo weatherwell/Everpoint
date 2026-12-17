@@ -337,4 +337,15 @@ Moving the index finger aside to make room for the middle one has **no practical
   <data name="HarmonicHint_TwoOctaves" xml:space="preserve"><value>Touched 5 frets above the note</value></data>
   <data name="Harmonic_TwoOctavesThird" xml:space="preserve"><value>2 octaves + third</value></data>
   <data name="HarmonicHint_TwoOctavesThird" xml:space="preserve"><value>Touched 4 frets above the note</value></data>
+  <data name="Button_Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Share_Title" xml:space="preserve"><value>Share a link</value></data>
+  <data name="Share_Hint" xml:space="preserve"><value>Whoever opens this link gets the phrase in their own Everpoint. All of it is inside the link: nothing is uploaded.</value></data>
+  <data name="Share_PartHint" xml:space="preserve"><value>This link has only the part selected on the tab. All of it is inside the link: nothing is uploaded.</value></data>
+  <data name="Share_TooLong" xml:space="preserve"><value>This is too long for a link. Drag across the tab to select a part and share that, or send the whole thing as a file with Export.</value></data>
+  <data name="Share_PartTooLong" xml:space="preserve"><value>The selected part is too long for a link. Select a shorter one, or send the whole thing as a file with Export.</value></data>
+  <data name="Share_Empty" xml:space="preserve"><value>Nothing to share yet: the phrase is empty</value></data>
+  <data name="Share_Copy" xml:space="preserve"><value>Copy link</value></data>
+  <data name="Share_Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Share_Opened" xml:space="preserve"><value>Opened from a link</value></data>
+  <data name="Share_Damaged" xml:space="preserve"><value>This link is damaged or incomplete</value></data>
 </root>
