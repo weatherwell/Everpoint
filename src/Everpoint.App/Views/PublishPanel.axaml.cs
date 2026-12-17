@@ -18,6 +18,7 @@ public partial class PublishPanel : DialogPanel
     {
         (_community, _piece) = (community, piece);
         DialogTitle = Strings.Publish_Heading;
+        EnterMovesOn(TitleBox, Composer, Author, Email);
         TitleBox.Text = piece?.Title;
         Send.IsEnabled = false;
         Rights.IsCheckedChanged += (_, _) => Send.IsEnabled = Rights.IsChecked == true && _piece?.Phrase is not null;

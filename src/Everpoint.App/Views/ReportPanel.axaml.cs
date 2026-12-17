@@ -19,6 +19,7 @@ public partial class ReportPanel : DialogPanel
     {
         (_community, _track) = (community, track);
         DialogTitle = Strings.Community_Report;
+        EnterMovesOn(Email, FullName, Contact, Work);
         About.Text = $"{track.Title} · {track.Composer}";
         Choice[] reasons = [new("copyright", Strings.Report_Copyright, ""), new("spam", Strings.Report_Spam, ""), new("other", Strings.Report_Other, "")];
         Reasons.ItemsSource = reasons;
