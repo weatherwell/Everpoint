@@ -1,10 +1,14 @@
 // The Community catalogue: a list, publishing and complaints. Runs on Cloudflare Pages with a D1 database bound as DB.
 //   GET  /api/tracks?q=…            the newest pieces, { open, tracks }
 //   GET  /api/tracks/{id}           one piece with its notes
+//   POST /api/codes                 send a code to an email address, to publish with
 //   POST /api/tracks                publish
 //   POST /api/tracks/{id}/report    complain; a complete copyright notice takes the piece down at once
-// Nothing is checked before it is published. Without a database, or unless COMMUNITY is "open", the catalogue is closed.
+// Nothing is checked before it is published. Without a database and the key for sending
+// emails (MAIL_KEY, of resend.com), or unless COMMUNITY is "open", the catalogue is closed.
 const PAGE = 50, PUBLISH_PER_DAY = 10, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 20000;
+const CODE_MINUTES = 15, CODE_TRIES = 5, CODES_PER_DAY = 5, CODES_PER_DAY_ALL = 70; // the free plan sends 100 emails a day: some are left for complaints
+const FROM = "Everpoint <noreply@everpoint.me>", COPYRIGHT = "dmca@everpoint.me", SUPPORT = "support@everpoint.me";
 const DAY = 86400000;
 
 const answer = (body, status = 200) =>
@@ -21,6 +25,13 @@ function mail(value) {
   const text = line(value, 200)?.toLowerCase();
   return text && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>".]{2,}$/.test(text) ? text : null;
 }
+/** The person behind an address: a+1@x and a+2@x are one, and so are a.b@gmail.com and ab@gmail.com. */
+function person(email) {
+  let [name, host] = email.split("@");
+  name = name.split("+")[0];
+  if (host === "googlemail.com") host = "gmail.com";
+  return (host === "gmail.com" ? name.replaceAll(".", "") : name) + "@" + host;
+}
 const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
 function newId() {
@@ -36,11 +47,41 @@ async function bodyOf(request) {
   try { const body = JSON.parse(text); return body && typeof body === "object" ? body : null; } catch { return null; }
 }
 
+async function send(env, to, subject, text, replyTo) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: "Bearer " + env.MAIL_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ from: FROM, to: [to], subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+  });
+  if (!response.ok) throw new Error("Email not sent: " + response.status + " " + (await response.text()).slice(0, 300));
+}
+
+async function sendCode(db, env, request, ip, now) {
+  const email = mail((await bodyOf(request))?.email);
+  if (!email) return refuse("invalid", 400);
+  await db.prepare("DELETE FROM codes WHERE created < ?").bind(now - DAY).run();
+  const sent = await db.prepare("SELECT COUNT(*) AS n, SUM(person = ?1 OR ip = ?2) AS own, MAX(CASE WHEN person = ?1 THEN created END) AS last FROM codes").bind(person(email), ip).first();
+  if (sent.last > now - 60000) return refuse("wait", 429);
+  if (sent.own >= CODES_PER_DAY || sent.n >= CODES_PER_DAY_ALL) return refuse("limit", 429);
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+  await db.prepare("INSERT INTO codes (created, email, person, code, ip) VALUES (?, ?, ?, ?, ?)").bind(now, email, person(email), code, ip).run();
+  await send(env, email, `${code} is your Everpoint code`,
+    `Your code to publish in Everpoint Community: ${code}\n\nIt works for ${CODE_MINUTES} minutes. If you didn't ask for it, ignore this email: nothing will be published.\n`);
+  return answer({ sent: true }, 201);
+}
+
+/** Whether this is the last code sent to the address; every question counts as a try. */
+async function codeFits(db, email, code, now) {
+  const row = await db.prepare("UPDATE codes SET tries = tries + 1 WHERE id = (SELECT id FROM codes WHERE email = ?1 ORDER BY id DESC LIMIT 1) AND created > ?2 AND tries < ?3 RETURNING code")
+    .bind(email, now - CODE_MINUTES * 60000, CODE_TRIES).first();
+  return row !== null && row.code === code;
+}
+
 async function list(db, url) {
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60);
   const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
   const { results } = await db.prepare(
-    "SELECT id, created, title, author, tempo, bars FROM tracks WHERE state = 'live' AND (title LIKE ?1 ESCAPE '\\' OR author LIKE ?1 ESCAPE '\\') ORDER BY created DESC LIMIT ?2")
+    "SELECT id, created, title, composer, author, tempo, bars FROM tracks WHERE state = 'live' AND (title LIKE ?1 ESCAPE '\\' OR composer LIKE ?1 ESCAPE '\\' OR author LIKE ?1 ESCAPE '\\') ORDER BY created DESC LIMIT ?2")
     .bind(like, PAGE).all();
   return answer({ open: true, tracks: results });
 }
@@ -48,27 +89,30 @@ async function list(db, url) {
 async function publish(db, request, ip, now) {
   const body = await bodyOf(request);
   if (!body) return refuse("invalid", 400);
-  const title = line(body.title, 100), author = line(body.author, 40), email = mail(body.email);
-  if (!title || !author || !email || body.rights !== true || !whole(body.tempo, 20, 400) || !whole(body.bars, 1, 4000)
+  const title = line(body.title, 100), composer = line(body.composer, 60), author = body.author ? line(body.author, 40) : null, email = mail(body.email);
+  if (!title || !composer || (body.author && !author) || !email || body.rights !== true || !whole(body.tempo, 20, 400) || !whole(body.bars, 1, 4000)
     || typeof body.phrase !== "string" || !/^[A-Za-z0-9_-]{8,7000}$/.test(body.phrase)) return refuse("invalid", 400);
+  if (!await codeFits(db, email, body.code, now)) return refuse("code", 403);
+  const who = person(email);
 
   await db.prepare("UPDATE tracks SET ip = NULL WHERE ip IS NOT NULL AND created < ?").bind(now - KEEP_IP_DAYS * DAY).run();
   await db.prepare("UPDATE reports SET ip = NULL WHERE ip IS NOT NULL AND created < ?").bind(now - KEEP_IP_DAYS * DAY).run();
 
-  const strikes = await db.prepare("SELECT COUNT(*) AS n FROM tracks WHERE email = ? AND state = 'removed'").bind(email).first("n");
+  const strikes = await db.prepare("SELECT COUNT(*) AS n FROM tracks WHERE person = ? AND state = 'removed'").bind(who).first("n");
   if (strikes >= STRIKES) return refuse("banned", 403);
-  const today = await db.prepare("SELECT COUNT(*) AS n FROM tracks WHERE created > ?1 AND (email = ?2 OR ip = ?3)").bind(now - DAY, email, ip).first("n");
+  const today = await db.prepare("SELECT COUNT(*) AS n FROM tracks WHERE created > ?1 AND (person = ?2 OR ip = ?3)").bind(now - DAY, who, ip).first("n");
   if (today >= PUBLISH_PER_DAY) return refuse("limit", 429);
   // what was taken down doesn't come back under another name
   if (await db.prepare("SELECT id FROM tracks WHERE phrase = ? AND state <> 'live'").bind(body.phrase).first()) return refuse("removed", 403);
 
   const id = newId();
-  await db.prepare("INSERT INTO tracks (id, created, title, author, email, ip, tempo, bars, phrase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, now, title, author, email, ip, body.tempo, body.bars, body.phrase).run();
+  await db.prepare("INSERT INTO tracks (id, created, title, composer, author, email, person, ip, tempo, bars, phrase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, now, title, composer, author, email, who, ip, body.tempo, body.bars, body.phrase).run();
+  await db.prepare("UPDATE codes SET tries = ? WHERE email = ?").bind(CODE_TRIES, email).run(); // used
   return answer({ id }, 201);
 }
 
-async function report(db, request, id, ip, now) {
+async function report(db, env, request, id, ip, now, later) {
   const body = await bodyOf(request);
   if (!body) return refuse("invalid", 400);
   const email = mail(body.email), details = body.details ? line(body.details, 2000) : null;
@@ -77,28 +121,49 @@ async function report(db, request, id, ip, now) {
   if (!email || !["copyright", "spam", "other"].includes(body.reason) || (body.details && !details)
     || (copyright ? !name || !contact || !work || body.statements !== true : !details)) return refuse("invalid", 400);
 
-  if (!await db.prepare("SELECT id FROM tracks WHERE id = ? AND state = 'live'").bind(id).first()) return refuse("gone", 404);
+  const track = await db.prepare("SELECT id, title, composer, author, email FROM tracks WHERE id = ? AND state = 'live'").bind(id).first();
+  if (!track) return refuse("gone", 404);
   const today = await db.prepare("SELECT COUNT(*) AS n FROM reports WHERE created > ? AND ip = ?").bind(now - DAY, ip).first("n");
   if (today >= REPORTS_PER_DAY) return refuse("limit", 429);
   await db.prepare("INSERT INTO reports (created, track, reason, email, name, contact, work, details, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(now, id, body.reason, email, name, contact, work, details, ip).run();
   if (copyright) await db.prepare("UPDATE tracks SET state = 'held' WHERE id = ? AND state = 'live'").bind(id).run();
+  // the complaint is written down already: an email that fails doesn't lose it
+  later(tell(env, track, { reason: body.reason, email, name, contact, work, details, link: new URL("/#t=" + id, request.url).href }));
   return answer({ held: copyright }, 201);
 }
 
-export async function onRequest({ request, env, params }) {
+/** Tells us about a complaint and, when it has hidden the piece, its author too. */
+async function tell(env, track, r) {
+  const copyright = r.reason === "copyright", piece = `"${track.title}" (${track.composer})`;
+  const letters = [send(env, copyright ? COPYRIGHT : SUPPORT, `${copyright ? "Copyright notice" : "Report: " + r.reason}: ${track.title}`, [
+    copyright ? "A copyright notice has come. The piece is hidden until you decide (see server/README.md)." : "A report has come. The piece is still in the list.",
+    "", `Piece: ${piece}`, `Number: ${track.id}`, `Link: ${r.link}`, `Published by: ${track.author ?? track.composer}, ${track.email}`,
+    "", `From: ${r.name ? r.name + ", " : ""}${r.email}`, ...(copyright ? [`Address and phone: ${r.contact}`, `Infringed work: ${r.work}`, "Both statements are confirmed, signed by the name above."] : []),
+    "", `Details: ${r.details ?? "none"}`, "", "Reply to this email to write to the person who reported."].join("\n"), r.email)];
+  if (copyright) letters.push(send(env, track.email, `Your piece ${piece} is hidden after a copyright notice`, [
+    `We have received a copyright notice about ${piece}, which you published in Everpoint Community. It is hidden while we look at the notice.`,
+    "", `The notice says it infringes: ${r.work}`,
+    "", "If the notice is justified, the piece will be removed and count as a warning. After a second removal you can no longer publish.",
+    "", `If it is a mistake, reply to this email. What a counter-notice needs: ${new URL("/terms.html#community", r.link).href}`].join("\n"), COPYRIGHT));
+  for (const result of await Promise.allSettled(letters)) if (result.status === "rejected") console.error(result.reason);
+}
+
+export async function onRequest({ request, env, params, waitUntil }) {
   const path = params.path ?? [], get = request.method === "GET", post = request.method === "POST";
-  if (path[0] !== "tracks" || path.length > 3 || !(get || post)) return refuse("unknown", 404);
-  const db = env.COMMUNITY === "open" ? env.DB : null;
+  const codes = path.length === 1 && path[0] === "codes" && post;
+  if (path[0] !== "tracks" && !codes || path.length > 3 || !(get || post)) return refuse("unknown", 404);
+  const db = env.COMMUNITY === "open" && env.MAIL_KEY ? env.DB : null;
   if (!db) return get && path.length === 1 ? answer({ open: false, tracks: [] }) : refuse("closed", 503);
   const ip = request.headers.get("cf-connecting-ip") ?? "", now = Date.now();
   try {
+    if (codes) return await sendCode(db, env, request, ip, now);
     if (path.length === 1) return get ? await list(db, new URL(request.url)) : await publish(db, request, ip, now);
     if (path.length === 2 && get) {
-      const track = await db.prepare("SELECT id, created, title, author, tempo, bars, phrase FROM tracks WHERE id = ? AND state = 'live'").bind(path[1]).first();
+      const track = await db.prepare("SELECT id, created, title, composer, author, tempo, bars, phrase FROM tracks WHERE id = ? AND state = 'live'").bind(path[1]).first();
       return track ? answer(track) : refuse("gone", 404);
     }
-    if (path.length === 3 && path[2] === "report" && post) return await report(db, request, path[1], ip, now);
+    if (path.length === 3 && path[2] === "report" && post) return await report(db, env, request, path[1], ip, now, waitUntil);
     return refuse("unknown", 404);
   } catch (error) {
     console.error(error);

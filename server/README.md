@@ -2,10 +2,11 @@
 
 `functions/api` runs on Cloudflare Pages next to the site (`tools/publish_web.sh` uploads both), `schema.sql` is its D1 database. `node server/check.mjs` checks it all in memory.
 
-It is **closed** until a project has both of these (Cloudflare dashboard → the Pages project → Settings):
+It is **closed** until a project has all of these (Cloudflare dashboard → the Pages project → Settings):
 
 1. a D1 database bound as `DB`, created with `schema.sql`;
-2. the variable `COMMUNITY` = `open`. Any other value closes the catalogue again at once.
+2. the secret `MAIL_KEY`: a key of resend.com that may only send, with everpoint.me verified there (letters come from noreply@everpoint.me);
+3. the variable `COMMUNITY` = `open`. Any other value closes the catalogue again at once.
 
 Before opening it: the DMCA agent's name and address on `contact.html`.
 
@@ -24,4 +25,4 @@ UPDATE tracks SET state = 'live' WHERE id = '…';
 UPDATE reports SET done = 1 WHERE id = …;
 ```
 
-Nothing is sent by itself yet: warnings to authors and answers to notices are written by hand. Emails are not confirmed either.
+A copyright notice comes to dmca@everpoint.me, any other report to support@everpoint.me; replying writes to the person who reported. The author is told when a piece gets hidden. What you decide afterwards is written by hand.

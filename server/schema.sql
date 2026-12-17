@@ -4,8 +4,10 @@ CREATE TABLE IF NOT EXISTS tracks (
   id      TEXT PRIMARY KEY,
   created INTEGER NOT NULL,          -- ms
   title   TEXT NOT NULL,
-  author  TEXT NOT NULL,             -- the name shown
-  email   TEXT NOT NULL,             -- never sent to anybody's browser, nor is the address below
+  composer TEXT NOT NULL,            -- who wrote the music
+  author  TEXT,                      -- who published it, when that is somebody else
+  email   TEXT NOT NULL,             -- confirmed by a code; never sent to anybody's browser, nor is the address below
+  person  TEXT NOT NULL,             -- the same without what makes many addresses of one
   ip      TEXT,                      -- forgotten after KEEP_IP_DAYS
   tempo   INTEGER NOT NULL,
   bars    INTEGER NOT NULL,
@@ -13,7 +15,18 @@ CREATE TABLE IF NOT EXISTS tracks (
   state   TEXT NOT NULL DEFAULT 'live' CHECK (state IN ('live', 'held', 'removed'))
 );
 CREATE INDEX IF NOT EXISTS tracks_listed ON tracks (state, created DESC);
-CREATE INDEX IF NOT EXISTS tracks_email ON tracks (email, state);
+CREATE INDEX IF NOT EXISTS tracks_person ON tracks (person, state);
+
+-- Codes sent by email, kept for a day
+CREATE TABLE IF NOT EXISTS codes (
+  id      INTEGER PRIMARY KEY AUTOINCREMENT,
+  created INTEGER NOT NULL,
+  email   TEXT NOT NULL,
+  person  TEXT NOT NULL,
+  code    TEXT NOT NULL,
+  tries   INTEGER NOT NULL DEFAULT 0,
+  ip      TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS reports (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,

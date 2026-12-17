@@ -374,7 +374,7 @@ Soon you will be able to publish your own music here.</value></data>
   <data name="Community_Privacy" xml:space="preserve"><value>Privacy</value></data>
   <data name="Publish_Heading" xml:space="preserve"><value>Publish to Community</value></data>
   <data name="Publish_Title" xml:space="preserve"><value>Title</value></data>
-  <data name="Publish_Author" xml:space="preserve"><value>Your name or nickname, shown to everyone</value></data>
+  <data name="Publish_Author" xml:space="preserve"><value>Your name or nickname, if the music isn’t yours</value></data>
   <data name="Publish_Email" xml:space="preserve"><value>Email, not shown to anyone: we write only about this piece</value></data>
   <data name="Publish_Rights" xml:space="preserve"><value>I made this music myself, or I have the right to publish it (for example, it is in the public domain). I agree to the Terms of Use.</value></data>
   <data name="Publish_Note" xml:space="preserve"><value>Tabs of other people’s songs need the permission of their owners. After a justified complaint a piece is taken down, after the second one publishing is closed for you. We keep your email and, for half a year, your IP address.</value></data>
@@ -394,4 +394,13 @@ Soon you will be able to publish your own music here.</value></data>
   <data name="Report_Send" xml:space="preserve"><value>Send</value></data>
   <data name="Report_Held" xml:space="preserve"><value>Thank you. The piece is hidden while we look at your notice.</value></data>
   <data name="Report_Sent" xml:space="preserve"><value>Thank you. We will look at it.</value></data>
+  <data name="Button_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Community_By" xml:space="preserve"><value>Tab: {0}</value></data>
+  <data name="Community_WrongCode" xml:space="preserve"><value>This code doesn’t fit. Check the last email, or have a new code sent.</value></data>
+  <data name="Community_Wait" xml:space="preserve"><value>A code was sent less than a minute ago. Wait a little and try again.</value></data>
+  <data name="Publish_Composer" xml:space="preserve"><value>Author of the music</value></data>
+  <data name="Publish_GetCode" xml:space="preserve"><value>Next</value></data>
+  <data name="Publish_CodeSent" xml:space="preserve"><value>We have sent a six-digit code to {0}. Enter it here to publish. It works for 15 minutes; look in Spam too.</value></data>
+  <data name="Publish_SendAgain" xml:space="preserve"><value>Send a new code</value></data>
+  <data name="Publish_SentAgain" xml:space="preserve"><value>A new code is on its way; the old one no longer works.</value></data>
 </root>

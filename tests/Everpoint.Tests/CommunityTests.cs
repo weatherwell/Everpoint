@@ -10,7 +10,7 @@ namespace Everpoint.Tests;
 public class CommunityTests
 {
     private readonly List<(string Method, string Path, string? Body)> _asked = [];
-    private (int, string) _answer = (200, """{"open":true,"tracks":[{"id":"abc","created":1765990000000,"title":"Riff","author":"Ann","tempo":120,"bars":4}]}""");
+    private (int, string) _answer = (200, """{"open":true,"tracks":[{"id":"abc","created":1765990000000,"title":"Riff","composer":"J. S. Bach","author":"Ann","tempo":120,"bars":4}]}""");
     private readonly Community _community;
     private readonly JsonElementRepository _library = new(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json"));
 
@@ -42,6 +42,7 @@ public class CommunityTests
         Assert.True(library.IsCommunityOpen);
         Assert.False(library.IsFeatured || library.IsMine);
         Assert.Equal("Riff", Assert.Single(library.Items).Title);
+        Assert.StartsWith("J. S. Bach · Tab: Ann · ", library.Items[0].Kind);
         library.Selected = library.Items[0];
         Assert.False(library.CanDelete);
 
@@ -75,11 +76,12 @@ public class CommunityTests
     {
         var piece = Piece();
         _answer = (201, """{"id":"xyz"}""");
-        Assert.Equal("xyz", await _community.PublishAsync(piece, " My \"riff\" ", "Ann", "a@b.cc", hasRights: true));
+        Assert.Equal("xyz", await _community.PublishAsync(piece, " My \"riff\" ", "Bach", "", "a@b.cc", " 123456 ", hasRights: true));
         var (method, path, body) = _asked[^1];
         Assert.Equal(("POST", "tracks"), (method, path));
         using var sent = System.Text.Json.JsonDocument.Parse(body!);
         Assert.Equal("My \"riff\"", sent.RootElement.GetProperty("title").GetString());
+        Assert.Equal("123456", sent.RootElement.GetProperty("code").GetString());
         Assert.True(sent.RootElement.GetProperty("rights").GetBoolean());
 
         _answer = (200, $$"""{"title":"My riff","phrase":"{{piece.Phrase}}"}""");
@@ -95,7 +97,7 @@ public class CommunityTests
     public async Task Refusals_are_told_in_words()
     {
         _answer = (403, """{"error":"banned"}""");
-        Assert.Equal(Strings.Community_Banned, (await Assert.ThrowsAsync<CommunityException>(() => _community.PublishAsync(Piece(), "t", "a", "a@b.cc", true))).Message);
+        Assert.Equal(Strings.Community_Banned, (await Assert.ThrowsAsync<CommunityException>(() => _community.PublishAsync(Piece(), "t", "c", "a", "a@b.cc", "1", true))).Message);
         _answer = (404, """{"error":"gone"}""");
         var vm = new MainViewModel { Community = _community };
         vm.OpenShared("#t=old");

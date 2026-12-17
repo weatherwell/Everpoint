@@ -10,7 +10,9 @@ using Everpoint.Core.Storage;
 namespace Everpoint.App.Services;
 
 /// <summary>A piece in the Community catalogue, without its notes.</summary>
-public sealed record CommunityTrack(string Id, string Title, string Author, int Tempo, int Bars, DateTime Created);
+/// <param name="Composer">Who wrote the music.</param>
+/// <param name="Author">Who published it, when that is somebody else.</param>
+public sealed record CommunityTrack(string Id, string Title, string Composer, string? Author, int Tempo, int Bars, DateTime Created);
 
 /// <param name="IsOpen">False: the catalogue isn't running yet.</param>
 public sealed record CommunityList(bool IsOpen, IReadOnlyList<CommunityTrack> Tracks);
@@ -39,7 +41,7 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
         {
             var root = json.RootElement;
             return new CommunityList(root.GetProperty("open").GetBoolean(), [.. root.GetProperty("tracks").EnumerateArray().Select(t => new CommunityTrack(
-                t.GetProperty("id").GetString()!, t.GetProperty("title").GetString()!, t.GetProperty("author").GetString()!,
+                t.GetProperty("id").GetString()!, t.GetProperty("title").GetString()!, t.GetProperty("composer").GetString()!, t.GetProperty("author").GetString(),
                 t.GetProperty("tempo").GetInt32(), t.GetProperty("bars").GetInt32(),
                 DateTimeOffset.FromUnixTimeMilliseconds(t.GetProperty("created").GetInt64()).LocalDateTime))]);
         });
@@ -57,13 +59,22 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
         return new SavedConstruction(title, named) { Tuning = shared.Tuning, Tone = shared.Tone };
     }
 
+    /// <summary>Has a code sent to the address; publishing needs it.</summary>
+    public async Task SendCodeAsync(string email)
+    {
+        using var _ = await AskAsync("POST", "codes", Write(w => w.WriteString("email", email.Trim())));
+    }
+
     /// <summary>Publishes; returns the piece's id.</summary>
-    public async Task<string> PublishAsync(Publishable piece, string title, string author, string email, bool hasRights)
+    /// <param name="author">Who publishes; empty = whoever wrote the music.</param>
+    public async Task<string> PublishAsync(Publishable piece, string title, string composer, string author, string email, string code, bool hasRights)
     {
         using var json = await AskAsync("POST", "tracks", Write(w =>
         {
             w.WriteString("title", title.Trim());
+            w.WriteString("composer", composer.Trim());
             w.WriteString("author", author.Trim());
+            w.WriteString("code", code.Trim());
             w.WriteString("email", email.Trim());
             w.WriteBoolean("rights", hasRights);
             w.WriteString("phrase", piece.Phrase);
@@ -124,6 +135,8 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
             {
                 "closed" => Strings.Community_Closed,
                 "banned" => Strings.Community_Banned,
+                "code" => Strings.Community_WrongCode,
+                "wait" => Strings.Community_Wait,
                 "limit" => Strings.Community_Limit,
                 "removed" => Strings.Community_WasRemoved,
                 "gone" => Strings.Community_Gone,

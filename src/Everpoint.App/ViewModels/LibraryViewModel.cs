@@ -18,7 +18,7 @@ public sealed class LibraryItemViewModel(SavedConstruction? item, FeaturedPiece?
     public SavedConstruction Item => item ?? throw new InvalidOperationException("Not fetched yet");
     public CommunityTrack? Track => track;
     public string Title => track?.Title ?? Item.Title;
-    public string Kind => track is not null ? $"{track.Author} · {string.Format(Strings.Community_Bars, track.Bars)} · {track.Tempo} BPM" : featured is not null ? featured.By : $"{KindName(Item.Element)} · {Item.Element.Name}";
+    public string Kind => track is not null ? $"{track.Composer} · {(track.Author is { Length: > 0 } by ? string.Format(Strings.Community_By, by) + " · " : "")}{string.Format(Strings.Community_Bars, track.Bars)} · {track.Tempo} BPM" : featured is not null ? featured.By : $"{KindName(Item.Element)} · {Item.Element.Name}";
 
     private static string KindName(MusicElement element) => element switch
     {

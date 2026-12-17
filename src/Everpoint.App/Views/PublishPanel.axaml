@@ -8,13 +8,16 @@
   <DockPanel Margin="20">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
       <Button x:Name="CloseButton" Content="{x:Static loc:Strings.Button_Cancel}" IsCancel="True" Click="OnCancel" />
-      <Button x:Name="Send" Classes="primary" Content="{x:Static loc:Strings.Community_Publish}" Click="OnSend" />
+      <Button x:Name="Send" Classes="primary" IsDefault="True" Content="{x:Static loc:Strings.Publish_GetCode}" Click="OnSend" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" x:Name="Wrong" IsVisible="False" Foreground="#FF8FB8" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0" />
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="6" Margin="0,0,10,0">
+      <Panel>
+      <StackPanel x:Name="Fields" Spacing="6" Margin="0,0,10,0">
         <TextBlock Text="{x:Static loc:Strings.Publish_Title}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
         <TextBox x:Name="TitleBox" MaxLength="100" />
+        <TextBlock Text="{x:Static loc:Strings.Publish_Composer}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
+        <TextBox x:Name="Composer" MaxLength="60" />
         <TextBlock Text="{x:Static loc:Strings.Publish_Author}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
         <TextBox x:Name="Author" MaxLength="40" />
         <TextBlock Text="{x:Static loc:Strings.Publish_Email}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
@@ -28,6 +31,13 @@
           <Button Classes="foot" Padding="0,4" Tag="privacy.html#community" Content="{x:Static loc:Strings.Community_Privacy}" Click="OnPage" />
         </WrapPanel>
       </StackPanel>
+      <!-- then: the code from the email -->
+      <StackPanel x:Name="Confirm" Spacing="10" Margin="0,0,10,0" IsVisible="False">
+        <TextBlock x:Name="SentTo" TextWrapping="Wrap" />
+        <TextBox x:Name="Code" MaxLength="6" Width="140" HorizontalAlignment="Left" FontSize="20" TextInputOptions.ContentType="Digits" />
+        <Button Classes="foot" Padding="0,4" Content="{x:Static loc:Strings.Publish_SendAgain}" Click="OnSendAgain" HorizontalAlignment="Left" />
+      </StackPanel>
+      </Panel>
     </ScrollViewer>
   </DockPanel>
 </ctl:DialogPanel>

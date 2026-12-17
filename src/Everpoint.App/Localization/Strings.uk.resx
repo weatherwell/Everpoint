@@ -374,7 +374,7 @@
   <data name="Community_Privacy" xml:space="preserve"><value>Конфіденційність</value></data>
   <data name="Publish_Heading" xml:space="preserve"><value>Опублікувати у спільноті</value></data>
   <data name="Publish_Title" xml:space="preserve"><value>Назва</value></data>
-  <data name="Publish_Author" xml:space="preserve"><value>Ваше ім’я або нік, його бачитимуть усі</value></data>
+  <data name="Publish_Author" xml:space="preserve"><value>Ваше ім’я або нік, якщо музика не ваша</value></data>
   <data name="Publish_Email" xml:space="preserve"><value>Пошта, її ніхто не бачить: пишемо лише щодо цього твору</value></data>
   <data name="Publish_Rights" xml:space="preserve"><value>Це моя власна музика, або я маю право її опублікувати (наприклад, вона в суспільному надбанні). Я погоджуюся з Умовами користування.</value></data>
   <data name="Publish_Note" xml:space="preserve"><value>На таби чужих пісень потрібен дозвіл правовласників. Після обґрунтованої скарги твір видаляємо, після другої публікація для вас закривається. Ми зберігаємо вашу пошту і, протягом пів року, IP-адресу.</value></data>
@@ -394,4 +394,13 @@
   <data name="Report_Send" xml:space="preserve"><value>Надіслати</value></data>
   <data name="Report_Held" xml:space="preserve"><value>Дякуємо. Твір приховано, доки ми розглядаємо вашу скаргу.</value></data>
   <data name="Report_Sent" xml:space="preserve"><value>Дякуємо. Ми це розглянемо.</value></data>
+  <data name="Button_Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="Community_By" xml:space="preserve"><value>Таб: {0}</value></data>
+  <data name="Community_WrongCode" xml:space="preserve"><value>Код не підходить. Перевірте останній лист або надішліть новий код.</value></data>
+  <data name="Community_Wait" xml:space="preserve"><value>Код надіслано менш ніж хвилину тому. Трохи зачекайте й спробуйте ще раз.</value></data>
+  <data name="Publish_Composer" xml:space="preserve"><value>Автор музики</value></data>
+  <data name="Publish_GetCode" xml:space="preserve"><value>Далі</value></data>
+  <data name="Publish_CodeSent" xml:space="preserve"><value>Ми надіслали шестизначний код на {0}. Введіть його тут, щоб опублікувати. Він діє 15 хвилин; загляньте й у спам.</value></data>
+  <data name="Publish_SendAgain" xml:space="preserve"><value>Надіслати новий код</value></data>
+  <data name="Publish_SentAgain" xml:space="preserve"><value>Новий код уже в дорозі, старий більше не діє.</value></data>
 </root>
