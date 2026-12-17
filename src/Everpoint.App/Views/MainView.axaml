@@ -744,6 +744,34 @@
                               IsChecked="{Binding IsCountIn}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip" Margin="0" VerticalAlignment="Center" Content="{x:Static loc:Strings.Loop}"
                               IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />
+                <Button Classes="chip" Classes.on="{Binding IsSpeedTrainer}" Margin="0" VerticalAlignment="Center" IsVisible="{Binding IsSynthesised}" ToolTip.Tip="{x:Static loc:Strings.Tip_Trainer}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="{x:Static loc:Strings.Trainer}" VerticalAlignment="Center" />
+                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" />
+                    <Path Classes="chevron" />
+                  </StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedLeft">
+                      <StackPanel Spacing="8" MaxWidth="320">
+                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Trainer_On}" IsChecked="{Binding IsSpeedTrainer}" />
+                        <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Goal}" />
+                        <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerGoals}" SelectedItem="{Binding SelectedTrainerGoal}">
+                          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Step}" />
+                        <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerSteps}" SelectedItem="{Binding SelectedTrainerStep}">
+                          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Every}" />
+                        <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerEveries}" SelectedItem="{Binding SelectedTrainerEvery}">
+                          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" Text="{x:Static loc:Strings.Trainer_Hint}" />
+                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Trainer_Experimental}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
               </WrapPanel>
               </DockPanel>
               <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
@@ -778,6 +806,34 @@
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Band}" IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" IsVisible="{Binding ShowsBand}" />
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.BackingTrack}" IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" IsVisible="{Binding ShowsBand}" />
               </UniformGrid>
+              <Button Classes="chip even" Classes.on="{Binding IsSpeedTrainer}" HorizontalAlignment="Stretch" IsVisible="{Binding IsSynthesised}">
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
+                    <TextBlock Text="{x:Static loc:Strings.Trainer}" VerticalAlignment="Center" />
+                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" />
+                    <Path Classes="chevron" />
+                  </StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedLeft">
+                      <StackPanel Spacing="8" MaxWidth="320">
+                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Trainer_On}" IsChecked="{Binding IsSpeedTrainer}" />
+                        <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Goal}" />
+                        <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerGoals}" SelectedItem="{Binding SelectedTrainerGoal}">
+                          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Step}" />
+                        <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerSteps}" SelectedItem="{Binding SelectedTrainerStep}">
+                          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Every}" />
+                        <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerEveries}" SelectedItem="{Binding SelectedTrainerEvery}">
+                          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" Text="{x:Static loc:Strings.Trainer_Hint}" />
+                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Trainer_Experimental}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+              </Button>
               <ToggleButton Classes="chip even" IsVisible="{Binding CanUseVideo}" IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}">
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <TextBlock Text="{x:Static loc:Strings.Original}" VerticalAlignment="Center" />

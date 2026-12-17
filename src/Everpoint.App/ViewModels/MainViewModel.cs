@@ -91,6 +91,7 @@ public sealed partial class MainViewModel : ViewModelBase
             .Select(n => new Interval(0, n))
             .Select(i => new Choice(i.Semitones, TitleCase(i.IntervalName),
                 $"{string.Format(Strings.Hint_Semitones, i.Semitones)}. {i.Mood}")).ToList();
+        InitTrainer();
         EditorModes = [new ModeItem(BuildMode.Phrase, Strings.Tab_Editor, IsFeatured: true)];
         TheoryModes = [_theory];
         Modes =
@@ -1020,6 +1021,7 @@ public sealed partial class MainViewModel : ViewModelBase
         set
         {
             if (!SetField(ref _isLooping, value)) return;
+            if (!value) IsSpeedTrainer = false; // nothing to go round any more
             if (value && !_phrase.IsEmpty && LoopBar(CurrentStepForLoop()) is var (first, last))
                 SetRange(first, last);
             else if (!value && HasRange)
@@ -1215,7 +1217,9 @@ public sealed partial class MainViewModel : ViewModelBase
             }
 
             var index = phrase.StepAt(position + 1e-9);
-            var again = position < lastPosition - 1e-6 && PlayingStep == _playOffset; // a loop of one step starts over
+            var wrapped = position < lastPosition - 1e-6;
+            var again = wrapped && PlayingStep == _playOffset; // a loop of one step starts over
+            if (wrapped) OnLoopPassed();
             lastPosition = position;
             if (index < 0 || index + _playOffset == PlayingStep && !again) return;
             PlayingStep = index + _playOffset;
@@ -1246,7 +1250,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (_rangeStart < 0 && _rangeEnd < 0) return;
         (_rangeStart, _rangeEnd) = (-1, -1);
         OnRangeChanged();
-        if (_isLooping) { _isLooping = false; OnPropertyChanged(nameof(IsLooping)); } // the loop was that range
+        if (_isLooping) { _isLooping = false; OnPropertyChanged(nameof(IsLooping)); IsSpeedTrainer = false; } // the loop was that range
     }
 
     private void OnRangeChanged()

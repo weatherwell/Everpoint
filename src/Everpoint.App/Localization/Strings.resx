@@ -403,4 +403,15 @@ Soon you will be able to publish your own music here.</value></data>
   <data name="Publish_CodeSent" xml:space="preserve"><value>We have sent a six-digit code to {0}. Enter it here to publish. It works for 15 minutes; look in Spam too.</value></data>
   <data name="Publish_SendAgain" xml:space="preserve"><value>Send a new code</value></data>
   <data name="Publish_SentAgain" xml:space="preserve"><value>A new code is on its way; the old one no longer works.</value></data>
+  <data name="Trainer" xml:space="preserve"><value>Speed up</value></data>
+  <data name="Experimental" xml:space="preserve"><value>experimental</value></data>
+  <data name="Tip_Trainer" xml:space="preserve"><value>The loop plays over and over and gets a little faster every few times round</value></data>
+  <data name="Trainer_On" xml:space="preserve"><value>Speed up the loop</value></data>
+  <data name="Trainer_Goal" xml:space="preserve"><value>Up to</value></data>
+  <data name="Trainer_Step" xml:space="preserve"><value>Each time</value></data>
+  <data name="Trainer_Every" xml:space="preserve"><value>Every … times round</value></data>
+  <data name="Trainer_Hint" xml:space="preserve"><value>Starts from the speed on the slider and plays the loop; choose the bars with Loop. Everpoint doesn’t hear your guitar: if it gets too fast, move the slider back.</value></data>
+  <data name="Trainer_Experimental" xml:space="preserve"><value>Experimental: free for now; it may later become part of a paid plan.</value></data>
+  <data name="Trainer_Status" xml:space="preserve"><value>Speed up: {0} % of {1} %, time round {2} of {3}</value></data>
+  <data name="Trainer_Done" xml:space="preserve"><value>{0} %: you made it!</value></data>
 </root>
