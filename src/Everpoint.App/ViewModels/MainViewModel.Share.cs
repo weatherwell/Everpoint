@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using Everpoint.App.Localization;
+using Everpoint.App.Services;
 using Everpoint.Core.Export;
 using Everpoint.Core.Model;
 using Everpoint.Core.Sound;
@@ -23,12 +24,36 @@ public sealed partial class MainViewModel
         }
         // as with ▶: a selected part is meant when there is one
         var part = HasRange ? _phrase.Range(RangeStart, RangeEnd) : _phrase;
-        var title = _origin is { } o && o.Mode == _mode ? o.Title : HasSong ? SongTitle : _phrase.Title;
-        var shared = new Phrase(part.Steps, (int)Bpm, part.BeatsPerBar, part.Bars, title);
+        var shared = new Phrase(part.Steps, (int)Bpm, part.BeatsPerBar, part.Bars, SharedTitle);
         var link = PhraseLink.Write(shared, Board.Tuning.OpenStringsMidi, ((Instrument)SelectedTone.Value).Id);
         await _dialogs.ShowShareAsync(link is null ? null : PhraseLink.Prefix + link,
             link is null ? HasRange ? Strings.Share_PartTooLong : Strings.Share_TooLong
             : HasRange ? Strings.Share_PartHint : Strings.Share_Hint);
+    }
+
+    private string? SharedTitle => _origin is { Mode: BuildMode.Phrase } o ? o.Title : HasSong ? SongTitle : _phrase.Title;
+
+    /// <summary>The whole phrase in the editor for the Community catalogue, or null when there is none.</summary>
+    internal Publishable? ToPublish() => _phrase.IsEmpty ? null : new Publishable(SharedTitle ?? "",
+        PhraseLink.Write(new Phrase(_phrase.Steps, (int)Bpm, _phrase.BeatsPerBar, _phrase.Bars, SharedTitle), Board.Tuning.OpenStringsMidi,
+            ((Instrument)SelectedTone.Value).Id, PhraseLink.MaxPublished), (int)Bpm, _phrase.BarCount);
+
+    /// <summary>The catalogue on the server; null on the desktop.</summary>
+    public Community? Community { get; set; }
+
+    /// <summary>A link to a published piece: the app opens as ever and shows the piece as soon as it has come.</summary>
+    internal async Task OpenPublishedAsync(string id)
+    {
+        Status = Strings.Community_Opening;
+        var before = _phrase;
+        try
+        {
+            var piece = await Community!.OpenAsync(id);
+            if (!ReferenceEquals(before, _phrase)) return; // the user has begun something meanwhile
+            OpenLent(piece);
+            Status = Strings.Share_Opened;
+        }
+        catch (CommunityException ex) { Status = ex.Message; }
     }
 
     /// <summary>
@@ -37,6 +62,12 @@ public sealed partial class MainViewModel
     /// </summary>
     public bool OpenShared(string? fragment)
     {
+        if (Community is not null && fragment is not null && fragment.StartsWith(Community.LinkPrefix, StringComparison.Ordinal))
+        {
+            OpenStartPiece();
+            _ = OpenPublishedAsync(fragment[Community.LinkPrefix.Length..]);
+            return true;
+        }
         if (fragment is null || !fragment.StartsWith(PhraseLink.Prefix, StringComparison.Ordinal)) return false;
         if (PhraseLink.Read(fragment) is not { } shared || shared.Tuning.Count != Board.StringCount)
         {

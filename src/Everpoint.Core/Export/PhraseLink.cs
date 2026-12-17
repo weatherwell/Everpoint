@@ -21,6 +21,9 @@ public static class PhraseLink
     /// <summary>The longest text made. A riff takes 100–300, a piece of twenty bars up to 400; a longer link is no pleasure in a chat.</summary>
     public const int MaxLength = 600;
 
+    /// <summary>The longest text for a piece of the Community catalogue, which is fetched by its number: a whole guitar part.</summary>
+    public const int MaxPublished = 7000;
+
     private const byte Version = 1;
     private const int MaxRead = 8000, MaxUnpacked = 64 * 1024, MaxSteps = 4000, MaxText = 120, LastFret = 24;
     private const double MaxSeconds = 1800;
@@ -28,9 +31,9 @@ public static class PhraseLink
     // a step's first byte: which of the phrase's lengths, then the flags
     private const int Tied = 64, Styled = 128, MaxDurations = 64;
 
-    /// <summary>The text for a phrase, or null when it is longer than <see cref="MaxLength"/> or has something a link can't say.</summary>
-    public static string? Write(Phrase phrase, IReadOnlyList<int> tuning, string? tone) =>
-        Pack(phrase, tuning, tone) is { Length: <= MaxLength } text && Read(Prefix + text) is not null ? text : null; // never a link that won't open
+    /// <summary>The text for a phrase, or null when it is longer than <paramref name="max"/> or has something a link can't say.</summary>
+    public static string? Write(Phrase phrase, IReadOnlyList<int> tuning, string? tone, int max = MaxLength) =>
+        Pack(phrase, tuning, tone) is { } text && text.Length <= max && Read(Prefix + text) is not null ? text : null; // never a link that won't open
 
     internal static string? Pack(Phrase phrase, IReadOnlyList<int> tuning, string? tone)
     {

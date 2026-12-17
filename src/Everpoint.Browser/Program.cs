@@ -16,7 +16,7 @@ internal sealed partial class Program
 {
     private static async Task Main(string[] args)
     {
-        await Task.WhenAll(WebAudio.LoadAsync(), YouTubePlayer.LoadAsync());
+        await Task.WhenAll(WebAudio.LoadAsync(), YouTubePlayer.LoadAsync(), CommunityServer.LoadAsync());
         await BrowserFiles.StartAsync(Path.GetDirectoryName(JsonElementRepository.DefaultPath)!);
         AppSettings.Load().ApplyLanguage(); // before any text is created
         MainView.Site = new Uri(args[0]);
@@ -39,13 +39,13 @@ internal sealed partial class Program
         var view = new MainView();
         var library = new JsonElementRepository(JsonElementRepository.DefaultPath);
         var preferences = new PreferencesStore();
-        var vm = new MainViewModel(new BrowserSound(), library, new BrowserMetronome(), preferences, new YouTubePlayer());
+        var vm = new MainViewModel(new BrowserSound(), library, new BrowserMetronome(), preferences, new YouTubePlayer()) { Community = CommunityServer.Connect() };
         vm.RestartRequested += (_, _) =>
         {
             preferences.Flush();
             BrowserFiles.Restart(); // a page reload starts the app in the chosen language
         };
-        view.Attach(vm, new DialogService(view.Overlays, library, BrowserFiles.DownloadAsync, BrowserFiles.PickAsync));
+        view.Attach(vm, new DialogService(view.Overlays, library, BrowserFiles.DownloadAsync, BrowserFiles.PickAsync, vm.Community));
         single.MainView = view;
     }
 }

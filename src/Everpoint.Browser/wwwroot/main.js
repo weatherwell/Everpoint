@@ -13,7 +13,7 @@ function chosenLanguage() {
 const language = chosenLanguage();
 
 // a link to another phrase opened in this tab changes only the part after #: the app reads it when it starts
-addEventListener("hashchange", () => { if (location.hash.startsWith("#p=")) location.reload(); });
+addEventListener("hashchange", () => { if (/^#[pt]=/.test(location.hash)) location.reload(); });
 
 // The bar under the loading text. Counted in unpacked bytes: the download's own size isn't known to the page.
 const TOTAL_BYTES = 0; // tools/publish_web.sh writes the size of this build here; 0 = no bar

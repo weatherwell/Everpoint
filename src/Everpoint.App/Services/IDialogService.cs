@@ -24,6 +24,9 @@ public interface IDialogService
     /// <summary>Shows the library. Returns the item the user chose to open, or null.</summary>
     Task<SavedConstruction?> ShowLibraryAsync();
 
+    /// <summary>The same with the Community tab, where <paramref name="current"/> can be published (null = the editor is empty).</summary>
+    Task<SavedConstruction?> ShowLibraryAsync(Publishable? current) => ShowLibraryAsync();
+
     /// <summary>File picker for Guitar Pro files. Returns a local path or null.</summary>
     Task<string?> PickGuitarProFileAsync();
 

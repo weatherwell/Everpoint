@@ -11,12 +11,13 @@ namespace Everpoint.App.Services;
 /// Browser: hands a finished export to the browser as a download (name, contents). Null on the desktop, where the
 /// file is written where the user chose in the save dialog.
 /// </param>
+/// <param name="community">The catalogue of what people publish; null = the library has no such tab.</param>
 /// <param name="pick">
 /// Browser: lets the user choose a file with the given extension (name, contents; null = cancelled). Null on the
 /// desktop, which has its own open dialog.
 /// </param>
 public sealed class DialogService(IDialogHost host, IElementRepository repository, Func<string, byte[], Task>? download = null,
-    Func<string, Task<(string Name, byte[] Contents)?>>? pick = null)
+    Func<string, Task<(string Name, byte[] Contents)?>>? pick = null, Community? community = null)
     : IDialogService
 {
     public async Task<string?> AskTitleAsync(string suggested) =>
@@ -26,8 +27,21 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
         await host.ShowAsync(new ConfirmPanel(string.Format(Localization.Strings.Save_OverwriteQuestion, title),
             Localization.Strings.Button_Overwrite)) is true;
 
-    public async Task<SavedConstruction?> ShowLibraryAsync() =>
-        await host.ShowAsync(new LibraryPanel(new LibraryViewModel(repository))) as SavedConstruction;
+    public Task<SavedConstruction?> ShowLibraryAsync() => ShowLibraryAsync(null);
+
+    public async Task<SavedConstruction?> ShowLibraryAsync(Publishable? current)
+    {
+        for (var again = false; ; again = true)
+        {
+            var library = new LibraryViewModel(repository, community: community);
+            if (again) library.ShowCommunity(); // back from publishing or reporting
+            var answer = await host.ShowAsync(new LibraryPanel(library));
+            if (community is null || answer is not CommunityRequest request) return answer as SavedConstruction;
+            if (request.Report is { } track) await host.ShowAsync(new ReportPanel(community, track));
+            else if (await host.ShowAsync(new PublishPanel(community, current)) is string id)
+                await ShowShareAsync(Community.LinkPrefix + id, Localization.Strings.Community_Published);
+        }
+    }
 
     public async Task<string?> PickGuitarProFileAsync()
     {

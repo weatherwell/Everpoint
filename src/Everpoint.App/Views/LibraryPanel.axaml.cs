@@ -1,8 +1,12 @@
 using Everpoint.App.Controls;
 using Avalonia.Interactivity;
+using Everpoint.App.Services;
 using Everpoint.App.ViewModels;
 
 namespace Everpoint.App.Views;
+
+/// <summary>The library closes with this to have the editor's phrase published, or a piece reported.</summary>
+public sealed record CommunityRequest(CommunityTrack? Report);
 
 public partial class LibraryPanel : DialogPanel
 {
@@ -21,9 +25,18 @@ public partial class LibraryPanel : DialogPanel
         TitleBox.SelectAll();
     }
 
-    private void OnOpen(object? sender, RoutedEventArgs e)
+    private async void OnOpen(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is LibraryViewModel { IsSaving: false, Selected: { } selected }) Close(selected.Item);
+        if (DataContext is LibraryViewModel { IsSaving: false, HasSelection: true } vm && await vm.FetchSelectedAsync() is { } item) Close(item);
+    }
+
+    private void OnPublish(object? sender, RoutedEventArgs e) => Close(new CommunityRequest(null));
+
+    private void OnReport(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not LibraryViewModel vm) return;
+        if (vm.Selected?.Track is { } track) Close(new CommunityRequest(track));
+        else vm.AskToSelect();
     }
 
     private void OnSave(object? sender, RoutedEventArgs e)

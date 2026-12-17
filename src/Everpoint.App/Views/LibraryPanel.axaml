@@ -5,7 +5,7 @@
         xmlns:ctl="using:Everpoint.App.Controls"
         x:Class="Everpoint.App.Views.LibraryPanel"
         x:DataType="vm:LibraryViewModel"
-        DialogWidth="560" DialogHeight="480">
+        DialogWidth="560" DialogHeight="540">
   <ctl:DialogPanel.Styles>
     <!-- dialogs sit on a dark background: make the selected row clearly visible -->
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
@@ -19,18 +19,28 @@
       <Setter Property="BorderThickness" Value="1" />
     </Style>
   </ctl:DialogPanel.Styles>
-  <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" Margin="20">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="20">
     <Border Classes="segments small" HorizontalAlignment="Left" Margin="0,0,0,12" IsVisible="{Binding IsBrowsing}">
       <ctl:SlidingHighlight>
         <StackPanel Orientation="Horizontal" Spacing="2">
           <Button Classes="segment" Classes.selected="{Binding IsFeatured}" Content="{x:Static loc:Strings.Library_Featured}"
                   Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:True}" />
-          <Button Classes="segment" Classes.selected="{Binding !IsFeatured}" Content="{x:Static loc:Strings.Library_Mine}"
+          <Button Classes="segment" Classes.selected="{Binding IsMine}" Content="{x:Static loc:Strings.Library_Mine}"
                   Command="{Binding ShowFeaturedCommand}" CommandParameter="{x:False}" />
+          <Button Classes="segment" Classes.selected="{Binding IsCommunity}" Content="{x:Static loc:Strings.Library_Community}"
+                  Command="{Binding ShowCommunityCommand}" IsVisible="{Binding HasCommunity}" />
         </StackPanel>
       </ctl:SlidingHighlight>
     </Border>
-    <Grid Grid.Row="1">
+    <!-- Community: publish what is in the editor, complain about a piece, search -->
+    <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,10" IsVisible="{Binding IsCommunity}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="primary" Content="{x:Static loc:Strings.Community_Publish}" Click="OnPublish" IsEnabled="{Binding IsCommunityOpen}" />
+        <Button Grid.Column="2" Content="{x:Static loc:Strings.Community_Report}" Click="OnReport" ToolTip.Tip="{x:Static loc:Strings.Tip_CommunityReport}" />
+      </Grid>
+      <TextBox Text="{Binding Search}" MaxLength="60" PlaceholderText="{x:Static loc:Strings.Community_Search}" />
+    </StackPanel>
+    <Grid Grid.Row="2">
       <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" DoubleTapped="OnOpen">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LibraryItemViewModel">
@@ -45,20 +55,20 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <TextBlock Text="{x:Static loc:Strings.Library_Empty}" IsVisible="{Binding IsEmpty}"
+      <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}"
                  HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
                  Foreground="{StaticResource MutedTextBrush}" />
     </Grid>
-    <TextBlock Grid.Row="2" Text="{Binding Status}" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
+    <TextBlock Grid.Row="3" Text="{Binding Status}" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
                TextWrapping="Wrap" />
     <!-- saving: the name to save under (pick an item above to save over it) -->
-    <StackPanel Grid.Row="3" Spacing="6" Margin="0,12,0,0" IsVisible="{Binding IsSaving}">
+    <StackPanel Grid.Row="4" Spacing="6" Margin="0,12,0,0" IsVisible="{Binding IsSaving}">
       <TextBlock Text="{x:Static loc:Strings.Save_Prompt}" />
       <TextBox x:Name="TitleBox" Text="{Binding Title}" />
     </StackPanel>
-    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Content="{x:Static loc:Strings.Button_Delete}" Command="{Binding DeleteCommand}"
-              IsEnabled="{Binding CanDelete}" IsVisible="{Binding IsDeleteVisible}" />
+              IsEnabled="{Binding CanDelete}" IsVisible="{Binding IsMine}" />
       <Button Content="{x:Static loc:Strings.Button_Close}" IsCancel="True" Click="OnClose" IsVisible="{Binding IsBrowsing}" />
       <Button Classes="primary" Content="{x:Static loc:Strings.Button_Open}" IsDefault="{Binding IsBrowsing}"
               IsEnabled="{Binding HasSelection}" Click="OnOpen" IsVisible="{Binding IsBrowsing}" />

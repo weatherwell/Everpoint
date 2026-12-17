@@ -2088,7 +2088,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private async Task OpenLibraryAsync()
     {
         if (_dialogs is null) return;
-        var chosen = await _dialogs.ShowLibraryAsync();
+        var chosen = await _dialogs.ShowLibraryAsync(ToPublish());
         if (chosen is null) return;
         OpenConstruction(chosen);
         Status = string.Format(Strings.Status_Opened, chosen.Title);

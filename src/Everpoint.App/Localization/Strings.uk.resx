@@ -348,4 +348,50 @@
   <data name="Share_Copied" xml:space="preserve"><value>Скопійовано</value></data>
   <data name="Share_Opened" xml:space="preserve"><value>Відкрито з посилання</value></data>
   <data name="Share_Damaged" xml:space="preserve"><value>Посилання пошкоджене або неповне</value></data>
+  <data name="Library_Community" xml:space="preserve"><value>Спільнота</value></data>
+  <data name="Community_Publish" xml:space="preserve"><value>Опублікувати</value></data>
+  <data name="Community_Report" xml:space="preserve"><value>Скарга / DMCA</value></data>
+  <data name="Tip_CommunityReport" xml:space="preserve"><value>Поскаржитися на вибраний твір: авторські права, спам чи щось інше</value></data>
+  <data name="Community_Search" xml:space="preserve"><value>Назва або автор</value></data>
+  <data name="Community_Bars" xml:space="preserve"><value>Тактів: {0}</value></data>
+  <data name="Community_Loading" xml:space="preserve"><value>Завантаження…</value></data>
+  <data name="Community_Opening" xml:space="preserve"><value>Відкриваємо…</value></data>
+  <data name="Community_Closed" xml:space="preserve"><value>Спільнота ще не відкрита.
+Невдовзі тут можна буде публікувати власну музику.</value></data>
+  <data name="Community_Empty" xml:space="preserve"><value>Поки нічого не опубліковано. Будьте першими!</value></data>
+  <data name="Community_NothingFound" xml:space="preserve"><value>Нічого не знайдено</value></data>
+  <data name="Community_Offline" xml:space="preserve"><value>Немає зв’язку. Перевірте інтернет і спробуйте ще раз.</value></data>
+  <data name="Community_Failed" xml:space="preserve"><value>Щось пішло не так на нашому боці. Спробуйте пізніше.</value></data>
+  <data name="Community_Damaged" xml:space="preserve"><value>Цей твір не вдається відкрити</value></data>
+  <data name="Community_Banned" xml:space="preserve"><value>Публікація для цієї адреси закрита: два її твори було видалено. Якщо це помилка, напишіть на dmca@everpoint.me.</value></data>
+  <data name="Community_Limit" xml:space="preserve"><value>На сьогодні досить. Спробуйте завтра.</value></data>
+  <data name="Community_WasRemoved" xml:space="preserve"><value>Цей твір видалено після скарги, опублікувати його знову не можна</value></data>
+  <data name="Community_Gone" xml:space="preserve"><value>Цього твору вже немає у спільноті</value></data>
+  <data name="Community_Invalid" xml:space="preserve"><value>Заповніть усі поля й перевірте адресу пошти</value></data>
+  <data name="Community_SelectToReport" xml:space="preserve"><value>Спершу виберіть твір у списку. Можна також написати на dmca@everpoint.me</value></data>
+  <data name="Community_Published" xml:space="preserve"><value>Опубліковано! Ось посилання на ваш твір.</value></data>
+  <data name="Community_Terms" xml:space="preserve"><value>Умови користування</value></data>
+  <data name="Community_Privacy" xml:space="preserve"><value>Конфіденційність</value></data>
+  <data name="Publish_Heading" xml:space="preserve"><value>Опублікувати у спільноті</value></data>
+  <data name="Publish_Title" xml:space="preserve"><value>Назва</value></data>
+  <data name="Publish_Author" xml:space="preserve"><value>Ваше ім’я або нік, його бачитимуть усі</value></data>
+  <data name="Publish_Email" xml:space="preserve"><value>Пошта, її ніхто не бачить: пишемо лише щодо цього твору</value></data>
+  <data name="Publish_Rights" xml:space="preserve"><value>Це моя власна музика, або я маю право її опублікувати (наприклад, вона в суспільному надбанні). Я погоджуюся з Умовами користування.</value></data>
+  <data name="Publish_Note" xml:space="preserve"><value>На таби чужих пісень потрібен дозвіл правовласників. Після обґрунтованої скарги твір видаляємо, після другої публікація для вас закривається. Ми зберігаємо вашу пошту і, протягом пів року, IP-адресу.</value></data>
+  <data name="Publish_Nothing" xml:space="preserve"><value>Редактор порожній: спершу напишіть або відкрийте щось</value></data>
+  <data name="Publish_TooLong" xml:space="preserve"><value>Це задовге для спільноти: опублікуйте частину</value></data>
+  <data name="Report_Copyright" xml:space="preserve"><value>Авторські права (DMCA)</value></data>
+  <data name="Report_Spam" xml:space="preserve"><value>Спам або образи</value></data>
+  <data name="Report_Other" xml:space="preserve"><value>Інше</value></data>
+  <data name="Report_Email" xml:space="preserve"><value>Ваша пошта</value></data>
+  <data name="Report_Name" xml:space="preserve"><value>Ваше повне ім’я. Введене тут, воно є вашим електронним підписом</value></data>
+  <data name="Report_Contact" xml:space="preserve"><value>Поштова адреса й номер телефону</value></data>
+  <data name="Report_Work" xml:space="preserve"><value>Твір, права на який порушено: назва й автори</value></data>
+  <data name="Report_Details" xml:space="preserve"><value>Подробиці</value></data>
+  <data name="Report_Statements" xml:space="preserve"><value>Я добросовісно вважаю, що це використання не дозволене правовласником, його представником або законом. Відомості в цій скарзі точні, і під загрозою відповідальності за неправдиві свідчення я підтверджую, що є правовласником або уповноважений діяти від його імені.</value></data>
+  <data name="Report_Note" xml:space="preserve"><value>Твір буде приховано одразу після надсилання, доки ми не розглянемо скаргу. Автора можуть повідомити про неї.</value></data>
+  <data name="Report_Incomplete" xml:space="preserve"><value>У скарзі щодо авторських прав потрібні всі поля, крім подробиць, і підтвердження</value></data>
+  <data name="Report_Send" xml:space="preserve"><value>Надіслати</value></data>
+  <data name="Report_Held" xml:space="preserve"><value>Дякуємо. Твір приховано, доки ми розглядаємо вашу скаргу.</value></data>
+  <data name="Report_Sent" xml:space="preserve"><value>Дякуємо. Ми це розглянемо.</value></data>
 </root>
