@@ -64,6 +64,6 @@ public sealed partial class MainViewModel
     }
     private Choice? _selectedTopic;
 
-    /// <summary>The chosen topic's text: "# " starts a heading, "## " a smaller one, **…** is bold, an empty line a gap.</summary>
+    /// <summary>The chosen topic's text: "# " starts a heading, "## " a smaller one, "![name]" a photo with its "+ " and "- " lines, **…** is bold, an empty line a gap.</summary>
     public string TopicText => (string)SelectedTopic.Value;
 }

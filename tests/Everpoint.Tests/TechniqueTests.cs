@@ -25,6 +25,13 @@ public class TechniqueTests
         Assert.Single(vm.PhraseSteps);
     }
 
+    private static string Root()
+    {
+        var at = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(at.FullName, "Everpoint.slnx"))) at = at.Parent!;
+        return at.FullName;
+    }
+
     [Fact]
     public void The_guide_has_its_topics_in_order_and_every_accent_is_closed()
     {
@@ -36,6 +43,8 @@ public class TechniqueTests
         {
             vm.SelectedTopic = topic;
             Assert.StartsWith("# ", vm.TopicText);
+            foreach (var photo in vm.TopicText.Split('\n').Where(l => l.StartsWith("![")))
+                Assert.True(File.Exists(Path.Combine(Root(), "src/Everpoint.App/Assets", photo.Trim()[2..^1] + ".jpg")), photo);
             Assert.All(vm.TopicText.Split('\n'), line => Assert.Equal(1, line.Split("**").Length % 2));
         }
     }
