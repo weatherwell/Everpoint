@@ -1,0 +1,14 @@
+# The test site's settings, used by `tools/publish_web.sh --deploy` only: there the catalogue is open, with its own
+# database. The main site (--release) gets no such file, so Community stays closed there.
+# The key for emails is a secret of the Pages project (MAIL_KEY), not in here.
+name = "everpoint-dev"
+compatibility_date = "2026-06-01"
+pages_build_output_dir = "site"
+
+[vars]
+COMMUNITY = "open"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "everpoint-community-dev"
+database_id = "8283045d-bc8e-4e0c-aeff-a9c1551affec"

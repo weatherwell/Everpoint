@@ -65,8 +65,14 @@ echo "Built: $SITE ($(du -sh "$SITE" | cut -f1), $(find "$SITE" -type f | wc -l 
 
 if [ -n "$PROJECT" ]; then
   # a weak connection drops the upload now and then: try again, the files that got through are not sent twice
-  # and the catalogue's server part (server/functions), which wrangler takes from the folder it runs in
-  cd "$ROOT/server"
+  # and the catalogue's server part (server/functions), which wrangler takes from the folder it runs in; the test site
+  # also gets its settings (Community open, with its database)
+  STAGE="$OUT/server-stage"
+  rm -rf "$STAGE"
+  mkdir -p "$STAGE"
+  cp -R "$ROOT/server/functions" "$STAGE/"
+  if [ "$PROJECT" = "everpoint-dev" ]; then cp "$ROOT/server/wrangler.dev.toml" "$STAGE/wrangler.toml"; fi
+  cd "$STAGE"
   for try in 1 2 3 4 5 6; do
     npx --yes wrangler@4 pages deploy "$UP" --project-name "$PROJECT" --branch main --commit-dirty=true && exit 0
     echo "Upload failed (attempt $try)" >&2
