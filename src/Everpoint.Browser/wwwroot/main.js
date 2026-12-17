@@ -13,6 +13,48 @@ function chosenLanguage() {
 const language = chosenLanguage();
 
 // a link to another phrase opened in this tab changes only the part after #: the app reads it when it starts
+// Text boxes type into a hidden field of Avalonia's. An iPhone brings up the keyboard only for a field focused during the
+// tap itself, while Avalonia focuses it a moment later: going from one text box straight to another left no keyboard.
+// Between two text boxes Avalonia also focuses its own container for a moment, which puts the keyboard away. So: going
+// from text box to text box the focus stays on the field, the field is focused once more when the tap ends, and it is
+// hidden (which also puts the keyboard away) only when no text box takes over.
+new MutationObserver((_, observer) => {
+  const field = document.querySelector(".avalonia-input-element");
+  if (!field) return;
+  observer.disconnect();
+  let hiding = 0;
+  const typing = () => field.style.display !== "none" && !hiding;
+  // the container's focus waits a moment: if the field is focused again meanwhile, it isn't needed
+  const container = field.parentElement, focus = HTMLElement.prototype.focus;
+  let leaving = 0;
+  container.focus = function (...options) {
+    clearTimeout(leaving);
+    if (document.activeElement === field && typing()) leaving = setTimeout(() => focus.apply(this, options), 0);
+    else focus.apply(this, options);
+  };
+  field.focus = function (...options) {
+    clearTimeout(leaving);
+    focus.apply(this, options);
+  };
+  addEventListener("touchend", () => {
+    if (typing() && document.activeElement !== field) field.focus({ preventScroll: true });
+  }, { capture: true, passive: true });
+  let display, kind = Object.getPrototypeOf(field.style);
+  while (kind && !(display = Object.getOwnPropertyDescriptor(kind, "display"))) kind = Object.getPrototypeOf(kind);
+  if (!display?.set) return;
+  Object.defineProperty(field.style, "display", {
+    configurable: true,
+    get() { return display.get.call(this); },
+    set(value) {
+      clearTimeout(hiding);
+      hiding = 0;
+      if (value === "none" && document.activeElement === field)
+        hiding = setTimeout(() => { hiding = 0; display.set.call(this, "none"); }, 150);
+      else display.set.call(this, value);
+    },
+  });
+}).observe(document.getElementById("out"), { childList: true, subtree: true });
+
 addEventListener("hashchange", () => { if (/^#[pt]=/.test(location.hash)) location.reload(); });
 
 // The bar under the loading text. Counted in unpacked bytes: the download's own size isn't known to the page.
