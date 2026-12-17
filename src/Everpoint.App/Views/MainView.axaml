@@ -357,27 +357,25 @@
             </StackPanel>
           </Border>
 
-          <!-- Editor + info: as tall as what the section shows, no empty space; the rail follows -->
-          <!-- Technique: a short guide, text only, over the whole work area -->
-          <!-- Technique: only the text for now, over the whole width (no file actions to offer) -->
-          <Border Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="24,14,14,14" Height="640" IsVisible="{Binding IsTechnique}" ctl:Motion.FadesIn="True">
-            <DockPanel>
-              <Border DockPanel.Dock="Top" Classes="segments" HorizontalAlignment="Left">
-                <ctl:SlidingHighlight>
-                <ListBox Classes="segments" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" />
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                </ctl:SlidingHighlight>
-              </Border>
-              <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" MaxWidth="860" HorizontalAlignment="Left" Margin="4,0,16,12" />
+          <!-- Technique: a short guide over the whole work area (no file actions to offer): the topics in order on the left, the text beside;
+               on a phone the topics are above the text, which takes its whole height and scrolls with the page -->
+          <Grid x:Name="TechniqueGrid" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="220,*" RowDefinitions="*" ColumnSpacing="10" RowSpacing="8" Height="640"
+                IsVisible="{Binding IsTechnique}" ctl:Motion.FadesIn="True">
+            <Border Classes="glass rail" Padding="8,8">
+              <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:Choice">
+                    <TextBlock Text="{Binding Label}" Margin="0,4" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+            <Border x:Name="TopicPanel" Grid.Column="1" Classes="glass" Padding="24,14,14,14">
+              <ScrollViewer x:Name="TopicScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" MaxWidth="860" HorizontalAlignment="Left" Margin="4,4,16,12" />
               </ScrollViewer>
-            </DockPanel>
-          </Border>
+            </Border>
+          </Grid>
 
           <!-- as tall as what the section shows; another section glides to its own height, the neck below with it -->
           <ctl:GlidingHeight Grid.Column="1" IsVisible="{Binding IsNotTechnique}" ctl:Motion.FadesIn="True">

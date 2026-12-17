@@ -201,17 +201,39 @@ Build something and press Save.</value></data>
   <data name="Settings_DotLabels" xml:space="preserve"><value>What the notes show</value></data>
   <data name="Tab_Technique" xml:space="preserve"><value>Technique</value></data>
   <data name="Topic_Principles" xml:space="preserve"><value>Key Principles</value></data>
+  <data name="Topic_Guitar" xml:space="preserve"><value>Holding the Guitar</value></data>
+  <data name="Topic_Pick" xml:space="preserve"><value>Holding the Pick</value></data>
   <data name="Technique_PrinciplesText" xml:space="preserve"><value># Key Principles
-High-quality training in anything is possible only through one thing: a **large number** of **identical repetitions**.
+Getting good at anything comes down to one thing: a **large number** of **identical repetitions**.
 
-The uniformity of repetitions comes from being able to **control** them, and control comes from **maximum relaxation** of all muscles, **natural** movements, and angles.
-Any unnatural angle in the shoulder, wrist, or anywhere else, as well as **stiffness** in movement and **tension**, poses a critical threat to clean, high-quality performance and patient learning: effort is misdirected, efficiency plummets, and the body becomes extremely overstrained for no reason.
+Repetitions come out identical when you are in **control**, and control comes from **completely relaxed** muscles, **natural** movements and natural angles.
+Any unnatural angle in the shoulder, the wrist or anywhere else, like any **stiffness** or **tension**, is a critical threat to clean playing and calm learning: effort goes to waste, efficiency drops sharply, and your body takes on a lot of strain it doesn’t need.
 
-The second fundamental threat to learning is **rushing**.
-Practicing repetitions must be **disciplined** and always at a **slow pace**: first **without a metronome** — focusing on the movement technique itself and attempting a few effective repetitions; after that, turn on the metronome (primarily to avoid subconsciously speeding up out of boredom or impatience) at a tempo of **70** beats per minute and perform **exactly one repetition per click**. Once you’ve achieved a certain number of **clean repetitions in a row** (for example, **10**) you can increase the metronome’s tempo by **5** beats per minute.
-You must strictly ensure there are **no systematic errors**, though occasional mistakes are acceptable.
+The second big threat to learning is **rushing**.
+Practice with **discipline**, and always at a **slow tempo**. Start **without a metronome**: focus on the movement itself and try for a few good repetitions. Then set the metronome to **70 BPM** (mainly so that boredom or impatience doesn’t speed you up without you noticing) and play **exactly one repetition per click**. Once you can play enough **clean repetitions in a row**, say **10**, raise the tempo by **5 BPM**.
+Be strict about **mistakes that keep coming back**. The occasional slip is fine.
 
-The most basic and simple technical technique on the electric guitar is the **downstroke** on the **6th string**.</value></data>
+The simplest, most basic technique on the electric guitar is a **downstroke** on the **6th string**.</value></data>
+  <data name="Technique_GuitarText" xml:space="preserve"><value># How to Hold an Electric Guitar
+The body of the guitar rests lightly against yours. If it has **contour cuts**, make full use of them. A correct, completely relaxed position looks a little like holding a rifle: the neck points **slightly forward**, away from you (at about **45 degrees**), and **tilts up** a little.
+When the body sits right, a well-balanced guitar (a Strat or a Superstrat, for example) usually stays in place with **no hands** and no extra effort. That’s a good sign that you’ve found the balance.
+
+With the neck pointing forward, your right shoulder moves back and the arm **relaxes completely**. Its only support, a passive one, is the top of the guitar.
+There is now free space in front of you, so your left arm can stay **close to your side**. Never let the left elbow drift out to the left, “into the air”: that leads to strain and costs you efficiency. However hard the part is and whatever pose you play in, the left arm stays at your side.
+
+## Common mistakes
+The main one is **unnatural angles**. Over time they lead to pain, chronic strain, less efficient movement and, at worst, carpal tunnel syndrome.
+Players often turn the guitar **parallel to their body** and pull the neck towards themselves with the left hand. The left arm ends up squeezed uncomfortably against the side and goes numb, the right one is pushed up, and the forearm muscles are stuck in **constant tension**.</value></data>
+  <data name="Technique_PickText" xml:space="preserve"><value># How to Hold a Pick
+Curl the index finger of your right hand and lay the pick on its **last segment**, the one with the fingertip, so that it covers the segment completely but doesn’t reach the next one (unusual pick sizes can be an exception). The edge of the pick can then rest in the small **crease between the segments**, which gives you one more point of support.
+Put your **thumb** on top so that it covers the whole pick **except the tip**, but doesn’t stick out far past it, or it will be harder to change the pick’s angle as you play. How much of the tip shows is up to you: adjust it to your taste, your style or a particular part.
+
+With the right grip the pick **hardly moves**, and the hand stays **relaxed**. That’s why picks with a grippy texture (Dunlop Max-Grip, for example) can play a trick on you: they act as a crutch and hide a grip that was wrong and inefficient from the start.
+
+Turn the tip of the pick **very slightly towards the neck**: if it meets the string at a right angle, it can start slipping out of your fingers. **This angle never changes**, whatever you play. The other two angles at which the pick meets the string are yours to change and try out, depending on your taste, your style or the part. Just avoid extremes, and always put a **clear, clean sound** first.
+
+## The three-finger grip
+Moving the index finger aside to make room for the middle one has **no practical use**: the hand tenses up more, and the grip is far less stable than the classic one. At most, the middle finger can support the index finger from below, without pressing on the pick itself.</value></data>
   <data name="Explore" xml:space="preserve"><value>Explore</value></data>
   <data name="Tip_Explore" xml:space="preserve"><value>Try notes out without changing what you wrote: the tab dims, your notes stay on the neck faintly, every click is heard, and the style chips (staccato, palm mute, a bend…) shape the notes you try</value></data>
   <data name="Save_OverwriteQuestion" xml:space="preserve"><value>“{0}” is already in the library. Overwrite it?</value></data>

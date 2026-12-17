@@ -96,6 +96,14 @@ public partial class MainView : UserControl
         else WorkGrid.Children.Insert(0, Rail);
         WorkGrid.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 160);
 
+        // the guide: topics beside the text ⇄ above it
+        TechniqueGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "220,*");
+        TechniqueGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "*");
+        TechniqueGrid.Height = compact ? double.NaN : 640;
+        Grid.SetColumn(TopicPanel, compact ? 0 : 1);
+        Grid.SetRow(TopicPanel, compact ? 1 : 0);
+        TopicPanel.Padding = compact ? new Avalonia.Thickness(14, 10, 4, 10) : new Avalonia.Thickness(24, 14, 14, 14);
+
         // the info card, the neck, playback, the tabs, and the editor last, all full width
         EditorGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,340");
         EditorGrid.MaxHeight = compact ? double.PositiveInfinity : 450;
@@ -188,7 +196,11 @@ public partial class MainView : UserControl
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot();
-            if (e.PropertyName == nameof(MainViewModel.TopicText)) Motion.FadeIn(TopicView);
+            if (e.PropertyName == nameof(MainViewModel.TopicText))
+            {
+                TopicScroller.Offset = default; // a new topic is read from its start
+                Motion.FadeIn(TopicView);
+            }
             if (e.PropertyName == nameof(MainViewModel.ShowsVideo))
             {
                 FitTabsToVideo();

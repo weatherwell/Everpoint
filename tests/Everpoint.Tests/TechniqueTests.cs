@@ -24,4 +24,19 @@ public class TechniqueTests
         Assert.True(vm.ShowsPhraseRows);
         Assert.Single(vm.PhraseSteps);
     }
+
+    [Fact]
+    public void The_guide_has_its_topics_in_order_and_every_accent_is_closed()
+    {
+        var vm = new MainViewModel();
+        Assert.All(vm.Sections, s => Assert.False(s.IsComing));
+        Assert.Equal(3, vm.TechniqueTopics.Count);
+        Assert.Same(vm.TechniqueTopics[0], vm.SelectedTopic);
+        foreach (var topic in vm.TechniqueTopics)
+        {
+            vm.SelectedTopic = topic;
+            Assert.StartsWith("# ", vm.TopicText);
+            Assert.All(vm.TopicText.Split('\n'), line => Assert.Equal(1, line.Split("**").Length % 2));
+        }
+    }
 }

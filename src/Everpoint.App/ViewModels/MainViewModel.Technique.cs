@@ -8,7 +8,7 @@ namespace Everpoint.App.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private readonly ModeItem _technique = new(BuildMode.Note, Strings.Tab_Technique, IsComing: true);
+    private readonly ModeItem _technique = new(BuildMode.Note, Strings.Tab_Technique);
     private bool _isTechnique;
 
     public IReadOnlyList<ModeItem> TechniqueModes => [_technique];
@@ -49,10 +49,12 @@ public sealed partial class MainViewModel
 
     // ---- Topics ----
 
-    /// <summary>The tabs of the guide; more topics (downstroke, upstroke…) come later.</summary>
+    /// <summary>The topics of the guide in the order to read them; more (downstroke, upstroke…) come later.</summary>
     public IReadOnlyList<Choice> TechniqueTopics { get; } =
     [
         new(Strings.Technique_PrinciplesText, Strings.Topic_Principles, ""),
+        new(Strings.Technique_GuitarText, Strings.Topic_Guitar, ""),
+        new(Strings.Technique_PickText, Strings.Topic_Pick, ""),
     ];
 
     public Choice SelectedTopic
@@ -62,6 +64,6 @@ public sealed partial class MainViewModel
     }
     private Choice? _selectedTopic;
 
-    /// <summary>The chosen topic's text: "# " starts a heading, **…** is bold, an empty line a gap.</summary>
+    /// <summary>The chosen topic's text: "# " starts a heading, "## " a smaller one, **…** is bold, an empty line a gap.</summary>
     public string TopicText => (string)SelectedTopic.Value;
 }

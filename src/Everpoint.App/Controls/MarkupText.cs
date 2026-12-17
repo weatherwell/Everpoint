@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace Everpoint.App.Controls;
 
 /// <summary>
-/// A few paragraphs of lightly marked-up text: a line starting with "# " is a heading, **…** is bold,
+/// A few paragraphs of lightly marked-up text: a line starting with "# " is a heading, "## " a smaller one, **…** is bold,
 /// an empty line is a gap between groups of paragraphs.
 /// </summary>
 public sealed class MarkupText : StackPanel
@@ -32,7 +32,15 @@ public sealed class MarkupText : StackPanel
             {
                 Children.Add(new TextBlock
                 {
-                    Text = line[2..], FontSize = 26, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, top, 0, 6),
+                    Text = line[2..], FontSize = 26, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, top, 0, 6), TextWrapping = TextWrapping.Wrap,
+                });
+                continue;
+            }
+            if (line.StartsWith("## "))
+            {
+                Children.Add(new TextBlock
+                {
+                    Text = line[3..], FontSize = 19, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, top + 6, 0, 2), TextWrapping = TextWrapping.Wrap,
                 });
                 continue;
             }
