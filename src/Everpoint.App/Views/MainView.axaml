@@ -403,12 +403,25 @@
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock Classes="muted" FontSize="12" FontStyle="Italic" TextWrapping="Wrap" Margin="12,8,8,0" Text="{x:Static loc:Strings.Technique_More}" />
+                <TextBlock FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="12,8,8,0" Text="{x:Static loc:Strings.Technique_More}">
+                  <TextBlock.Foreground>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                      <GradientStop Color="#FFB37A" Offset="0" />
+                      <GradientStop Color="#FF8FB8" Offset="0.5" />
+                      <GradientStop Color="#BE9BFF" Offset="1" />
+                    </LinearGradientBrush>
+                  </TextBlock.Foreground>
+                </TextBlock>
                 <TextBlock Classes="rowlabel" Margin="10,16,8,4" Text="{x:Static loc:Strings.Technique_Riffs}" />
                 <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding RiffTopics}" SelectedItem="{Binding SelectedTopic}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" Margin="0,4" TextWrapping="Wrap" />
+                      <TextBlock Margin="0,4" TextWrapping="Wrap">
+                        <Run Text="{Binding Label}" />
+                        <InlineUIContainer BaselineAlignment="Top">
+                          <TextBlock Classes="soon" Text="{x:Static loc:Strings.Riff_New}" IsVisible="{Binding Converter={x:Static vm:MainViewModel.IsNewRiff}}" />
+                        </InlineUIContainer>
+                      </TextBlock>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>

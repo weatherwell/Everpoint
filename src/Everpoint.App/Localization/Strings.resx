@@ -131,7 +131,32 @@ Build something and press Save.</value></data>
   <data name="Fingering_Hint" xml:space="preserve"><value>Try a place: it is lit on the neck and heard; the numbers are how many frets the hand jumps. Nothing changes until you keep it.</value></data>
   <data name="Tip_Fingering" xml:space="preserve"><value>Which finger holds the note, and where else on the neck it is (experimental)</value></data>
   <data name="Tip_Home" xml:space="preserve"><value>Home: the editor</value></data>
-  <data name="Technique_More" xml:space="preserve"><value>More topics are on the way.</value></data>
+  <data name="Technique_More" xml:space="preserve"><value>More coming soon!</value></data>
+  <data name="Topic_Vibrato" xml:space="preserve"><value>Vibrato</value></data>
+  <data name="Technique_VibratoText" xml:space="preserve"><value># Vibrato
+Vertical vibrato on the electric guitar is **a series of swings of the note in one direction** (most often 2–3 of them). At the end, vibrato always has to **come back to the note it started on** instead of breaking off while the string is still pulled.
+
+The point of the skill is to put all the effort into a single movement: **the hand turning on its own axis**. It isn't the fingers that push the string, nor movements in every direction, nor the body shaking. The stiller the neck, the better the chance of a clean, effective movement. In a beginner's vibrato everything shakes — the hand, the fingers, the neck, the body, the guitarist — everything but the note itself: instead of building control slowly, people try to force the result, to cheat the system and learn faster, and end up with a weak, jerky vibrato for life.
+
+Vibrato is most often done **downwards**: pulling the string down is more natural and easier than pushing it up. On the 1st string, though, pulling down makes no sense, and even on the 2nd an aggressive downward vibrato can sometimes slip off.
+
+## How to practise it
+Nothing on the electric guitar comes at once. Don't try to rock the note in every direction:
+1. Hook the **thumb** over the top of the neck right above where the index finger will fret the string: the neck is held as in a vice, and the thumb is the pivot for the turns.
+2. Make sure the **index finger** is drawn back far enough behind the neck and mutes the strings below the fretted one, leaving no gap.
+3. Play the note (to begin with, at the **7th or 9th fret of the 3rd string**) and with the fretting hand **slowly** practise a sharp but controlled swing down, followed by a slow return to the note.
+!&gt;[video:vibrato-exercise]
+~ Exercise
+The feel of the axis comes gradually and takes time.
+
+![video:vibrato-good-1]
+~ Correct vibrato
+![video:vibrato-good-2]
+~ Correct vibrato
+
+![video:vibrato-wrong]
+~ Wrong vibrato</value></data>
+  <data name="Riff_New" xml:space="preserve"><value>New</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>
@@ -519,5 +544,8 @@ One of the main rules of easy, clean technique: every left-hand technique (excep
 To drop the extra effort and avoid pressing too hard (one of the main sources of out-of-tune notes, especially high on the neck), put the fingertip **as close to the metal fret as you can**, without getting onto it, but don’t press yet. Start picking the string and slowly lower the finger to **the lightest pressure** at which the note rings clean, with no buzzing against the frets. You don’t need any more than that.
 
 ## Strings Above the Fretted One and Cross-Muting
-The index finger must **never touch the string above the fretted one** (for example, the 6th when playing the 5th): that breaks rolls, chews up slides and makes you reshape the hand more than needed when changing positions. When the index finger plays, say, the 5th string, it mutes the strings below it, and the string above is easier to mute with the **middle finger** (though in some parts the 6th is left to hum on purpose). If the middle finger is busy, you can grip the neck like a vice and mute the 6th with the **thumb** over the top. Otherwise the basic way is to mute the strings above the index finger with **the edge of the right hand** (especially when playing on strings 1–4); at a high level it can mute precisely even at speed, without touching the neighbouring strings.</value></data>
+The index finger must **never touch the string above the fretted one** (for example, the 6th when playing the 5th): that breaks rolls, chews up slides and makes you reshape the hand more than needed when changing positions. When the index finger plays, say, the 5th string, it mutes the strings below it, and the string above is easier to mute with the **middle finger** (though in some parts the 6th is left to hum on purpose). If the middle finger is busy, you can grip the neck like a vice and mute the 6th with the **thumb** over the top. Otherwise the basic way is to mute the strings above the index finger with **the edge of the right hand** (especially when playing on strings 1–4); at a high level it can mute precisely even at speed, without touching the neighbouring strings.
+
+![video:left-hand]
+~ The right fretting-hand position: the wrist completely straight, the fingers tilted and playing with their tips, the thumb on the upper part of the neck, the hand relaxed, the stretch at its widest</value></data>
 </root>

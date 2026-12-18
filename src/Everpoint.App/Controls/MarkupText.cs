@@ -148,6 +148,18 @@ public sealed class MarkupText : Panel
             if (line.Length == 0) { gap = true; inRow = false; continue; }
             var top = Children.Count == 0 ? 0 : gap ? 18 : 6;
             gap = false;
+            if (line.StartsWith("!>[") && line.EndsWith(']'))
+            {
+                // a figure in the text itself, where the text says it is shown (an exercise to watch right there)
+                figure = Figure(line[3..^1]);
+                figure.MaxWidth = 520;
+                figure.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+                figure.Margin = new Thickness(0, top + 6, 0, 0);
+                Children.Add(figure);
+                inRow = false;
+                lead = false;
+                continue;
+            }
             if (line.StartsWith("![") && line.EndsWith(']'))
             {
                 // photos one right after another stand in a row; an empty line or text starts a new row

@@ -57,12 +57,17 @@ public sealed partial class MainViewModel
         new(Strings.Technique_PickText, Strings.Topic_Pick, ""),
         new(Strings.Technique_AttackText, Strings.Topic_Attack, ""),
         new(Strings.Technique_LeftHandText, Strings.Topic_LeftHand, ""),
+        new(Strings.Technique_VibratoText, Strings.Topic_Vibrato, ""),
     ];
 
     /// <summary>
     /// Riff breakdowns, a group of their own under the guide: riffs of our own in the manner of a style, with the
     /// steps, videos slow and at speed, and the tab (a phrase link, as Share makes it) to open in the editor.
     /// </summary>
+    /// <summary>The riff breakdown marked "New" in the list: the latest one.</summary>
+    public static readonly Avalonia.Data.Converters.FuncValueConverter<Choice?, bool> IsNewRiff =
+        new(c => c is not null && c.Label == Strings.Topic_RiffThrash);
+
     public IReadOnlyList<Choice> RiffTopics { get; } =
     [
         new(Strings.Riff_ThrashText, Strings.Topic_RiffThrash, RiffTabs.Thrash),
