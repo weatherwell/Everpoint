@@ -414,4 +414,19 @@ Soon you will be able to publish your own music here.</value></data>
   <data name="Trainer_Experimental" xml:space="preserve"><value>Experimental: free for now; it may later become part of a paid plan.</value></data>
   <data name="Trainer_Status" xml:space="preserve"><value>Speed up: {0} % of {1} %, time round {2} of {3}</value></data>
   <data name="Trainer_Done" xml:space="preserve"><value>{0} %: you made it!</value></data>
+  <data name="Topic_Attack" xml:space="preserve"><value>Attack and Palm Mute</value></data>
+  <data name="Technique_AttackText" xml:space="preserve"><value># Attack
+A stroke of the right hand is a **whipping, throwing** and above all **sharp** movement. Attack is measured only by **sharpness**, not by physical strength. The impulse should come **only from the wrist** (moving apart from the forearm, for the most efficiency), not from the fingers or the forearm. The key to sharpness and snap is the **swing**: you need it almost everywhere, and it partly keeps the rhythm for you, like a pendulum.
+
+As it strikes, the pick should quickly **punch through the string with its very tip** at a slight glancing angle, most often **as close to the bridge as you can**: the strings are tighter there, so it is harder to dig in and drag the string. **Dragging the string** is the main source of sour notes on the thick strings, especially the 6th. A guitarist who can’t quite feel where the string is and is afraid of losing it keeps leaning on it without noticing, and pries it instead of punching through, smearing the attack. With a sharp stroke of the tip the string doesn’t visibly move sideways: it vibrates inwards, with no beating and no sour notes.
+
+## Picking-Hand Position and Palm Mute
+The right hand should lie **across the strings**, not along them, and move **away from you**, not towards you: that way the movement is bigger and the stroke lighter. In the neutral position the edge of the palm rests on the strings so that the **“heart line”** falls roughly between the 4th and 5th strings, and **as close to the bridge as possible, without touching the bridge itself**. That is palm muting.
+
+The limits are critical. A little further from the bridge, and the sound turns dry, like ordinary muted notes. Touch the bridge, and the sound goes half-open and **“jelly-like”**, and most of the percussive bite is gone at once.
+
+## The Downstroke and How to Practise It
+The downstroke is the most basic and simple technique on the electric guitar, and with palm mute it is even easier than without: the hand rests relaxed instead of hanging in the air. Start at a free tempo, **very slowly**, with an aimed, precise stroke on the 6th string, with a swing. What matters is not to miss, not to hurry and to keep every stroke the same. Little by little add swing, sharpness and “throw”, without giving up accuracy.
+
+Once the repetitions are about the same and come easily, move on to the metronome: start at **70 BPM** and raise the tempo by **5 BPM** after every **10 clean, solid repetitions in a row**, keeping a strict watch for systematic mistakes.</value></data>
 </root>
