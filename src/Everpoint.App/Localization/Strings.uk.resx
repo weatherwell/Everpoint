@@ -105,6 +105,8 @@
   <data name="Settings_Tone" xml:space="preserve"><value>Тембр</value></data>
   <data name="Release" xml:space="preserve"><value>Відпускання</value></data>
   <data name="Tip_Bend" xml:space="preserve"><value>Підтягнути струну на півтону, тон чи більше й відпустити назад</value></data>
+  <data name="Slide_Repick" xml:space="preserve"><value>Удар ще раз</value></data>
+  <data name="Tip_SlideRepick" xml:space="preserve"><value>Слайд доходить до ноти, і її б’ють ще раз (shift slide); вимкнено: звук тече далі без нового удару</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Підтягнути, потримати й повернути струну назад</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Вібрато</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Розгойдувати струну, щоб висота коливалася</value></data>

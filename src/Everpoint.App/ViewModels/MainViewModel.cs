@@ -854,7 +854,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private void OnStyleChanged()
     {
         foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsHammerOn), nameof(IsPullOff), nameof(CanHammerOn), nameof(CanPullOff), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle),
-            nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide),
+            nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideRepicked), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide),
             nameof(HasHarmonic), nameof(CanNaturalHarmonic), nameof(IsNaturalHarmonic), nameof(IsArtificialHarmonic), nameof(IsPinchHarmonic), nameof(IsSemiHarmonic), nameof(IsTapHarmonic),
             nameof(CanChooseHarmonicHeight), nameof(SelectedHarmonicHeight) })
             OnPropertyChanged(name);

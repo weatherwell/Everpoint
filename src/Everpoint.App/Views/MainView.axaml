@@ -624,7 +624,10 @@
                     <Button.Flyout>
                       <Flyout Placement="BottomEdgeAlignedLeft">
                         <StackPanel Spacing="8">
-                          <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_On}" IsChecked="{Binding IsSlideOn}" IsEnabled="{Binding CanSlideOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideOn}" />
+                          <StackPanel Orientation="Horizontal">
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_On}" IsChecked="{Binding IsSlideOn}" IsEnabled="{Binding CanSlideOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideOn}" />
+                            <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_Repick}" IsChecked="{Binding IsSlideRepicked}" IsEnabled="{Binding IsSlideOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideRepick}" />
+                          </StackPanel>
                           <TextBlock Classes="muted" FontSize="12" Margin="2,6,0,0" Text="{x:Static loc:Strings.Slide_In}" />
                           <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanSlide}">
                             <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Slide_FromBelow}" IsChecked="{Binding IsSlideFromBelow}" ToolTip.Tip="{x:Static loc:Strings.Tip_SlideFromBelow}" />

@@ -66,6 +66,13 @@ public sealed partial class MainViewModel
             : s);
     }
 
+    /// <summary>A shift slide: the note before glides here and this one is picked again on arrival, instead of flowing on.</summary>
+    public bool IsSlideRepicked
+    {
+        get => StyledNotes.Any(x => ComesFromPrevious(x.Note, x.Style) && !x.Style.Legato);
+        set => SetStyle((note, s) => ComesFromPrevious(note, s) ? s with { Legato = !value } : s);
+    }
+
     public bool IsSlideFromBelow { get => ComesFromNowhere(-1); set => SlideFromNowhere(value ? -Nowhere : 0); }
     public bool IsSlideFromAbove { get => ComesFromNowhere(1); set => SlideFromNowhere(value ? Nowhere : 0); }
     public bool IsSlideDown { get => StyledNotes.Any(x => x.Style.SlideOut < 0); set => SlideAway(value ? -1 : 0); }

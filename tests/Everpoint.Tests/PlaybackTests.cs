@@ -397,8 +397,13 @@ public class PlaybackTests
             vm.IsHammerOn = vm.CanHammerOn; vm.IsPullOff = vm.CanPullOff;
             Assert.False(vm.IsSlideOn);
             vm.IsSlideOn = true;
+            vm.IsSlideRepicked = true;                     // a shift slide: picked again on arrival
+            Assert.Equal((false, (double)(before.Midi - note.Midi)), (vm.PhraseSteps[i].Notes[0].Style!.Legato, vm.PhraseSteps[i].Notes[0].Style!.SlideFrom));
+            Assert.True(vm.IsSlideOn && vm.IsSlideRepicked);
+            vm.IsSlideRepicked = false;
+            Assert.True(vm.PhraseSteps[i].Notes[0].Style!.Legato);
             vm.IsSlideOn = false;
-            Assert.False(vm.HasSlide || vm.IsHammerOn || vm.IsPullOff);
+            Assert.False(vm.HasSlide || vm.IsHammerOn || vm.IsPullOff || vm.IsSlideRepicked);
         }
     }
 
