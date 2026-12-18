@@ -450,6 +450,26 @@ Once the repetitions are about the same and come easily, move on to the metronom
 - The hand is cramped
 - The wrist isn’t separate from the forearm: the effort goes the wrong way and pushes the guitar’s body
 - The edge of the palm is behind the bridge: the palm mute is jelly-like and smeared</value></data>
+  <data name="Technique_Riffs" xml:space="preserve"><value>Riff Breakdowns</value></data>
+  <data name="Topic_RiffThrash" xml:space="preserve"><value>Thrash Metal Riff</value></data>
+  <data name="Riff_ThrashText" xml:space="preserve"><value># Thrash Metal Riff
+**Draft:** the real breakdown goes here. A riff of our own in the manner of the classic thrash bands: fast **downstrokes**, palm-muted **gallops** on the open 6th string and short accented chords.
+
+![video:thrash-slow]
+~ Slowly
+![video:thrash-fast]
+~ At full speed
+
+## What to listen for
+Every note on the 6th string is **palm-muted** and played with a **downstroke** from the wrist. The chords ring **short**: the left hand lets go of them at once, so the riff stays tight.
+
+## Step by step
+1. Play the open 6th string with downstrokes only, palm-muted, at a slow, even tempo.
+2. Add the gallop: one long note, then two short ones, all with the same sharp attack.
+3. Put the chords in between, letting each go as soon as it sounds.
+4. Join the parts and raise the tempo by 5 BPM after every 10 clean repetitions in a row.</value></data>
+  <data name="Button_OpenRiff" xml:space="preserve"><value>Open in the editor</value></data>
+  <data name="Tip_OpenRiff" xml:space="preserve"><value>Opens the riff’s tab in the editor: play it, slow it down and see it on the neck</value></data>
   <data name="Topic_LeftHand" xml:space="preserve"><value>Fretting-Hand Position</value></data>
   <data name="Technique_LeftHandText" xml:space="preserve"><value># Fretting-Hand Position
 The left hand has two points of support: the **thumb** and the lower (wide) **joint of the index finger**.

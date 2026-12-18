@@ -59,13 +59,44 @@ public sealed partial class MainViewModel
         new(Strings.Technique_LeftHandText, Strings.Topic_LeftHand, ""),
     ];
 
+    /// <summary>
+    /// Riff breakdowns, a group of their own under the guide: riffs of our own in the manner of a style, with the
+    /// steps, videos slow and at speed, and the tab (a phrase link, as Share makes it) to open in the editor.
+    /// </summary>
+    public IReadOnlyList<Choice> RiffTopics { get; } =
+    [
+        new(Strings.Riff_ThrashText, Strings.Topic_RiffThrash, RiffTabs.Thrash),
+    ];
+
     public Choice SelectedTopic
     {
         get => _selectedTopic ??= TechniqueTopics[0];
-        set { if (value is not null && SetField(ref _selectedTopic, value)) OnPropertyChanged(nameof(TopicText)); }
+        set
+        {
+            if (value is null || !SetField(ref _selectedTopic, value)) return;
+            OnPropertyChanged(nameof(TopicText));
+            OnPropertyChanged(nameof(HasTopicTab));
+        }
     }
     private Choice? _selectedTopic;
 
     /// <summary>The chosen topic's text: "# " starts a heading, "## " a smaller one, "![name]" a photo with its "+ " and "- " lines, **…** is bold, an empty line a gap.</summary>
     public string TopicText => (string)SelectedTopic.Value;
+
+    /// <summary>The open topic is a riff with its tab ready.</summary>
+    public bool HasTopicTab => SelectedTopic.Hint.Length > 0;
+
+    /// <summary>The riff's tab in the editor, as a shared link opens.</summary>
+    private void OpenTopicTab()
+    {
+        if (!HasTopicTab) return;
+        SelectedFeaturedMode = EditorModes[0];
+        OpenShared(SelectedTopic.Hint);
+    }
+}
+
+/// <summary>The riffs' tabs: phrase links as Share copies them (the part after #). Empty: not written yet.</summary>
+internal static class RiffTabs
+{
+    public const string Thrash = "";
 }

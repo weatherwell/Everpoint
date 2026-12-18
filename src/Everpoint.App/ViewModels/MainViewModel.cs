@@ -152,6 +152,7 @@ public sealed partial class MainViewModel : ViewModelBase
         SaveCommand = new RelayCommand(async () => await SaveAsync());
         LibraryCommand = new RelayCommand(async () => await OpenLibraryAsync());
         ImportCommand = new RelayCommand(async () => await ImportGuitarProAsync());
+        OpenTopicTabCommand = new RelayCommand(OpenTopicTab);
 
         _current = Build();
         RefreshTuningStrings();
@@ -328,6 +329,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public ICommand SaveCommand { get; }
     public ICommand LibraryCommand { get; }
     public ICommand ImportCommand { get; }
+    public ICommand OpenTopicTabCommand { get; }
 
     /// <summary>Opens a Guitar Pro file, lets the user pick a track and shows it as a phrase.</summary>
     private async Task ImportGuitarProAsync()

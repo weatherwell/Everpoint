@@ -120,6 +120,19 @@ public sealed class MarkupText : Panel
         };
     }
 
+    /// <summary>A paragraph: **…** is bold, in the accent colour.</summary>
+    private static TextBlock Inline(string line, double size, double height, double opacity)
+    {
+        var block = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = height, Opacity = opacity };
+        var parts = line.Split("**");
+        for (var i = 0; i < parts.Length; i++)
+            if (parts[i].Length > 0)
+                block.Inlines!.Add(i % 2 == 1
+                    ? new Run(parts[i]) { FontWeight = FontWeight.SemiBold, Foreground = Accent }
+                    : new Run(parts[i]));
+        return block;
+    }
+
     private void Rebuild()
     {
         _text.Children.Clear();
@@ -149,6 +162,12 @@ public sealed class MarkupText : Panel
                 figure.Children.Add(Point(line[0] == '+', line[2..]));
                 continue;
             }
+            if (figure is not null && line.StartsWith("~ "))
+            {
+                // a plain caption: what the photo or the clip is
+                figure.Children.Add(new TextBlock { Text = line[2..], FontSize = 13, Opacity = 0.7, Margin = new Thickness(2, 0, 0, 0), TextWrapping = TextWrapping.Wrap });
+                continue;
+            }
             figure = null;
             inRow = false;
             if (line.StartsWith("# "))
@@ -172,19 +191,32 @@ public sealed class MarkupText : Panel
                 });
                 continue;
             }
-            // the first paragraph under the main heading is a touch larger: it says what the topic is about
-            var block = new TextBlock
+            // "1. ": a step, its number in a small round badge of the headings' light
+            if (System.Text.RegularExpressions.Regex.Match(line, @"^(\d+)\. (.*)$") is { Success: true } step)
             {
-                TextWrapping = TextWrapping.Wrap, FontSize = lead ? 16.5 : 15, LineHeight = lead ? 26 : 24, Margin = new Thickness(0, top, 0, 0),
-                Opacity = lead ? 1 : 0.9,
-            };
+                var badge = new Border
+                {
+                    Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Bar, Margin = new Thickness(0, 0, 12, 0),
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+                    Child = new TextBlock
+                    {
+                        Text = step.Groups[1].Value, FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Brushes.White,
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    },
+                };
+                DockPanel.SetDock(badge, Dock.Left);
+                Children.Add(new DockPanel
+                {
+                    Margin = new Thickness(0, top + 4, 0, 0),
+                    Children = { badge, Inline(step.Groups[2].Value, 15, 24, 0.9) },
+                });
+                lead = false;
+                continue;
+            }
+            // the first paragraph under the main heading is a touch larger: it says what the topic is about
+            var block = Inline(line, lead ? 16.5 : 15, lead ? 26 : 24, lead ? 1 : 0.9);
+            block.Margin = new Thickness(0, top, 0, 0);
             lead = false;
-            var parts = line.Split("**");
-            for (var i = 0; i < parts.Length; i++)
-                if (parts[i].Length > 0)
-                    block.Inlines!.Add(i % 2 == 1
-                        ? new Run(parts[i]) { FontWeight = FontWeight.SemiBold, Foreground = Accent }
-                        : new Run(parts[i]));
             Children.Add(block);
         }
     }

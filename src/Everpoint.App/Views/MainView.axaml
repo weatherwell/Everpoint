@@ -379,19 +379,35 @@
                on a phone the topics are above the text, which takes its whole height and scrolls with the page -->
           <Grid x:Name="TechniqueGrid" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="220,*" RowDefinitions="*" ColumnSpacing="10" RowSpacing="8" Height="640"
                 IsVisible="{Binding IsTechnique}" ctl:Motion.FadesIn="True">
+            <!-- the guide's topics, then the riff breakdowns as a group of their own; one topic is open at a time -->
             <Border Classes="glass rail" Padding="8,8">
-              <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:Choice">
-                    <TextBlock Text="{Binding Label}" Margin="0,4" TextWrapping="Wrap" />
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
+              <StackPanel>
+                <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" Margin="0,4" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Classes="rowlabel" Margin="10,16,8,4" Text="{x:Static loc:Strings.Technique_Riffs}" />
+                <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding RiffTopics}" SelectedItem="{Binding SelectedTopic}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" Margin="0,4" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
             </Border>
             <Border x:Name="TopicPanel" Grid.Column="1" Classes="glass" Padding="24,14,14,14">
-              <ScrollViewer x:Name="TopicScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
-              </ScrollViewer>
+              <!-- a riff: its tab opens in the editor, to play it, slow it down and see it on the neck -->
+              <DockPanel>
+                <Button DockPanel.Dock="Top" HorizontalAlignment="Right" Classes="ghost action" Margin="0,0,16,4" IsVisible="{Binding HasTopicTab}"
+                        Content="{x:Static loc:Strings.Button_OpenRiff}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}" />
+                <ScrollViewer x:Name="TopicScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
+                </ScrollViewer>
+              </DockPanel>
             </Border>
           </Grid>
 

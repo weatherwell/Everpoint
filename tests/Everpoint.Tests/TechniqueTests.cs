@@ -1,4 +1,5 @@
 using Everpoint.App.ViewModels;
+using Everpoint.Core.Export;
 
 namespace Everpoint.Tests;
 
@@ -39,7 +40,8 @@ public class TechniqueTests
         Assert.All(vm.Sections, s => Assert.False(s.IsComing));
         Assert.Equal(5, vm.TechniqueTopics.Count);
         Assert.Same(vm.TechniqueTopics[0], vm.SelectedTopic);
-        foreach (var topic in vm.TechniqueTopics)
+        Assert.NotEmpty(vm.RiffTopics);
+        foreach (var topic in vm.TechniqueTopics.Concat(vm.RiffTopics))
         {
             vm.SelectedTopic = topic;
             Assert.StartsWith("# ", vm.TopicText);
@@ -55,5 +57,22 @@ public class TechniqueTests
             }
             Assert.All(vm.TopicText.Split('\n'), line => Assert.Equal(1, line.Split("**").Length % 2));
         }
+    }
+
+    [Fact]
+    public void A_riff_with_its_tab_opens_it_in_the_editor()
+    {
+        var vm = new MainViewModel { ModeIndex = (int)BuildMode.Phrase };
+        vm.AddStepCommand.Execute(null);
+        var link = PhraseLink.Prefix + vm.ToPublish()!.Phrase; // a link as Share makes it is what a riff keeps
+        vm.ClearPhraseCommand.Execute(null);
+        Assert.Empty(vm.PhraseSteps);
+        vm.SelectedFeaturedMode = vm.TechniqueModes[0];
+        Assert.False(vm.HasTopicTab);
+        vm.SelectedTopic = new Choice("# Riff", "Riff", link);
+        Assert.True(vm.HasTopicTab);
+        vm.OpenTopicTabCommand.Execute(null);
+        Assert.False(vm.IsTechnique);
+        Assert.Single(vm.PhraseSteps);
     }
 }
