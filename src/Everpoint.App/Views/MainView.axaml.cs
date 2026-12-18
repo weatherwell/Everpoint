@@ -190,6 +190,7 @@ public partial class MainView : UserControl
     {
         vm.AttachDialogs(dialogs);
         (VideoPlace.Player, VideoPlace.Dialogs) = (vm.Video, DialogLayer);
+        ClipView.Dialogs = DialogLayer;
         VideoPlace.Window ??= Page;
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // what Theory shows first: A minor pentatonic, box 1
         if (!vm.OpenShared(Site.Fragment)) vm.OpenStartPiece();

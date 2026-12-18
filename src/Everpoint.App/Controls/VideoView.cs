@@ -85,11 +85,9 @@ public sealed class VideoView : Control
         Player.Place(here, window, shown);
     }
 
-    private Rect RectOf(Control control) =>
+    private Rect RectOf(Visual control) =>
         control.TransformToVisual(_top!) is { } to ? new Rect(control.Bounds.Size).TransformToAABB(to) : default;
 
     /// <summary>A menu or a list is open over it (a passing tooltip doesn't count).</summary>
-    private bool IsCovered(Rect here) =>
-        OverlayLayer.GetOverlayLayer(this) is { } layer && layer.Children.Any(c =>
-            c.IsVisible && !c.GetVisualDescendants().Any(v => v is ToolTip) && RectOf(c).Intersects(here));
+    private bool IsCovered(Rect here) => ClipView.IsCoveredAt(this, here, RectOf);
 }

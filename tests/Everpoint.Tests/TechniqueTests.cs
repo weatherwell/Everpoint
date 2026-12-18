@@ -44,7 +44,15 @@ public class TechniqueTests
             vm.SelectedTopic = topic;
             Assert.StartsWith("# ", vm.TopicText);
             foreach (var photo in vm.TopicText.Split('\n').Where(l => l.StartsWith("![")))
-                Assert.True(File.Exists(Path.Combine(Root(), "src/Everpoint.App/Assets", photo.Trim()[2..^1] + ".jpg")), photo);
+            {
+                var name = photo.Trim()[2..^1];
+                if (name.StartsWith("video:"))
+                {
+                    name = name[6..]; // a clip: the video next to the page, its first frame in the assets
+                    Assert.True(File.Exists(Path.Combine(Root(), "src/Everpoint.Browser/wwwroot/clips", name + ".mp4")), photo);
+                }
+                Assert.True(File.Exists(Path.Combine(Root(), "src/Everpoint.App/Assets", name + ".jpg")), photo);
+            }
             Assert.All(vm.TopicText.Split('\n'), line => Assert.Equal(1, line.Split("**").Length % 2));
         }
     }

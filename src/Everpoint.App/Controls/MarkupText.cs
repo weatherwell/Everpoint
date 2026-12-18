@@ -91,6 +91,9 @@ public sealed class MarkupText : Panel
 
     private static StackPanel Figure(string name)
     {
+        // "video:name": the clip clips/name.mp4 next to the page, its first frame name.jpg in the assets
+        var clip = name.StartsWith("video:");
+        if (clip) name = name[6..];
         using var file = AssetLoader.Open(new Uri($"avares://Everpoint.App/Assets/{name}.jpg"));
         return new StackPanel
         {
@@ -99,7 +102,7 @@ public sealed class MarkupText : Panel
                 new Border
                 {
                     CornerRadius = new CornerRadius(14), ClipToBounds = true, Margin = new Thickness(0, 0, 0, 8),
-                    Child = new Image { Source = new Bitmap(file), Stretch = Stretch.Uniform },
+                    Child = clip ? new ClipView($"clips/{name}.mp4", new Bitmap(file)) : new Image { Source = new Bitmap(file), Stretch = Stretch.Uniform },
                 },
             },
         };
