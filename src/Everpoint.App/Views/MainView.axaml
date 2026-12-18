@@ -19,21 +19,27 @@
   </UserControl.KeyBindings>
 
   <Panel>
+    <Panel x:Name="Backdrop">
     <!-- Background: near-black with a soft blue glow rising from the bottom -->
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="55%,110%" GradientOrigin="55%,110%" RadiusX="72%" RadiusY="84%">
+        <RadialGradientBrush Center="55%,110%" GradientOrigin="55%,110%" RadiusX="81%" RadiusY="94%">
           <GradientStop Color="#8A20338F" Offset="0" />
-          <GradientStop Color="#4A182A78" Offset="0.45" />
-          <GradientStop Color="#00050507" Offset="1" />
+          <GradientStop Color="#6620338F" Offset="0.3" />
+          <GradientStop Color="#2F20338F" Offset="0.58" />
+          <GradientStop Color="#0E20338F" Offset="0.8" />
+          <GradientStop Color="#0020338F" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="50%,30%" GradientOrigin="50%,30%" RadiusX="61%" RadiusY="40%">
+        <RadialGradientBrush Center="50%,30%" GradientOrigin="50%,30%" RadiusX="68%" RadiusY="45%">
           <GradientStop Color="#24304AC0" Offset="0" />
-          <GradientStop Color="#00050507" Offset="1" />
+          <GradientStop Color="#1B304AC0" Offset="0.3" />
+          <GradientStop Color="#0C304AC0" Offset="0.58" />
+          <GradientStop Color="#04304AC0" Offset="0.8" />
+          <GradientStop Color="#00304AC0" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
@@ -41,29 +47,39 @@
     <!-- soft coloured light behind the glass (violet top right, a lighter pink on the left, sunset orange on top), so the panels show what lies under them -->
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="88%,8%" GradientOrigin="88%,8%" RadiusX="48%" RadiusY="58%">
+        <RadialGradientBrush Center="88%,8%" GradientOrigin="88%,8%" RadiusX="54%" RadiusY="65%">
           <GradientStop Color="#507A4BD8" Offset="0" />
-          <GradientStop Color="#00050507" Offset="1" />
+          <GradientStop Color="#3B7A4BD8" Offset="0.3" />
+          <GradientStop Color="#1B7A4BD8" Offset="0.58" />
+          <GradientStop Color="#087A4BD8" Offset="0.8" />
+          <GradientStop Color="#007A4BD8" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="6%,62%" GradientOrigin="6%,62%" RadiusX="39%" RadiusY="52%">
+        <RadialGradientBrush Center="6%,62%" GradientOrigin="6%,62%" RadiusX="44%" RadiusY="58%">
           <GradientStop Color="#42D07AD8" Offset="0" />
-          <GradientStop Color="#00050507" Offset="1" />
+          <GradientStop Color="#31D07AD8" Offset="0.3" />
+          <GradientStop Color="#16D07AD8" Offset="0.58" />
+          <GradientStop Color="#07D07AD8" Offset="0.8" />
+          <GradientStop Color="#00D07AD8" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
     <!-- sunset orange-red at the top, behind the left part of the root picker -->
     <Border>
       <Border.Background>
-        <RadialGradientBrush Center="31%,3%" GradientOrigin="31%,3%" RadiusX="30%" RadiusY="40%">
+        <RadialGradientBrush Center="31%,3%" GradientOrigin="31%,3%" RadiusX="34%" RadiusY="45%">
           <GradientStop Color="#34FF5A3C" Offset="0" />
+          <GradientStop Color="#26FF5A3C" Offset="0.3" />
+          <GradientStop Color="#12FF5A3C" Offset="0.58" />
+          <GradientStop Color="#05FF5A3C" Offset="0.8" />
           <GradientStop Color="#00FF5A3C" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
+    </Panel>
     <Grid x:Name="Frame" RowDefinitions="Auto,*,Auto,Auto" Margin="14">
 
       <!-- phone: the three sections move down here, under the thumb (the code-behind moves the switch) -->
@@ -374,7 +390,7 @@
             </Border>
             <Border x:Name="TopicPanel" Grid.Column="1" Classes="glass" Padding="24,14,14,14">
               <ScrollViewer x:Name="TopicScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" MaxWidth="860" HorizontalAlignment="Left" Margin="4,4,16,12" />
+                <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
               </ScrollViewer>
             </Border>
           </Grid>

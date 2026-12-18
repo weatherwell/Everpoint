@@ -19,6 +19,7 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
+        Controls.GlowDrift.Start(Backdrop, () => DataContext is MainViewModel { IsSoundPlaying: true });
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.
         if (AssetLoader.Exists(NeckArtwork.Image))

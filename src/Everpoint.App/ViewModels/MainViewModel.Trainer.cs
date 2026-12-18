@@ -8,6 +8,9 @@ namespace Everpoint.App.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
+    /// <summary>Music is playing: the screen is busy drawing the neck and the tab.</summary>
+    public bool IsSoundPlaying => PhraseState == PlayState.Playing || _arpeggioPlaying || IsMetronomeRunning;
+
     private bool _isSpeedTrainer;
     private int _passes;
     private Choice _trainerGoal = null!, _trainerStep = null!, _trainerEvery = null!;
