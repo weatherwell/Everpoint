@@ -230,6 +230,7 @@ public sealed class FretboardView : Control
         else if (change.Property == DotsProperty)
         {
             var seconds = _motion.Update(Dots, Now, animate: IsEffectivelyVisible && change.OldValue is not null);
+            if (Dots?.Any(d => d.SlideFrom is not null) == true) seconds = Math.Max(seconds, DotMotion.Flight); // a flight to draw
             if (seconds <= 0) return;
             // a slow fade is drawn at the screen's full pace; a fast run's, two frames long, isn't worth it on a phone
             if (seconds >= 0.08) _ringTimer.Interval = FadeFrame;
@@ -541,6 +542,24 @@ public sealed class FretboardView : Control
             if (dot.StringIndex >= StringCount || dot.Fret > FretCount) continue;
             if (dot.Fret == 0) continue; // shown as the coloured string name instead
             var x = CellX(dot.Fret);
+            if (shown.IsFlying(now) && shown.FlyFrom is { } from && from <= FretCount)
+            {
+                // a slide: in flight along the string, a short streak behind it
+                var start = CellX(from);
+                x = Lerp(start, x, shown.Flown(now));
+                var y = StringY(dot.StringIndex, x);
+                var r = DotRadius(dot.Fret, x);
+                var trail = new Point(Lerp(start, x, 0.45), StringY(dot.StringIndex, Lerp(start, x, 0.45)));
+                var vivid = Vivid(ColorFor(dot.Degree));
+                ctx.DrawLine(new Pen(new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(trail, RelativeUnit.Absolute),
+                    EndPoint = new RelativePoint(new Point(x, y), RelativeUnit.Absolute),
+                    GradientStops = { new GradientStop(Color.FromArgb(0, vivid.R, vivid.G, vivid.B), 0), new GradientStop(Color.FromArgb(150, vivid.R, vivid.G, vivid.B), 1) },
+                }, r * 1.1, lineCap: PenLineCap.Round), trail, new Point(x, y));
+                DrawDot(ctx, dot, new Point(x, y), r, ColorFor(dot.Degree), ghost: false);
+                continue;
+            }
             if (!shown.IsLeaving) shown.Offset = BendOffset(dot.StringIndex, dot.Fret); // the finger moves with the bend
             var c = new Point(x, StringY(dot.StringIndex, x) + shown.Offset);
             var radius = DotRadius(dot.Fret, x);

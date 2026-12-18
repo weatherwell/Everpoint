@@ -16,6 +16,9 @@ public sealed class DotMotion
     /// <summary>A fade counts as started one frame ago: the dot is there, half lit, the moment its note sounds.</summary>
     private const double HeadStart = 0.016;
 
+    /// <summary>A slide's flight: short and sharp, as a slide is played, but long enough to be seen.</summary>
+    public const double Flight = 0.11;
+
     /// <summary>How visible a faint dot is.</summary>
     public const double Ghost = 0.3;
 
@@ -30,6 +33,20 @@ public sealed class DotMotion
 
         internal double From, To, Start, Seconds;
 
+        /// <summary>Flying in from this fret (a slide), with the moment and length of the flight.</summary>
+        public int? FlyFrom { get; internal set; }
+        internal double FlyStart, FlySeconds;
+
+        /// <summary>How far along the flight it is: 0 = at the fret it comes from, 1 = arrived. Sharp: it speeds up and stops dead.</summary>
+        public double Flown(double now)
+        {
+            if (FlyFrom is null || FlySeconds <= 0) return 1;
+            var t = Math.Clamp((now - FlyStart) / FlySeconds, 0, 1);
+            return t * t * (3 - 2 * t) is var s && t < 1 ? s : 1;
+        }
+
+        public bool IsFlying(double now) => FlyFrom is not null && now < FlyStart + FlySeconds;
+
         /// <summary>0 = just started, 1 = at rest.</summary>
         public double Progress(double now)
         {
@@ -41,7 +58,7 @@ public sealed class DotMotion
         /// <summary>0 = not there, <see cref="Ghost"/> = faint, 1 = in full colour.</summary>
         public double Level(double now) => From + (To - From) * Progress(now);
 
-        public bool IsMoving(double now) => Seconds > 0 && now < Start + Seconds;
+        public bool IsMoving(double now) => Seconds > 0 && now < Start + Seconds || IsFlying(now);
         internal bool Appears => From == 0;
 
         /// <summary>It grows a little as it appears.</summary>
@@ -78,6 +95,15 @@ public sealed class DotMotion
             if (!_shown.TryGetValue(key, out var d))
             {
                 d = _shown[key] = new Shown(dot);
+                if (animate && dot is { SlideFrom: { } from, IsGhost: false } && from != dot.Fret && from > 0)
+                {
+                    // a slide: the finger goes from there to here, the dot with it, in full colour all the way
+                    var flight = Math.Min(Flight, Math.Max(0.05, _pace * 0.5));
+                    (d.FlyFrom, d.FlyStart, d.FlySeconds) = (from, now, flight);
+                    Move(d, 1, target, 0, now);
+                    _shown.Remove((dot.StringIndex, from)); // the finger has left it: no second dot fading there
+                    continue;
+                }
                 Move(d, 0, target, into, now);
                 continue;
             }

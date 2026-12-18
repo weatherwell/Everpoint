@@ -1818,7 +1818,8 @@ public sealed partial class MainViewModel : ViewModelBase
             .Where(n => !focusNotes.Any(f => f.StringIndex == n.StringIndex && f.Fret == n.Fret))
             .DistinctBy(n => (n.StringIndex, n.Fret))
             .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root), IsGhost: true));
-        var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root)));
+        var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root),
+            SlideFrom: n is { Fret: > 0, Style.SlideFrom: not 0 and var from } ? Math.Clamp(n.Fret + (int)Math.Round(from), 1, 24) : null));
         if (focus == SelectedStep && PlayingStep < 0) focused = FingeredDots(focused, focusNotes); // fingers and a place being tried
         else focused = focused.Zip(focusNotes, (d, n) => d with { Finger = FingerLabel(n.Style) });
         return ghosts.Concat(focused).ToList();
