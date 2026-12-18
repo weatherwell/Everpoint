@@ -598,7 +598,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
-    public bool CanTie => HasSelectedStep && SelectedStep > 0;
+    public bool CanTie => HasSelectedStep && SelectedStep > 0 && !IsMultiSelected;
 
     // ---- Meter (metronome accents and phrase bars) ----
 
@@ -665,6 +665,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             if (!SetField(ref _selectedStep, value)) return;
             _selectedString = -1; // another step: all of its notes
+            if (_selectionEnd >= 0) { _selectionEnd = -1; OnSelectionChanged(); }
             OnPropertyChanged(nameof(HasSelectedStep));
             OnPropertyChanged(nameof(CanCopySteps));
             OnTempoHereChanged();
@@ -722,7 +723,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>A bend or a release is on the chosen notes (or they differ): the Bend button is lit.</summary>
     public bool HasBend => SelectedBend != Bends[0] || IsRelease;
 
-    public bool CanUseTechnique => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].Tied && ChosenTechniques.Count > 0;
+    public bool CanUseTechnique => Exploring || HasSelectedStep && (IsMultiSelected || !_phrase.Steps[SelectedStep].Tied) && ChosenTechniques.Count > 0;
 
     /// <summary>The bend in the picker that is nearest to a bend drawn as a curve in a file.</summary>
     private static int BendOf(Articulation t) => t.Curve is { Count: > 0 } ? Math.Clamp((int)Math.Ceiling(t.MaxBend - 0.25), 0, 3) : t.BendSemitones;
@@ -742,6 +743,11 @@ public sealed partial class MainViewModel : ViewModelBase
             return;
         }
         if (!CanUseTechnique || ChosenTechniques.All(t => change(t) == t)) return;
+        if (IsMultiSelected)
+        {
+            ChangeSelectedSteps(s => s.WithNotes([.. s.Notes.Select(n => n.Fret > 0 ? n with { Technique = change(n.Technique ?? new Articulation()) } : n)]));
+            return;
+        }
         var step = _phrase.Steps[SelectedStep];
         step = step.WithNotes(step.Notes.Select(n => IsChosen(n) && n.Fret > 0 ? n with { Technique = change(n.Technique ?? new Articulation()) } : n).ToList());
         SetPhrase(_phrase.Replace(SelectedStep, step), SelectedStep);
@@ -837,15 +843,28 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool IsGhost { get => AllNotes(s => s.Accent < 0); set => SetStyle(s => s with { Accent = value ? -1 : 0 }); }
 
     /// <summary>Notes to style: not a rest, and not a tie (a tie only holds the previous step's notes).</summary>
-    public bool CanStyle => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
+    public bool CanStyle => Exploring || IsMultiSelected ? Exploring || StylableSteps.Any()
+        : HasSelectedStep && !_phrase.Steps[SelectedStep].IsRest && !_phrase.Steps[SelectedStep].Tied;
 
     /// <summary>Changes how the chosen notes of the selected step are played, then plays the step.</summary>
-    private void SetStyle(Func<NoteStyle, NoteStyle> change) => SetStyle((_, style) => change(style));
+    /// <summary>A style that suits any note: on all the selected steps at once.</summary>
+    private void SetStyle(Func<NoteStyle, NoteStyle> change)
+    {
+        if (!Exploring && IsMultiSelected)
+        {
+            ChangeSelectedSteps(s => s.WithNotes([.. s.Notes.Select(n => n with { Style = Plain(change(n.Style ?? new NoteStyle())) })]));
+            return;
+        }
+        SetStyle((_, style) => change(style));
+    }
 
+    private static NoteStyle? Plain(NoteStyle style) => style == new NoteStyle() ? null : style;
+
+    /// <summary>A style that depends on the note (its fret, the note before): one step only.</summary>
     private void SetStyle(Func<VoicingNote?, NoteStyle, NoteStyle> change)
     {
         if (Exploring) { _exploreStyle = change(null, _exploreStyle); OnStyleChanged(); return; } // only for the notes you try out
-        if (!CanStyle) return;
+        if (!CanStyle || IsMultiSelected) return;
         var step = _phrase.Steps[SelectedStep];
         step = step.WithNotes(step.Notes.Select(n => IsChosen(n) ? n with { Style = change(n, n.Style ?? new NoteStyle()) } : n).ToList());
         SetPhrase(_phrase.Replace(SelectedStep, step), SelectedStep);
@@ -854,7 +873,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void OnStyleChanged()
     {
-        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsHammerOn), nameof(IsPullOff), nameof(CanHammerOn), nameof(CanPullOff), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle),
+        foreach (var name in new[] { nameof(IsLetRing), nameof(IsPalmMute), nameof(IsDead), nameof(IsStaccato), nameof(IsHammerOn), nameof(IsPullOff), nameof(CanHammerOn), nameof(CanPullOff), nameof(IsAccent), nameof(IsGhost), nameof(CanStyle), nameof(CanStyleOne),
             nameof(HasSlide), nameof(IsSlideOn), nameof(IsSlideRepicked), nameof(IsSlideFromBelow), nameof(IsSlideFromAbove), nameof(IsSlideDown), nameof(IsSlideUp), nameof(CanSlideOn), nameof(CanSlide),
             nameof(HasHarmonic), nameof(CanNaturalHarmonic), nameof(IsNaturalHarmonic), nameof(IsArtificialHarmonic), nameof(IsPinchHarmonic), nameof(IsSemiHarmonic), nameof(IsTapHarmonic),
             nameof(CanChooseHarmonicHeight), nameof(SelectedHarmonicHeight) })
@@ -876,7 +895,8 @@ public sealed partial class MainViewModel : ViewModelBase
             _redo.Clear();
             OnHistoryChanged();
         }
-        if (phrase.Steps.Count != _phrase.Steps.Count) ClearRange(); // steps moved: the range would point elsewhere
+        var wasMulti = IsMultiSelected;
+        if (phrase.Steps.Count != _phrase.Steps.Count) { ClearRange(); _selectionEnd = -1; } // steps moved: the range would point elsewhere
         // A paused sound belongs to the old phrase: after any change, ▶ must start the new one fresh
         // (otherwise "resume" would play notes that are no longer there).
         if (!ReferenceEquals(phrase, _phrase) && PhraseState == PlayState.Paused) StopPhrase();
@@ -907,6 +927,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsTied));
         OnPropertyChanged(nameof(CanTie));
         OnTechniqueChanged();
+        if (wasMulti != IsMultiSelected) OnSelectionChanged();
         Current = phrase;
         _shownTempoScale = double.NaN; // another phrase: show its tempo here afresh
         OnTempoHereChanged();
@@ -923,6 +944,14 @@ public sealed partial class MainViewModel : ViewModelBase
     private void DeleteStep()
     {
         if (!HasSelectedStep || Exploring) return;
+        if (IsMultiSelected)
+        {
+            var (first, last) = (SelectionFirst, SelectionLast);
+            var phrase = _phrase;
+            for (var i = last; i >= first; i--) phrase = phrase.RemoveAt(i);
+            SetPhrase(phrase, first - 1 >= 0 ? first - 1 : 0);
+            return;
+        }
         SetPhrase(_phrase.RemoveAt(SelectedStep), SelectedStep - 1 >= 0 ? SelectedStep - 1 : 0);
     }
 
@@ -931,6 +960,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (p is not int index || index < 0 || index >= _phrase.Steps.Count) return;
         var outsideRange = HasRange && (index < RangeStart || index > RangeEnd);
         if (outsideRange) ClearRange();
+        ClearSelection(); // a click: one step again
         SelectedStep = _lastStep = index;
         _selectedString = -1;
         _playFromHere = true;
@@ -974,6 +1004,13 @@ public sealed partial class MainViewModel : ViewModelBase
     private void ApplyDurationToSelectedStep()
     {
         if (_mode != BuildMode.Phrase || !HasSelectedStep || Exploring) return;
+        if (IsMultiSelected)
+        {
+            var phrase = _phrase;
+            foreach (var i in SelectedSteps) if (phrase.Steps[i].Duration != CurrentDuration) phrase = phrase.Replace(i, phrase.Steps[i] with { Duration = CurrentDuration });
+            if (!ReferenceEquals(phrase, _phrase)) SetPhrase(phrase, SelectedStep);
+            return;
+        }
         var step = _phrase.Steps[SelectedStep];
         if (step.Duration == CurrentDuration) return;
         SetPhrase(_phrase.Replace(SelectedStep, step with { Duration = CurrentDuration }), SelectedStep);
@@ -1030,8 +1067,10 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             if (!SetField(ref _isLooping, value)) return;
             if (!value) IsSpeedTrainer = false; // nothing to go round any more
-            // a short phrase, made from scratch most likely: all of it goes round, not just the bar where the cursor is
-            if (value && !HasRange && _phrase.BarCount < WholeLoopBars)
+            // steps selected: exactly them; a short phrase, made from scratch most likely: all of it goes round, not just the bar where the cursor is
+            if (value && IsMultiSelected)
+                SetRange(SelectionFirst, SelectionLast);
+            else if (value && !HasRange && _phrase.BarCount < WholeLoopBars)
                 _ = RestartPhraseAsync(_playingPhrase);
             else if (value && !_phrase.IsEmpty && LoopBar(CurrentStepForLoop()) is var (first, last))
                 SetRange(first, last);

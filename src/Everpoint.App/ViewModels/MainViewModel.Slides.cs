@@ -11,6 +11,7 @@ public sealed partial class MainViewModel
     /// <summary>The chosen notes of the selected step and their styles (only a style while exploring).</summary>
     private IEnumerable<(VoicingNote? Note, NoteStyle Style)> StyledNotes =>
         Exploring ? [(null, _exploreStyle)]
+        : IsMultiSelected ? StylableSteps.SelectMany(i => _phrase.Steps[i].Notes).Select(n => ((VoicingNote?)n, n.Style ?? new NoteStyle()))
         : HasSelectedStep ? _phrase.Steps[SelectedStep].Notes.Where(IsChosen).Select(n => ((VoicingNote?)n, n.Style ?? new NoteStyle()))
         : [];
 
@@ -27,10 +28,10 @@ public sealed partial class MainViewModel
     // ---- Hammer-on and pull-off: which one it is follows from the note before on the same string ----
 
     /// <summary>The note before on the string is lower: a finger can be hammered down onto this one. (Trying notes out: from nowhere.)</summary>
-    public bool CanHammerOn => Exploring || IsHammerOn || StyledNotes.Any(x => FromPrevious(x.Note) < 0);
+    public bool CanHammerOn => Exploring || !IsMultiSelected && IsHammerOn || !IsMultiSelected && StyledNotes.Any(x => FromPrevious(x.Note) < 0);
 
     /// <summary>The note before on the string is higher and sounds: its finger can be pulled off to this one.</summary>
-    public bool CanPullOff => IsPullOff || StyledNotes.Any(x => PullsOff(x.Note));
+    public bool CanPullOff => !IsMultiSelected && (IsPullOff || StyledNotes.Any(x => PullsOff(x.Note)));
 
     public bool IsHammerOn
     {

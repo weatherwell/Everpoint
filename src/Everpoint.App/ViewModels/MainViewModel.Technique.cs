@@ -84,6 +84,14 @@ public sealed partial class MainViewModel
     public string TopicText => (string)SelectedTopic.Value;
 
     /// <summary>The open topic is a riff with its tab ready.</summary>
+    /// <summary>Where the app starts: the editor, in Edit (not Explore), what is written in it kept.</summary>
+    public System.Windows.Input.ICommand GoHomeCommand => _goHomeCommand ??= new RelayCommand(() =>
+    {
+        IsExploring = false;
+        SelectedFeaturedMode = EditorModes[0];
+    });
+    private System.Windows.Input.ICommand? _goHomeCommand;
+
     public bool HasTopicTab => SelectedTopic.Hint.Length > 0;
 
     /// <summary>The riff's tab in the editor, as a shared link opens.</summary>
@@ -98,5 +106,5 @@ public sealed partial class MainViewModel
 /// <summary>The riffs' tabs: phrase links as Share copies them (the part after #). Empty: not written yet.</summary>
 internal static class RiffTabs
 {
-    public const string Thrash = "";
+    public const string Thrash = "#p=AWPT0DUyt3YQcsksLskvKsnMz3PNSU0uKcpMZjjByMLAxMjByMIk8IMByGQAEnYMDQ0NDKgISjE6MDpgl2VggBFsbIyMEMQMRkh8IECXBSIgZmaGE6ys7AwMbBwMDCAaxkYXZWVn42DjwKUWZA8rCLECFYAQmGBkZIIDGBtZDAYA";
 }

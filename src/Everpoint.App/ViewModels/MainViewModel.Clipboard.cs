@@ -6,7 +6,7 @@ namespace Everpoint.App.ViewModels;
 
 /// <summary>
 /// Experimental: copying a part of the tab and putting it in again elsewhere, for the riffs and bars that repeat.
-/// The part is the one picked as for a loop (its edges dragged), or else the selected step.
+/// The part is the selected steps (dragged over in the tab strip), or the loop's, or else the selected step.
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -22,7 +22,7 @@ public sealed partial class MainViewModel
     private void CopySteps()
     {
         if (_mode != BuildMode.Phrase || Exploring || _isTechnique || !CanCopySteps) return;
-        var (first, last) = HasRange ? (RangeStart, RangeEnd) : (SelectedStep, SelectedStep);
+        var (first, last) = IsMultiSelected ? (SelectionFirst, SelectionLast) : HasRange ? (RangeStart, RangeEnd) : (SelectedStep, SelectedStep);
         _copied = [.. _phrase.Steps.Skip(first).Take(last - first + 1)];
         OnPropertyChanged(nameof(CanPasteSteps));
         Status = string.Format(Strings.Status_Copied, _copied.Count);
@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
     private void PasteSteps()
     {
         if (_mode != BuildMode.Phrase || Exploring || _isTechnique || _copied is not { Count: > 0 } copied) return;
-        var at = HasRange ? RangeEnd + 1 : HasSelectedStep ? SelectedStep + 1 : _phrase.Steps.Count;
+        var at = IsMultiSelected ? SelectionLast + 1 : HasRange ? RangeEnd + 1 : HasSelectedStep ? SelectedStep + 1 : _phrase.Steps.Count;
         SetPhrase(_phrase.InsertRange(at, copied), at + copied.Count - 1);
         Status = string.Format(Strings.Status_Pasted, copied.Count);
     }

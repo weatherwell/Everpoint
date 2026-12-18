@@ -48,6 +48,13 @@ public sealed class PhraseLaneView : Control
 
     public ICommand? SelectNoteCommand { get => GetValue(SelectNoteCommandProperty); set => SetValue(SelectNoteCommandProperty, value); }
 
+    /// <summary>The other end of a selection of several steps (dragged over); −1 = only the selected one.</summary>
+    public static readonly StyledProperty<int> SelectionEndProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(SelectionEnd), -1);
+
+    public static readonly StyledProperty<ICommand?> ExtendSelectionCommandProperty =
+        AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(ExtendSelectionCommand));
+
     public static readonly StyledProperty<int> RangeStartProperty =
         AvaloniaProperty.Register<PhraseLaneView, int>(nameof(RangeStart), -1);
 
@@ -88,7 +95,7 @@ public sealed class PhraseLaneView : Control
     static PhraseLaneView()
     {
         AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
-            RangeStartProperty, RangeEndProperty, SelectedStringProperty);
+            RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
     }
 
@@ -186,6 +193,11 @@ public sealed class PhraseLaneView : Control
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
     public ICommand? SetLoopCommand { get => GetValue(SetLoopCommandProperty); set => SetValue(SetLoopCommandProperty, value); }
     public int RangeStart { get => GetValue(RangeStartProperty); set => SetValue(RangeStartProperty, value); }
+    public int SelectionEnd { get => GetValue(SelectionEndProperty); set => SetValue(SelectionEndProperty, value); }
+    public ICommand? ExtendSelectionCommand { get => GetValue(ExtendSelectionCommandProperty); set => SetValue(ExtendSelectionCommandProperty, value); }
+
+    private bool IsSelected(int i) => i == SelectedIndex ||
+        SelectedIndex >= 0 && SelectionEnd >= 0 && i >= Math.Min(SelectedIndex, SelectionEnd) && i <= Math.Max(SelectedIndex, SelectionEnd);
     public int RangeEnd { get => GetValue(RangeEndProperty); set => SetValue(RangeEndProperty, value); }
 
     // Layout: a block's width follows its duration, but never below MinStepWidth (fast runs get a little wider).
@@ -381,8 +393,8 @@ public sealed class PhraseLaneView : Control
         {
             var step = steps[i];
             var rect = new Rect(_startX[i] + 2, top - 8, _startX[i + 1] - _startX[i] - 4, bottom - top + 16);
-            var fill = i == PlayingIndex ? PlayingBrush : i == SelectedIndex ? SelectedBrush : BlockBrush;
-            ctx.DrawRectangle(fill, i == SelectedIndex ? SelectedPen : null, rect, 6, 6);
+            var fill = i == PlayingIndex ? PlayingBrush : IsSelected(i) ? SelectedBrush : BlockBrush;
+            ctx.DrawRectangle(fill, IsSelected(i) ? SelectedPen : null, rect, 6, 6);
 
             if (_symbolX[i] is { } symbolX)
             {
@@ -564,17 +576,36 @@ public sealed class PhraseLaneView : Control
         if (_preview != loop) { _preview = loop; InvalidateVisual(); }
     }
 
+    /// <summary>The step under a point along the strip (the nearest one at either end).</summary>
+    private int StepAt(double x)
+    {
+        if (Steps is not { Count: > 0 } steps) return -1;
+        Layout();
+        for (var i = 0; i < steps.Count; i++) if (x < _startX[i + 1]) return i;
+        return steps.Count - 1;
+    }
+
+    private bool _selecting; // the mouse button held down on a step: dragging selects the steps it passes
+
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
         var p = e.GetPosition(this);
         if (_dragging != Edge.None) { Drag(p); e.Handled = true; return; }
+        if (_selecting && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            var i = StepAt(p.X);
+            if (i >= 0 && ExtendSelectionCommand?.CanExecute(i) == true) ExtendSelectionCommand.Execute(i);
+            e.Handled = true;
+            return;
+        }
         Cursor = EdgeAt(p) != Edge.None ? new Cursor(StandardCursorType.SizeWestEast) : Cursor.Default;
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        if (_selecting) { _selecting = false; e.Pointer.Capture(null); }
         if (_dragging == Edge.None) return;
         _dragging = Edge.None;
         if (_preview is { } loop && SetLoopCommand?.CanExecute(loop) == true) SetLoopCommand.Execute(loop);
@@ -603,6 +634,19 @@ public sealed class PhraseLaneView : Control
             return;
         }
         var x = e.GetPosition(this).X;
+        // shift-click: the selection reaches to here
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) && StepAt(x) is var to and >= 0 && ExtendSelectionCommand?.CanExecute(to) == true)
+        {
+            ExtendSelectionCommand.Execute(to);
+            e.Handled = true;
+            return;
+        }
+        // a mouse (not a finger: that scrolls the strip) held down and dragged selects several steps
+        if (e.Pointer.Type == PointerType.Mouse && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _selecting = true;
+            e.Pointer.Capture(this);
+        }
         for (var i = 0; i < steps.Count; i++)
         {
             if (x < _startX[i + 1])

@@ -75,4 +75,12 @@ public class TechniqueTests
         Assert.False(vm.IsTechnique);
         Assert.Single(vm.PhraseSteps);
     }
+
+    [Fact]
+    public void Every_riff_tab_opens()
+    {
+        var vm = new MainViewModel();
+        foreach (var riff in vm.RiffTopics.Where(r => r.Hint.Length > 0))
+            Assert.NotNull(Everpoint.Core.Export.PhraseLink.Read(riff.Hint));
+    }
 }

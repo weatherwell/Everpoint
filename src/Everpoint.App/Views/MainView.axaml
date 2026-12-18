@@ -14,6 +14,8 @@
     <KeyBinding Gesture="Meta+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Meta+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Meta+A" Command="{Binding SelectAllStepsCommand}" />
+    <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllStepsCommand}" />
     <KeyBinding Gesture="Meta+C" Command="{Binding CopyStepsCommand}" />
     <KeyBinding Gesture="Meta+V" Command="{Binding PasteStepsCommand}" />
     <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyStepsCommand}" />
@@ -102,7 +104,8 @@
       <!-- the root picker spans all columns (exact middle of the window); when the window is too narrow for that,
            the code-behind moves it into the middle column so nothing on the right gets cut off -->
       <Grid x:Name="Header" ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10">
-        <StackPanel x:Name="HeaderLeft" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="4,0,8,0">
+        <StackPanel x:Name="HeaderLeft" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="4,0,8,0"
+                    Background="Transparent" Cursor="Hand" Tapped="OnLogoTapped" ToolTip.Tip="{x:Static loc:Strings.Tip_Home}">
           <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="34" Height="34" />
           <TextBlock x:Name="HeaderTitle" Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
@@ -620,7 +623,7 @@
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_PullOff}" IsChecked="{Binding IsPullOff}" IsEnabled="{Binding CanPullOff}" ToolTip.Tip="{x:Static loc:Strings.Tip_PullOff}" ToolTip.ShowOnDisabled="True" />
                 </StackPanel></ScrollViewer>
                 <ScrollViewer Classes="row"><StackPanel Classes="rowbody" Orientation="Horizontal">
-                  <Button Classes="chip" Classes.on="{Binding HasSlide}" IsEnabled="{Binding CanStyle}" ToolTip.Tip="{x:Static loc:Strings.Tip_Slide}">
+                  <Button Classes="chip" Classes.on="{Binding HasSlide}" IsEnabled="{Binding CanStyleOne}" ToolTip.Tip="{x:Static loc:Strings.Tip_Slide}">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                       <TextBlock Text="{x:Static loc:Strings.Style_Slide}" />
                       <Path Classes="chevron" />
@@ -646,7 +649,7 @@
                       </Flyout>
                     </Button.Flyout>
                   </Button>
-                  <Button Classes="chip" Classes.on="{Binding HasHarmonic}" IsEnabled="{Binding CanStyle}" ToolTip.Tip="{x:Static loc:Strings.Tip_Harmonic}">
+                  <Button Classes="chip" Classes.on="{Binding HasHarmonic}" IsEnabled="{Binding CanStyleOne}" ToolTip.Tip="{x:Static loc:Strings.Tip_Harmonic}">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                       <TextBlock Text="{x:Static loc:Strings.Style_Harmonic}" />
                       <Path Classes="chevron" />
@@ -1002,6 +1005,8 @@
                                 SelectNoteCommand="{Binding SelectNoteCommand}"
                                 SetLoopCommand="{Binding SetLoopCommand}"
                                 RangeStart="{Binding RangeStart}"
+                                SelectionEnd="{Binding SelectionEnd}"
+                                ExtendSelectionCommand="{Binding ExtendSelectionCommand}"
                                 RangeEnd="{Binding RangeEnd}" />
           </ScrollViewer>
           </DockPanel>

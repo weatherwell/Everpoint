@@ -224,6 +224,10 @@ public partial class MainView : UserControl
             _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(Site, page)); // in a new tab: what is on the neck stays
     }
 
+    /// <summary>The logo, its mark or its name: back to where the app starts.</summary>
+    private void OnLogoTapped(object? sender, Avalonia.Input.TappedEventArgs e) =>
+        (DataContext as MainViewModel)?.GoHomeCommand.Execute(null);
+
     /// <summary>The fingering menu closed: a place only tried out is not kept.</summary>
     private void OnFingeringClosed(object? sender, EventArgs e) =>
         (DataContext as MainViewModel)?.BackToWrittenPlaceCommand.Execute(null);

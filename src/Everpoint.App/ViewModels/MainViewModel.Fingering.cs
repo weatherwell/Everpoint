@@ -30,7 +30,7 @@ public sealed partial class MainViewModel
         _ => "",
     };
 
-    public bool CanFinger => !Exploring && _mode == BuildMode.Phrase && HasSelectedStep && StyledNotes.Any(x => x.Note is { Fret: > 0 });
+    public bool CanFinger => !Exploring && !IsMultiSelected && _mode == BuildMode.Phrase && HasSelectedStep && StyledNotes.Any(x => x.Note is { Fret: > 0 });
 
     public bool HasFingering => CanFinger && (StyledNotes.Any(x => x.Style.Finger != 0) || _tryPlace is not null);
 
