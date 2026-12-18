@@ -167,6 +167,28 @@ public sealed class FretboardView : Control
     /// <summary>How opaque the neck picture is: slightly see-through so the background glows show on it.</summary>
     private const double NeckOpacity = 0.85;
 
+    private static readonly IBrush NeckTint = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.Parse("#1CD07AD8"), 0), new GradientStop(Color.Parse("#14304AC0"), 0.45),
+            new GradientStop(Color.Parse("#1C7A4BD8"), 1),
+        },
+    };
+
+    private static readonly IBrush NeckShade = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.Parse("#149DB4FF"), 0), new GradientStop(Color.Parse("#00050507"), 0.25),
+            new GradientStop(Color.Parse("#00050507"), 0.7), new GradientStop(Color.Parse("#40050507"), 1),
+        },
+    };
+
+    private static readonly IPen NeckRim = new Pen(new SolidColorBrush(Color.Parse("#309DB4FF")), 1);
+
     public bool ColoredStrings { get => GetValue(ColoredStringsProperty); set => SetValue(ColoredStringsProperty, value); }
     public IReadOnlyList<string>? OpenStringNames { get => GetValue(OpenStringNamesProperty); set => SetValue(OpenStringNamesProperty, value); }
 
@@ -347,6 +369,23 @@ public sealed class FretboardView : Control
             {
                 ctx.DrawImage(image, source, neck);
             }
+            // the background's colours lie over the wood, as if the same light fell on it: pink from the left,
+            // blue in the middle, violet to the right, a little deeper at the edges, and a glassy rim on top
+            // only on the wood, from the nut on: the neck narrows towards the nut
+            var (x0, x1) = (Math.Max(neck.X, FretX(0)), neck.Right);
+            var ((t0, b0), (t1, b1)) = (EdgesAt(x0), EdgesAt(x1));
+            var wood = new StreamGeometry();
+            using (var g = wood.Open())
+            {
+                g.BeginFigure(new Point(x0, t0), true);
+                g.LineTo(new Point(x1, t1));
+                g.LineTo(new Point(x1, b1));
+                g.LineTo(new Point(x0, b0));
+                g.EndFigure(true);
+            }
+            ctx.DrawGeometry(NeckTint, null, wood);
+            ctx.DrawGeometry(NeckShade, null, wood);
+            ctx.DrawLine(NeckRim, new Point(x0, t0 + 0.5), new Point(x1, t1 + 0.5));
         }
         else
         {

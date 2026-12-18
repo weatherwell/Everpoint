@@ -71,6 +71,22 @@ public sealed class MarkupText : Panel
 
     static MarkupText() => MarkupProperty.Changed.AddClassHandler<MarkupText>((t, _) => t.Rebuild());
 
+    // the background's colours: the main heading runs pink into violet into blue, a smaller one has a short bar of
+    // the same light beside it, bold words are a cool light blue so they stand out without shouting
+    private static readonly IBrush Title = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Color.Parse("#FFFFFF"), 0), new GradientStop(Color.Parse("#F2C4F0"), 0.45), new GradientStop(Color.Parse("#B9B4FF"), 1) },
+    };
+
+    private static readonly IBrush Bar = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Color.Parse("#D07AD8"), 0), new GradientStop(Color.Parse("#6C7BFF"), 1) },
+    };
+
+    private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#D6E0FF"));
+
     private static readonly IBrush Good = new SolidColorBrush(Color.Parse("#6FDC8C")), Bad = new SolidColorBrush(Color.Parse("#FF7A7A"));
 
     private static StackPanel Figure(string name)
@@ -107,6 +123,7 @@ public sealed class MarkupText : Panel
         _figures.Children.Clear();
         var Children = _text.Children; // the text; the photos go to their own column
         var gap = false;
+        var lead = false;
         StackPanel? figure = null;
         foreach (var raw in (Markup ?? "").Replace("\r", "").Split('\n'))
         {
@@ -130,27 +147,36 @@ public sealed class MarkupText : Panel
             {
                 Children.Add(new TextBlock
                 {
-                    Text = line[2..], FontSize = 26, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, top, 0, 6), TextWrapping = TextWrapping.Wrap,
+                    Text = line[2..], FontSize = 28, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, top, 0, 8), TextWrapping = TextWrapping.Wrap,
+                    Foreground = Title,
                 });
+                lead = true;
                 continue;
             }
             if (line.StartsWith("## "))
             {
-                Children.Add(new TextBlock
+                var bar = new Border { Width = 3, CornerRadius = new CornerRadius(2), Background = Bar, Margin = new Thickness(0, 3, 12, 3) };
+                DockPanel.SetDock(bar, Dock.Left);
+                Children.Add(new DockPanel
                 {
-                    Text = line[3..], FontSize = 19, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, top + 6, 0, 2), TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, top + 14, 0, 4),
+                    Children = { bar, new TextBlock { Text = line[3..], FontSize = 19, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap } },
                 });
                 continue;
             }
+            // the first paragraph under the main heading is a touch larger: it says what the topic is about
             var block = new TextBlock
             {
-                TextWrapping = TextWrapping.Wrap, FontSize = 15, LineHeight = 24, Margin = new Thickness(0, top, 0, 0),
-                Opacity = 0.92,
+                TextWrapping = TextWrapping.Wrap, FontSize = lead ? 16.5 : 15, LineHeight = lead ? 26 : 24, Margin = new Thickness(0, top, 0, 0),
+                Opacity = lead ? 1 : 0.9,
             };
+            lead = false;
             var parts = line.Split("**");
             for (var i = 0; i < parts.Length; i++)
                 if (parts[i].Length > 0)
-                    block.Inlines!.Add(new Run(parts[i]) { FontWeight = i % 2 == 1 ? FontWeight.Bold : FontWeight.Normal });
+                    block.Inlines!.Add(i % 2 == 1
+                        ? new Run(parts[i]) { FontWeight = FontWeight.SemiBold, Foreground = Accent }
+                        : new Run(parts[i]));
             Children.Add(block);
         }
     }
