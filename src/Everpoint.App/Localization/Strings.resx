@@ -109,7 +109,7 @@ Build something and press Save.</value></data>
   <data name="Tip_SlideRepick" xml:space="preserve"><value>The slide arrives and the note is picked once more (a shift slide); off: it flows on without a new pick</value></data>
   <data name="Button_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Button_Paste" xml:space="preserve"><value>Paste</value></data>
-  <data name="Tip_Copy" xml:space="preserve"><value>Copies the part picked as for a loop (drag its edges), or the selected step (⌘C)</value></data>
+  <data name="Tip_Copy" xml:space="preserve"><value>Copies the selected steps (drag over them in the tab), or the loop, or the selected step (⌘C)</value></data>
   <data name="Tip_Paste" xml:space="preserve"><value>Puts the copied steps in after the picked part or the selected step (⌘V)</value></data>
   <data name="Status_Copied" xml:space="preserve"><value>Copied: {0} steps</value></data>
   <data name="Status_Pasted" xml:space="preserve"><value>Pasted: {0} steps</value></data>
@@ -131,6 +131,7 @@ Build something and press Save.</value></data>
   <data name="Fingering_Hint" xml:space="preserve"><value>Try a place: it is lit on the neck and heard; the numbers are how many frets the hand jumps. Nothing changes until you keep it.</value></data>
   <data name="Tip_Fingering" xml:space="preserve"><value>Which finger holds the note, and where else on the neck it is (experimental)</value></data>
   <data name="Tip_Home" xml:space="preserve"><value>Home: the editor</value></data>
+  <data name="Technique_More" xml:space="preserve"><value>More topics are on the way.</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>

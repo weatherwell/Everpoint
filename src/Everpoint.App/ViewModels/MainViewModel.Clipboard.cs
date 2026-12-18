@@ -5,7 +5,7 @@ using Everpoint.Core.Model;
 namespace Everpoint.App.ViewModels;
 
 /// <summary>
-/// Experimental: copying a part of the tab and putting it in again elsewhere, for the riffs and bars that repeat.
+/// Copying a part of the tab and putting it in again elsewhere, for the riffs and bars that repeat.
 /// The part is the selected steps (dragged over in the tab strip), or the loop's, or else the selected step.
 /// </summary>
 public sealed partial class MainViewModel
