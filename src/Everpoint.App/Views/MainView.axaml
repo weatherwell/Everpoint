@@ -14,6 +14,10 @@
     <KeyBinding Gesture="Meta+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Meta+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Meta+C" Command="{Binding CopyStepsCommand}" />
+    <KeyBinding Gesture="Meta+V" Command="{Binding PasteStepsCommand}" />
+    <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyStepsCommand}" />
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteStepsCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
   </UserControl.KeyBindings>
@@ -834,6 +838,10 @@
                 <Button Classes="ghost" Padding="11,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Classes="ghost" Padding="11,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
+                <Button Classes="ghost" Command="{Binding CopyStepsCommand}" IsEnabled="{Binding CanCopySteps}" ToolTip.Tip="{x:Static loc:Strings.Tip_Copy}">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="{x:Static loc:Strings.Button_Copy}" VerticalAlignment="Center" /><TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" /></StackPanel>
+                </Button>
+                <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Paste}" Command="{Binding PasteStepsCommand}" IsEnabled="{Binding CanPasteSteps}" ToolTip.Tip="{x:Static loc:Strings.Tip_Paste}" />
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_DeleteStep}" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" />
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" ToolTip.Tip="Enter" />
               </WrapPanel>
@@ -856,6 +864,12 @@
                 <Button Grid.Column="4" Classes="ghost even" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
               </Grid>
               <StackPanel Grid.Row="2" Spacing="10">
+              <UniformGrid Rows="1" ColumnSpacing="8">
+                <Button Classes="ghost even" Command="{Binding CopyStepsCommand}" IsEnabled="{Binding CanCopySteps}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5"><TextBlock Text="{x:Static loc:Strings.Button_Copy}" VerticalAlignment="Center" /><TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" /></StackPanel>
+                </Button>
+                <Button Classes="ghost even" Content="{x:Static loc:Strings.Button_Paste}" Command="{Binding PasteStepsCommand}" IsEnabled="{Binding CanPasteSteps}" HorizontalAlignment="Stretch" />
+              </UniformGrid>
               <UniformGrid Rows="1" ColumnSpacing="8">
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.CountIn}" IsChecked="{Binding IsCountIn}" IsVisible="{Binding IsSynthesised}" ToolTip.Tip="{x:Static loc:Strings.Tip_CountIn}" />
                 <ToggleButton Classes="chip even" Content="{x:Static loc:Strings.Loop}" IsChecked="{Binding IsLooping}" ToolTip.Tip="{x:Static loc:Strings.Tip_Loop}" />

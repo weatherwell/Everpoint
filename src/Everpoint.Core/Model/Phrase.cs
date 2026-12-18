@@ -306,6 +306,15 @@ public class Phrase : MusicElement
         return new Phrase(steps, Tempo, BeatsPerBar, Bars, Title);
     }
 
+    /// <summary>Copied steps put in at <paramref name="index"/>; a tie at their start is dropped (nothing before them to hold).</summary>
+    public Phrase InsertRange(int index, IReadOnlyList<PhraseStep> steps)
+    {
+        var all = _steps.ToList();
+        index = Math.Clamp(index, 0, all.Count);
+        all.InsertRange(index, steps.Select((s, i) => i == 0 && s.Tied ? s with { Tied = false } : s));
+        return new Phrase(all, Tempo, BeatsPerBar, Bars, Title);
+    }
+
     public Phrase Replace(int index, PhraseStep step)
     {
         var steps = _steps.ToList();

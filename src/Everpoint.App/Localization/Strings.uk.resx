@@ -107,6 +107,12 @@
   <data name="Tip_Bend" xml:space="preserve"><value>Підтягнути струну на півтону, тон чи більше й відпустити назад</value></data>
   <data name="Slide_Repick" xml:space="preserve"><value>Удар ще раз</value></data>
   <data name="Tip_SlideRepick" xml:space="preserve"><value>Слайд доходить до ноти, і її б’ють ще раз (shift slide); вимкнено: звук тече далі без нового удару</value></data>
+  <data name="Button_Copy" xml:space="preserve"><value>Копіювати</value></data>
+  <data name="Button_Paste" xml:space="preserve"><value>Вставити</value></data>
+  <data name="Tip_Copy" xml:space="preserve"><value>Копіює частину, вибрану як для циклу (потягни її краї), або вибраний крок (⌘C)</value></data>
+  <data name="Tip_Paste" xml:space="preserve"><value>Вставляє скопійовані кроки після вибраної частини або вибраного кроку (⌘V)</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Скопійовано кроків: {0}</value></data>
+  <data name="Status_Pasted" xml:space="preserve"><value>Вставлено кроків: {0}</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Підтягнути, потримати й повернути струну назад</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Вібрато</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Розгойдувати струну, щоб висота коливалася</value></data>

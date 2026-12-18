@@ -666,6 +666,7 @@ public sealed partial class MainViewModel : ViewModelBase
             if (!SetField(ref _selectedStep, value)) return;
             _selectedString = -1; // another step: all of its notes
             OnPropertyChanged(nameof(HasSelectedStep));
+            OnPropertyChanged(nameof(CanCopySteps));
             OnTempoHereChanged();
             OnCurrentPartChanged();
         }
@@ -1270,6 +1271,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(RangeStart));
         OnPropertyChanged(nameof(RangeEnd));
         OnPropertyChanged(nameof(HasRange));
+        OnPropertyChanged(nameof(CanCopySteps));
     }
 
     /// <summary>One bar of clicks before the phrase starts (not when continuing after a pause).</summary>

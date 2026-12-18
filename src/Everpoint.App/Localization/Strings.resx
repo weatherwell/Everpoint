@@ -107,6 +107,12 @@ Build something and press Save.</value></data>
   <data name="Tip_Bend" xml:space="preserve"><value>Bend the string up by a half step, a whole step or more, and let it back down</value></data>
   <data name="Slide_Repick" xml:space="preserve"><value>Pluck again</value></data>
   <data name="Tip_SlideRepick" xml:space="preserve"><value>The slide arrives and the note is picked once more (a shift slide); off: it flows on without a new pick</value></data>
+  <data name="Button_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Button_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Tip_Copy" xml:space="preserve"><value>Copies the part picked as for a loop (drag its edges), or the selected step (⌘C)</value></data>
+  <data name="Tip_Paste" xml:space="preserve"><value>Puts the copied steps in after the picked part or the selected step (⌘V)</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Copied: {0} steps</value></data>
+  <data name="Status_Pasted" xml:space="preserve"><value>Pasted: {0} steps</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>

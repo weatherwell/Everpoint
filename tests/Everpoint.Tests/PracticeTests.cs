@@ -116,6 +116,24 @@ public class PracticeTests
     }
 
     [Fact]
+    public void A_picked_part_is_copied_and_pasted_after_itself_undoably()
+    {
+        var (vm, sound) = SixQuarters();     // frets 0…5 on the low string
+        vm.SelectStepCommand.Execute(1);
+        vm.SetLoopCommand.Execute((1, 2));
+        vm.CopyStepsCommand.Execute(null);
+        Assert.True(vm.CanPasteSteps);
+        vm.PasteStepsCommand.Execute(null);
+        Assert.Equal([0, 1, 2, 1, 2, 3, 4, 5], vm.PhraseSteps.Select(s => s.Notes[0].Fret));
+        Assert.Equal(4, vm.SelectedStep);    // the last one put in
+        vm.PasteStepsCommand.Execute(null);  // the part is gone now: after the selected step
+        Assert.Equal([0, 1, 2, 1, 2, 1, 2, 3, 4, 5], vm.PhraseSteps.Select(s => s.Notes[0].Fret));
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(6, vm.PhraseSteps.Count);
+    }
+
+    [Fact]
     public void A_click_outside_the_part_goes_back_to_the_whole_phrase()
     {
         var (vm, sound) = SixQuarters();
