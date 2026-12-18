@@ -174,6 +174,16 @@ public sealed class MarkupText : Panel
                 figure.Children.Add(Point(line[0] == '+', line[2..]));
                 continue;
             }
+            if (figure is not null && (line.StartsWith("~+ ") || line.StartsWith("~- ")))
+            {
+                // a caption that says right or wrong: in the colour of the pluses or the minuses
+                figure.Children.Add(new TextBlock
+                {
+                    Text = line[3..], FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = line[1] == '+' ? Good : Bad,
+                    Margin = new Thickness(2, 0, 0, 0), TextWrapping = TextWrapping.Wrap,
+                });
+                continue;
+            }
             if (figure is not null && line.StartsWith("~ "))
             {
                 // a plain caption: what the photo or the clip is

@@ -396,10 +396,21 @@
             <!-- the guide's topics, then the riff breakdowns as a group of their own; one topic is open at a time -->
             <Border Classes="glass rail" Padding="8,8">
               <StackPanel>
+                <TextBlock Classes="rowlabel" Margin="10,4,8,6" Text="{x:Static loc:Strings.Technique_Guide}" />
                 <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" Margin="0,4" TextWrapping="Wrap" />
+                      <Grid ColumnDefinitions="26,*" Margin="0,3">
+                        <TextBlock Classes="topicnumber">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static vm:MainViewModel.TopicNumber}">
+                              <Binding />
+                              <Binding Path="$parent[ListBox].ItemsSource" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" />
+                      </Grid>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
@@ -416,7 +427,7 @@
                 <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding RiffTopics}" SelectedItem="{Binding SelectedTopic}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Margin="0,4" TextWrapping="Wrap">
+                      <TextBlock Margin="26,3,0,3" TextWrapping="Wrap">
                         <Run Text="{Binding Label}" />
                         <InlineUIContainer BaselineAlignment="Top">
                           <TextBlock Classes="soon" Text="{x:Static loc:Strings.Riff_New}" IsVisible="{Binding Converter={x:Static vm:MainViewModel.IsNewRiff}}" />
@@ -427,15 +438,21 @@
                 </ListBox>
               </StackPanel>
             </Border>
-            <Border x:Name="TopicPanel" Grid.Column="1" Classes="glass" Padding="24,14,14,14">
-              <!-- a riff: its tab opens in the editor, to play it, slow it down and see it on the neck -->
-              <DockPanel>
-                <Button DockPanel.Dock="Top" HorizontalAlignment="Right" Classes="ghost action" Margin="0,0,16,4" IsVisible="{Binding HasTopicTab}"
-                        Content="{x:Static loc:Strings.Button_OpenRiff}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}" />
+            <!-- the text is the page itself, no card around it -->
+            <Border x:Name="TopicPanel" Grid.Column="1" Padding="24,14,14,14">
                 <ScrollViewer x:Name="TopicScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                  <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
+                  <StackPanel>
+                    <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
+                    <!-- a riff: its tab opens in the editor, to play it, slow it down and see it on the neck -->
+                    <Button Classes="ghost main openriff" HorizontalAlignment="Left" Margin="4,14,0,28" IsVisible="{Binding HasTopicTab}"
+                            ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{x:Static loc:Strings.Button_OpenRiff}" FontSize="17" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static loc:Strings.Tip_OpenRiff}" FontSize="12" FontWeight="Normal" Opacity="0.7" TextWrapping="Wrap" MaxWidth="380" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
                 </ScrollViewer>
-              </DockPanel>
             </Border>
           </Grid>
 

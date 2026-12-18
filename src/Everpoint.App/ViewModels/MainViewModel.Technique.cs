@@ -64,6 +64,10 @@ public sealed partial class MainViewModel
     /// Riff breakdowns, a group of their own under the guide: riffs of our own in the manner of a style, with the
     /// steps, videos slow and at speed, and the tab (a phrase link, as Share makes it) to open in the editor.
     /// </summary>
+    /// <summary>A topic's number in the guide's list: "01", "02"…</summary>
+    public static readonly Avalonia.Data.Converters.FuncMultiValueConverter<object?, string> TopicNumber =
+        new(values => values.ToList() is [var item, System.Collections.IList list] && list.IndexOf(item) is >= 0 and var i ? $"{i + 1:00}" : "");
+
     /// <summary>The riff breakdown marked "New" in the list: the latest one.</summary>
     public static readonly Avalonia.Data.Converters.FuncValueConverter<Choice?, bool> IsNewRiff =
         new(c => c is not null && c.Label == Strings.Topic_RiffThrash);

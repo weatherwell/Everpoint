@@ -19,6 +19,7 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
+        Page.SizeChanged += OnPageSized;
         Controls.GlowDrift.Start(Backdrop, () => DataContext is MainViewModel { IsSoundPlaying: true });
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.
@@ -59,6 +60,14 @@ public partial class MainView : UserControl
     /// playback panel and the tabs of a phrase), and only then the section's settings, to scroll down to; the three sections in a bar
     /// at the bottom; the rail's file actions in a "⋯" menu; the root notes in a row that scrolls sideways.
     /// </summary>
+    /// <summary>The guide fills the page down to the footer: its text scrolls in it, the topics stay where they are.</summary>
+    private double GuideHeight() => Math.Max(480, Page.Bounds.Height - 72);
+
+    private void OnPageSized(object? sender, SizeChangedEventArgs e)
+    {
+        if (!_compact && e.HeightChanged) TechniqueGrid.Height = GuideHeight();
+    }
+
     private void ApplyCompact(bool compact)
     {
         if (compact == _compact) return;
@@ -100,7 +109,7 @@ public partial class MainView : UserControl
         // the guide: topics beside the text ⇄ above it
         TechniqueGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "220,*");
         TechniqueGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "*");
-        TechniqueGrid.Height = compact ? double.NaN : 640;
+        TechniqueGrid.Height = compact ? double.NaN : GuideHeight();
         Grid.SetColumn(TopicPanel, compact ? 0 : 1);
         Grid.SetRow(TopicPanel, compact ? 1 : 0);
         TopicPanel.Padding = compact ? new Avalonia.Thickness(14, 10, 4, 10) : new Avalonia.Thickness(24, 14, 14, 14);

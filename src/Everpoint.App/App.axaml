@@ -437,6 +437,28 @@
       <Setter Property="BorderBrush" Value="#AA5B7CFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- the guide's topics: roomier than the modes rail, each with its number in the gradient -->
+    <Style Selector="Border.rail ListBox.technique ListBoxItem">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="TextBlock.topicnumber">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="0,2,0,0" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFB37A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="0.55" />
+          <GradientStop Color="#BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Button.openriff">
+      <Setter Property="Padding" Value="22,12" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
     <!-- the chosen topic: rimmed with the song parts' gradient (amber, pink, violet), the same colours faintly inside -->
     <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">
       <Setter Property="BorderBrush">
