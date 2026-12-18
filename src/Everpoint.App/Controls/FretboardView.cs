@@ -599,6 +599,13 @@ public sealed class FretboardView : Control
         var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
         if (!ghost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, Color.FromArgb(120, 0, 0, 0));
         DrawDotText(ctx, dot.Label, c, size, ghost ? Color.FromArgb(115, 255, 255, 255) : Colors.White);
+
+        // the finger that holds it: a small dark badge on its upper right
+        if (dot.Finger.Length == 0) return;
+        var badge = new Point(c.X + radius * 0.78, c.Y - radius * 0.78);
+        var r = Math.Max(5.5, radius * 0.46);
+        ctx.DrawEllipse(new SolidColorBrush(Color.FromArgb((byte)(235 * fade), 14, 16, 24)), new Pen(new SolidColorBrush(W(150)), 1), badge, r, r);
+        DrawText(ctx, dot.Finger, badge, r * 1.3, Color.FromArgb((byte)(255 * fade), 255, 255, 255), FontWeight.SemiBold);
     }
 
     private static void DrawDotText(DrawingContext ctx, string text, Point center, double size, Color color) =>

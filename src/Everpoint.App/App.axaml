@@ -247,6 +247,23 @@
     <Style Selector=":is(Control).rowbody">
       <Setter Property="Margin" Value="0,0,0,14" />
     </Style>
+    <!-- the places of a note (fingering): pills one under another, each with a second line -->
+    <Style Selector="ListBox.pills.places">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="6" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.pills.places ListBoxItem">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="ListBox.pills.places ListBoxItem:selected TextBlock.muted">
+      <Setter Property="Foreground" Value="#4A5060" />
+    </Style>
     <!-- pills followed by other buttons in the same row -->
     <Style Selector="ListBox.pills.inline">
       <Setter Property="ItemsPanel">

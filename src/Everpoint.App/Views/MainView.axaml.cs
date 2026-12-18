@@ -224,6 +224,10 @@ public partial class MainView : UserControl
             _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(Site, page)); // in a new tab: what is on the neck stays
     }
 
+    /// <summary>The fingering menu closed: a place only tried out is not kept.</summary>
+    private void OnFingeringClosed(object? sender, EventArgs e) =>
+        (DataContext as MainViewModel)?.BackToWrittenPlaceCommand.Execute(null);
+
     /// <summary>The settings menu always opens at its top (focusing a control inside would scroll it a little).</summary>
     private void OnSettingsOpened(object? sender, EventArgs e)
     {

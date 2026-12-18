@@ -859,6 +859,7 @@ public sealed partial class MainViewModel : ViewModelBase
             nameof(HasHarmonic), nameof(CanNaturalHarmonic), nameof(IsNaturalHarmonic), nameof(IsArtificialHarmonic), nameof(IsPinchHarmonic), nameof(IsSemiHarmonic), nameof(IsTapHarmonic),
             nameof(CanChooseHarmonicHeight), nameof(SelectedHarmonicHeight) })
             OnPropertyChanged(name);
+        OnFingeringChanged();
     }
 
     public ICommand AddStepCommand { get; private set; } = null!;
@@ -1779,6 +1780,8 @@ public sealed partial class MainViewModel : ViewModelBase
             .DistinctBy(n => (n.StringIndex, n.Fret))
             .Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root), IsGhost: true));
         var focused = focusNotes.Select(n => new FretDot(n.StringIndex, n.Fret, Label(n.PitchClass), Degrees.Number(n.PitchClass - phrase.Root)));
+        if (focus == SelectedStep && PlayingStep < 0) focused = FingeredDots(focused, focusNotes); // fingers and a place being tried
+        else focused = focused.Zip(focusNotes, (d, n) => d with { Finger = FingerLabel(n.Style) });
         return ghosts.Concat(focused).ToList();
     }
 

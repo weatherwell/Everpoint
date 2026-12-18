@@ -179,7 +179,7 @@ public static class PhraseLink
         w.Write((byte)((s.LetRing ? 1 : 0) | (s.PalmMute ? 2 : 0) | (s.Dead ? 4 : 0) | (s.Staccato ? 8 : 0) | (s.Legato ? 16 : 0) | (technique is null ? 0 : 32)));
         w.Write((sbyte)Math.Clamp(Math.Round(s.SlideFrom * 4), -127, 127));
         w.Write((sbyte)Math.Clamp(s.HarmonicShift, -127, 127));
-        w.Write((byte)((Math.Sign(s.Accent) + 1) * 3 + Math.Sign(s.SlideOut) + 1));
+        w.Write((byte)((Math.Sign(s.Accent) + 1) * 3 + Math.Sign(s.SlideOut) + 1 | Math.Clamp(s.Finger, 0, NoteStyle.Thumb) << 4)); // the finger above
         w.Write((byte)s.Harmonic);
         if (technique is null) return;
         w.Write((byte)((technique.Release ? 1 : 0) | (technique.Vibrato ? 2 : 0) | Math.Clamp(technique.BendSemitones, 0, 15) << 2));
@@ -194,10 +194,10 @@ public static class PhraseLink
 
     private static (NoteStyle?, Articulation?) ReadStyle(BinaryReader r)
     {
-        int flags = r.ReadByte(), slide = r.ReadSByte(), shift = In(r.ReadSByte(), -48, 48), signs = In(r.ReadByte(), 0, 8), kind = r.ReadByte();
+        int flags = r.ReadByte(), slide = r.ReadSByte(), shift = In(r.ReadSByte(), -48, 48), packed = r.ReadByte(), signs = In(packed & 15, 0, 8), finger = In(packed >> 4, 0, NoteStyle.Thumb), kind = r.ReadByte();
         if (!Enum.IsDefined((HarmonicKind)kind)) throw new FormatException();
         var style = new NoteStyle((flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, (flags & 8) != 0, (flags & 16) != 0,
-            In(slide, -96, 96) / 4.0, shift, signs / 3 - 1, signs % 3 - 1, (HarmonicKind)kind);
+            In(slide, -96, 96) / 4.0, shift, signs / 3 - 1, signs % 3 - 1, (HarmonicKind)kind, finger);
         Articulation? technique = null;
         if ((flags & 32) != 0)
         {

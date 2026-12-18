@@ -700,6 +700,41 @@
                     </Button.Flyout>
                   </Button>
                   <ToggleButton IsEnabled="{Binding CanUseTechnique}" Classes="chip row" Content="{x:Static loc:Strings.Vibrato}" IsChecked="{Binding IsVibrato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Vibrato}" />
+                  <!-- experimental: which finger, and the same note elsewhere, tried before it is kept -->
+                  <Button Classes="chip" Classes.on="{Binding HasFingering}" IsEnabled="{Binding CanFinger}" ToolTip.Tip="{x:Static loc:Strings.Tip_Fingering}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <TextBlock Text="{x:Static loc:Strings.Fingering}" VerticalAlignment="Center" />
+                      <TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" />
+                      <Path Classes="chevron" />
+                    </StackPanel>
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft" Closed="OnFingeringClosed">
+                        <StackPanel Spacing="8" MaxWidth="340">
+                          <TextBlock Classes="muted" FontSize="12" Margin="2,0,0,0" Text="{x:Static loc:Strings.Fingering_Finger}" />
+                          <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding Fingers}" SelectedItem="{Binding SelectedFinger}">
+                            <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" /></DataTemplate></ListBox.ItemTemplate>
+                          </ListBox>
+                          <TextBlock Classes="muted" FontSize="12" Margin="2,6,0,0" Text="{x:Static loc:Strings.Fingering_Places}" />
+                          <TextBlock FontSize="12" TextWrapping="Wrap" Margin="2,0,0,0" IsVisible="{Binding NeedsOneNote}" Text="{x:Static loc:Strings.Fingering_PickOne}" />
+                          <ListBox Classes="pills places" IsVisible="{Binding HasPlaces}" ItemsSource="{Binding Places}" SelectedItem="{Binding SelectedPlace}">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate x:DataType="vm:Choice">
+                                <StackPanel Spacing="1">
+                                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                  <TextBlock Text="{Binding Hint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPlaces}">
+                            <Button Classes="chip" Classes.on="{Binding IsTryingPlace}" Content="{x:Static loc:Strings.Fingering_Keep}" Command="{Binding KeepPlaceCommand}" IsEnabled="{Binding IsTryingPlace}" />
+                            <Button Classes="ghost" Content="{x:Static loc:Strings.Fingering_Back}" Command="{Binding BackToWrittenPlaceCommand}" IsEnabled="{Binding IsTryingPlace}" />
+                          </StackPanel>
+                          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Fingering_Hint}" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
                 </StackPanel></ScrollViewer>
                 </StackPanel>
               </Grid>

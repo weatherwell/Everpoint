@@ -20,12 +20,16 @@ namespace Everpoint.Core.Model;
 /// <paramref name="Harmonic"/>: exactly the fretted pitch, like the natural one over fret 12.</param>
 /// <param name="Accent">1 = accented (louder), −1 = ghost note (quieter).</param>
 /// <param name="SlideOut">Slides away to nowhere at its end: −1 down, towards the headstock, 1 up, towards the body.</param>
+/// <param name="Finger">Which finger of the fretting hand holds it: 0 = not said, 1 index … 4 little, 5 thumb. Not heard.</param>
 /// <param name="Harmonic">Which kind of harmonic. None with a <paramref name="HarmonicShift"/>: saved before kinds were known.</param>
 public sealed record NoteStyle(
     bool LetRing = false, bool PalmMute = false, bool Dead = false, bool Staccato = false, bool Legato = false,
     double SlideFrom = 0, int HarmonicShift = 0, int Accent = 0, int SlideOut = 0,
-    HarmonicKind Harmonic = HarmonicKind.None)
+    HarmonicKind Harmonic = HarmonicKind.None, int Finger = 0)
 {
+    /// <summary>The fretting hand's fingers for <see cref="Finger"/>: none, index 1 … little 4, and the thumb over the neck.</summary>
+    public const int Thumb = 5;
+
     [JsonIgnore]
     public bool IsHarmonic => Harmonic != HarmonicKind.None || HarmonicShift != 0;
 

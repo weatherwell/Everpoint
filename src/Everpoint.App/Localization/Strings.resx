@@ -113,6 +113,23 @@ Build something and press Save.</value></data>
   <data name="Tip_Paste" xml:space="preserve"><value>Puts the copied steps in after the picked part or the selected step (⌘V)</value></data>
   <data name="Status_Copied" xml:space="preserve"><value>Copied: {0} steps</value></data>
   <data name="Status_Pasted" xml:space="preserve"><value>Pasted: {0} steps</value></data>
+  <data name="Finger_None" xml:space="preserve"><value>No finger written</value></data>
+  <data name="Finger_Index" xml:space="preserve"><value>Index finger</value></data>
+  <data name="Finger_Middle" xml:space="preserve"><value>Middle finger</value></data>
+  <data name="Finger_Ring" xml:space="preserve"><value>Ring finger</value></data>
+  <data name="Finger_Little" xml:space="preserve"><value>Little finger</value></data>
+  <data name="Finger_Thumb" xml:space="preserve"><value>Thumb over the neck</value></data>
+  <data name="Fingering" xml:space="preserve"><value>Fingering</value></data>
+  <data name="Fingering_Finger" xml:space="preserve"><value>Finger</value></data>
+  <data name="Fingering_Places" xml:space="preserve"><value>The same note elsewhere</value></data>
+  <data name="Fingering_Place" xml:space="preserve"><value>string {0}, fret {1}</value></data>
+  <data name="Fingering_Jumps" xml:space="preserve"><value>jump from the note before: {0}, to the next: {1}</value></data>
+  <data name="Fingering_Written" xml:space="preserve"><value>As written</value></data>
+  <data name="Fingering_PickOne" xml:space="preserve"><value>A chord: pick one of its notes in Notes to move it.</value></data>
+  <data name="Fingering_Keep" xml:space="preserve"><value>Keep this place</value></data>
+  <data name="Fingering_Back" xml:space="preserve"><value>Back to the written one</value></data>
+  <data name="Fingering_Hint" xml:space="preserve"><value>Try a place: it is lit on the neck and heard; the numbers are how many frets the hand jumps. Nothing changes until you keep it.</value></data>
+  <data name="Tip_Fingering" xml:space="preserve"><value>Which finger holds the note, and where else on the neck it is (experimental)</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>
