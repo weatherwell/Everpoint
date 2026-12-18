@@ -49,13 +49,14 @@ public sealed partial class MainViewModel
 
     // ---- Topics ----
 
-    /// <summary>The topics of the guide in the order to read them; more (the left hand, upstroke…) come later.</summary>
+    /// <summary>The topics of the guide in the order to read them; more (upstroke…) come later.</summary>
     public IReadOnlyList<Choice> TechniqueTopics { get; } =
     [
         new(Strings.Technique_PrinciplesText, Strings.Topic_Principles, ""),
         new(Strings.Technique_GuitarText, Strings.Topic_Guitar, ""),
         new(Strings.Technique_PickText, Strings.Topic_Pick, ""),
         new(Strings.Technique_AttackText, Strings.Topic_Attack, ""),
+        new(Strings.Technique_LeftHandText, Strings.Topic_LeftHand, ""),
     ];
 
     public Choice SelectedTopic

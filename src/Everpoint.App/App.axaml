@@ -420,8 +420,24 @@
       <Setter Property="BorderBrush" Value="#AA5B7CFF" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- the chosen topic: rimmed with the song parts' gradient (amber, pink, violet), the same colours faintly inside -->
     <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">
-      <Setter Property="BorderBrush" Value="#AAF0B070" />
+      <Setter Property="BorderBrush">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#E0FFB37A" Offset="0" />
+          <GradientStop Color="#D0FF8FB8" Offset="0.55" />
+          <GradientStop Color="#C0BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Border.rail ListBox.technique ListBoxItem:selected /template/ ContentPresenter, Border.rail ListBox.technique ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#26FFB37A" Offset="0" />
+          <GradientStop Color="#1CFF8FB8" Offset="0.55" />
+          <GradientStop Color="#18BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
     </Style>
     <Style Selector="Border.rail ListBox.theory ListBoxItem:selected">
       <Setter Property="BorderBrush" Value="#AAE0789A" />

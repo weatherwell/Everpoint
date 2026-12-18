@@ -37,7 +37,7 @@ public class TechniqueTests
     {
         var vm = new MainViewModel();
         Assert.All(vm.Sections, s => Assert.False(s.IsComing));
-        Assert.Equal(4, vm.TechniqueTopics.Count);
+        Assert.Equal(5, vm.TechniqueTopics.Count);
         Assert.Same(vm.TechniqueTopics[0], vm.SelectedTopic);
         foreach (var topic in vm.TechniqueTopics)
         {

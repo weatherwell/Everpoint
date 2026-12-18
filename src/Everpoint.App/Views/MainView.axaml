@@ -138,8 +138,8 @@
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedLeft">
               <MenuItem Header="{x:Static loc:Strings.Button_Import}" Command="{Binding ImportCommand}" />
-              <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Library}" Command="{Binding LibraryCommand}" />
+              <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Export}" Command="{Binding ExportCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Share}" Command="{Binding ShareCommand}" IsEnabled="{Binding IsPhraseMode}" />
             </MenuFlyout>
@@ -368,8 +368,8 @@
           <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" IsVisible="{Binding IsNotTechnique}">
             <StackPanel>
               <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
-              <Button Classes="nav" Command="{Binding SaveCommand}" Content="{x:Static loc:Strings.Button_Save}" />
               <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
+              <Button Classes="nav" Command="{Binding SaveCommand}" Content="{x:Static loc:Strings.Button_Save}" />
               <Button Classes="nav" Command="{Binding ExportCommand}" Content="{x:Static loc:Strings.Button_Export}" />
               <Button Classes="nav" Command="{Binding ShareCommand}" Content="{x:Static loc:Strings.Button_Share}" IsEnabled="{Binding IsPhraseMode}" />
             </StackPanel>
@@ -383,7 +383,7 @@
               <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:Choice">
-                    <TextBlock Text="{Binding Label}" Margin="0,4" />
+                    <TextBlock Text="{Binding Label}" Margin="0,4" TextWrapping="Wrap" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
@@ -543,7 +543,7 @@
               </ctl:SectionPanel>
 
               <!-- Phrase: everything here is about the SELECTED STEP; the whole phrase is controlled in the transport bar -->
-              <Grid IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+              <Grid IsVisible="{Binding IsPhraseMode}" ctl:Motion.FadesIn="True" ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto">
                 <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" Margin="2,0,0,6">
                   <TextBlock Classes="muted" FontSize="12" Margin="0,4,0,0" Text="{x:Static loc:Strings.Hint_Keys}" />
                   <Button Classes="info" Content="i">
@@ -582,14 +582,18 @@
                 </StackPanel></ScrollViewer>
 
                 <TextBlock Grid.Row="3" Classes="rowlabel" Text="{x:Static loc:Strings.Header_Playing}" />
-                <ScrollViewer Grid.Row="3" Grid.Column="1" Classes="row"><StackPanel Classes="rowbody" Orientation="Horizontal" IsEnabled="{Binding CanStyle}">
+                <!-- two rows: one is too long in some languages; the bend and vibrato work in Explore too, the rest on a chosen step -->
+                <StackPanel Grid.Row="3" Grid.Column="1">
+                <ScrollViewer Classes="row" Margin="0,0,0,2"><StackPanel Classes="rowbody" Margin="0,0,0,6" Orientation="Horizontal" IsEnabled="{Binding CanStyle}">
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_LetRing}" IsChecked="{Binding IsLetRing}" ToolTip.Tip="{x:Static loc:Strings.Tip_LetRing}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_PalmMute}" IsChecked="{Binding IsPalmMute}" ToolTip.Tip="{x:Static loc:Strings.Tip_PalmMute}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Dead}" IsChecked="{Binding IsDead}" ToolTip.Tip="{x:Static loc:Strings.Tip_Dead}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Staccato}" IsChecked="{Binding IsStaccato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Staccato}" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_HammerOn}" IsChecked="{Binding IsHammerOn}" IsEnabled="{Binding CanHammerOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_HammerOn}" ToolTip.ShowOnDisabled="True" />
                   <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_PullOff}" IsChecked="{Binding IsPullOff}" IsEnabled="{Binding CanPullOff}" ToolTip.Tip="{x:Static loc:Strings.Tip_PullOff}" ToolTip.ShowOnDisabled="True" />
-                  <Button Classes="chip" Classes.on="{Binding HasSlide}" ToolTip.Tip="{x:Static loc:Strings.Tip_Slide}">
+                </StackPanel></ScrollViewer>
+                <ScrollViewer Classes="row"><StackPanel Classes="rowbody" Orientation="Horizontal">
+                  <Button Classes="chip" Classes.on="{Binding HasSlide}" IsEnabled="{Binding CanStyle}" ToolTip.Tip="{x:Static loc:Strings.Tip_Slide}">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                       <TextBlock Text="{x:Static loc:Strings.Style_Slide}" />
                       <Path Classes="chevron" />
@@ -612,7 +616,7 @@
                       </Flyout>
                     </Button.Flyout>
                   </Button>
-                  <Button Classes="chip" Classes.on="{Binding HasHarmonic}" ToolTip.Tip="{x:Static loc:Strings.Tip_Harmonic}">
+                  <Button Classes="chip" Classes.on="{Binding HasHarmonic}" IsEnabled="{Binding CanStyle}" ToolTip.Tip="{x:Static loc:Strings.Tip_Harmonic}">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                       <TextBlock Text="{x:Static loc:Strings.Style_Harmonic}" />
                       <Path Classes="chevron" />
@@ -642,22 +646,32 @@
                       </Flyout>
                     </Button.Flyout>
                   </Button>
-                  <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Accent}" IsChecked="{Binding IsAccent}" ToolTip.Tip="{x:Static loc:Strings.Tip_Accent}" />
-                  <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Style_Ghost}" IsChecked="{Binding IsGhost}" ToolTip.Tip="{x:Static loc:Strings.Tip_Ghost}" />
+                  <ToggleButton IsEnabled="{Binding CanStyle}" Classes="chip row" Content="{x:Static loc:Strings.Style_Accent}" IsChecked="{Binding IsAccent}" ToolTip.Tip="{x:Static loc:Strings.Tip_Accent}" />
+                  <ToggleButton IsEnabled="{Binding CanStyle}" Classes="chip row" Content="{x:Static loc:Strings.Style_Ghost}" IsChecked="{Binding IsGhost}" ToolTip.Tip="{x:Static loc:Strings.Tip_Ghost}" />
+                  <!-- the bend and its release in one place, like the slide and the harmonic; vibrato beside it -->
+                  <Button Classes="chip" Classes.on="{Binding HasBend}" IsEnabled="{Binding CanUseTechnique}" ToolTip.Tip="{x:Static loc:Strings.Tip_Bend}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="{x:Static loc:Strings.Header_TechniqueShort}" />
+                      <Path Classes="chevron" />
+                    </StackPanel>
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Spacing="8">
+                          <ListBox Classes="pills" ItemsSource="{Binding Bends}" SelectedItem="{Binding SelectedBend}">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate x:DataType="vm:Choice">
+                                <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                          <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Release}" IsChecked="{Binding IsRelease}" ToolTip.Tip="{x:Static loc:Strings.Tip_Release}" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <ToggleButton IsEnabled="{Binding CanUseTechnique}" Classes="chip row" Content="{x:Static loc:Strings.Vibrato}" IsChecked="{Binding IsVibrato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Vibrato}" />
                 </StackPanel></ScrollViewer>
-
-                <TextBlock Grid.Row="4" Classes="rowlabel" Text="{x:Static loc:Strings.Header_TechniqueShort}" />
-                <ScrollViewer Grid.Row="4" Grid.Column="1" Classes="row"><StackPanel Classes="rowbody" Orientation="Horizontal" IsEnabled="{Binding CanUseTechnique}">
-                  <ListBox Classes="pills inline" ItemsSource="{Binding Bends}" SelectedItem="{Binding SelectedBend}">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:Choice">
-                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-                  <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Release}" IsChecked="{Binding IsRelease}" ToolTip.Tip="{x:Static loc:Strings.Tip_Release}" />
-                  <ToggleButton Classes="chip row" Content="{x:Static loc:Strings.Vibrato}" IsChecked="{Binding IsVibrato}" ToolTip.Tip="{x:Static loc:Strings.Tip_Vibrato}" />
-                </StackPanel></ScrollViewer>
+                </StackPanel>
               </Grid>
             </StackPanel>
             </ScrollViewer>

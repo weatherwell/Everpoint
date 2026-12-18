@@ -716,6 +716,9 @@ public sealed partial class MainViewModel : ViewModelBase
         set => SetTechnique(t => t with { Vibrato = value });
     }
 
+    /// <summary>A bend or a release is on the chosen notes (or they differ): the Bend button is lit.</summary>
+    public bool HasBend => SelectedBend != Bends[0] || IsRelease;
+
     public bool CanUseTechnique => Exploring || HasSelectedStep && !_phrase.Steps[SelectedStep].Tied && ChosenTechniques.Count > 0;
 
     /// <summary>The bend in the picker that is nearest to a bend drawn as a curve in a file.</summary>
@@ -745,6 +748,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private void OnBendChanged()
     {
         OnPropertyChanged(nameof(SelectedBend));
+        OnPropertyChanged(nameof(HasBend));
         OnPropertyChanged(nameof(IsRelease));
         OnPropertyChanged(nameof(IsVibrato));
         OnPropertyChanged(nameof(CanUseTechnique));

@@ -103,6 +103,7 @@ Build something and press Save.</value></data>
   <data name="Tip_Loop" xml:space="preserve"><value>Loop the bar being played (or selected); drag the loop’s edges in the tab to make it longer or as short as one step</value></data>
   <data name="Settings_Tone" xml:space="preserve"><value>Tone</value></data>
   <data name="Release" xml:space="preserve"><value>Release</value></data>
+  <data name="Tip_Bend" xml:space="preserve"><value>Bend the string up by a half step, a whole step or more, and let it back down</value></data>
   <data name="Tip_Release" xml:space="preserve"><value>Bend up, hold, then let the string back down</value></data>
   <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
   <data name="Tip_Vibrato" xml:space="preserve"><value>Rock the string to make the pitch wobble</value></data>
@@ -139,7 +140,7 @@ Build something and press Save.</value></data>
   <data name="Tip_NoteTarget" xml:space="preserve"><value>Only the note on string {0}, fret {1}</value></data>
   <data name="Tip_Accent" xml:space="preserve"><value>Louder</value></data>
   <data name="Tip_Ghost" xml:space="preserve"><value>Ghost note: quieter</value></data>
-  <data name="Header_Playing" xml:space="preserve"><value>Playing</value></data>
+  <data name="Header_Playing" xml:space="preserve"><value>Technique</value></data>
   <data name="Header_TechniqueShort" xml:space="preserve"><value>Bend</value></data>
   <data name="Hint_Keys" xml:space="preserve"><value>Press Enter to add a step and Space to play or pause</value></data>
   <data name="Tip_NotesText" xml:space="preserve"><value>The notes and their degree in the chord / scale (1 = root, ♭3 = minor third, 5 = fifth …)</value></data>
@@ -414,19 +415,41 @@ Soon you will be able to publish your own music here.</value></data>
   <data name="Trainer_Experimental" xml:space="preserve"><value>Experimental: free for now; it may later become part of a paid plan.</value></data>
   <data name="Trainer_Status" xml:space="preserve"><value>Speed up: {0} % of {1} %, time round {2} of {3}</value></data>
   <data name="Trainer_Done" xml:space="preserve"><value>{0} %: you made it!</value></data>
-  <data name="Topic_Attack" xml:space="preserve"><value>Attack and Palm Mute</value></data>
+  <data name="Topic_Attack" xml:space="preserve"><value>Picking Hand: Attack, Downstroke, Palm Mute</value></data>
   <data name="Technique_AttackText" xml:space="preserve"><value># Attack
 A stroke of the right hand is a **whipping, throwing** and above all **sharp** movement. Attack is measured only by **sharpness**, not by physical strength. The impulse should come **only from the wrist** (moving apart from the forearm, for the most efficiency), not from the fingers or the forearm. The key to sharpness and snap is the **swing**: you need it almost everywhere, and it partly keeps the rhythm for you, like a pendulum.
 
 As it strikes, the pick should quickly **punch through the string with its very tip** at a slight glancing angle, most often **as close to the bridge as you can**: the strings are tighter there, so it is harder to dig in and drag the string. **Dragging the string** is the main source of sour notes on the thick strings, especially the 6th. A guitarist who can’t quite feel where the string is and is afraid of losing it keeps leaning on it without noticing, and pries it instead of punching through, smearing the attack. With a sharp stroke of the tip the string doesn’t visibly move sideways: it vibrates inwards, with no beating and no sour notes.
 
-## Picking-Hand Position and Palm Mute
+# Picking-Hand Position and Palm Mute
 The right hand should lie **across the strings**, not along them, and move **away from you**, not towards you: that way the movement is bigger and the stroke lighter. In the neutral position the edge of the palm rests on the strings so that the **“heart line”** falls roughly between the 4th and 5th strings, and **as close to the bridge as possible, without touching the bridge itself**. That is palm muting.
 
 The limits are critical. A little further from the bridge, and the sound turns dry, like ordinary muted notes. Touch the bridge, and the sound goes half-open and **“jelly-like”**, and most of the percussive bite is gone at once.
 
-## The Downstroke and How to Practise It
+# The Downstroke and How to Practise It
 The downstroke is the most basic and simple technique on the electric guitar, and with palm mute it is even easier than without: the hand rests relaxed instead of hanging in the air. Start at a free tempo, **very slowly**, with an aimed, precise stroke on the 6th string, with a swing. What matters is not to miss, not to hurry and to keep every stroke the same. Little by little add swing, sharpness and “throw”, without giving up accuracy.
 
 Once the repetitions are about the same and come easily, move on to the metronome: start at **70 BPM** and raise the tempo by **5 BPM** after every **10 clean, solid repetitions in a row**, keeping a strict watch for systematic mistakes.</value></data>
+  <data name="Topic_LeftHand" xml:space="preserve"><value>Fretting-Hand Position</value></data>
+  <data name="Technique_LeftHandText" xml:space="preserve"><value># Fretting-Hand Position
+The left hand has two points of support: the **thumb** and the lower (wide) **joint of the index finger**.
+
+The thumb almost always stays **behind the neck**, in its **upper half**, never dropping to the middle, and sits roughly opposite the index and middle fingers. The exceptions are bends and vibrato (when you grip the neck like a vice for support), muting the 6th string (when neither the middle finger nor the edge of the right hand can do it), and the blues grip.
+
+The most important thing for natural, easy movement of the left hand is a **completely straight, relaxed wrist**: the hand doesn’t poke forward or bend at odd angles, it draws back towards you, behind the neck.
+
+The index finger **only rests lightly** against the underside of the neck. A common mistake is shifting the point of support forward and pressing down the 1st string, which brings constant pulsing noise and a “mushy” sound.
+
+## Muting and the Index Finger
+Clean playing on a distorted electric guitar (with rare exceptions) means **muting every string you aren’t playing at the moment**, and the index finger does most of that work. In most parts it lies partly across the thin strings, touching them lightly to stop them ringing. For that it is set apart from the other fingers, turned slightly onto its edge and held **diagonally to the fret**: it must never spring off the neck into the air.
+
+The worst string for background noise is the **3rd**: that is where a gap under the index finger most often opens, and the unused strings start to ring.
+
+## Fingertips and Just Enough Pressure
+One of the main rules of easy, clean technique: every left-hand technique (except the barre) is played with **the very tips of the fingers**. That way the finger spends the least effort for the most effect.
+
+To drop the extra effort and avoid pressing too hard (one of the main sources of out-of-tune notes, especially high on the neck), put the fingertip **as close to the metal fret as you can**, without getting onto it, but don’t press yet. Start picking the string and slowly lower the finger to **the lightest pressure** at which the note rings clean, with no buzzing against the frets. You don’t need any more than that.
+
+## Strings Above the Fretted One and Cross-Muting
+The index finger must **never touch the string above the fretted one** (for example, the 6th when playing the 5th): that breaks rolls, chews up slides and makes you reshape the hand more than needed when changing positions. When the index finger plays, say, the 5th string, it mutes the strings below it, and the string above is easier to mute with the **middle finger** (though in some parts the 6th is left to hum on purpose). If the middle finger is busy, you can grip the neck like a vice and mute the 6th with the **thumb** over the top. Otherwise the basic way is to mute the strings above the index finger with **the edge of the right hand** (especially when playing on strings 1–4); at a high level it can mute precisely even at speed, without touching the neighbouring strings.</value></data>
 </root>
