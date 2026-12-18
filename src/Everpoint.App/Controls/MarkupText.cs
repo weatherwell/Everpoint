@@ -19,7 +19,7 @@ public sealed class MarkupText : Panel
     private const double TextWidth = 860, Gap = 36, SideMin = 300, SideMax = 440;
 
     private readonly StackPanel _text = new();
-    private readonly FigureRow _figures = new() { Margin = new Thickness(0, 18, 0, 0) };
+    private readonly StackPanel _figures = new() { Margin = new Thickness(0, 18, 0, 0), Spacing = 12 };
     private bool _beside;
 
     public MarkupText() => Children.AddRange([_text, _figures]);
@@ -124,17 +124,21 @@ public sealed class MarkupText : Panel
         var Children = _text.Children; // the text; the photos go to their own column
         var gap = false;
         var lead = false;
+        var inRow = false;
         StackPanel? figure = null;
         foreach (var raw in (Markup ?? "").Replace("\r", "").Split('\n'))
         {
             var line = raw.Trim();
-            if (line.Length == 0) { gap = true; continue; }
+            if (line.Length == 0) { gap = true; inRow = false; continue; }
             var top = Children.Count == 0 ? 0 : gap ? 18 : 6;
             gap = false;
             if (line.StartsWith("![") && line.EndsWith(']'))
             {
+                // photos one right after another stand in a row; an empty line or text starts a new row
+                if (!inRow) _figures.Children.Add(new FigureRow());
                 figure = Figure(line[2..^1]);
-                _figures.Children.Add(figure);
+                ((FigureRow)_figures.Children[^1]).Children.Add(figure);
+                inRow = true;
                 continue;
             }
             if (figure is not null && (line.StartsWith("+ ") || line.StartsWith("- ")))
@@ -143,6 +147,7 @@ public sealed class MarkupText : Panel
                 continue;
             }
             figure = null;
+            inRow = false;
             if (line.StartsWith("# "))
             {
                 Children.Add(new TextBlock
