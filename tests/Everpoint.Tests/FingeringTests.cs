@@ -60,6 +60,17 @@ public class FingeringTests
     }
 
     [Fact]
+    public void A_place_is_tried_after_a_finger_is_chosen()
+    {
+        var vm = Editor([(1, 5)], [(2, 7)]);
+        vm.SelectStepCommand.Execute(1);
+        vm.SelectedFinger = vm.Fingers[3];
+        vm.SelectedPlace = vm.Places.Single(p => p.Value.Equals((1, 12)));
+        Assert.True(vm.IsTryingPlace);
+        Assert.Equal((1, 12), vm.SelectedPlace!.Value);
+    }
+
+    [Fact]
     public void A_chord_needs_one_of_its_notes_picked_and_its_strings_are_taken()
     {
         var vm = Editor([(1, 3), (2, 5)]);

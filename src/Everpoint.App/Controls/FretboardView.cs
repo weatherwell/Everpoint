@@ -602,8 +602,8 @@ public sealed class FretboardView : Control
 
         // the finger that holds it: a small dark badge on its upper right
         if (dot.Finger.Length == 0) return;
-        var badge = new Point(c.X + radius * 0.78, c.Y - radius * 0.78);
-        var r = Math.Max(5.5, radius * 0.46);
+        var r = Math.Max(7.5, radius * 0.62);
+        var badge = new Point(c.X + radius * 0.85, c.Y - radius * 0.85);
         ctx.DrawEllipse(new SolidColorBrush(Color.FromArgb((byte)(235 * fade), 14, 16, 24)), new Pen(new SolidColorBrush(W(150)), 1), badge, r, r);
         DrawText(ctx, dot.Finger, badge, r * 1.3, Color.FromArgb((byte)(255 * fade), 255, 255, 255), FontWeight.SemiBold);
     }

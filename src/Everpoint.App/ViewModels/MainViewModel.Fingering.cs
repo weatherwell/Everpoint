@@ -107,8 +107,12 @@ public sealed partial class MainViewModel
     private void OnFingeringChanged()
     {
         if (_tryPlace is not null && PlacedNote is null) _tryPlace = null;
-        _places = PlacedNote is { } note ? PlacesOf(note) : [];
-        OnPropertyChanged(nameof(Places));
+        var places = PlacedNote is { } note ? PlacesOf(note) : [];
+        if (!places.SequenceEqual(_places))
+        {
+            _places = places; // only when they differ: a new list would drop what the picker has chosen
+            OnPropertyChanged(nameof(Places));
+        }
         foreach (var name in new[] { nameof(CanFinger), nameof(HasFingering), nameof(SelectedFinger), nameof(NeedsOneNote), nameof(HasPlaces),
             nameof(SelectedPlace), nameof(IsTryingPlace) })
             OnPropertyChanged(name);
