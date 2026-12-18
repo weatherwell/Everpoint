@@ -87,6 +87,8 @@ public sealed class VideoSound(ISoundService inner, IVideoPlayer video) : ISound
 
     private double SecondsAt(double whole) => Math.Max(0, _part!.Song.SecondsAt(_part.FromWhole + whole) + _part.Shift);
 
+    public void SetVolume(double volume) => inner.SetVolume(volume);
+
     public void PausePhrase()
     {
         if (_part is null) { inner.PausePhrase(); return; }

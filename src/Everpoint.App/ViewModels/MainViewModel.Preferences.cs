@@ -18,8 +18,24 @@ public sealed partial class MainViewModel
     [
         nameof(SelectedTone), nameof(DotColors), nameof(VisibleFrets), nameof(SelectedTuning), nameof(FlipNeck),
         nameof(ColoredStrings), nameof(FollowNotes), nameof(ShowDegrees), nameof(Bpm), nameof(SelectedMeter), nameof(SelectedGhostMode),
-        nameof(IsCountIn), nameof(IsBandOn), nameof(IsBackingTrack),
+        nameof(IsCountIn), nameof(IsBandOn), nameof(IsBackingTrack), nameof(Volume),
     ];
+
+    private double _volume = 100;
+
+    /// <summary>How loud everything the app plays is, 0 to 100 (the settings' slider).</summary>
+    public double Volume
+    {
+        get => _volume;
+        set
+        {
+            if (!SetField(ref _volume, Math.Clamp(Math.Round(value), 0, 100))) return;
+            _sound?.SetVolume(_volume / 100);
+            OnPropertyChanged(nameof(VolumeText));
+        }
+    }
+
+    public string VolumeText => $"{_volume:0} %";
 
     private void LoadPreferences()
     {
@@ -34,6 +50,7 @@ public sealed partial class MainViewModel
                     if (Color.TryParse(colors[slot.Degree - 1], out var c)) slot.Color = c;
             UpdateDotColors();
             if (p.VisibleFrets is { } frets) VisibleFrets = frets;
+            if (p.Volume is { } volume) Volume = volume;
             if (p.Tuning is { Count: 6 } offsets && offsets.All(o => o is >= -12 and <= 7))
                 SetTuning(Tuning.FromOffsets(offsets), retuneNotes: false);
             if (p.FlipNeck is { } flip) FlipNeck = flip;
@@ -67,6 +84,7 @@ public sealed partial class MainViewModel
         Tone = ((Instrument)(_ownTone ?? SelectedTone).Value).Id,
         DegreeColors = [.. ColorSlots.OrderBy(s => s.Degree).Select(s => s.Color.ToString())],
         VisibleFrets = (int)(_chosenFrets > 0 ? _chosenFrets : VisibleFrets),
+        Volume = (int)Volume,
         Tuning = [.. (_ownTuning ?? Board.Tuning.OpenStringsMidi).Zip(Tuning.Standard.OpenStringsMidi, (m, s) => m - s)],
         FlipNeck = FlipNeck,
         ColoredStrings = ColoredStrings,

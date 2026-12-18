@@ -89,15 +89,30 @@ public class PracticeTests
     [Fact]
     public void Loop_on_loops_the_bar_of_the_selected_step_and_off_plays_the_whole_phrase()
     {
-        var (vm, sound) = SixQuarters();     // 4/4: bar 1 = steps 0…3, bar 2 = steps 4…5
+        var (vm, sound) = SixQuarters();     // 4/4: bar 1 = steps 0…3, bar 2 = steps 4…7 once more come
+        for (var i = 0; i < 14; i++)          // … and on to five bars: long enough to loop a bar of it
+        {
+            vm.AddStepCommand.Execute(null);
+            vm.FretClickedCommand.Execute((0, 1));
+        }
         vm.SelectStepCommand.Execute(5);
         vm.IsLooping = true;
-        Assert.Equal((4, 5), (vm.RangeStart, vm.RangeEnd));
+        Assert.Equal((4, 7), (vm.RangeStart, vm.RangeEnd));
         vm.SelectStepCommand.Execute(2);
         vm.IsLooping = false;
         Assert.False(vm.HasRange);
         vm.IsLooping = true;
         Assert.Equal((0, 3), (vm.RangeStart, vm.RangeEnd));
+    }
+
+    [Fact]
+    public void Loop_on_a_short_phrase_loops_all_of_it()
+    {
+        var (vm, sound) = SixQuarters();     // two bars: made from scratch, meant to go round whole
+        vm.SelectStepCommand.Execute(5);
+        vm.IsLooping = true;
+        Assert.False(vm.HasRange);
+        Assert.True(vm.IsLooping);
     }
 
     [Fact]

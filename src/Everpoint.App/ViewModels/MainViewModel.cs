@@ -1028,7 +1028,10 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             if (!SetField(ref _isLooping, value)) return;
             if (!value) IsSpeedTrainer = false; // nothing to go round any more
-            if (value && !_phrase.IsEmpty && LoopBar(CurrentStepForLoop()) is var (first, last))
+            // a short phrase, made from scratch most likely: all of it goes round, not just the bar where the cursor is
+            if (value && !HasRange && _phrase.BarCount < WholeLoopBars)
+                _ = RestartPhraseAsync(_playingPhrase);
+            else if (value && !_phrase.IsEmpty && LoopBar(CurrentStepForLoop()) is var (first, last))
                 SetRange(first, last);
             else if (!value && HasRange)
                 SetRange(-1, -1);
@@ -1036,6 +1039,9 @@ public sealed partial class MainViewModel : ViewModelBase
                 _ = RestartPhraseAsync(_playingPhrase); // re-render with or without the tail folded back, same spot
         }
     }
+
+    /// <summary>A phrase shorter than this loops whole; a longer one loops the bar where it is.</summary>
+    private const int WholeLoopBars = 5;
 
     /// <summary>Where playback is, or the selected step when stopped.</summary>
     private int CurrentStepForLoop() =>

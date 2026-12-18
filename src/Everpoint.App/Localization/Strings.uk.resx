@@ -68,6 +68,7 @@
   <data name="Tray_Play" xml:space="preserve"><value>Відтворити поточне</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Вийти</value></data>
   <data name="Settings_Tip" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="Settings_Volume" xml:space="preserve"><value>Гучність</value></data>
   <data name="Settings_Frets" xml:space="preserve"><value>Ладів на грифі</value></data>
   <data name="Settings_FretsValue" xml:space="preserve"><value>Ладів: {0}</value></data>
   <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} — ступінь {1} · струна {3}, лад {4}</value></data>

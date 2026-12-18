@@ -18,6 +18,8 @@ public sealed class BrowserSound : ISoundService
     private const string OnceChannel = "once";
     private const int PieceSamples = 4096; // about 0.09 s
 
+    public void SetVolume(double volume) => WebAudio.SetVolume(volume);
+
     /// <summary>Ready before it starts, so the next pieces are never late.</summary>
     private const double LeadSeconds = 0.25;
     /// <summary>Kept ready while playing: covers a busy moment on the page, or a timer slowed down in the background.</summary>

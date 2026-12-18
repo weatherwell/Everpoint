@@ -60,5 +60,11 @@ public partial class MainViewModel
         Sounding = SoundingString.Of(step, ++_pluckSerial,
             _exploreStyle.Staccato ? seconds / 2 : plain || _exploreStyle.LetRing ? Math.Max(seconds, 1.2) : seconds);
         Play(new Phrase([step], tempo, _phrase.BeatsPerBar));
+
+        // lit like a played note: its dot in its degree's colour, which the plucked string takes on too
+        var pitchClass = Board.GetNoteAt(stringIndex, fret);
+        var label = ShowDegrees && Current is Phrase phrase ? phrase.GetDegreeLabel(pitchClass) : NoteNames.ToName(pitchClass);
+        Dots = [.. Dots.Where(d => d.IsGhost && (d.StringIndex, d.Fret) != (stringIndex, fret)),
+            new FretDot(stringIndex, fret, label, Degrees.Number(pitchClass - Current.Root))];
     }
 }

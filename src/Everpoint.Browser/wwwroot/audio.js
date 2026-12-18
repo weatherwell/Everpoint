@@ -18,12 +18,30 @@ const ROOM = 0.2;        // how loud the room is beside the guitar
 const ROOM_SECONDS = 1.3;
 let output = null;
 
+// ---- How loud: everything goes out through here, the settings' volume ----
+let master = null, level = 1;
+
+function speakersOut() {
+  const c = context();
+  if (!master) {
+    master = c.createGain();
+    master.gain.value = level * level; // the ear hears loudness about so: the slider's middle sounds like half
+    master.connect(c.destination);
+  }
+  return master;
+}
+
+export function volume(value) {
+  level = Math.max(0, Math.min(1, value));
+  if (master) master.gain.setTargetAtTime(level * level, context().currentTime, 0.02);
+}
+
 function room() {
   if (output) return output;
   const c = context();
   output = c.createGain();
   output.gain.value = 0.94;
-  output.connect(c.destination);
+  output.connect(speakersOut());
 
   const length = Math.round(ROOM_SECONDS * RATE);
   const answer = c.createBuffer(2, length, RATE);
@@ -45,7 +63,7 @@ function room() {
   walls.buffer = answer;
   const send = c.createGain();
   send.gain.value = ROOM;
-  output.connect(send).connect(walls).connect(c.destination);
+  output.connect(send).connect(walls).connect(speakersOut());
   return output;
 }
 
@@ -89,7 +107,7 @@ export function play(name, samplesView, loop, dry = name === "metronome") {
   const source = c.createBufferSource();
   source.buffer = ch.buffer;
   source.loop = loop;
-  source.connect(dry ? c.destination : room());
+  source.connect(dry ? speakersOut() : room());
   source.start(at);
   source.onended = () => { if (ch.source === source) ch.source = null; };
   ch.source = source;

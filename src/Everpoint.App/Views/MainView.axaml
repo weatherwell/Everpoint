@@ -212,6 +212,13 @@
                 <ScrollViewer x:Name="SettingsScroller" MaxHeight="540" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="SettingsBody" Width="300" Spacing="8" Margin="6,6,14,6">
 
+                  <!-- Volume: everything the app plays -->
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{x:Static loc:Strings.Settings_Volume}" />
+                    <TextBlock Grid.Column="1" Text="{Binding VolumeText}" Classes="muted" />
+                  </Grid>
+                  <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding Volume}" Margin="0,0,0,8" />
+
                   <!-- Frets -->
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{x:Static loc:Strings.Settings_Frets}" />

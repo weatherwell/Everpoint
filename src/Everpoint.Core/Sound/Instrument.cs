@@ -223,7 +223,7 @@ public abstract class Instrument
     {
         var rate = WaveRenderer.SampleRate;
         var length = Math.Min(output.Length, (int)(rate * MutedSeconds));
-        var cutoff = Math.Max(500, frequency * 2.2);
+        var cutoff = Math.Max(400, frequency * 1.8); // closed a little further: less of the open string gets through
         var k = (float)(1 - Math.Exp(-2 * Math.PI * cutoff / rate));
         float low1 = 0, low2 = 0;
         var muted = new float[length];
@@ -232,8 +232,11 @@ public abstract class Instrument
             low1 += k * (output[n] - low1);
             low2 += k * (low1 - low2);
             var t = n / (double)rate;
-            var envelope = Math.Exp(-t / 0.085) * (n > length - rate / 50 ? (length - n) / (rate / 50.0) : 1);
-            muted[n] = (float)(low2 * envelope * 2.2); // the filter takes the bright attack out: a chug is still played hard
+            var envelope = Math.Exp(-t / 0.065) * (n > length - rate / 50 ? (length - n) / (rate / 50.0) : 1);
+            // the filter takes the bright attack out, but a chug is played hard: a punch in the first hundredths of a
+            // second and the pick's click on top, then it dies away fast
+            var punch = 1 + 0.9 * Math.Exp(-t / 0.012);
+            muted[n] = (float)(low2 * envelope * punch * 2.3 + output[n] * 0.3 * Math.Exp(-t / 0.003));
         }
         return muted;
     }
@@ -388,7 +391,7 @@ public sealed class OverdriveElectric : Instrument
     protected override double PluckPosition => 0.12;
     protected override (double Volume, double Under) Harmonics => (1.8, 0.3);
 
-    private static readonly DrivenAmp Amp = new(tightHz: 110, middleDb: 5, first: 6, second: 2, scoopDb: 0, topHz: 4800, level: 0.34);
+    private static readonly DrivenAmp Amp = new(tightHz: 110, middleDb: 5, first: 6, second: 2, scoopDb: 0, topHz: 4800, level: 0.19);
 
     public override void Process(Span<float> mix, AmpState state) => Amp.Process(mix, state);
 }
@@ -406,7 +409,7 @@ public sealed class DistortionElectric : Instrument
     protected override double PluckPosition => 0.09;
     protected override (double Volume, double Under) Harmonics => (2, 0.35);
 
-    private static readonly DrivenAmp Amp = new(tightHz: 170, middleDb: 4, first: 28, second: 5, scoopDb: -4, topHz: 5200, level: 0.27);
+    private static readonly DrivenAmp Amp = new(tightHz: 170, middleDb: 4, first: 28, second: 5, scoopDb: -4, topHz: 5200, level: 0.15);
 
     public override void Process(Span<float> mix, AmpState state) => Amp.Process(mix, state);
 }

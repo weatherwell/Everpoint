@@ -68,6 +68,7 @@ Build something and press Save.</value></data>
   <data name="Tray_Play" xml:space="preserve"><value>Play current</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Settings_Tip" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Volume" xml:space="preserve"><value>Volume</value></data>
   <data name="Settings_Frets" xml:space="preserve"><value>Frets on the neck</value></data>
   <data name="Settings_FretsValue" xml:space="preserve"><value>{0} frets</value></data>
   <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} – degree {1} · string {3}, fret {4}</value></data>

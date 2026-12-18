@@ -10,6 +10,7 @@ namespace Everpoint.App.Services;
 public sealed class Preferences
 {
     public string? Tone { get; set; }
+    public int? Volume { get; set; }
     public List<string>? DegreeColors { get; set; }
     public int? VisibleFrets { get; set; }
     /// <summary>Semitones from standard tuning, low E first.</summary>

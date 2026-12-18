@@ -53,6 +53,7 @@ public class PlaybackTests
 
         vm.IsStaccato = true;                                   // shapes the notes you try, not the step
         vm.FretClickedCommand.Execute((1, 3));
+        Assert.Contains(vm.Dots, d => d is { StringIndex: 1, Fret: 3, IsGhost: false }); // lit like a played note
         vm.AddStepCommand.Execute(null);
         vm.DeleteStepCommand.Execute(null);
         Assert.Same(before, vm.Phrase);
@@ -300,13 +301,13 @@ public class PlaybackTests
     }
 
     [Fact]
-    public void Loop_on_while_playing_loops_the_bar_being_played()
+    public void Loop_on_while_playing_a_short_phrase_loops_all_of_it()
     {
         var (vm, sound) = PhraseOfFourQuarters();   // one bar of 4/4
         vm.SelectStepCommand.Execute(1);
         vm.PlayCommand.Execute(null);
         vm.IsLooping = true;
-        Assert.Equal((0, 3), (vm.RangeStart, vm.RangeEnd));
+        Assert.False(vm.HasRange);
         Assert.EndsWith("loop", sound.Calls.Last());
     }
 

@@ -40,6 +40,9 @@ public interface ISoundService
     Task<byte[]> RenderWavAsync(MusicElement element, BackingPart? backing = null) => Task.FromResult(Array.Empty<byte>());
 
     void PausePhrase();
+
+    /// <summary>How loud all of it is, 0 to 1 (the settings' volume).</summary>
+    void SetVolume(double volume) { }
     void ResumePhrase();
     void StopPhrase();
     void SeekPhrase(double whole);

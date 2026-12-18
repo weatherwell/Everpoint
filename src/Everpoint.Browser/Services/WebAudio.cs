@@ -19,6 +19,8 @@ internal static partial class WebAudio
 
     [JSImport("stop", Module)] public static partial void Stop(string channel);
 
+    [JSImport("volume", Module)] public static partial void SetVolume(double volume);
+
     /// <summary>A new song from a sample on, replacing the one playing; its sound follows in pieces (<see cref="PushSong"/>).</summary>
     [JSImport("songStart", Module)] public static partial void StartSong(double fromSample, bool paused);
 
