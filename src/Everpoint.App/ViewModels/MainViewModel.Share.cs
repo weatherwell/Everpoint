@@ -49,9 +49,18 @@ public sealed partial class MainViewModel
     private string? SharedTitle => _origin is { Mode: BuildMode.Phrase } o ? o.Title : HasSong ? SongTitle : _phrase.Title;
 
     /// <summary>The whole phrase in the editor for the Community catalogue, or null when there is none.</summary>
-    internal Publishable? ToPublish() => _phrase.IsEmpty ? null : new Publishable(SharedTitle ?? "",
-        PhraseLink.Write(new Phrase(_phrase.Steps, (int)Bpm, _phrase.BeatsPerBar, _phrase.Bars, SharedTitle), Board.Tuning.OpenStringsMidi,
-            ((Instrument)SelectedTone.Value).Id, PhraseLink.MaxPublished), (int)Bpm, _phrase.BarCount);
+    internal Publishable? ToPublish()
+    {
+        if (_phrase.IsEmpty) return null;
+        var phrase = new Phrase(_phrase.Steps, (int)Bpm, _phrase.BeatsPerBar, _phrase.Bars, SharedTitle);
+        var tab = TextTab.Write(phrase, OpenStringNames);
+        if (tab.Length > MaxPublishedTab) tab = tab[..tab.LastIndexOf("\n\n", MaxPublishedTab, StringComparison.Ordinal)] + "\n\n…"; // whole rows
+        return new Publishable(SharedTitle ?? "", PhraseLink.Write(phrase, Board.Tuning.OpenStringsMidi, ((Instrument)SelectedTone.Value).Id, PhraseLink.MaxPublished),
+            (int)Bpm, _phrase.BarCount, tab);
+    }
+
+    /// <summary>How long a text tab the site's page of a piece shows at most.</summary>
+    private const int MaxPublishedTab = 12000;
 
     /// <summary>The catalogue on the server; null on the desktop.</summary>
     public Community? Community

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS tracks (
   tempo   INTEGER NOT NULL,
   bars    INTEGER NOT NULL,
   phrase  TEXT NOT NULL,             -- what PhraseLink writes
+  tab     TEXT,                      -- the same as a text tab, for the piece's page on the site
   state   TEXT NOT NULL DEFAULT 'live' CHECK (state IN ('live', 'held', 'removed'))
 );
 CREATE INDEX IF NOT EXISTS tracks_listed ON tracks (state, created DESC);

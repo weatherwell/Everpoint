@@ -70,7 +70,9 @@ if [ -n "$PROJECT" ]; then
   STAGE="$OUT/server-stage"
   rm -rf "$STAGE"
   mkdir -p "$STAGE"
-  cp -R "$ROOT/server/functions" "$STAGE/"
+  # the pieces' pages: the Featured catalogue written out for them, then the functions with what they share
+  dotnet run --project "$ROOT/tools/SiteData" -- "$ROOT/server/lib/featured.js"
+  cp -R "$ROOT/server/functions" "$ROOT/server/lib" "$STAGE/"
   if [ "$PROJECT" = "everpoint-dev" ]; then cp "$ROOT/server/wrangler.dev.toml" "$STAGE/wrangler.toml"; fi
   if [ "$PROJECT" = "everpoint" ]; then cp "$ROOT/server/wrangler.release.toml" "$STAGE/wrangler.toml"; fi
   cd "$STAGE"

@@ -19,7 +19,8 @@ public sealed record CommunityList(bool IsOpen, IReadOnlyList<CommunityTrack> Tr
 
 /// <summary>What is in the editor, ready to be published.</summary>
 /// <param name="Phrase">What <see cref="PhraseLink"/> writes; null = longer than the catalogue takes.</param>
-public sealed record Publishable(string Title, string? Phrase, int Tempo, int Bars);
+/// <param name="Tab">The notes as a text tab, for the piece's page on the site (what search engines read).</param>
+public sealed record Publishable(string Title, string? Phrase, int Tempo, int Bars, string Tab = "");
 
 /// <summary>A complaint. A copyright notice also needs the last four.</summary>
 public sealed record CommunityReport(string Reason, string Email, string Details, string Name = "", string Contact = "", string Work = "", bool Statements = false);
@@ -179,6 +180,7 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
             w.WriteString("phrase", piece.Phrase);
             w.WriteNumber("tempo", piece.Tempo);
             w.WriteNumber("bars", piece.Bars);
+            if (piece.Tab.Length > 0) w.WriteString("tab", piece.Tab);
         }));
         return Read(() => json.RootElement.GetProperty("id").GetString()!);
     }

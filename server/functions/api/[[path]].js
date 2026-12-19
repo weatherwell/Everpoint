@@ -11,7 +11,7 @@
 //   POST /api/likes/{item}          like or unlike, signed in: { token, like } → { liked, count }; item = a track's id or "f:" + a Featured key
 // Nothing is checked before it is published. Without a database and the key for sending
 // emails (MAIL_KEY, of resend.com), or unless COMMUNITY is "open", the catalogue is closed.
-const PAGE = 50, PUBLISH_PER_DAY = 3, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 20000;
+const PAGE = 50, PUBLISH_PER_DAY = 3, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 40000;
 const CODE_MINUTES = 15, CODE_TRIES = 5, CODES_PER_DAY = 5;
 // the free plan of resend.com sends 100 emails a day: some are left for complaints. A paid plan: set MAIL_PER_DAY.
 const codesPerDay = env => Number(env.MAIL_PER_DAY) > 0 ? Number(env.MAIL_PER_DAY) : 70;
@@ -144,8 +144,10 @@ async function publish(db, request, ip, now) {
   if (await db.prepare("SELECT id FROM tracks WHERE phrase = ? AND state <> 'live'").bind(body.phrase).first()) return refuse("removed", 403);
 
   const id = newId();
-  await db.prepare("INSERT INTO tracks (id, created, title, composer, author, email, person, ip, tempo, bars, phrase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, now, title, composer, author, email, who, ip, body.tempo, body.bars, body.phrase).run();
+  // the notes as text, for the piece's page: only tab characters, so it can't carry anything else
+  const tab = typeof body.tab === "string" && body.tab.length <= 16000 ? body.tab.replace(/[^\p{L}\p{N} \n|\-–—()\/~^.,:'’!?#&+*<>=…♯♭%]/gu, "") : null;
+  await db.prepare("INSERT INTO tracks (id, created, title, composer, author, email, person, ip, tempo, bars, phrase, tab) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, now, title, composer, author, email, who, ip, body.tempo, body.bars, body.phrase, tab).run();
   return answer({ id }, 201);
 }
 

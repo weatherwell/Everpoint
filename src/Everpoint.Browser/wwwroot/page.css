@@ -12,3 +12,8 @@ a { color: #9DB4FF; }
 .date, footer { color: #8C919D; font-size: 14px; }
 footer { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 footer a { color: inherit; }
+header .more { margin-left: auto; color: #9DB4FF; font-weight: 500; }
+.button { display: inline-block; padding: 12px 22px; border-radius: 24px; color: #0B0C10; font-weight: 600; text-decoration: none;
+  background: linear-gradient(135deg, #FFB37A, #FF8FB8 55%, #BE9BFF); box-shadow: 0 6px 24px #FF8FB833; }
+pre.tab { overflow-x: auto; padding: 16px; border-radius: 14px; background: #ffffff0d; border: 1px solid #ffffff1f; color: #E8EAF0;
+  font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
