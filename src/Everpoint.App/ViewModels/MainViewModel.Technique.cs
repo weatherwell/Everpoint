@@ -97,7 +97,7 @@ public sealed partial class MainViewModel
 
     /// <summary>The page's title for that address.</summary>
     public string RouteTitle => _isTechnique ? $"{SelectedTopic.Label} · {Strings.Tab_Technique} · Everpoint"
-        : _mode == BuildMode.Phrase ? "Everpoint" : $"{Strings.Tab_Theory} · Everpoint";
+        : _mode == BuildMode.Phrase ? "Everpoint: guitar tabs and the fretboard, in your browser" : $"{Strings.Tab_Theory} · Everpoint";
 
     /// <summary>Opens what an address names; false for an address of nothing (it is left as it is).</summary>
     public bool Navigate(string path)

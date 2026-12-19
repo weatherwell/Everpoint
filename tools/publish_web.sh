@@ -34,10 +34,9 @@ sed -i '' "s|_framework/dotnet\.js|_framework/dotnet.js?v=$BUILD|" "$SITE/main.j
 grep -q "main.js?v=$BUILD" "$SITE/index.html" && grep -q "dotnet.js?v=$BUILD" "$SITE/main.js"
 
 # The .wasm files carry a hash in their names: kept by the browser for good, a new build has new names.
-# Both sites stay out of search engines for now.
-cat > "$SITE/_headers" <<'HEADERS'
-/*
-  X-Robots-Tag: noindex
+# The test site stays out of search engines; the main one is open to them (since 19 Dec 2026).
+if [ "$PROJECT" != "everpoint" ]; then printf '/*\n  X-Robots-Tag: noindex\n' > "$SITE/_headers"; else : > "$SITE/_headers"; fi
+cat >> "$SITE/_headers" <<'HEADERS'
 /licenses.txt
   Content-Type: text/plain; charset=utf-8
 /_framework/*.wasm
