@@ -116,6 +116,10 @@ public partial class MainView : UserControl
         else WorkGrid.Children.Insert(0, Rail);
         WorkGrid.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 160);
 
+        // the view switches in the header only on a phone; on a wide window they sit where they act (the playback bar, the theory panel)
+        ViewSwitches.IsVisible = compact;
+        ShapeRow.IsVisible = !compact;
+
         // the guide: topics beside the text ⇄ above it
         TechniqueGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "220,*");
         TechniqueGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "*");

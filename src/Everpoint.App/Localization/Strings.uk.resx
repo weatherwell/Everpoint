@@ -404,6 +404,10 @@
   <data name="Tip_Metronome" xml:space="preserve"><value>Метроном: увімкнути, темп і акцент</value></data>
   <data name="Metronome_On" xml:space="preserve"><value>Увімкнути</value></data>
   <data name="Metronome_Accent" xml:space="preserve"><value>Розмір</value></data>
+  <data name="Header_Neck" xml:space="preserve"><value>Гриф</value></data>
+  <data name="Tip_TuningButton" xml:space="preserve"><value>Стрій: відкриті струни, і будь-яка струна на півтону вище чи нижче</value></data>
+  <data name="PlayAlong" xml:space="preserve"><value>Супровід</value></data>
+  <data name="Tip_PlayAlong" xml:space="preserve"><value>Що звучить разом із табом: оригінальний запис, інші доріжки пісні або все, крім вашої партії</value></data>
   <data name="Share_Hint" xml:space="preserve"><value>Хто відкриє це посилання, отримає фразу у своєму Everpoint. Вона вся всередині посилання: нічого нікуди не завантажується.</value></data>
   <data name="Share_PartHint" xml:space="preserve"><value>У цьому посиланні лише частина, виділена на табулатурі. Вона вся всередині посилання: нічого нікуди не завантажується.</value></data>
   <data name="Share_TooLong" xml:space="preserve"><value>Це задовге для посилання. Протягніть по табулатурі, щоб виділити частину, і поділіться нею, або надішліть усе файлом через «Експорт».</value></data>

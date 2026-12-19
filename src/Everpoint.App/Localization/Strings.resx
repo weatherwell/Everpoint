@@ -404,6 +404,10 @@ Moving the index finger aside to make room for the middle one has **no practical
   <data name="Tip_Metronome" xml:space="preserve"><value>The metronome: on and off, its tempo and the accent</value></data>
   <data name="Metronome_On" xml:space="preserve"><value>Metronome on</value></data>
   <data name="Metronome_Accent" xml:space="preserve"><value>Time signature</value></data>
+  <data name="Header_Neck" xml:space="preserve"><value>Neck</value></data>
+  <data name="Tip_TuningButton" xml:space="preserve"><value>Tuning: the open strings, and a string a semitone up or down</value></data>
+  <data name="PlayAlong" xml:space="preserve"><value>Play along</value></data>
+  <data name="Tip_PlayAlong" xml:space="preserve"><value>What plays along with the tab: the original recording, the other tracks of the song, or everything but your part</value></data>
   <data name="Share_Hint" xml:space="preserve"><value>Whoever opens this link gets the phrase in their own Everpoint. All of it is inside the link: nothing is uploaded.</value></data>
   <data name="Share_PartHint" xml:space="preserve"><value>This link has only the part selected on the tab. All of it is inside the link: nothing is uploaded.</value></data>
   <data name="Share_TooLong" xml:space="preserve"><value>This is too long for a link. Drag across the tab to select a part and share that, or send the whole thing as a file with Export.</value></data>

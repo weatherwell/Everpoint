@@ -251,7 +251,11 @@ public sealed partial class MainViewModel : ViewModelBase
         var offsets = Board.Tuning.OffsetsFromStandard;
         for (var s = 0; s < Board.StringCount; s++)
             TuningStrings.Add(new TuningStringViewModel(s, NoteNames.ToName(Board.Tuning.OpenStringsMidi[s] % 12), offsets[s]));
+        OnPropertyChanged(nameof(TuningNotes));
     }
+
+    /// <summary>"E A D G B E": the open strings, low to high, as the tuning's button shows them.</summary>
+    public string TuningNotes => string.Join(" ", TuningStrings.Select(s => s.Note));
 
     public ICommand TuneUpCommand { get; private set; } = null!;
     public ICommand TuneDownCommand { get; private set; } = null!;

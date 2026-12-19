@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Everpoint.App.Localization"
+             xmlns:vm="using:Everpoint.App.ViewModels"
+             x:Class="Everpoint.App.Controls.TuningButton"
+             x:DataType="vm:MainViewModel">
+  <!-- the tuning, small: its open strings; the presets and a string up or down in its menu -->
+  <Button Classes="chip mini" ToolTip.Tip="{x:Static loc:Strings.Tip_TuningButton}">
+    <StackPanel Orientation="Horizontal" Spacing="6">
+      <TextBlock Text="{Binding TuningNotes}" VerticalAlignment="Center" />
+      <Path Classes="chevron" />
+    </StackPanel>
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedRight">
+        <StackPanel Width="280" Spacing="8">
+          <TextBlock Text="{x:Static loc:Strings.Settings_Tuning}" />
+          <ComboBox ItemsSource="{Binding Tunings}" SelectedItem="{Binding SelectedTuning}" HorizontalAlignment="Stretch" />
+          <ItemsControl ItemsSource="{Binding TuningStrings}" ToolTip.Tip="{x:Static loc:Strings.Tip_Tuning}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="6" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TuningStringViewModel">
+                <StackPanel HorizontalAlignment="Center" Spacing="1">
+                  <Button Classes="tune" Content="▲" Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).TuneUpCommand}"
+                          CommandParameter="{Binding StringIndex}" />
+                  <TextBlock Text="{Binding Note}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding OffsetText}" FontSize="10" Classes="muted" HorizontalAlignment="Center" />
+                  <Button Classes="tune" Content="▼" Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).TuneDownCommand}"
+                          CommandParameter="{Binding StringIndex}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Flyout>
+    </Button.Flyout>
+  </Button>
+</UserControl>
