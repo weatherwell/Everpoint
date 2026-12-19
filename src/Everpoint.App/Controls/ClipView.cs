@@ -27,7 +27,6 @@ public sealed class ClipView : Control
     private readonly string _source;
     private readonly Bitmap _poster;
     private TopLevel? _top;
-    private ScrollViewer? _window;
     private (Rect, Rect, bool) _placed;
     private DispatcherTimer? _watch;
 
@@ -47,7 +46,6 @@ public sealed class ClipView : Control
     {
         base.OnAttachedToVisualTree(e);
         _top = TopLevel.GetTopLevel(this);
-        _window = this.FindAncestorOfType<ScrollViewer>();
         if (_top is null || Player is null) return;
         _top.LayoutUpdated += OnLayout;
         // a menu opening over it lays out on its own, so it is looked for a few times a second as well
@@ -70,7 +68,9 @@ public sealed class ClipView : Control
     {
         if (Player is null || _top is null) return;
         var here = RectOf(this);
-        var window = _window is null ? new Rect(_top.Bounds.Size) : RectOf(_window);
+        // the part of the page it can be seen in: every scrolling area around it cuts it (the text's own and the page's)
+        var window = new Rect(_top.Bounds.Size);
+        foreach (var scroller in this.GetVisualAncestors().OfType<ScrollViewer>()) window = window.Intersect(RectOf(scroller));
         var shown = IsEffectivelyVisible && here.Height > 1 && here.Intersect(window) is { Width: > 1, Height: > 1 }
                     && Dialogs is not { IsVisible: true } && !IsCovered(here);
         if (_placed == (here, window, shown)) return;

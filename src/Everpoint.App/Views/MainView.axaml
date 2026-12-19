@@ -372,6 +372,7 @@
       <!-- the neck keeps its size whatever the window's height: on a screen too low for everything the page scrolls
            (out to the window's edges, so the panels' shadows aren't cut off) -->
       <DockPanel x:Name="PageDock" Grid.Row="1">
+      <Panel>
       <ScrollViewer x:Name="Page" Margin="-14,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Top">
 
@@ -394,58 +395,11 @@
           <Grid x:Name="TechniqueGrid" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="220,*" RowDefinitions="*" ColumnSpacing="10" RowSpacing="8"
                 IsVisible="{Binding IsTechnique}" ctl:Motion.FadesIn="True">
             <!-- the guide's topics, then the riff breakdowns as a group of their own; one topic is open at a time -->
-            <Border x:Name="GuideRail" Classes="glass rail" Padding="8,8" VerticalAlignment="Top" ZIndex="1">
-              <StackPanel>
-                <TextBlock Classes="rowlabel" Margin="10,4,8,6" Text="{x:Static loc:Strings.Technique_Guide}" />
-                <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <Grid ColumnDefinitions="26,*" Margin="0,3">
-                        <TextBlock Classes="topicnumber">
-                          <TextBlock.Text>
-                            <MultiBinding Converter="{x:Static vm:MainViewModel.TopicNumber}">
-                              <Binding />
-                              <Binding Path="$parent[ListBox].ItemsSource" />
-                            </MultiBinding>
-                          </TextBlock.Text>
-                        </TextBlock>
-                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" />
-                      </Grid>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                <TextBlock FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="12,8,8,0" Text="{x:Static loc:Strings.Technique_More}">
-                  <TextBlock.Foreground>
-                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                      <GradientStop Color="#FFB37A" Offset="0" />
-                      <GradientStop Color="#FF8FB8" Offset="0.5" />
-                      <GradientStop Color="#BE9BFF" Offset="1" />
-                    </LinearGradientBrush>
-                  </TextBlock.Foreground>
-                </TextBlock>
-                <TextBlock Classes="rowlabel" Margin="10,16,8,4" Text="{x:Static loc:Strings.Technique_Riffs}" />
-                <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding RiffTopics}" SelectedItem="{Binding SelectedTopic}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Margin="0,3" TextWrapping="Wrap">
-                        <Run Text="{Binding Label}" />
-                        <InlineUIContainer BaselineAlignment="Top">
-                          <TextBlock Classes="soon" Text="{x:Static loc:Strings.Riff_New}" IsVisible="{Binding Converter={x:Static vm:MainViewModel.IsNewRiff}}" />
-                        </InlineUIContainer>
-                      </TextBlock>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </StackPanel>
-            </Border>
             <!-- the text is the page itself, no card around it -->
             <Border x:Name="TopicPanel" Grid.Column="1" Padding="24,14,14,14">
                 <ScrollViewer x:Name="TopicScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                   <StackPanel>
                     <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
-                    <!-- a riff: its tab opens in the editor, to play it, slow it down and see it on the neck -->
-                    <Button Classes="openriff" HorizontalAlignment="Left" Margin="4,16,0,28" IsVisible="{Binding HasTopicTab}"
-                            Content="{x:Static loc:Strings.Button_OpenRiff}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}" />
                   </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -1054,6 +1008,57 @@
         </Grid>
       </Grid>
       </ScrollViewer>
+      <!-- on a wide window the guide's topics sit here, over the page and outside its scrolling: they stay put while the text scrolls -->
+      <Panel x:Name="PinnedRail" HorizontalAlignment="Left" VerticalAlignment="Top" Width="220" IsVisible="{Binding IsTechnique}">
+            <Border x:Name="GuideRail" Classes="glass rail" Padding="8,8" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Classes="rowlabel" Margin="10,4,8,6" Text="{x:Static loc:Strings.Technique_Guide}" />
+                <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <Grid ColumnDefinitions="26,*" Margin="0,3">
+                        <TextBlock Classes="topicnumber">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static vm:MainViewModel.TopicNumber}">
+                              <Binding />
+                              <Binding Path="$parent[ListBox].ItemsSource" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="12,8,8,0" Text="{x:Static loc:Strings.Technique_More}">
+                  <TextBlock.Foreground>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                      <GradientStop Color="#FFB37A" Offset="0" />
+                      <GradientStop Color="#FF8FB8" Offset="0.5" />
+                      <GradientStop Color="#BE9BFF" Offset="1" />
+                    </LinearGradientBrush>
+                  </TextBlock.Foreground>
+                </TextBlock>
+                <TextBlock Classes="rowlabel" Margin="10,16,8,4" Text="{x:Static loc:Strings.Technique_Riffs}" />
+                <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding RiffTopics}" SelectedItem="{Binding SelectedTopic}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Margin="0,3" TextWrapping="Wrap">
+                        <Run Text="{Binding Label}" />
+                        <InlineUIContainer BaselineAlignment="Top">
+                          <TextBlock Classes="soon" Text="{x:Static loc:Strings.Riff_New}" IsVisible="{Binding Converter={x:Static vm:MainViewModel.IsNewRiff}}" />
+                        </InlineUIContainer>
+                      </TextBlock>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <!-- a riff: its tab opens in the editor, to play it, slow it down and see it on the neck; here, in view from the start -->
+                <Button Classes="openriff" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,10,4,4" IsVisible="{Binding HasTopicTab}"
+                        Content="{x:Static loc:Strings.Button_OpenRiff}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}" />
+              </StackPanel>
+            </Border>
+      </Panel>
+      </Panel>
       </DockPanel>
     </Grid>
     <!-- browser: dialogs appear here, over the page (the desktop opens windows instead) -->

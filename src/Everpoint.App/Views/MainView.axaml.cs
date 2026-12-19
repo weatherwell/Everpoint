@@ -20,7 +20,7 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
-        Page.ScrollChanged += (_, _) => KeepGuideRailInView();
+        PageBody.LayoutUpdated += (_, _) => AlignPinnedRail();
         Controls.GlowDrift.Start(Backdrop, () => DataContext is MainViewModel { IsSoundPlaying: true });
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.
@@ -61,21 +61,11 @@ public partial class MainView : UserControl
     /// playback panel and the tabs of a phrase), and only then the section's settings, to scroll down to; the three sections in a bar
     /// at the bottom; the rail's file actions in a "⋯" menu; the root notes in a row that scrolls sideways.
     /// </summary>
-    /// <summary>
-    /// The guide is one page: its text scrolls with everything else (one scroll bar), and on a wide window the topics
-    /// stay in view beside it, as if pinned, down to the end of the text.
-    /// </summary>
-    private void KeepGuideRailInView()
+    /// <summary>The pinned topics start level with the guide's text, as they would in the page itself.</summary>
+    private void AlignPinnedRail()
     {
-        if (_compact || !TechniqueGrid.IsVisible || GuideRail.TranslatePoint(new Avalonia.Point(0, 0), TechniqueGrid) is null)
-        {
-            GuideRail.RenderTransform = null;
-            return;
-        }
-        var top = TechniqueGrid.TranslatePoint(new Avalonia.Point(0, 0), Page) is { } p ? p.Y : 0; // where the guide starts in the window
-        var room = Math.Max(0, TechniqueGrid.Bounds.Height - GuideRail.Bounds.Height);
-        var shift = Math.Clamp(12 - top, 0, room);
-        GuideRail.RenderTransform = shift > 0 ? new Avalonia.Media.TranslateTransform(0, shift) : null;
+        if (_compact || !TechniqueGrid.IsVisible || TechniqueGrid.TranslatePoint(new Avalonia.Point(0, Page.Offset.Y), Page) is not { } at) return;
+        if (Math.Abs(PinnedRail.Margin.Top - at.Y) > 0.5) PinnedRail.Margin = new Avalonia.Thickness(0, at.Y, 0, 0);
     }
 
     private void ApplyCompact(bool compact)
@@ -120,7 +110,10 @@ public partial class MainView : UserControl
         TechniqueGrid.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "220,*");
         TechniqueGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "*");
         TechniqueGrid.Height = double.NaN; // as tall as its text: the page scrolls, not a window inside it
-        KeepGuideRailInView();
+        // the topics: pinned beside the scrolling page on a wide window, above the text on a phone
+        ((Panel)GuideRail.Parent!).Children.Remove(GuideRail);
+        if (compact) TechniqueGrid.Children.Insert(0, GuideRail);
+        else PinnedRail.Children.Add(GuideRail);
         Grid.SetColumn(TopicPanel, compact ? 0 : 1);
         Grid.SetRow(TopicPanel, compact ? 1 : 0);
         TopicPanel.Padding = compact ? new Avalonia.Thickness(14, 10, 4, 10) : new Avalonia.Thickness(24, 14, 14, 14);

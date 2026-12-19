@@ -2,7 +2,7 @@
 
 `functions/api` runs on Cloudflare Pages next to the site (`tools/publish_web.sh` uploads both), `schema.sql` is its D1 database. `node server/check.mjs` checks it all in memory.
 
-The test site has it open: `wrangler.dev.toml` (database `everpoint-community-dev`). Anywhere else it is **closed** until a project has all of these (Cloudflare dashboard → the Pages project → Settings):
+The test site has it open: `wrangler.dev.toml` (database `everpoint-community-dev`). The main site gets `wrangler.release.toml` (database `everpoint-community`, created with `schema.sql` on 19 Dec 2026): it opens there as soon as the project `everpoint` has the secret `MAIL_KEY`. Anywhere else it is **closed** until a project has all of these (Cloudflare dashboard → the Pages project → Settings):
 
 1. a D1 database bound as `DB`, created with `schema.sql`;
 2. the secret `MAIL_KEY`: a key of resend.com that may only send, with everpoint.me verified there (letters come from noreply@everpoint.me);

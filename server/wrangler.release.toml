@@ -1,0 +1,14 @@
+# The main site's settings, used by `tools/publish_web.sh --release`: the catalogue is open there, with its own
+# database. The key for emails is a secret of the Pages project "everpoint" (MAIL_KEY), not in here: without it the
+# catalogue stays closed.
+name = "everpoint"
+compatibility_date = "2026-06-01"
+pages_build_output_dir = "site"
+
+[vars]
+COMMUNITY = "open"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "everpoint-community"
+database_id = "18bec757-8e09-4601-9e05-cd613c73b29d"

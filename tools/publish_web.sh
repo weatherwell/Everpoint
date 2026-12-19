@@ -72,6 +72,7 @@ if [ -n "$PROJECT" ]; then
   mkdir -p "$STAGE"
   cp -R "$ROOT/server/functions" "$STAGE/"
   if [ "$PROJECT" = "everpoint-dev" ]; then cp "$ROOT/server/wrangler.dev.toml" "$STAGE/wrangler.toml"; fi
+  if [ "$PROJECT" = "everpoint" ]; then cp "$ROOT/server/wrangler.release.toml" "$STAGE/wrangler.toml"; fi
   cd "$STAGE"
   for try in 1 2 3 4 5 6; do
     npx --yes wrangler@4 pages deploy "$UP" --project-name "$PROJECT" --branch main --commit-dirty=true && exit 0
