@@ -19,9 +19,6 @@ public partial class MainViewModel
     public bool IsSupporter => Community?.Account?.Supporter is not null;
     public string SupporterText => Community?.Account?.Supporter is { } n ? string.Format(Strings.Account_Supporter, n) : "";
 
-    /// <summary>Not a supporter yet: which day this is of the three.</summary>
-    public string AccountDaysText => Community?.Account is { Supporter: null, Days: < 3 and var days } ? string.Format(Strings.Account_Days, days) : "";
-    public bool ShowsAccountDays => AccountDaysText.Length > 0;
 
     public System.Windows.Input.ICommand SignInCommand => _signInCommand ??= new RelayCommand(async () =>
     {
@@ -49,7 +46,7 @@ public partial class MainViewModel
     private void OnAccountChanged(object? sender, EventArgs e)
     {
         foreach (var name in new[] { nameof(HasAccounts), nameof(IsSignedIn), nameof(IsSignedOut), nameof(AccountEmail), nameof(AccountInitial),
-                     nameof(IsSupporter), nameof(SupporterText), nameof(AccountDaysText), nameof(ShowsAccountDays) })
+                     nameof(IsSupporter), nameof(SupporterText) })
             OnPropertyChanged(name);
     }
 }

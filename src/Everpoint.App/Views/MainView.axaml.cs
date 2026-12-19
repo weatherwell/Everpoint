@@ -248,6 +248,8 @@ public partial class MainView : UserControl
                     push(_route, vm.RouteTitle);
                 });
             }
+            if (e.PropertyName == nameof(MainViewModel.IsTechnique))
+                Page.VerticalScrollBarVisibility = vm.IsTechnique ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden;
             if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot();
             if (e.PropertyName == nameof(MainViewModel.TopicText))
             {

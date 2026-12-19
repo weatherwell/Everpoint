@@ -560,12 +560,11 @@
 ~ Правильна постановка лівої руки: зап’ястя повністю пряме, пальці нахилені й грають кінчиками, великий палець у верхній частині грифа, рука розслаблена, розтяжка максимальна</value></data>
   <data name="Account_SignIn" xml:space="preserve"><value>Увійти</value></data>
   <data name="Account_Heading" xml:space="preserve"><value>Вхід в Everpoint</value></data>
-  <data name="Account_Why" xml:space="preserve"><value>Без пароля: ми надсилаємо код на пошту. Увійшовши, ви можете публікувати в Community й ставити вподобання, а перші 100, хто відкриє Everpoint у три різні дні, отримають усе з Everpoint Pro безкоштовно назавжди.</value></data>
+  <data name="Account_Why" xml:space="preserve"><value>Без пароля: ми надсилаємо код на пошту. Увійшовши, ви можете публікувати в Community й ставити вподобання.</value></data>
   <data name="Account_Email" xml:space="preserve"><value>Пошта</value></data>
   <data name="Account_SignOut" xml:space="preserve"><value>Вийти</value></data>
   <data name="Account_Supporter" xml:space="preserve"><value>Ранній прихильник №{0}</value></data>
   <data name="Account_SupporterNote" xml:space="preserve"><value>Усе з Everpoint Pro для вас безкоштовно назавжди.</value></data>
-  <data name="Account_Days" xml:space="preserve"><value>День {0} з 3. Перші 100, хто відкриє Everpoint у три різні дні, отримають усе з Pro безкоштовно назавжди.</value></data>
   <data name="Account_Tip" xml:space="preserve"><value>Ваш акаунт</value></data>
   <data name="Account_SignedInAs" xml:space="preserve"><value>Ви увійшли як {0}</value></data>
   <data name="Supporter_Heading" xml:space="preserve"><value>Ви серед перших!</value></data>

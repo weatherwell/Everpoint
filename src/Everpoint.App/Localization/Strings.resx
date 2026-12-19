@@ -560,12 +560,11 @@ The index finger must **never touch the string above the fretted one** (for exam
 ~ The right fretting-hand position: the wrist completely straight, the fingers tilted and playing with their tips, the thumb on the upper part of the neck, the hand relaxed, the stretch at its widest</value></data>
   <data name="Account_SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Account_Heading" xml:space="preserve"><value>Sign in to Everpoint</value></data>
-  <data name="Account_Why" xml:space="preserve"><value>No password: we email you a code. Signed in, you can publish to Community and like pieces, and the first 100 who open Everpoint on three different days get everything in Everpoint Pro free for good.</value></data>
+  <data name="Account_Why" xml:space="preserve"><value>No password: we email you a code. Signed in, you can publish to Community and like pieces.</value></data>
   <data name="Account_Email" xml:space="preserve"><value>Email</value></data>
   <data name="Account_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Account_Supporter" xml:space="preserve"><value>Early supporter #{0}</value></data>
   <data name="Account_SupporterNote" xml:space="preserve"><value>Everything in Everpoint Pro is free for you, for good.</value></data>
-  <data name="Account_Days" xml:space="preserve"><value>Day {0} of 3. The first 100 who open Everpoint on three different days get everything in Pro free for good.</value></data>
   <data name="Account_Tip" xml:space="preserve"><value>Your account</value></data>
   <data name="Account_SignedInAs" xml:space="preserve"><value>Signed in as {0}</value></data>
   <data name="Supporter_Heading" xml:space="preserve"><value>You’re an early supporter!</value></data>

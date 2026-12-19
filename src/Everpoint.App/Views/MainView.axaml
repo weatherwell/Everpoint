@@ -172,7 +172,6 @@
                     <TextBlock Text="{Binding SupporterText}" FontWeight="SemiBold" Foreground="{StaticResource PartsGradient}" />
                     <TextBlock Text="{x:Static loc:Strings.Account_SupporterNote}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
                   </StackPanel>
-                  <TextBlock Text="{Binding AccountDaysText}" IsVisible="{Binding ShowsAccountDays}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
                   <Button Classes="ghost" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Account_SignOut}" Command="{Binding SignOutCommand}" />
                 </StackPanel>
               </Flyout>
@@ -365,7 +364,9 @@
            (out to the window's edges, so the panels' shadows aren't cut off) -->
       <DockPanel x:Name="PageDock" Grid.Row="1">
       <Panel>
-      <ScrollViewer x:Name="Page" Margin="-14,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <!-- the editor and theory in a low window still scroll, without a bar (it only covered the panels' edges);
+           Technique, a long read, shows it (see ShowPageBar) -->
+      <ScrollViewer x:Name="Page" Margin="-14,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
       <Grid x:Name="PageBody" Margin="14,0,14,14" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" VerticalAlignment="Top">
 
         <!-- Work area: modes | editor | info -->
