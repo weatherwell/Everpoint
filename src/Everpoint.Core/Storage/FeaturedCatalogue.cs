@@ -30,7 +30,10 @@ public sealed class FeaturedPiece
     public string Title => Loc.Get($"Featured_{Key}");
     public string By => Loc.Get($"Featured_{Key}_By");
 
-    public Phrase Phrase => _phrase ??= FeaturedCatalogue.Read(_tab, Tempo, Meter);
+    /// <summary>Written in the catalogue's own notation, or (starting with "#p=") a link as Share makes it.</summary>
+    public Phrase Phrase => _phrase ??= _tab.StartsWith(Export.PhraseLink.Prefix, StringComparison.Ordinal)
+        ? Export.PhraseLink.Read(_tab)!.Phrase
+        : FeaturedCatalogue.Read(_tab, Tempo, Meter);
 
     /// <summary>As something to open; saved from the editor, it becomes the user's own copy.</summary>
     public SavedConstruction ToConstruction() => new(Title, new Phrase(Phrase.Steps, Phrase.Tempo, Phrase.BeatsPerBar, Phrase.Bars, Title)) { Tuning = Tuning.Standard.OpenStringsMidi, Tone = Tone };
@@ -40,6 +43,9 @@ public static class FeaturedCatalogue
 {
     /// <summary>What the app opens with: the fast runs on a distorted guitar, the neck lit up all over at the first ▶.</summary>
     public static FeaturedPiece Start => Pieces.First(p => p.Key == "ScaleRuns");
+
+    /// <summary>The thrash riff taken apart in Technique (Riff breakdowns), as Share writes it.</summary>
+    public const string ThrashRiff = "#p=AWPT0DUyt3YQcsksLskvKsnMz3PNSU0uKcpMZjjByMLAxMjByMIk8IMByGQAEnYMDQ0NDKgISjE6MDpgl2VggBFsbIyMEMQMRkh8IECXBSIgZmaGE6ys7AwMbBwMDCAaxkYXZWVn42DjwKUWZA8rCLECFYAQmGBkZIIDGBtZDAYA";
 
     public static IReadOnlyList<FeaturedPiece> Pieces { get; } =
     [
@@ -57,6 +63,8 @@ public static class FeaturedCatalogue
             [Cadd9] e 5.3 4.2 3.0 2.3 h 1.3 | w 5.3+4.2+3.0+2.3+1.3
             """, "SteelAcoustic"),
         // three notes on a string, a position higher with every run; then small turns down the two thin strings
+        // the riff of Technique's breakdown: fifths, gallops and a chromatic run at 200 BPM
+        new("ThrashRiff", FeaturedKind.Modern, 200, "4/4", ThrashRiff, "DistortionElectric"),
         new("ScaleRuns", FeaturedKind.Modern, 112, "4/4", $"""
             st {Bars(24, [.. Run(3), .. Run(5).Reverse(), .. Run(7), .. Run(8).Reverse(), .. Run(10), .. Run(12).Reverse(), .. Run(13).Take(12)])} |
             {Turns("2.17 1.13 1.15 1.17", "2.15 1.12 1.13 1.15")} | {Turns("2.13 1.10 1.12 1.13", "2.12 1.8 1.10 1.12")} |

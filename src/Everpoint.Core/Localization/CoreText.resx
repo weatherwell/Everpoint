@@ -274,4 +274,6 @@
   <data name="Featured_FunkInE_By" xml:space="preserve"><value>Funk: ninth chords, muted strings, a low answer</value></data>
   <data name="Featured_JazzInC" xml:space="preserve"><value>Jazz in C</value></data>
   <data name="Featured_JazzInC_By" xml:space="preserve"><value>Jazz: ii–V–I chords and a swinging line</value></data>
+  <data name="Featured_ThrashRiff" xml:space="preserve"><value>Thrash metal riff</value></data>
+  <data name="Featured_ThrashRiff_By" xml:space="preserve"><value>Metal: the riff from the Technique breakdown</value></data>
 </root>

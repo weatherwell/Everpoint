@@ -274,4 +274,6 @@
   <data name="Featured_FunkInE_By" xml:space="preserve"><value>Фанк: нонакорди, приглушені струни, відповідь унизу</value></data>
   <data name="Featured_JazzInC" xml:space="preserve"><value>Джаз у до</value></data>
   <data name="Featured_JazzInC_By" xml:space="preserve"><value>Джаз: акорди ii–V–I і свінгова лінія</value></data>
+  <data name="Featured_ThrashRiff" xml:space="preserve"><value>Треш-метал риф</value></data>
+  <data name="Featured_ThrashRiff_By" xml:space="preserve"><value>Метал: риф із розбору в розділі «Техніка»</value></data>
 </root>

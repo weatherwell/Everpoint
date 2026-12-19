@@ -161,5 +161,5 @@ public sealed partial class MainViewModel
 /// <summary>The riffs' tabs: phrase links as Share copies them (the part after #). Empty: not written yet.</summary>
 internal static class RiffTabs
 {
-    public const string Thrash = "#p=AWPT0DUyt3YQcsksLskvKsnMz3PNSU0uKcpMZjjByMLAxMjByMIk8IMByGQAEnYMDQ0NDKgISjE6MDpgl2VggBFsbIyMEMQMRkh8IECXBSIgZmaGE6ys7AwMbBwMDCAaxkYXZWVn42DjwKUWZA8rCLECFYAQmGBkZIIDGBtZDAYA";
+    public const string Thrash = Everpoint.Core.Storage.FeaturedCatalogue.ThrashRiff;
 }
