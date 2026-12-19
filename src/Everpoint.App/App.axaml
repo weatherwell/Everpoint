@@ -534,6 +534,19 @@
     <Style Selector="Button.chip.metronome /template/ ContentPresenter">
       <Setter Property="BoxShadow" Value="0 0 14 0 #33BE9BFF" />
     </Style>
+    <!-- the playback bar's buttons: the same dark glass with a shadow as its Edit / Explore switch -->
+    <Style Selector="Border#Transport Button.ghost, Border#Transport Button.chip, Border#Transport ToggleButton.chip">
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Border#Transport Button.ghost /template/ ContentPresenter, Border#Transport Button.chip /template/ ContentPresenter, Border#Transport ToggleButton.chip /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 6 18 0 #40000000, inset 0 1 0 0 #33FFFFFF, inset 0 -1 0 0 #14000000" />
+    </Style>
+    <Style Selector="Border#Transport Button.ghost:disabled /template/ ContentPresenter, Border#Transport Button.chip:disabled /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 4 12 0 #20000000" />
+    </Style>
     <!-- the chosen topic: rimmed with the song parts' gradient (amber, pink, violet), the same colours faintly inside -->
     <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">
       <Setter Property="BorderBrush">

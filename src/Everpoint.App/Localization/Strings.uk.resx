@@ -129,7 +129,7 @@
   <data name="Fingering_Keep" xml:space="preserve"><value>Залишити це місце</value></data>
   <data name="Fingering_Back" xml:space="preserve"><value>Повернути як було</value></data>
   <data name="Fingering_Hint" xml:space="preserve"><value>Спробуй місце: воно світиться на грифі й звучить; числа показують, на скільки ладів стрибає рука. Нічого не зміниться, доки не залишиш.</value></data>
-  <data name="Tip_Fingering" xml:space="preserve"><value>Яким пальцем тримати ноту і де ще на грифі вона є (експериментально)</value></data>
+  <data name="Tip_Fingering" xml:space="preserve"><value>Яким пальцем тримати ноту і де ще на грифі вона є</value></data>
   <data name="Tip_Home" xml:space="preserve"><value>На головну: редактор</value></data>
   <data name="Technique_More" xml:space="preserve"><value>Скоро буде більше!</value></data>
   <data name="Topic_Vibrato" xml:space="preserve"><value>Вібрато</value></data>

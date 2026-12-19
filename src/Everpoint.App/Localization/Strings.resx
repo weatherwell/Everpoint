@@ -129,7 +129,7 @@ Build something and press Save.</value></data>
   <data name="Fingering_Keep" xml:space="preserve"><value>Keep this place</value></data>
   <data name="Fingering_Back" xml:space="preserve"><value>Back to the written one</value></data>
   <data name="Fingering_Hint" xml:space="preserve"><value>Try a place: it is lit on the neck and heard; the numbers are how many frets the hand jumps. Nothing changes until you keep it.</value></data>
-  <data name="Tip_Fingering" xml:space="preserve"><value>Which finger holds the note, and where else on the neck it is (experimental)</value></data>
+  <data name="Tip_Fingering" xml:space="preserve"><value>Which finger holds the note, and where else on the neck it is</value></data>
   <data name="Tip_Home" xml:space="preserve"><value>Home: the editor</value></data>
   <data name="Technique_More" xml:space="preserve"><value>More coming soon!</value></data>
   <data name="Topic_Vibrato" xml:space="preserve"><value>Vibrato</value></data>
