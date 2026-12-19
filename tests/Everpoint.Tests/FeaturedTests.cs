@@ -103,7 +103,7 @@ public class FeaturedTests
         vm.OpenStartPiece();
         Assert.True(vm.IsPhraseMode);
         Assert.Equal(FeaturedCatalogue.Start.Title, vm.SongTitle);
-        Assert.Equal("SteelAcoustic", ((Everpoint.Core.Sound.Instrument)vm.SelectedTone.Value).Id);
+        Assert.Equal("DistortionElectric", ((Everpoint.Core.Sound.Instrument)vm.SelectedTone.Value).Id);
         Assert.Equal(Tuning.Standard.OpenStringsMidi, vm.Board.Tuning.OpenStringsMidi);
         Assert.True(vm.InvitesToPlay);
         vm.PlayCommand.Execute(null);

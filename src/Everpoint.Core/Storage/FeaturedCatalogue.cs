@@ -38,8 +38,8 @@ public sealed class FeaturedPiece
 
 public static class FeaturedCatalogue
 {
-    /// <summary>What the app opens with.</summary>
-    public static FeaturedPiece Start => Pieces[0];
+    /// <summary>What the app opens with: the fast runs on a distorted guitar, the neck lit up all over at the first ▶.</summary>
+    public static FeaturedPiece Start => Pieces.First(p => p.Key == "ScaleRuns");
 
     public static IReadOnlyList<FeaturedPiece> Pieces { get; } =
     [

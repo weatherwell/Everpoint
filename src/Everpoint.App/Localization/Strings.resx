@@ -397,6 +397,7 @@ Moving the index finger aside to make room for the middle one has **no practical
   <data name="HarmonicHint_TwoOctavesThird" xml:space="preserve"><value>Touched 4 frets above the note</value></data>
   <data name="Button_Share" xml:space="preserve"><value>Share</value></data>
   <data name="Share_Title" xml:space="preserve"><value>Share a link</value></data>
+  <data name="Share_VoicingHint" xml:space="preserve"><value>Whoever opens this link gets this chord in their own Everpoint, on the neck in Theory. All of it is inside the link: nothing is uploaded.</value></data>
   <data name="Share_Hint" xml:space="preserve"><value>Whoever opens this link gets the phrase in their own Everpoint. All of it is inside the link: nothing is uploaded.</value></data>
   <data name="Share_PartHint" xml:space="preserve"><value>This link has only the part selected on the tab. All of it is inside the link: nothing is uploaded.</value></data>
   <data name="Share_TooLong" xml:space="preserve"><value>This is too long for a link. Drag across the tab to select a part and share that, or send the whole thing as a file with Export.</value></data>

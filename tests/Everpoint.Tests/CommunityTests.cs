@@ -89,7 +89,7 @@ public class CommunityTests
         Assert.True(vm.OpenShared("#t=xyz"));
         Assert.Equal("tracks/xyz", _asked[^1].Path);
         Assert.Equal(Strings.Share_Opened, vm.Status);
-        Assert.Equal(118, vm.PhraseSteps.Count);
+        Assert.Equal(217, vm.PhraseSteps.Count);
         Assert.Equal("My riff", vm.ToPublish()!.Title);
     }
 

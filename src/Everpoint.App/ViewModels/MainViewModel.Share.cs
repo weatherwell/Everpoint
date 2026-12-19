@@ -14,9 +14,24 @@ public sealed partial class MainViewModel
     private ICommand? _shareCommand;
     public ICommand ShareCommand => _shareCommand ??= new RelayCommand(async () => await ShareAsync());
 
+    /// <summary>"#v=": a chord put together by hand in Theory, packed as a phrase of one step; it opens in Theory again.</summary>
+    public const string VoicingPrefix = "#v=";
+
+    /// <summary>Share is offered where there is something of one's own to send: the editor, and a chord put together by hand.</summary>
+    public bool ShowsShare => IsPhraseMode || IsVoicingMode;
+    public bool CanShare => IsPhraseMode || (IsVoicingMode && !_voicing.IsEmpty);
+
     private async Task ShareAsync()
     {
-        if (_dialogs is null || !IsPhraseMode) return;
+        if (_dialogs is null) return;
+        if (IsVoicingMode && !_voicing.IsEmpty)
+        {
+            var chord = new Phrase([new PhraseStep(new NoteDuration(1, 1), _voicing.Notes)], (int)Bpm);
+            var packed = PhraseLink.Write(chord, Board.Tuning.OpenStringsMidi, ((Instrument)SelectedTone.Value).Id);
+            await _dialogs.ShowShareAsync(packed is null ? null : VoicingPrefix + packed, Strings.Share_VoicingHint);
+            return;
+        }
+        if (!IsPhraseMode) return;
         if (_phrase.IsEmpty)
         {
             Status = Strings.Share_Empty;
@@ -66,6 +81,18 @@ public sealed partial class MainViewModel
         {
             OpenStartPiece();
             _ = OpenPublishedAsync(fragment[Community.LinkPrefix.Length..]);
+            return true;
+        }
+        if (fragment is not null && fragment.StartsWith(VoicingPrefix, StringComparison.Ordinal))
+        {
+            OpenStartPiece();
+            if (PhraseLink.Read(PhraseLink.Prefix + fragment[VoicingPrefix.Length..]) is { } chord && chord.Tuning.Count == Board.StringCount
+                && chord.Phrase.Steps is [var step] && step.Notes.Count > 0)
+            {
+                SetVoicing(new Voicing(step.Notes));
+                Status = Strings.Share_Opened;
+            }
+            else Status = Strings.Share_Damaged;
             return true;
         }
         if (fragment is null || !fragment.StartsWith(PhraseLink.Prefix, StringComparison.Ordinal)) return false;

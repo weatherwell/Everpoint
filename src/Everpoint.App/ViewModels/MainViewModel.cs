@@ -1715,7 +1715,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public MusicElement Current
     {
         get => _current;
-        private set { _current = value; OnPropertyChanged(); Refresh(); UpdateArpeggio(); }
+        private set { _current = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanShare)); OnPropertyChanged(nameof(ShowsShare)); Refresh(); UpdateArpeggio(); }
     }
 
     public string Title => Current.Name;

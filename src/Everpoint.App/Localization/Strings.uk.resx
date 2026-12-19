@@ -397,6 +397,7 @@
   <data name="HarmonicHint_TwoOctavesThird" xml:space="preserve"><value>Дотик на 4 лади вище ноти</value></data>
   <data name="Button_Share" xml:space="preserve"><value>Поділитися</value></data>
   <data name="Share_Title" xml:space="preserve"><value>Поділитися посиланням</value></data>
+  <data name="Share_VoicingHint" xml:space="preserve"><value>Хто відкриє це посилання, отримає цей акорд у своєму Everpoint, на грифі в Теорії. Він весь усередині посилання: нічого нікуди не завантажується.</value></data>
   <data name="Share_Hint" xml:space="preserve"><value>Хто відкриє це посилання, отримає фразу у своєму Everpoint. Вона вся всередині посилання: нічого нікуди не завантажується.</value></data>
   <data name="Share_PartHint" xml:space="preserve"><value>У цьому посиланні лише частина, виділена на табулатурі. Вона вся всередині посилання: нічого нікуди не завантажується.</value></data>
   <data name="Share_TooLong" xml:space="preserve"><value>Це задовге для посилання. Протягніть по табулатурі, щоб виділити частину, і поділіться нею, або надішліть усе файлом через «Експорт».</value></data>

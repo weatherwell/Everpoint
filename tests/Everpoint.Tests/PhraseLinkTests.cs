@@ -123,6 +123,25 @@ public class PhraseLinkTests
     }
 
     [Fact]
+    public void A_chord_put_together_by_hand_is_shared_and_opens_in_theory()
+    {
+        var (from, dialogs) = (new MainViewModel(), new Dialogs());
+        from.AttachDialogs(dialogs);
+        from.ModeIndex = (int)BuildMode.Chord;
+        Assert.False(from.ShowsShare); // nothing of one's own in a plain chord
+        from.EditAsVoicingCommand.Execute(null);
+        Assert.True(from.ShowsShare && from.CanShare);
+        from.ShareCommand.Execute(null);
+        Assert.StartsWith(MainViewModel.VoicingPrefix, dialogs.Link);
+
+        var to = new MainViewModel();
+        Assert.True(to.OpenShared(dialogs.Link));
+        Assert.True(to.IsVoicingMode);
+        Assert.Equal(string.Join(' ', ((Voicing)from.Current).Notes.Select(n => (n.StringIndex, n.Fret))),
+            string.Join(' ', ((Voicing)to.Current).Notes.Select(n => (n.StringIndex, n.Fret))));
+    }
+
+    [Fact]
     public void A_damaged_link_says_so_and_the_app_opens_as_ever()
     {
         var vm = new MainViewModel();
