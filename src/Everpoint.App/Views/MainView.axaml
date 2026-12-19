@@ -214,9 +214,9 @@
           </Panel>
           <Button x:Name="SettingsButton" Classes="icon" Content="⚙" ToolTip.Tip="{x:Static loc:Strings.Settings_Tip}">
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSettingsOpened">
+              <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSettingsOpened" FlyoutPresenterClasses="settings">
                 <!-- tall menu: about down to the colours is visible, the rest scrolls, so it never leaves a small window -->
-                <ScrollViewer x:Name="SettingsScroller" MaxHeight="760" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SettingsScroller" MaxHeight="860" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="SettingsBody" Width="300" Spacing="8" Margin="6,6,14,6">
 
                   <!-- Volume: everything the app plays -->

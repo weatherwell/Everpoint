@@ -142,6 +142,11 @@
       <Setter Property="CornerRadius" Value="22" />
       <Setter Property="Padding" Value="14" />
     </Style>
+    <!-- the settings menu scrolls in its own list: the frame around it never adds a second scroll bar -->
+    <Style Selector="FlyoutPresenter.settings">
+      <Setter Property="MaxHeight" Value="10000" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
     <Style Selector="FlyoutPresenter.warming">
       <Setter Property="Opacity" Value="0" />
       <Setter Property="IsHitTestVisible" Value="False" />

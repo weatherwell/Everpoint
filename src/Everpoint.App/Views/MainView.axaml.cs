@@ -258,8 +258,12 @@ public partial class MainView : UserControl
         (DataContext as MainViewModel)?.BackToWrittenPlaceCommand.Execute(null);
 
     /// <summary>The settings menu always opens at its top (focusing a control inside would scroll it a little).</summary>
+    /// <summary>The settings menu: all of it at once where the window is tall enough, else as tall as the window, scrolling in itself only.</summary>
+    private void FitSettings() => SettingsScroller.MaxHeight = Math.Max(240, Math.Min(860, Bounds.Height - 96));
+
     private void OnSettingsOpened(object? sender, EventArgs e)
     {
+        FitSettings();
         if (!_settingsGuarded)
         {
             // a control that takes focus as the menu opens asks to be scrolled into view: not while it opens
@@ -309,6 +313,7 @@ public partial class MainView : UserControl
     private void WarmSettings()
     {
         if (SettingsButton.Flyout is not Flyout flyout || _settingsGuarded) return;
+        FitSettings();
         flyout.FlyoutPresenterClasses.Add("warming");
         flyout.ShowAt(SettingsButton);
         Avalonia.Threading.DispatcherTimer.RunOnce(() =>
