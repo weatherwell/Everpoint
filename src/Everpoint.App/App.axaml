@@ -22,10 +22,10 @@
     <!-- Glass: a translucent tint with a sheen falling from the top-left corner, a rim that catches the light
          on top and fades towards the bottom, and (in the style) a thin inner highlight under the top edge -->
     <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Color="#523F4350" Offset="0" />
-      <GradientStop Color="#3A24262D" Offset="0.35" />
-      <GradientStop Color="#40191A20" Offset="0.7" />
-      <GradientStop Color="#4A15161B" Offset="1" />
+      <GradientStop Color="#463F4350" Offset="0" />
+      <GradientStop Color="#3024262D" Offset="0.35" />
+      <GradientStop Color="#35191A20" Offset="0.7" />
+      <GradientStop Color="#3E15161B" Offset="1" />
     </LinearGradientBrush>
       <LinearGradientBrush x:Key="ToneBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="#FFB37A" Offset="0" />
@@ -141,6 +141,10 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="22" />
       <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="FlyoutPresenter.warming">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
     <Style Selector="FlyoutPresenter /template/ Border">
       <Setter Property="BoxShadow" Value="inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
@@ -484,6 +488,46 @@
       <Setter Property="Background" Value="{StaticResource PartsGradient}" />
       <Setter Property="Foreground" Value="#0B0C10" />
       <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <!-- the tempo in the info panel: plain text until the pointer is over it, then a field to type in -->
+    <Style Selector="TextBox.tempo">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Padding" Value="2,2" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="MaxLength" Value="3" />
+    </Style>
+    <Style Selector="TextBox.tempo:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="TextBox.tempo:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#1EFFFFFF" />
+      <Setter Property="BorderBrush" Value="#BE9BFF" />
+    </Style>
+    <Style Selector="Button.tempostep">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="5,0,5,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tempostep:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <!-- the metronome chip: a soft light even when off, so it is seen at once -->
+    <Style Selector="Button.chip.metronome /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 0 14 0 #33BE9BFF" />
     </Style>
     <!-- the chosen topic: rimmed with the song parts' gradient (amber, pink, violet), the same colours faintly inside -->
     <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">

@@ -409,7 +409,7 @@ public sealed class DistortionElectric : Instrument
     protected override double PluckPosition => 0.09;
     protected override (double Volume, double Under) Harmonics => (2, 0.35);
 
-    private static readonly DrivenAmp Amp = new(tightHz: 170, middleDb: 4, first: 28, second: 5, scoopDb: -4, topHz: 5200, level: 0.15);
+    private static readonly DrivenAmp Amp = new(tightHz: 170, middleDb: 4, first: 28, second: 5, scoopDb: -4, topHz: 5200, level: 0.13);
 
     public override void Process(Span<float> mix, AmpState state) => Amp.Process(mix, state);
 }

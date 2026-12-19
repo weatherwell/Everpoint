@@ -430,11 +430,50 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>"BPM      4/4      10 bars": the facts after the tempo, which is a field of its own.</summary>
+    public string PhraseMeterFacts
+    {
+        get
+        {
+            var meters = _phrase.Bars is { Count: > 0 } bars
+                ? string.Join(", ", bars.Select(b => b.ToString()).Distinct().Take(3))
+                : $"{_phrase.BeatsPerBar}/4";
+            var barCount = _phrase.IsEmpty ? 0 : _phrase.BarCount;
+            return $"BPM      {meters}      {Loc.Plural(CoreText.Plural_Bar, barCount)}";
+        }
+    }
+
+    /// <summary>
+    /// The tempo as shown in the info panel, typed over: 40 to 220 BPM, anything else (or not a number) puts the shown one
+    /// back. It is the metronome's tempo as well.
+    /// </summary>
+    public string TempoField
+    {
+        get => ((int)Math.Round(Bpm * TempoScaleHere)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        set
+        {
+            if (int.TryParse(value?.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var bpm)
+                && bpm >= ClickTrackRenderer.MinBpm && bpm <= ClickTrackRenderer.MaxBpm)
+                Bpm = bpm / TempoScaleHere;
+            OnPropertyChanged(); // a refused number gives way to the tempo again
+        }
+    }
+
+    private ICommand? _tempoUpCommand, _tempoDownCommand;
+    public ICommand TempoUpCommand => _tempoUpCommand ??= new RelayCommand(() => StepTempo(1));
+    public ICommand TempoDownCommand => _tempoDownCommand ??= new RelayCommand(() => StepTempo(-1));
+
+    private void StepTempo(int by)
+    {
+        var shown = (int)Math.Round(Bpm * TempoScaleHere) + by;
+        if (shown >= ClickTrackRenderer.MinBpm && shown <= ClickTrackRenderer.MaxBpm) Bpm = shown / TempoScaleHere;
+    }
+
     private void OnPhraseInfoChanged()
     {
         OnPropertyChanged(nameof(SongTitle));
         OnPropertyChanged(nameof(TrackName));
-        OnPropertyChanged(nameof(PhraseFacts));
+        OnPropertyChanged(nameof(PhraseFacts)); OnPropertyChanged(nameof(TempoField)); OnPropertyChanged(nameof(PhraseMeterFacts));
     }
 
     /// <summary>Shows an imported phrase: phrase mode, its tempo, first step selected.</summary>
@@ -819,7 +858,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (Math.Abs(scale - _shownTempoScale) < 1e-9) return; // most steps: same tempo, nothing to redraw
         _shownTempoScale = scale;
         OnPropertyChanged(nameof(SpeedText));
-        OnPropertyChanged(nameof(PhraseFacts));
+        OnPropertyChanged(nameof(PhraseFacts)); OnPropertyChanged(nameof(TempoField)); OnPropertyChanged(nameof(PhraseMeterFacts));
         OnPropertyChanged(nameof(BpmText));
     }
 
@@ -1450,7 +1489,7 @@ public sealed partial class MainViewModel : ViewModelBase
             var bpm = Math.Clamp(Math.Round(value), ClickTrackRenderer.MinBpm, ClickTrackRenderer.MaxBpm);
             if (!SetField(ref _bpm, bpm)) return;
             OnPropertyChanged(nameof(BpmText));
-            OnPropertyChanged(nameof(PhraseFacts));
+            OnPropertyChanged(nameof(PhraseFacts)); OnPropertyChanged(nameof(TempoField)); OnPropertyChanged(nameof(PhraseMeterFacts));
             OnPropertyChanged(nameof(SpeedText));
             SyncMetronome(); // change tempo on the fly
         }

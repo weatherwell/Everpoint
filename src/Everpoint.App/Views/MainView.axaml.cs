@@ -21,6 +21,16 @@ public partial class MainView : UserControl
     {
         InitializeComponent();
         PageBody.LayoutUpdated += (_, _) => AlignPinnedRail();
+        // a click anywhere else lets go of the typed tempo (and takes it)
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox { Classes: var c } box && c.Contains("tempo")
+                && !(e.Source is Avalonia.Visual v && Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(box, v)))
+            {
+                Focusable = true;
+                Focus();
+            }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Controls.GlowDrift.Start(Backdrop, () => DataContext is MainViewModel { IsSoundPlaying: true });
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.
@@ -208,6 +218,7 @@ public partial class MainView : UserControl
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // what Theory shows first: A minor pentatonic, box 1
         if (!vm.OpenShared(Site.Fragment)) vm.OpenStartPiece();
         DataContext = vm;
+        Avalonia.Threading.DispatcherTimer.RunOnce(WarmSettings, TimeSpan.FromSeconds(2.5));
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot();
@@ -268,6 +279,44 @@ public partial class MainView : UserControl
     }
 
     private bool _settingsGuarded, _settingsOpening;
+
+    /// <summary>A click on the tempo selects it: the new number is typed over it.</summary>
+    private void OnTempoFocus(object? sender, Avalonia.Input.FocusChangedEventArgs e)
+    {
+        if (sender is TextBox box) Avalonia.Threading.Dispatcher.UIThread.Post(box.SelectAll);
+    }
+
+    /// <summary>The field let go: a number outside 40–220 (or none) gives way to the tempo as it is.</summary>
+    private void OnTempoLeft(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is TextBox box && DataContext is MainViewModel vm)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => box.Text = vm.TempoField);
+    }
+
+    /// <summary>Enter takes the typed tempo, Escape puts the shown one back: either way the field lets go.</summary>
+    private void OnTempoKey(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (sender is not TextBox box || e.Key is not (Avalonia.Input.Key.Enter or Avalonia.Input.Key.Escape)) return;
+        if (e.Key == Avalonia.Input.Key.Escape && DataContext is MainViewModel vm) box.Text = vm.TempoField;
+        Focusable = true; // the field lets go: the view itself takes the keys again
+        Focus();
+        e.Handled = true;
+    }
+
+    /// <summary>
+    /// The settings menu is built once, unseen, soon after the start: its first opening then costs no more than any other.
+    /// </summary>
+    private void WarmSettings()
+    {
+        if (SettingsButton.Flyout is not Flyout flyout || _settingsGuarded) return;
+        flyout.FlyoutPresenterClasses.Add("warming");
+        flyout.ShowAt(SettingsButton);
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            flyout.Hide();
+            flyout.FlyoutPresenterClasses.Remove("warming");
+        }, TimeSpan.FromMilliseconds(60));
+    }
     private NeckFollower? _follower;
 
     /// <summary>Dialogs as cards over this view (the browser has no windows).</summary>
