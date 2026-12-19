@@ -391,10 +391,10 @@
 
           <!-- Technique: a short guide over the whole work area (no file actions to offer): the topics in order on the left, the text beside;
                on a phone the topics are above the text, which takes its whole height and scrolls with the page -->
-          <Grid x:Name="TechniqueGrid" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="220,*" RowDefinitions="*" ColumnSpacing="10" RowSpacing="8" Height="640"
+          <Grid x:Name="TechniqueGrid" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="220,*" RowDefinitions="*" ColumnSpacing="10" RowSpacing="8"
                 IsVisible="{Binding IsTechnique}" ctl:Motion.FadesIn="True">
             <!-- the guide's topics, then the riff breakdowns as a group of their own; one topic is open at a time -->
-            <Border Classes="glass rail" Padding="8,8">
+            <Border x:Name="GuideRail" Classes="glass rail" Padding="8,8" VerticalAlignment="Top" ZIndex="1">
               <StackPanel>
                 <TextBlock Classes="rowlabel" Margin="10,4,8,6" Text="{x:Static loc:Strings.Technique_Guide}" />
                 <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding TechniqueTopics}" SelectedItem="{Binding SelectedTopic}">
