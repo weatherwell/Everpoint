@@ -20,8 +20,9 @@
         <TextBox x:Name="Composer" MaxLength="60" />
         <TextBlock Text="{x:Static loc:Strings.Publish_Author}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
         <TextBox x:Name="Author" MaxLength="40" />
-        <TextBlock Text="{x:Static loc:Strings.Publish_Email}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
+        <TextBlock x:Name="EmailLabel" Text="{x:Static loc:Strings.Publish_Email}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" />
         <TextBox x:Name="Email" MaxLength="200" />
+        <TextBlock x:Name="SignedIn" Classes="muted" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="False" />
         <CheckBox x:Name="Rights" Margin="0,8,0,0">
           <TextBlock Text="{x:Static loc:Strings.Publish_Rights}" FontSize="13" TextWrapping="Wrap" />
         </CheckBox>

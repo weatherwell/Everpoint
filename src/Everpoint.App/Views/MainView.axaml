@@ -154,6 +154,30 @@
           </Button.Flyout>
         </Button>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
+          <!-- the account: "Sign in" (a person on a phone), then a round button with the address's first letter -->
+          <Button x:Name="SignInButton" Classes="icon signin" IsVisible="{Binding IsSignedOut}" Command="{Binding SignInCommand}" ToolTip.Tip="{x:Static loc:Strings.Account_SignIn}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Data="M9,9 A4,4 0 1 0 8.99,9 Z M1.5,18 C2.5,13.5 15.5,13.5 16.5,18" Width="15" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                    StrokeThickness="1.6" StrokeLineCap="Round" Stroke="{Binding $parent[Button].Foreground}" />
+              <TextBlock x:Name="SignInLabel" Text="{x:Static loc:Strings.Account_SignIn}" FontSize="14" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="icon account" Classes.supporter="{Binding IsSupporter}" IsVisible="{Binding IsSignedIn}" ToolTip.Tip="{x:Static loc:Strings.Account_Tip}">
+            <TextBlock Text="{Binding AccountInitial}" FontSize="16" FontWeight="SemiBold" Foreground="#0B0C10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="260" Spacing="10" Margin="4">
+                  <TextBlock Text="{Binding AccountEmail, StringFormat={x:Static loc:Strings.Account_SignedInAs}}" TextWrapping="Wrap" />
+                  <StackPanel Spacing="2" IsVisible="{Binding IsSupporter}">
+                    <TextBlock Text="{Binding SupporterText}" FontWeight="SemiBold" Foreground="{StaticResource PartsGradient}" />
+                    <TextBlock Text="{x:Static loc:Strings.Account_SupporterNote}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding AccountDaysText}" IsVisible="{Binding ShowsAccountDays}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  <Button Classes="ghost" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Account_SignOut}" Command="{Binding SignOutCommand}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <!-- the guitar's tone: the name only where there is room for it (see FitHeader) -->
           <!-- the list stays open after a choice: each tone is heard at once and the next can be tried -->
           <Button x:Name="ToneButton" Classes="tone" ToolTip.Tip="{x:Static loc:Strings.Tip_Tone}"

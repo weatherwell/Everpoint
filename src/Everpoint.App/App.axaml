@@ -126,6 +126,24 @@
       <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <!-- "Sign in": as tall and round as the icons beside it, as wide as its word -->
+    <Style Selector="Button.icon.signin">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="MinWidth" Value="40" />
+      <Setter Property="Padding" Value="14,0" />
+    </Style>
+    <!-- signed in: the address's first letter in the song parts' colours -->
+    <Style Selector="Button.icon.account">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="Button.icon.account:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="Button.icon.account.supporter /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 0 16 0 #66FF8FB8" />
+    </Style>
     <!-- menus (the file menu on a phone, the neck's right-click menu): glass too, roomy rows for a finger -->
     <Style Selector="MenuFlyoutPresenter, ContextMenu">
       <Setter Property="Background" Value="{StaticResource DialogBrush}" />

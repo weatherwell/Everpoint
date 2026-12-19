@@ -36,6 +36,12 @@ public interface IDialogService
     /// <summary>A link to the song's recording on YouTube. Returns the video's id or null.</summary>
     Task<string?> AskVideoAsync(string songTitle) => Task.FromResult<string?>(null);
 
+    /// <summary>Signing in with a code by email; true once signed in.</summary>
+    Task<bool> ShowSignInAsync() => Task.FromResult(false);
+
+    /// <summary>"You're an early supporter", with the number.</summary>
+    Task ShowSupporterAsync(int number) => Task.CompletedTask;
+
     /// <summary>Name, version, thanks and third-party licences.</summary>
     Task ShowAboutAsync();
 }

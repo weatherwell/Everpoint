@@ -82,6 +82,8 @@ public partial class MainView : UserControl
     {
         if (compact == _compact) return;
         _compact = compact;
+        SignInLabel.IsVisible = !compact; // on a phone the person alone
+        SignInButton.Padding = compact ? new Thickness(0) : new Thickness(14, 0);
 
         // sections: header (middle) ⇄ bottom bar (full width)
         if (compact)
@@ -229,6 +231,7 @@ public partial class MainView : UserControl
             replace(_route, vm.RouteTitle);
         }
         DataContext = vm;
+        _ = vm.StartAccountAsync();
         Avalonia.Threading.DispatcherTimer.RunOnce(WarmSettings, TimeSpan.FromSeconds(2.5));
         vm.PropertyChanged += (_, e) =>
         {

@@ -131,4 +131,35 @@ mailWorks = true;
 sqlite.prepare("UPDATE tracks SET created = 0 WHERE id = ?").run(first.id);
 await publish({ ...piece, email: "d@d.dd", phrase: "FFFFFFFF" }, { ip: "4.4.4.4" });
 assert.equal(sqlite.prepare("SELECT ip FROM tracks WHERE id = ?").get(first.id).ip, null);
+// signing in: a code once, then a key; the day counts; the first hundred on their third day are early supporters
+async function signIn(email, ip = "7.7.7.7") {
+  tomorrow();
+  assert.equal((await ask("POST", "codes", { email }, { ip })).status, 201);
+  return ask("POST", "sessions", { email, code: letters.at(-1).subject.slice(0, 6) }, { ip });
+}
+assert.equal((await ask("POST", "sessions", { email: "z@z.zz", code: "000000" })).error, "code");
+const signed = await signIn("Zed@Z.zz");
+assert.equal(signed.status, 201);
+assert.equal(signed.email, "zed@z.zz");
+assert.equal(signed.days, 1);
+assert.equal((await ask("POST", "me", { token: "x".repeat(43) })).error, "signedout");
+assert.equal((await ask("POST", "me", { token: signed.token }, { origin: null })).error, "signedout");
+assert.deepEqual(await ask("POST", "me", { token: signed.token }), { status: 200, email: "zed@z.zz", days: 1, supporter: null, celebrate: false });
+const nextDay = () => sqlite.exec("UPDATE accounts SET last_day = '2000-01-01'");
+nextDay();
+assert.equal((await ask("POST", "me", { token: signed.token })).days, 2);
+nextDay();
+assert.deepEqual(await ask("POST", "me", { token: signed.token }), { status: 200, email: "zed@z.zz", days: 3, supporter: 1, celebrate: true });
+assert.equal((await ask("POST", "me", { token: signed.token })).celebrate, false); // only once
+// publishing while signed in needs no code
+const own = await ask("POST", "tracks", { title: "Mine", composer: "Me", phrase: "GGGGGGGGG", tempo: 90, bars: 2, rights: true, token: signed.token }, { ip: "7.7.7.7" });
+assert.equal(own.status, 201);
+assert.equal(sqlite.prepare("SELECT email FROM tracks WHERE id = ?").get(own.id).email, "zed@z.zz");
+// a hundred and no more
+sqlite.exec("WITH RECURSIVE n(value) AS (SELECT 1 UNION ALL SELECT value + 1 FROM n WHERE value < 99) INSERT INTO accounts (person, email, created, last_day, days, supporter) SELECT 'p' || value || '@x.xx', 'p' || value || '@x.xx', 0, '2000-01-01', 3, value + 1 FROM n");
+const late = await signIn("late@l.ll", "8.8.8.8");
+nextDay(); await ask("POST", "me", { token: late.token }); nextDay();
+assert.deepEqual(await ask("POST", "me", { token: late.token }), { status: 200, email: "late@l.ll", days: 3, supporter: null, celebrate: false });
+assert.equal((await ask("POST", "me/out", { token: late.token })).out, true);
+assert.equal((await ask("POST", "me", { token: late.token })).error, "signedout");
 console.log("Community: all checks passed");

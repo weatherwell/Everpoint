@@ -24,6 +24,9 @@ public sealed record Publishable(string Title, string? Phrase, int Tempo, int Ba
 /// <summary>A complaint. A copyright notice also needs the last four.</summary>
 public sealed record CommunityReport(string Reason, string Email, string Details, string Name = "", string Contact = "", string Work = "", bool Statements = false);
 
+/// <summary>Who is signed in. <paramref name="Supporter"/>: 1…100 for an early supporter.</summary>
+public sealed record Account(string Token, string Email, int Days, int? Supporter);
+
 /// <summary>The catalogue refused or can't be reached; the message is for the user.</summary>
 public sealed class CommunityException(string message) : Exception(message);
 
@@ -33,6 +36,77 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
 {
     /// <summary>What the part of the address after # starts with for a published piece.</summary>
     public const string LinkPrefix = "#t=";
+
+    // ---- Account ----
+
+    /// <summary>Where the key of the account signed in is kept, next to the settings.</summary>
+    public static string AccountPath { get; set; } = Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "account.json");
+
+    /// <summary>Signed in, or null.</summary>
+    public Account? Account
+    {
+        get => _account;
+        private set
+        {
+            _account = value;
+            try
+            {
+                if (value is null) File.Delete(AccountPath);
+                else File.WriteAllText(AccountPath, Write(w => { w.WriteString("token", value.Token); w.WriteString("email", value.Email); }));
+            }
+            catch (IOException ex) { Logger.Error("The account isn't kept", ex); }
+            AccountChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    private Account? _account;
+
+    public event EventHandler? AccountChanged;
+
+    /// <summary>The account kept from the last time, before the server is asked about it.</summary>
+    public void LoadAccount()
+    {
+        try
+        {
+            if (!File.Exists(AccountPath)) return;
+            using var json = JsonDocument.Parse(File.ReadAllText(AccountPath));
+            _account = new Account(json.RootElement.GetProperty("token").GetString()!, json.RootElement.GetProperty("email").GetString()!, 1, null);
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidOperationException) { _account = null; }
+    }
+
+    /// <summary>Asks the server who is signed in; this counts the day. Returns the early-supporter number when it was given just now.</summary>
+    public async Task<int?> RefreshAccountAsync()
+    {
+        if (_account is not { } kept) return null;
+        try
+        {
+            using var json = await AskAsync("POST", "me", Write(w => w.WriteString("token", kept.Token)));
+            var (account, celebrate) = ReadAccount(json.RootElement, kept.Token);
+            Account = account;
+            return celebrate ? account.Supporter : null;
+        }
+        catch (CommunityException) { return null; } // offline: stays signed in; signed out: already forgotten
+    }
+
+    /// <summary>Signs in with the code sent to the address.</summary>
+    public async Task SignInAsync(string email, string code)
+    {
+        using var json = await AskAsync("POST", "sessions", Write(w => { w.WriteString("email", email.Trim()); w.WriteString("code", code.Trim()); }));
+        Account = ReadAccount(json.RootElement, null).Account;
+    }
+
+    public async Task SignOutAsync()
+    {
+        if (_account is not { } kept) return;
+        Account = null;
+        try { using var _ = await AskAsync("POST", "me/out", Write(w => w.WriteString("token", kept.Token))); }
+        catch (CommunityException) { } // forgotten here; the key expires on the server by itself
+    }
+
+    private static (Account Account, bool Celebrate) ReadAccount(JsonElement root, string? token) => Read(() => (
+        new Account(token ?? root.GetProperty("token").GetString()!, root.GetProperty("email").GetString()!, root.GetProperty("days").GetInt32(),
+            root.GetProperty("supporter").ValueKind == JsonValueKind.Number ? root.GetProperty("supporter").GetInt32() : null),
+        root.TryGetProperty("celebrate", out var c) && c.ValueKind == JsonValueKind.True));
 
     public async Task<CommunityList> ListAsync(string search)
     {
@@ -74,8 +148,12 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
             w.WriteString("title", title.Trim());
             w.WriteString("composer", composer.Trim());
             w.WriteString("author", author.Trim());
-            w.WriteString("code", code.Trim());
-            w.WriteString("email", email.Trim());
+            if (Account is { } account) w.WriteString("token", account.Token);
+            else
+            {
+                w.WriteString("code", code.Trim());
+                w.WriteString("email", email.Trim());
+            }
             w.WriteBoolean("rights", hasRights);
             w.WriteString("phrase", piece.Phrase);
             w.WriteNumber("tempo", piece.Tempo);
@@ -112,6 +190,13 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
+    /// <summary>The key is no longer known to the server: forgotten here too.</summary>
+    private string SignedOut()
+    {
+        if (_account is not null) Account = null;
+        return Strings.Community_SignedOut;
+    }
+
     private static T Read<T>(Func<T> read)
     {
         try { return read(); }
@@ -136,6 +221,7 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
                 "closed" => Strings.Community_Closed,
                 "banned" => Strings.Community_Banned,
                 "code" => Strings.Community_WrongCode,
+                "signedout" => SignedOut(),
                 "wait" => Strings.Community_Wait,
                 "limit" => Strings.Community_Limit,
                 "removed" => Strings.Community_WasRemoved,

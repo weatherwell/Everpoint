@@ -39,3 +39,23 @@ CREATE TABLE IF NOT EXISTS reports (
   ip      TEXT,
   done    INTEGER NOT NULL DEFAULT 0
 );
+
+-- Accounts: signed in with a code by email. days = on how many different days (UTC) the app was opened signed in;
+-- supporter = 1…100 for the first hundred who came back on three different days (early supporters).
+CREATE TABLE IF NOT EXISTS accounts (
+  person    TEXT PRIMARY KEY,
+  email     TEXT NOT NULL,
+  created   INTEGER NOT NULL,
+  days      INTEGER NOT NULL DEFAULT 1,
+  last_day  TEXT NOT NULL,           -- YYYY-MM-DD
+  supporter INTEGER UNIQUE
+);
+
+-- Who is signed in where: only a hash of the key the browser keeps
+CREATE TABLE IF NOT EXISTS sessions (
+  hash    TEXT PRIMARY KEY,
+  person  TEXT NOT NULL REFERENCES accounts (person),
+  created INTEGER NOT NULL,
+  seen    INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_person ON sessions (person);

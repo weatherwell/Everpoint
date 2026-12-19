@@ -54,7 +54,17 @@ public sealed partial class MainViewModel
             ((Instrument)SelectedTone.Value).Id, PhraseLink.MaxPublished), (int)Bpm, _phrase.BarCount);
 
     /// <summary>The catalogue on the server; null on the desktop.</summary>
-    public Community? Community { get; set; }
+    public Community? Community
+    {
+        get => _community;
+        set
+        {
+            if (_community is not null) _community.AccountChanged -= OnAccountChanged;
+            _community = value;
+            if (value is not null) value.AccountChanged += OnAccountChanged;
+        }
+    }
+    private Community? _community;
 
     /// <summary>A link to a published piece: the app opens as ever and shows the piece as soon as it has come.</summary>
     internal async Task OpenPublishedAsync(string id)

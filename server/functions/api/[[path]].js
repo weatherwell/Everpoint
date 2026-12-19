@@ -4,10 +4,16 @@
 //   POST /api/codes                 send a code to an email address, to publish with
 //   POST /api/tracks                publish
 //   POST /api/tracks/{id}/report    complain; a complete copyright notice takes the piece down at once
+//   POST /api/sessions              sign in with the code: { email, code } → { token, … }
+//   POST /api/me                    who is signed in, { token }; counts the day: the first 100 to come on 3 days are early supporters
+//   POST /api/me/out                sign out, { token }
 // Nothing is checked before it is published. Without a database and the key for sending
 // emails (MAIL_KEY, of resend.com), or unless COMMUNITY is "open", the catalogue is closed.
 const PAGE = 50, PUBLISH_PER_DAY = 10, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 20000;
-const CODE_MINUTES = 15, CODE_TRIES = 5, CODES_PER_DAY = 5, CODES_PER_DAY_ALL = 70; // the free plan sends 100 emails a day: some are left for complaints
+const CODE_MINUTES = 15, CODE_TRIES = 5, CODES_PER_DAY = 5;
+// the free plan of resend.com sends 100 emails a day: some are left for complaints. A paid plan: set MAIL_PER_DAY.
+const codesPerDay = env => Number(env.MAIL_PER_DAY) > 0 ? Number(env.MAIL_PER_DAY) : 70;
+const SUPPORTERS = 100, SUPPORTER_DAYS = 3, SESSION_DAYS = 365;
 const FROM = "Everpoint <noreply@everpoint.me>", COPYRIGHT = "dmca@everpoint.me", SUPPORT = "support@everpoint.me";
 const DAY = 86400000;
 
@@ -62,11 +68,11 @@ async function sendCode(db, env, request, ip, now) {
   await db.prepare("DELETE FROM codes WHERE created < ?").bind(now - DAY).run();
   const sent = await db.prepare("SELECT COUNT(*) AS n, SUM(person = ?1 OR ip = ?2) AS own, MAX(CASE WHEN person = ?1 THEN created END) AS last FROM codes").bind(person(email), ip).first();
   if (sent.last > now - 60000) return refuse("wait", 429);
-  if (sent.own >= CODES_PER_DAY || sent.n >= CODES_PER_DAY_ALL) return refuse("limit", 429);
+  if (sent.own >= CODES_PER_DAY || sent.n >= codesPerDay(env)) return refuse("limit", 429);
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
   await db.prepare("INSERT INTO codes (created, email, person, code, ip) VALUES (?, ?, ?, ?, ?)").bind(now, email, person(email), code, ip).run();
   await send(env, email, `${code} is your Everpoint code`,
-    `Your code to publish in Everpoint Community: ${code}\n\nIt works for ${CODE_MINUTES} minutes. If you didn't ask for it, ignore this email: nothing will be published.\n`);
+    `Your Everpoint code: ${code}\n\nIt works for ${CODE_MINUTES} minutes. If you didn't ask for it, ignore this email: nobody can sign in or publish without it.\n`);
   return answer({ sent: true }, 201);
 }
 
@@ -89,10 +95,12 @@ async function list(db, url) {
 async function publish(db, request, ip, now) {
   const body = await bodyOf(request);
   if (!body) return refuse("invalid", 400);
-  const title = line(body.title, 100), composer = line(body.composer, 60), author = body.author ? line(body.author, 40) : null, email = mail(body.email);
+  const account = body.token ? await signedIn(db, body.token, now) : null;
+  if (body.token && !account) return refuse("signedout", 403);
+  const title = line(body.title, 100), composer = line(body.composer, 60), author = body.author ? line(body.author, 40) : null, email = account ? account.email : mail(body.email);
   if (!title || !composer || (body.author && !author) || !email || body.rights !== true || !whole(body.tempo, 20, 400) || !whole(body.bars, 1, 4000)
     || typeof body.phrase !== "string" || !/^[A-Za-z0-9_-]{8,7000}$/.test(body.phrase)) return refuse("invalid", 400);
-  if (!await codeFits(db, email, body.code, now)) return refuse("code", 403);
+  if (!account && !await codeFits(db, email, body.code, now)) return refuse("code", 403);
   const who = person(email);
 
   await db.prepare("UPDATE tracks SET ip = NULL WHERE ip IS NOT NULL AND created < ?").bind(now - KEEP_IP_DAYS * DAY).run();
@@ -149,15 +157,76 @@ async function tell(env, track, r) {
   for (const result of await Promise.allSettled(letters)) if (result.status === "rejected") console.error(result.reason);
 }
 
+const DAY_ONLY = now => new Date(now).toISOString().slice(0, 10);
+
+async function hashOf(token) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The account a key belongs to, or null; a key unused for a year has expired. */
+async function signedIn(db, token, now) {
+  if (typeof token !== "string" || !/^[A-Za-z0-9_-]{40,60}$/.test(token)) return null;
+  const hash = await hashOf(token);
+  const row = await db.prepare("SELECT a.* FROM sessions s JOIN accounts a ON a.person = s.person WHERE s.hash = ? AND s.seen > ?").bind(hash, now - SESSION_DAYS * DAY).first();
+  if (row) await db.prepare("UPDATE sessions SET seen = ? WHERE hash = ?").bind(now, hash).run();
+  return row;
+}
+
+const accountOf = (a, celebrate = false) => ({ email: a.email, days: a.days, supporter: a.supporter ?? null, celebrate });
+
+async function signIn(db, request, now) {
+  const body = await bodyOf(request);
+  const email = mail(body?.email);
+  if (!email || typeof body.code !== "string") return refuse("invalid", 400);
+  if (!await codeFits(db, email, body.code.trim(), now)) return refuse("code", 403);
+  await db.prepare("UPDATE codes SET tries = ? WHERE email = ?").bind(CODE_TRIES, email).run(); // used
+  const who = person(email);
+  await db.prepare("INSERT INTO accounts (person, email, created, last_day) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (person) DO UPDATE SET email = ?2")
+    .bind(who, email, now, DAY_ONLY(now)).run();
+  const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  await db.prepare("INSERT INTO sessions (hash, person, created, seen) VALUES (?, ?, ?, ?)").bind(await hashOf(token), who, now, now).run();
+  const account = await db.prepare("SELECT * FROM accounts WHERE person = ?").bind(who).first();
+  return answer({ token, ...accountOf(account) }, 201);
+}
+
+/** Who is signed in; a new day counts, and on the third one the first hundred become early supporters. */
+async function me(db, request, now, out) {
+  const body = await bodyOf(request);
+  let account = body ? await signedIn(db, body.token, now) : null;
+  if (!account) return refuse("signedout", 403);
+  if (out) {
+    await db.prepare("DELETE FROM sessions WHERE hash = ?").bind(await hashOf(body.token)).run();
+    return answer({ out: true });
+  }
+  let celebrate = false;
+  const today = DAY_ONLY(now);
+  if (account.last_day !== today) {
+    await db.prepare("UPDATE accounts SET days = days + 1, last_day = ? WHERE person = ? AND last_day <> ?").bind(today, account.person, today).run();
+    account = { ...account, days: account.days + 1, last_day: today };
+  }
+  if (account.supporter === null && account.days >= SUPPORTER_DAYS) {
+    // the next number, while there are numbers left: UNIQUE keeps two at once from getting the same one
+    const row = await db.prepare(`UPDATE accounts SET supporter = (SELECT COALESCE(MAX(supporter), 0) + 1 FROM accounts) WHERE person = ? AND supporter IS NULL
+      AND (SELECT COUNT(*) FROM accounts WHERE supporter IS NOT NULL) < ? RETURNING supporter`).bind(account.person, SUPPORTERS).first().catch(() => null);
+    if (row) ({ supporter: account.supporter } = row), celebrate = true;
+  }
+  return answer(accountOf(account, celebrate));
+}
+
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = params.path ?? [], get = request.method === "GET", post = request.method === "POST";
   const codes = path.length === 1 && path[0] === "codes" && post;
-  if (path[0] !== "tracks" && !codes || path.length > 3 || !(get || post)) return refuse("unknown", 404);
+  const sessions = path.length === 1 && path[0] === "sessions" && post;
+  const mine = post && path[0] === "me" && (path.length === 1 || (path.length === 2 && path[1] === "out"));
+  if (path[0] !== "tracks" && !codes && !sessions && !mine || path.length > 3 || !(get || post)) return refuse("unknown", 404);
   const db = env.COMMUNITY === "open" && env.MAIL_KEY ? env.DB : null;
   if (!db) return get && path.length === 1 ? answer({ open: false, tracks: [] }) : refuse("closed", 503);
   const ip = request.headers.get("cf-connecting-ip") ?? "", now = Date.now();
   try {
     if (codes) return await sendCode(db, env, request, ip, now);
+    if (sessions) return await signIn(db, request, now);
+    if (mine) return await me(db, request, now, path.length === 2);
     if (path.length === 1) return get ? await list(db, new URL(request.url)) : await publish(db, request, ip, now);
     if (path.length === 2 && get) {
       const track = await db.prepare("SELECT id, created, title, composer, author, tempo, bars, phrase FROM tracks WHERE id = ? AND state = 'live'").bind(path[1]).first();

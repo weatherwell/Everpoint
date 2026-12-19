@@ -558,4 +558,19 @@
 
 ![video:left-hand]
 ~ Правильна постановка лівої руки: зап’ястя повністю пряме, пальці нахилені й грають кінчиками, великий палець у верхній частині грифа, рука розслаблена, розтяжка максимальна</value></data>
+  <data name="Account_SignIn" xml:space="preserve"><value>Увійти</value></data>
+  <data name="Account_Heading" xml:space="preserve"><value>Вхід в Everpoint</value></data>
+  <data name="Account_Why" xml:space="preserve"><value>Без пароля: ми надсилаємо код на пошту. Увійшовши, ви публікуєте в Community без кодів, а перші 100, хто відкриє Everpoint у три різні дні, отримають усе з Everpoint Pro безкоштовно назавжди.</value></data>
+  <data name="Account_Email" xml:space="preserve"><value>Пошта</value></data>
+  <data name="Account_SignOut" xml:space="preserve"><value>Вийти</value></data>
+  <data name="Account_Supporter" xml:space="preserve"><value>Ранній прихильник №{0}</value></data>
+  <data name="Account_SupporterNote" xml:space="preserve"><value>Усе з Everpoint Pro для вас безкоштовно назавжди.</value></data>
+  <data name="Account_Days" xml:space="preserve"><value>День {0} з 3. Перші 100, хто відкриє Everpoint у три різні дні, отримають усе з Pro безкоштовно назавжди.</value></data>
+  <data name="Account_Tip" xml:space="preserve"><value>Ваш акаунт</value></data>
+  <data name="Account_SignedInAs" xml:space="preserve"><value>Ви увійшли як {0}</value></data>
+  <data name="Supporter_Heading" xml:space="preserve"><value>Ви серед перших!</value></data>
+  <data name="Supporter_Text" xml:space="preserve"><value>Ви номер {0} із перших 100. Усе, що увійде в Everpoint Pro, буде для вас безкоштовним назавжди. Дякуємо, що ви з нами від самого початку.</value></data>
+  <data name="Supporter_Ok" xml:space="preserve"><value>Дякую!</value></data>
+  <data name="Community_SignedOut" xml:space="preserve"><value>Ви вийшли з акаунта: увійдіть знову.</value></data>
+  <data name="Account_CodeSent" xml:space="preserve"><value>Ми надіслали шестизначний код на {0}. Введіть його тут, щоб увійти. Він діє 15 хвилин; загляньте й у спам.</value></data>
 </root>

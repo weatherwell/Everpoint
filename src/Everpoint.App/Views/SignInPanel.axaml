@@ -1,0 +1,28 @@
+<ctl:DialogPanel xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Everpoint.App.Localization"
+        xmlns:ctl="using:Everpoint.App.Controls"
+        x:Class="Everpoint.App.Views.SignInPanel"
+        DialogWidth="440">
+  <StackPanel Margin="20" Spacing="10">
+    <!-- first the address, then the code from the email -->
+    <StackPanel x:Name="Fields" Spacing="8">
+      <TextBlock Text="{x:Static loc:Strings.Account_Why}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static loc:Strings.Account_Email}" FontSize="13" Margin="0,6,0,0" />
+      <TextBox x:Name="Email" MaxLength="200" TextInputOptions.ContentType="Email" />
+      <WrapPanel ItemSpacing="14" LineSpacing="2">
+        <Button Classes="foot" Padding="0,4" Tag="privacy.html#account" Content="{x:Static loc:Strings.Community_Privacy}" Click="OnPage" />
+      </WrapPanel>
+    </StackPanel>
+    <StackPanel x:Name="Confirm" Spacing="10" IsVisible="False">
+      <TextBlock x:Name="SentTo" TextWrapping="Wrap" />
+      <TextBox x:Name="Code" MaxLength="6" Width="140" HorizontalAlignment="Left" FontSize="20" TextInputOptions.ContentType="Digits" />
+      <Button Classes="foot" Padding="0,4" Content="{x:Static loc:Strings.Publish_SendAgain}" Click="OnSendAgain" HorizontalAlignment="Left" />
+    </StackPanel>
+    <TextBlock x:Name="Wrong" IsVisible="False" Foreground="#FF8FB8" FontSize="13" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+      <Button x:Name="CloseButton" Content="{x:Static loc:Strings.Button_Cancel}" IsCancel="True" Click="OnCancel" />
+      <Button x:Name="Send" Classes="primary" IsDefault="True" Content="{x:Static loc:Strings.Publish_GetCode}" Click="OnSend" />
+    </StackPanel>
+  </StackPanel>
+</ctl:DialogPanel>

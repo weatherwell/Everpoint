@@ -20,6 +20,14 @@ public partial class PublishPanel : DialogPanel
         DialogTitle = Strings.Publish_Heading;
         EnterMovesOn(TitleBox, Composer, Author, Email);
         TitleBox.Text = piece?.Title;
+        // signed in: the account's address, no code
+        if (community.Account is { } account)
+        {
+            EmailLabel.IsVisible = Email.IsVisible = false;
+            (SignedIn.Text, SignedIn.IsVisible) = (string.Format(Strings.Account_SignedInAs, account.Email), true);
+            Email.Text = account.Email;
+            Send.Content = Strings.Community_Publish;
+        }
         Send.IsEnabled = false;
         Rights.IsCheckedChanged += (_, _) => Send.IsEnabled = Rights.IsChecked == true && _piece?.Phrase is not null;
         if (piece is null) Say(Strings.Publish_Nothing);
@@ -47,7 +55,7 @@ public partial class PublishPanel : DialogPanel
         }
         await TryAsync(async () =>
         {
-            if (Confirm.IsVisible)
+            if (Confirm.IsVisible || _community.Account is not null)
             {
                 Close(await _community.PublishAsync(_piece, title, composer, Author.Text ?? "", email, Code.Text ?? "", hasRights: true));
                 return;

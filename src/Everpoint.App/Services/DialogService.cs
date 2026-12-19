@@ -43,6 +43,10 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
         }
     }
 
+    public async Task<bool> ShowSignInAsync() => community is not null && await host.ShowAsync(new SignInPanel(community)) is true;
+
+    public async Task ShowSupporterAsync(int number) => await host.ShowAsync(new SupporterPanel(number));
+
     public async Task<string?> PickGuitarProFileAsync()
     {
         if (pick is not null)
