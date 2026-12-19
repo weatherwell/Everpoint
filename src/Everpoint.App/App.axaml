@@ -8,6 +8,12 @@
     <Color x:Key="SystemAccentColor">#5B7CFF</Color>
     <SolidColorBrush x:Key="TextBrush" Color="#ECEEF3" />
     <SolidColorBrush x:Key="MutedTextBrush" Color="#8C919D" />
+    <!-- the song parts' colours: amber, pink, violet -->
+    <LinearGradientBrush x:Key="PartsGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#FFB37A" Offset="0" />
+      <GradientStop Color="#FF8FB8" Offset="0.55" />
+      <GradientStop Color="#BE9BFF" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="AccentBrush" Color="#5B7CFF" />
     <SolidColorBrush x:Key="RootBrush" Color="#FFB37A" />
     <SolidColorBrush x:Key="SelectedPillBrush" Color="#E60A0B0D" />
@@ -455,9 +461,29 @@
         </LinearGradientBrush>
       </Setter>
     </Style>
+    <!-- a riff's "Open in the editor": filled with the song parts' gradient, dark text, like a chosen part of the tab -->
     <Style Selector="Button.openriff">
-      <Setter Property="Padding" Value="22,12" />
-      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+    </Style>
+    <Style Selector="Button.openriff /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="Button.openriff:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+      <Setter Property="Opacity" Value="0.88" />
+    </Style>
+    <Style Selector="Button.openriff:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+      <Setter Property="Opacity" Value="0.75" />
     </Style>
     <!-- the chosen topic: rimmed with the song parts' gradient (amber, pink, violet), the same colours faintly inside -->
     <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">

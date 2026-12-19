@@ -427,7 +427,7 @@
                 <ListBox Classes="technique" Background="Transparent" ItemsSource="{Binding RiffTopics}" SelectedItem="{Binding SelectedTopic}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Margin="26,3,0,3" TextWrapping="Wrap">
+                      <TextBlock Margin="0,3" TextWrapping="Wrap">
                         <Run Text="{Binding Label}" />
                         <InlineUIContainer BaselineAlignment="Top">
                           <TextBlock Classes="soon" Text="{x:Static loc:Strings.Riff_New}" IsVisible="{Binding Converter={x:Static vm:MainViewModel.IsNewRiff}}" />
@@ -444,13 +444,8 @@
                   <StackPanel>
                     <ctl:MarkupText x:Name="TopicView" Markup="{Binding TopicText}" Margin="4,4,16,12" />
                     <!-- a riff: its tab opens in the editor, to play it, slow it down and see it on the neck -->
-                    <Button Classes="ghost main openriff" HorizontalAlignment="Left" Margin="4,14,0,28" IsVisible="{Binding HasTopicTab}"
-                            ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}">
-                      <StackPanel Spacing="2">
-                        <TextBlock Text="{x:Static loc:Strings.Button_OpenRiff}" FontSize="17" FontWeight="SemiBold" />
-                        <TextBlock Text="{x:Static loc:Strings.Tip_OpenRiff}" FontSize="12" FontWeight="Normal" Opacity="0.7" TextWrapping="Wrap" MaxWidth="380" />
-                      </StackPanel>
-                    </Button>
+                    <Button Classes="openriff" HorizontalAlignment="Left" Margin="4,16,0,28" IsVisible="{Binding HasTopicTab}"
+                            Content="{x:Static loc:Strings.Button_OpenRiff}" ToolTip.Tip="{x:Static loc:Strings.Tip_OpenRiff}" Command="{Binding OpenTopicTabCommand}" />
                   </StackPanel>
                 </ScrollViewer>
             </Border>

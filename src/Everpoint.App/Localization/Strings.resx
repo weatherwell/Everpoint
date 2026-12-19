@@ -503,21 +503,23 @@ Once the repetitions are about the same and come easily, move on to the metronom
   <data name="Technique_Riffs" xml:space="preserve"><value>Riff Breakdowns</value></data>
   <data name="Topic_RiffThrash" xml:space="preserve"><value>Thrash Metal Riff</value></data>
   <data name="Riff_ThrashText" xml:space="preserve"><value># Thrash Metal Riff
-**Draft:** the real breakdown goes here. A riff of our own in the manner of the classic thrash bands: fast downstrokes, palm-muted gallops on the open 6th string and short accented chords.
+The original is played in eighths (two strokes to one metronome click) at **200 BPM**, which is pretty fast. The main focus here is keeping the noise under control when you change positions.
 
 ![video:thrash-slow]
 ~ Slowly
 ![video:thrash-fast]
 ~ At full speed
 
-## What to listen for
-Every note on the 6th string is **palm-muted** and played with a downstroke from the wrist. The chords ring short: the left hand lets go of them at once, so the riff stays tight.
-
 ## Step by step
-1. Play the open 6th string with downstrokes only, palm-muted, at a slow, even tempo.
-2. Add the gallop: one long note, then two short ones, all with the same sharp attack.
-3. Put the chords in between, letting each go as soon as it sounds.
-4. Join the parts and raise the tempo by 5 BPM after every 10 clean repetitions in a row.</value></data>
+1. The riff starts on a **C power chord** (a fifth): in standard tuning it sits at the 3rd fret of the 5th string. Play it in sync, with no stray notes or scraping; the index finger of your fretting hand lies on the thin strings and mutes them all the time. Power chords are almost always better fretted with the index and little fingers rather than the index and ring fingers. In riffs like this the 6th string is sometimes left to hum, but for a clean sound add the middle finger to the index and little fingers so it mutes the 6th.
+2. From the C fifth, make a sharp, clean **slide two frets up** (to the D fifth) without easing the pressure, and pick again after the slide.
+3. Next comes the open 6th string with palm mute. You can't just yank your fretting hand off the fifth: noise creeps in and the thin strings start ringing. First bring the **edge of your picking hand** onto the strings (quickly, but smoothly at the end, without a slap), then gently relax the fingers of your fretting hand to avoid noise from lifting them roughly, and only then let go of the fifth. The index finger of the fretting hand keeps muting every string below the 6th.
+4. With the palm mute in place, play two downstrokes on the open 6th string.
+5. Carefully lift your picking hand and fret the fifth in sync with the stroke of the picking hand.
+6. Then come 3 more separated fifths — one on the 5th string and two on the 6th, each after two palm-muted downstrokes on the 6th string, the same way.
+7. The structure of the passes: in the first 3 passes the main part repeats, but in the second one the last two fifths are left to ring freely (not separated by palm-muted notes on the 6th). The 4th pass is the tail of the riff: palm-muted downstrokes alternating on the root of the fifth on the 6th string (the first fifth, then the second).
+
+Always know **how many strings** you are hitting at any given moment — one, two or even three. On an electric guitar with distortion you can't just strum blindly.</value></data>
   <data name="Button_OpenRiff" xml:space="preserve"><value>Open in the editor</value></data>
   <data name="Tip_OpenRiff" xml:space="preserve"><value>Opens the riff’s tab in the editor: play it, slow it down and see it on the neck</value></data>
   <data name="Topic_LeftHand" xml:space="preserve"><value>Fretting-Hand Position</value></data>

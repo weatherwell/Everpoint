@@ -146,7 +146,7 @@ public sealed class MarkupText : Panel
         {
             var line = raw.Trim();
             if (line.Length == 0) { gap = true; inRow = false; continue; }
-            var top = Children.Count == 0 ? 0 : gap ? 18 : 6;
+            var top = Children.Count == 0 ? 0 : 14; // every paragraph the same distance apart: one layout all through
             gap = false;
             if (line.StartsWith("!>[") && line.EndsWith(']'))
             {
@@ -229,14 +229,14 @@ public sealed class MarkupText : Panel
                 DockPanel.SetDock(badge, Dock.Left);
                 Children.Add(new DockPanel
                 {
-                    Margin = new Thickness(0, top + 4, 0, 0),
-                    Children = { badge, Inline(step.Groups[2].Value, 15, 24, 0.9) },
+                    Margin = new Thickness(0, Math.Min(top, 10), 0, 0),
+                    Children = { badge, Inline(step.Groups[2].Value, 15.5, 25, 0.92) },
                 });
                 lead = false;
                 continue;
             }
             // the first paragraph under the main heading is a touch larger: it says what the topic is about
-            var block = Inline(line, lead ? 16.5 : 15, lead ? 26 : 24, lead ? 1 : 0.9);
+            var block = Inline(line, 15.5, 25, 0.92);
             block.Margin = new Thickness(0, top, 0, 0);
             lead = false;
             Children.Add(block);
