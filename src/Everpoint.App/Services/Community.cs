@@ -141,19 +141,14 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
 
     /// <summary>Publishes; returns the piece's id.</summary>
     /// <param name="author">Who publishes; empty = whoever wrote the music.</param>
-    public async Task<string> PublishAsync(Publishable piece, string title, string composer, string author, string email, string code, bool hasRights)
+    public async Task<string> PublishAsync(Publishable piece, string title, string composer, string author, bool hasRights)
     {
         using var json = await AskAsync("POST", "tracks", Write(w =>
         {
             w.WriteString("title", title.Trim());
             w.WriteString("composer", composer.Trim());
             w.WriteString("author", author.Trim());
-            if (Account is { } account) w.WriteString("token", account.Token);
-            else
-            {
-                w.WriteString("code", code.Trim());
-                w.WriteString("email", email.Trim());
-            }
+            w.WriteString("token", Account?.Token ?? "");
             w.WriteBoolean("rights", hasRights);
             w.WriteString("phrase", piece.Phrase);
             w.WriteNumber("tempo", piece.Tempo);

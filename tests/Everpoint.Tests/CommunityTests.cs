@@ -75,14 +75,20 @@ public class CommunityTests
     public async Task A_piece_is_published_and_opens_the_same()
     {
         var piece = Piece();
+        Community.AccountPath = Path.Combine(Path.GetTempPath(), $"everpoint-account-{Guid.NewGuid():N}.json");
+        _answer = (201, """{"token":"k","email":"a@b.cc","days":1,"supporter":null,"celebrate":false}""");
+        await _community.SignInAsync("a@b.cc", " 123456 ");
+        Assert.Equal("123456", System.Text.Json.JsonDocument.Parse(_asked[^1].Body!).RootElement.GetProperty("code").GetString());
+        Assert.Equal("a@b.cc", _community.Account?.Email);
         _answer = (201, """{"id":"xyz"}""");
-        Assert.Equal("xyz", await _community.PublishAsync(piece, " My \"riff\" ", "Bach", "", "a@b.cc", " 123456 ", hasRights: true));
+        Assert.Equal("xyz", await _community.PublishAsync(piece, " My \"riff\" ", "Bach", "", hasRights: true));
         var (method, path, body) = _asked[^1];
         Assert.Equal(("POST", "tracks"), (method, path));
         using var sent = System.Text.Json.JsonDocument.Parse(body!);
         Assert.Equal("My \"riff\"", sent.RootElement.GetProperty("title").GetString());
-        Assert.Equal("123456", sent.RootElement.GetProperty("code").GetString());
+        Assert.Equal("k", sent.RootElement.GetProperty("token").GetString());
         Assert.True(sent.RootElement.GetProperty("rights").GetBoolean());
+        File.Delete(Community.AccountPath);
 
         _answer = (200, $$"""{"title":"My riff","phrase":"{{piece.Phrase}}"}""");
         var vm = new MainViewModel { Community = _community };
@@ -97,7 +103,7 @@ public class CommunityTests
     public async Task Refusals_are_told_in_words()
     {
         _answer = (403, """{"error":"banned"}""");
-        Assert.Equal(Strings.Community_Banned, (await Assert.ThrowsAsync<CommunityException>(() => _community.PublishAsync(Piece(), "t", "c", "a", "a@b.cc", "1", true))).Message);
+        Assert.Equal(Strings.Community_Banned, (await Assert.ThrowsAsync<CommunityException>(() => _community.PublishAsync(Piece(), "t", "c", "a", true))).Message);
         _answer = (404, """{"error":"gone"}""");
         var vm = new MainViewModel { Community = _community };
         vm.OpenShared("#t=old");

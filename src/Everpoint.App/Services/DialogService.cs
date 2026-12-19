@@ -38,7 +38,9 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
             var answer = await host.ShowAsync(new LibraryPanel(library));
             if (community is null || answer is not CommunityRequest request) return answer as SavedConstruction;
             if (request.Report is { } track) await host.ShowAsync(new ReportPanel(community, track));
-            else if (await host.ShowAsync(new PublishPanel(community, current)) is string id)
+            // publishing needs an account: signing in first, then the form
+            else if ((community.Account is not null || await host.ShowAsync(new SignInPanel(community)) is true)
+                     && await host.ShowAsync(new PublishPanel(community, current)) is string id)
                 await ShowShareAsync(Community.LinkPrefix + id, Localization.Strings.Community_Published);
         }
     }

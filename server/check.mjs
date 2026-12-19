@@ -36,12 +36,17 @@ async function ask(method, path, body, { ip = "1.1.1.1", origin = "https://x.tes
   return { status: response.status, ...(await response.json()) };
 }
 const tomorrow = () => sqlite.exec("UPDATE codes SET created = created - 90000000");
-/** Publishes the whole way: asks for a code, reads it in the letter. */
-async function publish(body, options) {
+// signing in: a code once, then a key
+async function signIn(email, ip = "7.7.7.7") {
   tomorrow();
-  const asked = await ask("POST", "codes", { email: body.email }, options);
-  assert.equal(asked.status, 201);
-  return ask("POST", "tracks", { ...body, code: letters.at(-1).subject.slice(0, 6) }, options);
+  assert.equal((await ask("POST", "codes", { email }, { ip })).status, 201);
+  return ask("POST", "sessions", { email, code: letters.at(-1).subject.slice(0, 6) }, { ip });
+}
+/** Publishes the whole way: signs in with the address, then publishes with the key. */
+async function publish({ email, ...body }, options) {
+  const signed = await signIn(email, options?.ip);
+  assert.equal(signed.status, 201);
+  return ask("POST", "tracks", { ...body, token: signed.token }, options);
 }
 const piece = { title: "Riff", composer: "J. S. Bach", author: "Ann", email: "Ann@Mail.com", phrase: "AAAAAAAAAA", tempo: 100, bars: 4, rights: true };
 const notice = { reason: "copyright", email: "owner@label.com", name: "Olga Owner", contact: "1 Street, City", work: "My Song", statements: true };
@@ -52,21 +57,22 @@ assert.deepEqual(await ask("GET", "tracks", null, { using: {} }), { status: 200,
 assert.equal((await ask("POST", "tracks", piece, { using: { ...env, COMMUNITY: undefined } })).error, "closed");
 assert.equal((await ask("POST", "codes", piece, { using: { ...env, MAIL_KEY: undefined } })).error, "closed");
 
-// no code, no publishing: a wrong one, somebody else's, an old one, one tried too often, one used already
-assert.equal((await ask("POST", "tracks", piece)).error, "code");
+// not signed in, no publishing; no code, no signing in: a wrong one, somebody else's, an old one, one tried too often, one used already
+assert.equal((await ask("POST", "tracks", piece)).error, "signedout");
+assert.equal((await ask("POST", "tracks", { ...piece, token: "y".repeat(43) })).error, "signedout");
 assert.equal((await ask("POST", "codes", { email: "nobody" })).error, "invalid");
 assert.equal((await ask("POST", "codes", piece)).status, 201);
 assert.deepEqual(letters.at(-1).to, ["ann@mail.com"]);
 const code = letters.at(-1).subject.slice(0, 6);
 assert.match(code, /^\d{6}$/);
 assert.equal((await ask("POST", "codes", piece)).error, "wait");
-assert.equal((await ask("POST", "tracks", { ...piece, email: "other@mail.com", code })).error, "code");
-for (let i = 0; i < 5; i++) assert.equal((await ask("POST", "tracks", { ...piece, code: "x" })).error, "code");
-assert.equal((await ask("POST", "tracks", { ...piece, code })).error, "code");
+assert.equal((await ask("POST", "sessions", { email: "other@mail.com", code })).error, "code");
+for (let i = 0; i < 5; i++) assert.equal((await ask("POST", "sessions", { email: piece.email, code: "x" })).error, "code");
+assert.equal((await ask("POST", "sessions", { email: piece.email, code })).error, "code");
 tomorrow();
 assert.equal((await ask("POST", "codes", piece)).status, 201);
 sqlite.exec("UPDATE codes SET created = created - 16 * 60000");
-assert.equal((await ask("POST", "tracks", { ...piece, code: letters.at(-1).subject.slice(0, 6) })).error, "code");
+assert.equal((await ask("POST", "sessions", { email: piece.email, code: letters.at(-1).subject.slice(0, 6) })).error, "code");
 mailWorks = false;
 tomorrow();
 assert.equal((await ask("POST", "codes", piece)).error, "failed");
@@ -75,7 +81,8 @@ mailWorks = true;
 // published at once; the email and the address stay here
 const first = await publish(piece);
 assert.equal(first.status, 201);
-assert.equal((await ask("POST", "tracks", { ...piece, code: letters.at(-1).subject.slice(0, 6) })).error, "code");
+assert.equal((await ask("POST", "sessions", { email: piece.email, code: letters.at(-1).subject.slice(0, 6) })).error, "code"); // used
+const ann = (await signIn(piece.email, "1.1.1.9")).token;
 assert.equal((await ask("GET", "tracks?q=bach")).tracks[0].author, "Ann");
 const listed = await ask("GET", "tracks?q=rif");
 assert.equal(listed.tracks.length, 1);
@@ -85,10 +92,10 @@ assert.equal(opened.phrase, piece.phrase);
 for (const seen of [listed.tracks[0], opened]) assert.ok(!("email" in seen) && !("person" in seen) && !("ip" in seen));
 
 // refused: no statement of rights, odd values, another site
-for (const wrong of [{ rights: false }, { rights: "yes" }, { email: "nobody" }, { title: " " }, { composer: "" }, { composer: undefined }, { title: "x".repeat(101) }, { phrase: "<script>" }, { tempo: 1.5 }])
-  assert.equal((await ask("POST", "tracks", { ...piece, ...wrong })).error, "invalid", JSON.stringify(wrong));
-assert.equal((await ask("POST", "tracks", piece, { origin: "https://evil.test" })).error, "invalid");
-assert.equal((await ask("POST", "tracks", piece, { origin: null })).error, "invalid");
+for (const wrong of [{ rights: false }, { rights: "yes" }, { title: " " }, { composer: "" }, { composer: undefined }, { title: "x".repeat(101) }, { phrase: "<script>" }, { tempo: 1.5 }])
+  assert.equal((await ask("POST", "tracks", { ...piece, ...wrong, token: ann })).error, "invalid", JSON.stringify(wrong));
+assert.equal((await ask("POST", "tracks", { ...piece, token: ann }, { origin: "https://evil.test" })).error, "invalid");
+assert.equal((await ask("POST", "tracks", { ...piece, token: ann }, { origin: null })).error, "invalid");
 
 // other complaints are only written down; a copyright notice has to be complete, and then works at once
 assert.equal((await ask("POST", `tracks/${first.id}/report`, { reason: "spam", email: "a@b.cc", details: "ads" })).held, false);
@@ -114,7 +121,7 @@ remove(second.id);
 assert.equal((await publish({ ...piece, email: "ANN+new@mail.com ", phrase: "CCCCCCCCCC" }, { ip: "2.2.2.2" })).error, "banned");
 
 // limits a day
-for (let i = 0; i < 10; i++) assert.equal((await publish({ ...piece, email: "b@b.bb", phrase: "DDDDDDDD" + i }, { ip: "3.3.3.3" })).status, 201);
+for (let i = 0; i < 3; i++) assert.equal((await publish({ ...piece, email: "b@b.bb", phrase: "DDDDDDDD" + i }, { ip: "3.3.3.3" })).status, 201);
 assert.equal((await publish({ ...piece, email: "c@c.cc", phrase: "EEEEEEEE" }, { ip: "3.3.3.3" })).error, "limit");
 
 tomorrow();
@@ -131,12 +138,7 @@ mailWorks = true;
 sqlite.prepare("UPDATE tracks SET created = 0 WHERE id = ?").run(first.id);
 await publish({ ...piece, email: "d@d.dd", phrase: "FFFFFFFF" }, { ip: "4.4.4.4" });
 assert.equal(sqlite.prepare("SELECT ip FROM tracks WHERE id = ?").get(first.id).ip, null);
-// signing in: a code once, then a key; the day counts; the first hundred on their third day are early supporters
-async function signIn(email, ip = "7.7.7.7") {
-  tomorrow();
-  assert.equal((await ask("POST", "codes", { email }, { ip })).status, 201);
-  return ask("POST", "sessions", { email, code: letters.at(-1).subject.slice(0, 6) }, { ip });
-}
+// the account: the day counts; the first hundred on their third day are early supporters
 assert.equal((await ask("POST", "sessions", { email: "z@z.zz", code: "000000" })).error, "code");
 const signed = await signIn("Zed@Z.zz");
 assert.equal(signed.status, 201);
@@ -151,7 +153,7 @@ assert.equal((await ask("POST", "me", { token: signed.token })).days, 2);
 nextDay();
 assert.deepEqual(await ask("POST", "me", { token: signed.token }), { status: 200, email: "zed@z.zz", days: 3, supporter: 1, celebrate: true });
 assert.equal((await ask("POST", "me", { token: signed.token })).celebrate, false); // only once
-// publishing while signed in needs no code
+// published with the account's address
 const own = await ask("POST", "tracks", { title: "Mine", composer: "Me", phrase: "GGGGGGGGG", tempo: 90, bars: 2, rights: true, token: signed.token }, { ip: "7.7.7.7" });
 assert.equal(own.status, 201);
 assert.equal(sqlite.prepare("SELECT email FROM tracks WHERE id = ?").get(own.id).email, "zed@z.zz");

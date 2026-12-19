@@ -2,14 +2,14 @@
 //   GET  /api/tracks?q=…            the newest pieces, { open, tracks }
 //   GET  /api/tracks/{id}           one piece with its notes
 //   POST /api/codes                 send a code to an email address, to publish with
-//   POST /api/tracks                publish
+//   POST /api/tracks                publish, signed in: { token, … }
 //   POST /api/tracks/{id}/report    complain; a complete copyright notice takes the piece down at once
 //   POST /api/sessions              sign in with the code: { email, code } → { token, … }
 //   POST /api/me                    who is signed in, { token }; counts the day: the first 100 to come on 3 days are early supporters
 //   POST /api/me/out                sign out, { token }
 // Nothing is checked before it is published. Without a database and the key for sending
 // emails (MAIL_KEY, of resend.com), or unless COMMUNITY is "open", the catalogue is closed.
-const PAGE = 50, PUBLISH_PER_DAY = 10, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 20000;
+const PAGE = 50, PUBLISH_PER_DAY = 3, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 20000;
 const CODE_MINUTES = 15, CODE_TRIES = 5, CODES_PER_DAY = 5;
 // the free plan of resend.com sends 100 emails a day: some are left for complaints. A paid plan: set MAIL_PER_DAY.
 const codesPerDay = env => Number(env.MAIL_PER_DAY) > 0 ? Number(env.MAIL_PER_DAY) : 70;
@@ -95,12 +95,12 @@ async function list(db, url) {
 async function publish(db, request, ip, now) {
   const body = await bodyOf(request);
   if (!body) return refuse("invalid", 400);
-  const account = body.token ? await signedIn(db, body.token, now) : null;
-  if (body.token && !account) return refuse("signedout", 403);
-  const title = line(body.title, 100), composer = line(body.composer, 60), author = body.author ? line(body.author, 40) : null, email = account ? account.email : mail(body.email);
+  // only signed in: the account's address is the one the piece is kept with
+  const account = await signedIn(db, body.token, now);
+  if (!account) return refuse("signedout", 403);
+  const title = line(body.title, 100), composer = line(body.composer, 60), author = body.author ? line(body.author, 40) : null, email = account.email;
   if (!title || !composer || (body.author && !author) || !email || body.rights !== true || !whole(body.tempo, 20, 400) || !whole(body.bars, 1, 4000)
     || typeof body.phrase !== "string" || !/^[A-Za-z0-9_-]{8,7000}$/.test(body.phrase)) return refuse("invalid", 400);
-  if (!account && !await codeFits(db, email, body.code, now)) return refuse("code", 403);
   const who = person(email);
 
   await db.prepare("UPDATE tracks SET ip = NULL WHERE ip IS NOT NULL AND created < ?").bind(now - KEEP_IP_DAYS * DAY).run();
@@ -116,7 +116,6 @@ async function publish(db, request, ip, now) {
   const id = newId();
   await db.prepare("INSERT INTO tracks (id, created, title, composer, author, email, person, ip, tempo, bars, phrase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(id, now, title, composer, author, email, who, ip, body.tempo, body.bars, body.phrase).run();
-  await db.prepare("UPDATE codes SET tries = ? WHERE email = ?").bind(CODE_TRIES, email).run(); // used
   return answer({ id }, 201);
 }
 
