@@ -8,6 +8,11 @@
     <Color x:Key="SystemAccentColor">#5B7CFF</Color>
     <SolidColorBrush x:Key="TextBrush" Color="#ECEEF3" />
     <SolidColorBrush x:Key="MutedTextBrush" Color="#8C919D" />
+    <LinearGradientBrush x:Key="SectionGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#D9FFB37A" Offset="0" />
+      <GradientStop Color="#D9FF8FB8" Offset="0.55" />
+      <GradientStop Color="#D9BE9BFF" Offset="1" />
+    </LinearGradientBrush>
     <!-- the song parts' colours: amber, pink, violet -->
     <LinearGradientBrush x:Key="PartsGradient" StartPoint="0%,0%" EndPoint="100%,100%">
       <GradientStop Color="#FFB37A" Offset="0" />

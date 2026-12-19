@@ -112,7 +112,8 @@
         <!-- the three sections, a glass switch in the exact middle of the window (or the middle column when narrow) -->
         <!-- as long as the root picker (12 notes of 44): three equal parts -->
         <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="542">
-          <ctl:SlidingHighlight>
+          <!-- the open section lit in the song parts' gradient, a little softened: warm, not snow-white -->
+          <ctl:SlidingHighlight Highlight="{StaticResource SectionGradient}">
             <ListBox x:Name="SectionList" Classes="segments big thirds" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:ModeItem">
