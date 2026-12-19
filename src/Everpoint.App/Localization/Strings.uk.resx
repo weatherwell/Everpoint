@@ -573,4 +573,5 @@
   <data name="Supporter_Ok" xml:space="preserve"><value>Дякую!</value></data>
   <data name="Community_SignedOut" xml:space="preserve"><value>Ви вийшли з акаунта: увійдіть знову.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>Ми надіслали шестизначний код на {0}. Введіть його тут, щоб увійти. Він діє 15 хвилин; загляньте й у спам.</value></data>
+  <data name="Tip_Like" xml:space="preserve"><value>Вподобати: вподобане піднімається вище</value></data>
 </root>

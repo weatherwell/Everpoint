@@ -12,7 +12,7 @@ namespace Everpoint.App.Services;
 /// <summary>A piece in the Community catalogue, without its notes.</summary>
 /// <param name="Composer">Who wrote the music.</param>
 /// <param name="Author">Who published it, when that is somebody else.</param>
-public sealed record CommunityTrack(string Id, string Title, string Composer, string? Author, int Tempo, int Bars, DateTime Created);
+public sealed record CommunityTrack(string Id, string Title, string Composer, string? Author, int Tempo, int Bars, DateTime Created, int Likes = 0);
 
 /// <param name="IsOpen">False: the catalogue isn't running yet.</param>
 public sealed record CommunityList(bool IsOpen, IReadOnlyList<CommunityTrack> Tracks);
@@ -117,7 +117,8 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
             return new CommunityList(root.GetProperty("open").GetBoolean(), [.. root.GetProperty("tracks").EnumerateArray().Select(t => new CommunityTrack(
                 t.GetProperty("id").GetString()!, t.GetProperty("title").GetString()!, t.GetProperty("composer").GetString()!, t.GetProperty("author").GetString(),
                 t.GetProperty("tempo").GetInt32(), t.GetProperty("bars").GetInt32(),
-                DateTimeOffset.FromUnixTimeMilliseconds(t.GetProperty("created").GetInt64()).LocalDateTime))]);
+                DateTimeOffset.FromUnixTimeMilliseconds(t.GetProperty("created").GetInt64()).LocalDateTime,
+                t.TryGetProperty("likes", out var likes) && likes.ValueKind == JsonValueKind.Number ? likes.GetInt32() : 0))]);
         });
     }
 
@@ -133,7 +134,32 @@ public sealed class Community(Func<string, string, string?, Task<(int Status, st
         return new SavedConstruction(title, named) { Tuning = shared.Tuning, Tone = shared.Tone };
     }
 
-    /// <summary>Has a code sent to the address; publishing needs it.</summary>
+    // ---- Likes ----
+
+    /// <summary>The key a Featured piece is liked under.</summary>
+    public static string FeaturedLikeKey(string key) => "f:" + key;
+
+    /// <summary>How many likes each Featured piece has, and what the account signed in likes.</summary>
+    public async Task<(IReadOnlyDictionary<string, int> Counts, IReadOnlySet<string> Mine)> LikesAsync()
+    {
+        using var json = await AskAsync("POST", "likes", Write(w => { if (Account is { } a) w.WriteString("token", a.Token); }));
+        return Read(() => (
+            (IReadOnlyDictionary<string, int>)json.RootElement.GetProperty("counts").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32()),
+            (IReadOnlySet<string>)json.RootElement.GetProperty("mine").EnumerateArray().Select(e => e.GetString()!).ToHashSet()));
+    }
+
+    /// <summary>Likes or unlikes, signed in; returns how many likes the piece has now.</summary>
+    public async Task<int> LikeAsync(string item, bool like)
+    {
+        using var json = await AskAsync("POST", "likes/" + Uri.EscapeDataString(item), Write(w =>
+        {
+            w.WriteString("token", Account?.Token ?? "");
+            w.WriteBoolean("like", like);
+        }));
+        return Read(() => json.RootElement.GetProperty("count").GetInt32());
+    }
+
+    /// <summary>Has a code sent to the address; signing in needs it.</summary>
     public async Task SendCodeAsync(string email)
     {
         using var _ = await AskAsync("POST", "codes", Write(w => w.WriteString("email", email.Trim())));

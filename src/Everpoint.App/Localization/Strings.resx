@@ -573,4 +573,5 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Supporter_Ok" xml:space="preserve"><value>Thanks!</value></data>
   <data name="Community_SignedOut" xml:space="preserve"><value>You’ve been signed out: sign in again.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>We have sent a six-digit code to {0}. Enter it here to sign in. It works for 15 minutes; look in Spam too.</value></data>
+  <data name="Tip_Like" xml:space="preserve"><value>Like: the liked go up the list</value></data>
 </root>

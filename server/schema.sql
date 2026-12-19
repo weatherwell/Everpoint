@@ -59,3 +59,12 @@ CREATE TABLE IF NOT EXISTS sessions (
   seen    INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_person ON sessions (person);
+
+-- Likes: a piece of Community (its id) or of Featured ("f:" and its key), one per account
+CREATE TABLE IF NOT EXISTS likes (
+  item    TEXT NOT NULL,
+  person  TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY (item, person)
+);
+CREATE INDEX IF NOT EXISTS likes_person ON likes (person);

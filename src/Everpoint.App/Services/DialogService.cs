@@ -34,6 +34,7 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
         for (var again = false; ; again = true)
         {
             var library = new LibraryViewModel(repository, community: community);
+            if (community is not null) library.SignIn = async () => await host.ShowAsync(new SignInPanel(community)) is true;
             if (again) library.ShowCommunity(); // back from publishing or reporting
             var answer = await host.ShowAsync(new LibraryPanel(library));
             if (community is null || answer is not CommunityRequest request) return answer as SavedConstruction;

@@ -7,6 +7,8 @@
 //   POST /api/sessions              sign in with the code: { email, code } → { token, … }
 //   POST /api/me                    who is signed in, { token }; counts the day: the first 100 to come on 3 days are early supporters
 //   POST /api/me/out                sign out, { token }
+//   POST /api/likes                 how many likes Featured has, and what this account likes: { token? } → { counts, mine }
+//   POST /api/likes/{item}          like or unlike, signed in: { token, like } → { liked, count }; item = a track's id or "f:" + a Featured key
 // Nothing is checked before it is published. Without a database and the key for sending
 // emails (MAIL_KEY, of resend.com), or unless COMMUNITY is "open", the catalogue is closed.
 const PAGE = 50, PUBLISH_PER_DAY = 3, REPORTS_PER_DAY = 10, STRIKES = 2, KEEP_IP_DAYS = 180, BODY = 20000;
@@ -83,13 +85,41 @@ async function codeFits(db, email, code, now) {
   return row !== null && row.code === code;
 }
 
-async function list(db, url) {
+/** How far up a piece goes: likes lift it, age lets it sink, so the liked rise and a new one still gets seen. */
+const rank = (likes, created, now) => (likes + 1) / Math.pow((now - created) / DAY + 1, 1.2);
+
+async function list(db, url, now) {
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60);
   const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
   const { results } = await db.prepare(
-    "SELECT id, created, title, composer, author, tempo, bars FROM tracks WHERE state = 'live' AND (title LIKE ?1 ESCAPE '\\' OR composer LIKE ?1 ESCAPE '\\' OR author LIKE ?1 ESCAPE '\\') ORDER BY created DESC LIMIT ?2")
-    .bind(like, PAGE).all();
-  return answer({ open: true, tracks: results });
+    `SELECT id, created, title, composer, author, tempo, bars, (SELECT COUNT(*) FROM likes WHERE item = tracks.id) AS likes FROM tracks
+     WHERE state = 'live' AND (title LIKE ?1 ESCAPE '\\' OR composer LIKE ?1 ESCAPE '\\' OR author LIKE ?1 ESCAPE '\\') ORDER BY created DESC LIMIT ?2`)
+    .bind(like, PAGE * 4).all();
+  results.sort((a, b) => rank(b.likes, b.created, now) - rank(a.likes, a.created, now));
+  return answer({ open: true, tracks: results.slice(0, PAGE) });
+}
+
+const ITEM = /^(f:[A-Za-z0-9]{1,40}|[A-Za-z0-9]{10})$/;
+
+async function likes(db, request, now) {
+  const body = await bodyOf(request);
+  if (!body) return refuse("invalid", 400);
+  const account = body.token ? await signedIn(db, body.token, now) : null;
+  const { results: counts } = await db.prepare("SELECT item, COUNT(*) AS n FROM likes WHERE item LIKE 'f:%' GROUP BY item").all();
+  const mine = account ? (await db.prepare("SELECT item FROM likes WHERE person = ?").bind(account.person).all()).results.map(r => r.item) : [];
+  return answer({ counts: Object.fromEntries(counts.map(r => [r.item, r.n])), mine });
+}
+
+async function likeOne(db, request, item, now) {
+  const body = await bodyOf(request);
+  if (!body || !ITEM.test(item) || typeof body.like !== "boolean") return refuse("invalid", 400);
+  const account = await signedIn(db, body.token, now);
+  if (!account) return refuse("signedout", 403);
+  if (!item.startsWith("f:") && !await db.prepare("SELECT id FROM tracks WHERE id = ? AND state = 'live'").bind(item).first()) return refuse("gone", 404);
+  if (body.like) await db.prepare("INSERT OR IGNORE INTO likes (item, person, created) VALUES (?, ?, ?)").bind(item, account.person, now).run();
+  else await db.prepare("DELETE FROM likes WHERE item = ? AND person = ?").bind(item, account.person).run();
+  const count = await db.prepare("SELECT COUNT(*) AS n FROM likes WHERE item = ?").bind(item).first("n");
+  return answer({ liked: body.like, count });
 }
 
 async function publish(db, request, ip, now) {
@@ -218,7 +248,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const codes = path.length === 1 && path[0] === "codes" && post;
   const sessions = path.length === 1 && path[0] === "sessions" && post;
   const mine = post && path[0] === "me" && (path.length === 1 || (path.length === 2 && path[1] === "out"));
-  if (path[0] !== "tracks" && !codes && !sessions && !mine || path.length > 3 || !(get || post)) return refuse("unknown", 404);
+  const liking = post && path[0] === "likes" && path.length <= 2;
+  if (path[0] !== "tracks" && !codes && !sessions && !mine && !liking || path.length > 3 || !(get || post)) return refuse("unknown", 404);
   const db = env.COMMUNITY === "open" && env.MAIL_KEY ? env.DB : null;
   if (!db) return get && path.length === 1 ? answer({ open: false, tracks: [] }) : refuse("closed", 503);
   const ip = request.headers.get("cf-connecting-ip") ?? "", now = Date.now();
@@ -226,7 +257,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (codes) return await sendCode(db, env, request, ip, now);
     if (sessions) return await signIn(db, request, now);
     if (mine) return await me(db, request, now, path.length === 2);
-    if (path.length === 1) return get ? await list(db, new URL(request.url)) : await publish(db, request, ip, now);
+    if (liking) return path.length === 1 ? await likes(db, request, now) : await likeOne(db, request, path[1], now);
+    if (path.length === 1) return get ? await list(db, new URL(request.url), now) : await publish(db, request, ip, now);
     if (path.length === 2 && get) {
       const track = await db.prepare("SELECT id, created, title, composer, author, tempo, bars, phrase FROM tracks WHERE id = ? AND state = 'live'").bind(path[1]).first();
       return track ? answer(track) : refuse("gone", 404);
