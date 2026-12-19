@@ -82,8 +82,8 @@ public partial class MainView : UserControl
     {
         if (compact == _compact) return;
         _compact = compact;
-        SignInLabel.IsVisible = !compact; // on a phone the person alone
-        SignInButton.Padding = compact ? new Thickness(0) : new Thickness(14, 0);
+        AccountPlace.IsVisible = !compact; // on a phone the account is in the ••• menu
+        VolumeButton.IsVisible = !compact; // and the phone's own buttons set the volume: room for the switch in the middle
 
         // sections: header (middle) ⇄ bottom bar (full width)
         if (compact)

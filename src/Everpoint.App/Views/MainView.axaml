@@ -150,11 +150,18 @@
               <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Export}" Command="{Binding ExportCommand}" />
               <MenuItem Header="{x:Static loc:Strings.Button_Share}" Command="{Binding ShareCommand}" IsVisible="{Binding ShowsShare}" IsEnabled="{Binding CanShare}" />
+              <!-- the account: no room for its button in a phone's header -->
+              <Separator IsVisible="{Binding HasAccounts}" />
+              <MenuItem Header="{x:Static loc:Strings.Account_SignIn}" Command="{Binding SignInCommand}" IsVisible="{Binding IsSignedOut}" />
+              <MenuItem Header="{Binding AccountEmail}" IsEnabled="False" IsVisible="{Binding IsSignedIn}" />
+              <MenuItem Header="{Binding SupporterText}" IsEnabled="False" IsVisible="{Binding IsSupporter}" />
+              <MenuItem Header="{x:Static loc:Strings.Account_SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>
         <StackPanel x:Name="HeaderRight" Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
           <!-- the account: "Sign in" (a person on a phone), then a round button with the address's first letter -->
+          <Panel x:Name="AccountPlace">
           <Button x:Name="SignInButton" Classes="icon signin" IsVisible="{Binding IsSignedOut}" Command="{Binding SignInCommand}" ToolTip.Tip="{x:Static loc:Strings.Account_SignIn}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Path Data="M9,9 A4,4 0 1 0 8.99,9 Z M1.5,18 C2.5,13.5 15.5,13.5 16.5,18" Width="15" Height="16" Stretch="Uniform" VerticalAlignment="Center"
@@ -177,6 +184,7 @@
               </Flyout>
             </Button.Flyout>
           </Button>
+          </Panel>
           <!-- the guitar's tone: the name only where there is room for it (see FitHeader) -->
           <!-- the list stays open after a choice: each tone is heard at once and the next can be tried -->
           <Button x:Name="ToneButton" Classes="tone" ToolTip.Tip="{x:Static loc:Strings.Tip_Tone}"
