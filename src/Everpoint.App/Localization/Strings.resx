@@ -122,8 +122,8 @@ Build something and press Save.</value></data>
   <data name="Fingering" xml:space="preserve"><value>Fingering</value></data>
   <data name="Fingering_Finger" xml:space="preserve"><value>Finger</value></data>
   <data name="Fingering_Places" xml:space="preserve"><value>The same note elsewhere</value></data>
-  <data name="Fingering_Place" xml:space="preserve"><value>string {0}, fret {1}</value></data>
-  <data name="Fingering_Jumps" xml:space="preserve"><value>jump from the note before: {0}, to the next: {1}</value></data>
+  <data name="Fingering_Place" xml:space="preserve"><value>String {0}, fret {1}</value></data>
+  <data name="Fingering_Jumps" xml:space="preserve"><value>{0} frets from the note before, {1} to the next</value></data>
   <data name="Fingering_Written" xml:space="preserve"><value>As written</value></data>
   <data name="Fingering_PickOne" xml:space="preserve"><value>A chord: pick one of its notes in Notes to move it.</value></data>
   <data name="Fingering_Keep" xml:space="preserve"><value>Keep this place</value></data>
@@ -478,8 +478,8 @@ Soon you will be able to publish your own music here.</value></data>
   <data name="Trainer_On" xml:space="preserve"><value>Speed up the loop</value></data>
   <data name="Trainer_Goal" xml:space="preserve"><value>Up to</value></data>
   <data name="Trainer_Step" xml:space="preserve"><value>Each time</value></data>
-  <data name="Trainer_Every" xml:space="preserve"><value>Every … times round</value></data>
-  <data name="Trainer_Hint" xml:space="preserve"><value>Starts from the speed on the slider and plays the loop; choose the bars with Loop. Everpoint doesn’t hear your guitar: if it gets too fast, move the slider back.</value></data>
+  <data name="Trainer_Every" xml:space="preserve"><value>Every … loops</value></data>
+  <data name="Trainer_Hint" xml:space="preserve"><value>Starts from the speed on the slider and plays the loop: turn on Loop over the bars you want. Everpoint doesn’t hear your guitar: if it gets too fast, move the slider back.</value></data>
   <data name="Trainer_Experimental" xml:space="preserve"><value>Experimental: free for now; it may later become part of a paid plan.</value></data>
   <data name="Trainer_Status" xml:space="preserve"><value>Speed up: {0} % of {1} %, time round {2} of {3}</value></data>
   <data name="Trainer_Done" xml:space="preserve"><value>{0} %: you made it!</value></data>

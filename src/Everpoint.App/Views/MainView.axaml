@@ -808,12 +808,11 @@
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <TextBlock Text="{x:Static loc:Strings.Trainer}" VerticalAlignment="Center" />
                     <Path Classes="chevron" />
-                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" Margin="2,0,0,0" />
                   </StackPanel>
                   <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
                       <StackPanel Spacing="8" MaxWidth="320">
-                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Trainer_On}" IsChecked="{Binding IsSpeedTrainer}" />
+                        <ToggleSwitch IsChecked="{Binding IsSpeedTrainer}" OnContent="{x:Static loc:Strings.Trainer_On}" OffContent="{x:Static loc:Strings.Trainer_On}" />
                         <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Goal}" />
                         <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerGoals}" SelectedItem="{Binding SelectedTrainerGoal}">
                           <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
@@ -857,9 +856,9 @@
                             </DataTemplate>
                           </ListBox.ItemTemplate>
                         </ListBox>
-                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPlaces}">
-                          <Button Classes="chip" Classes.on="{Binding IsTryingPlace}" Content="{x:Static loc:Strings.Fingering_Keep}" Command="{Binding KeepPlaceCommand}" IsEnabled="{Binding IsTryingPlace}" />
-                          <Button Classes="ghost" Content="{x:Static loc:Strings.Fingering_Back}" Command="{Binding BackToWrittenPlaceCommand}" IsEnabled="{Binding IsTryingPlace}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsTryingPlace}">
+                          <Button Classes="ghost main" Content="{x:Static loc:Strings.Fingering_Keep}" Command="{Binding KeepPlaceCommand}" />
+                          <Button Classes="ghost" Content="{x:Static loc:Strings.Fingering_Back}" Command="{Binding BackToWrittenPlaceCommand}" />
                         </StackPanel>
                         <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Fingering_Hint}" />
                       </StackPanel>
@@ -963,12 +962,11 @@
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
                     <TextBlock Text="{x:Static loc:Strings.Trainer}" VerticalAlignment="Center" />
                     <Path Classes="chevron" />
-                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Experimental}" Margin="2,0,0,0" />
                   </StackPanel>
                   <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
                       <StackPanel Spacing="8" MaxWidth="320">
-                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Trainer_On}" IsChecked="{Binding IsSpeedTrainer}" />
+                        <ToggleSwitch IsChecked="{Binding IsSpeedTrainer}" OnContent="{x:Static loc:Strings.Trainer_On}" OffContent="{x:Static loc:Strings.Trainer_On}" />
                         <TextBlock Classes="muted" FontSize="12" Margin="2,4,0,0" Text="{x:Static loc:Strings.Trainer_Goal}" />
                         <ListBox Classes="pills" HorizontalAlignment="Left" ItemsSource="{Binding TrainerGoals}" SelectedItem="{Binding SelectedTrainerGoal}">
                           <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
@@ -1012,9 +1010,9 @@
                               </DataTemplate>
                             </ListBox.ItemTemplate>
                           </ListBox>
-                          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPlaces}">
-                            <Button Classes="chip" Classes.on="{Binding IsTryingPlace}" Content="{x:Static loc:Strings.Fingering_Keep}" Command="{Binding KeepPlaceCommand}" IsEnabled="{Binding IsTryingPlace}" />
-                            <Button Classes="ghost" Content="{x:Static loc:Strings.Fingering_Back}" Command="{Binding BackToWrittenPlaceCommand}" IsEnabled="{Binding IsTryingPlace}" />
+                          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsTryingPlace}">
+                            <Button Classes="ghost main" Content="{x:Static loc:Strings.Fingering_Keep}" Command="{Binding KeepPlaceCommand}" />
+                            <Button Classes="ghost" Content="{x:Static loc:Strings.Fingering_Back}" Command="{Binding BackToWrittenPlaceCommand}" />
                           </StackPanel>
                           <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Fingering_Hint}" />
                         </StackPanel>

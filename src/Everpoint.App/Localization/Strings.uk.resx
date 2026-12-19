@@ -123,7 +123,7 @@
   <data name="Fingering_Finger" xml:space="preserve"><value>Палець</value></data>
   <data name="Fingering_Places" xml:space="preserve"><value>Ця ж нота в інших місцях</value></data>
   <data name="Fingering_Place" xml:space="preserve"><value>{0} струна, {1} лад</value></data>
-  <data name="Fingering_Jumps" xml:space="preserve"><value>стрибок від попередньої ноти: {0}, до наступної: {1}</value></data>
+  <data name="Fingering_Jumps" xml:space="preserve"><value>на {0} ладів від попередньої ноти, на {1} до наступної</value></data>
   <data name="Fingering_Written" xml:space="preserve"><value>Як записано</value></data>
   <data name="Fingering_PickOne" xml:space="preserve"><value>Це акорд: вибери одну його ноту в «Нотах», щоб перенести її.</value></data>
   <data name="Fingering_Keep" xml:space="preserve"><value>Залишити це місце</value></data>

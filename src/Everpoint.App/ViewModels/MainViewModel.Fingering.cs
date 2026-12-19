@@ -149,7 +149,7 @@ public sealed partial class MainViewModel
         var before = fret == 0 ? null : Nearest(Near(SelectedStep, -1), fret);
         var after = fret == 0 ? null : Nearest(Near(SelectedStep, 1), fret);
         var text = string.Format(Strings.Fingering_Jumps, before?.ToString() ?? "–", after?.ToString() ?? "–");
-        return written ? Strings.Fingering_Written + ". " + text : text;
+        return written ? Strings.Fingering_Written + " · " + text : text;
     }
 
     /// <summary>The selected step's dots with the place being tried instead of the written one, and the finger on each.</summary>
