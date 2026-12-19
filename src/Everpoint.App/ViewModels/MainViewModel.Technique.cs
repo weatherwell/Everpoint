@@ -77,6 +77,52 @@ public sealed partial class MainViewModel
         new(Strings.Riff_ThrashText, Strings.Topic_RiffThrash, RiffTabs.Thrash),
     ];
 
+    // ---- Addresses ----
+
+    /// <summary>The topics' parts of the address, in English whatever the language: /technique/vibrato.</summary>
+    private static readonly string[] TopicSlugs = ["principles", "guitar", "pick", "attack", "left-hand", "vibrato"];
+    private static readonly string[] RiffSlugs = ["thrash-riff"];
+
+    private string SlugOf(Choice topic) =>
+        IndexIn(TechniqueTopics, topic) is >= 0 and var i ? TopicSlugs[i] : IndexIn(RiffTopics, topic) is >= 0 and var r ? RiffSlugs[r] : TopicSlugs[0];
+
+    private static int IndexIn(IReadOnlyList<Choice> list, Choice item)
+    {
+        for (var i = 0; i < list.Count; i++) if (ReferenceEquals(list[i], item)) return i;
+        return -1;
+    }
+
+    /// <summary>The address of what is open: /editor, /theory or /technique/&lt;topic&gt;.</summary>
+    public string Route => _isTechnique ? "/technique/" + SlugOf(SelectedTopic) : _mode == BuildMode.Phrase ? "/editor" : "/theory";
+
+    /// <summary>The page's title for that address.</summary>
+    public string RouteTitle => _isTechnique ? $"{SelectedTopic.Label} · {Strings.Tab_Technique} · Everpoint"
+        : _mode == BuildMode.Phrase ? "Everpoint" : $"{Strings.Tab_Theory} · Everpoint";
+
+    /// <summary>Opens what an address names; false for an address of nothing (it is left as it is).</summary>
+    public bool Navigate(string path)
+    {
+        var parts = path.Trim('/').ToLowerInvariant().Split('/', StringSplitOptions.RemoveEmptyEntries);
+        switch (parts)
+        {
+            case [] or ["editor"]:
+                SelectedFeaturedMode = EditorModes[0];
+                return true;
+            case ["theory"]:
+                SelectedFeaturedMode = _theory;
+                return true;
+            case ["technique", ..]:
+                var slug = parts.Length > 1 ? parts[1] : TopicSlugs[0];
+                var topic = Array.IndexOf(TopicSlugs, slug) is >= 0 and var i ? TechniqueTopics[i]
+                    : Array.IndexOf(RiffSlugs, slug) is >= 0 and var r ? RiffTopics[r] : TechniqueTopics[0];
+                SelectedFeaturedMode = _technique;
+                SelectedTopic = topic;
+                return true;
+            default:
+                return false;
+        }
+    }
+
     public Choice SelectedTopic
     {
         get => _selectedTopic ??= TechniqueTopics[0];

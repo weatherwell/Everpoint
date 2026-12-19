@@ -61,7 +61,10 @@ new MutationObserver((_, observer) => {
   });
 }).observe(document.getElementById("out"), { childList: true, subtree: true });
 
-addEventListener("hashchange", () => { if (/^#[pt]=/.test(location.hash)) location.reload(); });
+// …but not when Back returns to the address the app was opened with, link and all: that is the app's own history
+let popped = -1000;
+addEventListener("popstate", () => { popped = performance.now(); });
+addEventListener("hashchange", () => { if (performance.now() - popped > 300 && /^#[pt]=/.test(location.hash)) location.reload(); });
 
 // The bar under the loading text. Counted in unpacked bytes: the download's own size isn't known to the page.
 const TOTAL_BYTES = 0; // tools/publish_web.sh writes the size of this build here; 0 = no bar

@@ -221,10 +221,30 @@ public partial class MainView : UserControl
         VideoPlace.Window ??= Page;
         vm.BuildFrom(9, BuildMode.Scale, ScaleType.MinorPentatonic); // what Theory shows first: A minor pentatonic, box 1
         if (!vm.OpenShared(Site.Fragment)) vm.OpenStartPiece();
+        // an address of a section or topic opens it; the address follows what is opened from then on
+        if (Route is var (path, _, replace))
+        {
+            if (Site.Fragment.Length <= 1) vm.Navigate(path);
+            _route = path == "/" && vm.Route == "/editor" ? "/" : vm.Route;
+            replace(_route, vm.RouteTitle);
+        }
         DataContext = vm;
         Avalonia.Threading.DispatcherTimer.RunOnce(WarmSettings, TimeSpan.FromSeconds(2.5));
         vm.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
+                && !_navigating && !_routePending && Route is var (_, push, _))
+            {
+                // once the switch has settled: on its way it passes through other sections
+                _routePending = true;
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    _routePending = false;
+                    if (_navigating || vm.Route == _route || (_route == "/" && vm.Route == "/editor")) return;
+                    _route = vm.Route;
+                    push(_route, vm.RouteTitle);
+                });
+            }
             if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot();
             if (e.PropertyName == nameof(MainViewModel.TopicText))
             {
@@ -246,6 +266,22 @@ public partial class MainView : UserControl
 
     /// <summary>Where the site's own pages (terms, privacy, contact) are; the browser says which site it runs on.</summary>
     public static Uri Site { get; set; } = new("https://everpoint.me/");
+
+    /// <summary>In the browser: the page's path when it opened, and how to write a new address (pushed or replacing).</summary>
+    public static (string Path, Action<string, string> Push, Action<string, string> Replace)? Route { get; set; }
+    private string _route = "/";
+    private bool _navigating, _routePending;
+
+    /// <summary>Back or Forward in the browser: opens what the address names.</summary>
+    public void ShowRoute(string path)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        _navigating = true;
+        try { vm.Navigate(path); }
+        finally { _navigating = false; }
+        _route = path == "/" && vm.Route == "/editor" ? "/" : vm.Route;
+        Route?.Replace(_route, vm.RouteTitle);
+    }
 
     private void OnSitePage(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {

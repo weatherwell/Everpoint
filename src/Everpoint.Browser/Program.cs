@@ -16,7 +16,7 @@ internal sealed partial class Program
 {
     private static async Task Main(string[] args)
     {
-        await Task.WhenAll(WebAudio.LoadAsync(), YouTubePlayer.LoadAsync(), ClipPlayer.LoadAsync(), CommunityServer.LoadAsync());
+        await Task.WhenAll(WebAudio.LoadAsync(), YouTubePlayer.LoadAsync(), ClipPlayer.LoadAsync(), CommunityServer.LoadAsync(), BrowserRoute.LoadAsync());
         await BrowserFiles.StartAsync(Path.GetDirectoryName(JsonElementRepository.DefaultPath)!);
         AppSettings.Load().ApplyLanguage(); // before any text is created
         MainView.Site = new Uri(args[0]);
@@ -45,8 +45,10 @@ internal sealed partial class Program
             preferences.Flush();
             BrowserFiles.Restart(); // a page reload starts the app in the chosen language
         };
+        MainView.Route = (BrowserRoute.Path(), BrowserRoute.Push, BrowserRoute.Replace);
         view.Attach(vm, new DialogService(view.Overlays, library, BrowserFiles.DownloadAsync, BrowserFiles.PickAsync, vm.Community));
         Everpoint.App.Controls.ClipView.Player = new ClipPlayer();
         single.MainView = view;
+        BrowserRoute.Listen(path => Avalonia.Threading.Dispatcher.UIThread.Post(() => view.ShowRoute(path)));
     }
 }
