@@ -86,6 +86,10 @@ public partial class MainViewModel
         _arpeggio = route;
         (_arpeggioStep, _arpeggioStrings, _arpeggioWhole) = (-1, 0, 0);
         _sound.SetBacking(null);
+        // the theory is always heard from the strings, also when the song has its video: the editor's song is let go
+        // (paused, it would wait in a sound that is no longer there), and the next start in the editor finds its video again
+        if (PhraseState != PlayState.Stopped) StopPhrase();
+        _videoSound?.SetVideo(null);
         SetArpeggioPlaying(true);
         _ = StartTheoryAsync(route);
         return true;

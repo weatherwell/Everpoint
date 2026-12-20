@@ -52,6 +52,10 @@ public partial class MainView : UserControl
 
         // a list showing its chosen item (a duration, a part of the song) scrolls itself; on a phone it must not
         // drag the whole page along to where it stands
+        // after the layout, not in it: finding the switch's own width lays it out again
+        Header.SizeChanged += (_, _) => CenterSwitchesSoon();
+        ViewSwitches.SizeChanged += (_, _) => CenterSwitchesSoon();
+        ViewSwitches.LayoutUpdated += (_, _) => { if (_compact && Math.Abs(ViewSwitches.DesiredSize.Width - _switchesWidth) > 0.5) CenterSwitchesSoon(); };
         PageBody.AddHandler(RequestBringIntoViewEvent, (_, e) => { if (_compact) e.Handled = true; });
 
         Page.SizeChanged += (_, _) => AlignTop();
@@ -76,6 +80,40 @@ public partial class MainView : UserControl
     {
         if (_compact || !TechniqueGrid.IsVisible || TechniqueGrid.TranslatePoint(new Avalonia.Point(0, Page.Offset.Y), Page) is not { } at) return;
         if (Math.Abs(PinnedRail.Margin.Top - at.Y) > 0.5) PinnedRail.Margin = new Avalonia.Thickness(0, at.Y, 0, 0);
+    }
+
+    /// <summary>
+    /// On a phone the view switch stands in the middle of the screen, not of the room between the buttons (they are
+    /// wider on the right); a switch too wide for that moves aside only as far as it has to.
+    /// </summary>
+    private bool _centering;
+    private double _switchesWidth = -1;
+
+    private void CenterSwitchesSoon()
+    {
+        if (_centering) return;
+        _centering = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { _centering = false; CenterSwitches(); }, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void CenterSwitches()
+    {
+        if (!_compact || ViewSwitches.Parent != Header) return;
+        var width = Header.Bounds.Width;
+        var from = FileMenuButton.Bounds.Right;
+        var to = HeaderRight.Bounds.Left;
+        if (width <= 0 || to <= from) return;
+        if (DataContext is MainViewModel { ShowsShapeSwitch: true })
+        {
+            // the theory's switch is as wide as the room between the buttons: it takes all of it
+            (ViewSwitches.Margin, ViewSwitches.MaxWidth, ViewSwitches.HorizontalAlignment) = (new Avalonia.Thickness(from, 0, width - to, 0), double.PositiveInfinity, Avalonia.Layout.HorizontalAlignment.Center);
+            _switchesWidth = ViewSwitches.DesiredSize.Width;
+            return;
+        }
+        var own = ViewSwitches.Bounds.Width;
+        var left = Math.Clamp((width - own) / 2, from, Math.Max(from, to - own));
+        (ViewSwitches.Margin, ViewSwitches.MaxWidth, ViewSwitches.HorizontalAlignment) = (new Avalonia.Thickness(left, 0, 0, 0), to - left, Avalonia.Layout.HorizontalAlignment.Left);
+        _switchesWidth = ViewSwitches.DesiredSize.Width;
     }
 
     private void ApplyCompact(bool compact)
@@ -108,11 +146,14 @@ public partial class MainView : UserControl
         Header.Children.Remove(ViewSwitches);
         if (compact) Header.Children.Insert(0, ViewSwitches);
         else HeaderRight.Children.Insert(1, ViewSwitches);
-        Grid.SetColumn(ViewSwitches, compact ? 1 : 0); // between the file menu and the tone
+        Grid.SetColumn(ViewSwitches, 0); // over the whole header, placed by CenterSwitches
+        Grid.SetColumnSpan(ViewSwitches, compact ? 3 : 1);
+        ViewSwitches.Margin = default;
+        ViewSwitches.MaxWidth = double.PositiveInfinity;
         ViewSwitches.Classes.Set("tight", compact);
         HeaderRight.Spacing = compact ? 6 : 12;
         HeaderRight.Margin = new Avalonia.Thickness(compact ? 0 : 8, 0, 0, 0);
-        ViewSwitches.HorizontalAlignment = compact ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Stretch;
+        ViewSwitches.HorizontalAlignment = compact ? Avalonia.Layout.HorizontalAlignment.Left : Avalonia.Layout.HorizontalAlignment.Stretch;
         FileMenuButton.IsVisible = compact;
         if (compact) WorkGrid.Children.Remove(Rail); // not just hidden: its binding would show it again
         else WorkGrid.Children.Insert(0, Rail);
@@ -235,6 +276,7 @@ public partial class MainView : UserControl
         Avalonia.Threading.DispatcherTimer.RunOnce(WarmSettings, TimeSpan.FromSeconds(2.5));
         vm.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(MainViewModel.ShowsShapeSwitch)) CenterSwitchesSoon();
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))
             {
