@@ -9,9 +9,10 @@ using Everpoint.Core.Model;
 namespace Everpoint.App.Controls;
 
 /// <summary>
-/// The phrase as a tab strip: six string lines, one block per step. A block's width is its duration,
-/// so rhythm can be read at a glance; fret numbers sit on the strings like in a tab. Bar lines every 4/4.
-/// Clicking a block executes <see cref="SelectStepCommand"/> with its index.
+/// The phrase as a tab strip, drawn the way printed tabs are: six string lines with the fret numbers on them, the rhythm
+/// under them (stems, beams, flags, dots, triplets, rests as their signs) and the time signature where it changes.
+/// A step's width grows only a little with its length, so long notes and rests don't leave holes; each bar gets a
+/// little air after its line. Clicking a step executes <see cref="SelectStepCommand"/> with its index.
 /// </summary>
 public sealed class PhraseLaneView : Control
 {
@@ -34,6 +35,12 @@ public sealed class PhraseLaneView : Control
     /// <summary>Section names and where they start ("Intro", "Solo").</summary>
     public static readonly StyledProperty<IReadOnlyList<(double Start, string Name)>?> SectionsProperty =
         AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<(double Start, string Name)>?>(nameof(Sections));
+
+    /// <summary>The time signatures: where the song starts and wherever they change.</summary>
+    public static readonly StyledProperty<IReadOnlyList<(double Start, int Numerator, int Denominator)>?> MetersProperty =
+        AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<(double Start, int Numerator, int Denominator)>?>(nameof(Meters));
+
+    public IReadOnlyList<(double Start, int Numerator, int Denominator)>? Meters { get => GetValue(MetersProperty); set => SetValue(MetersProperty, value); }
 
     /// <summary>First and last step of the practice range (−1 = none), drawn as a band with A and B.</summary>
     /// <summary>The chosen note of the selected step, by its string; −1 = all of them.</summary>
@@ -68,16 +75,21 @@ public sealed class PhraseLaneView : Control
     public static readonly StyledProperty<ICommand?> SelectStepCommandProperty =
         AvaloniaProperty.Register<PhraseLaneView, ICommand?>(nameof(SelectStepCommand));
 
-    private const double PxPerWhole = 400;  // a quarter = 100 px, a sixteenth = 25 px
-    private const double MinStepWidth = 24; // a 32nd would be 12 px: too narrow for its fret numbers
-    private const double PadX = 16;
-    private const double SymbolRow = 22;    // room for duration symbols
+    private const double PxPerWhole = 220;  // only past the song's end, for the empty bars
+    private const double MinStepWidth = 24; // a 32nd: still room for its fret numbers
+    private const double SixteenthWidth = 26;
+    private const double PerDoubling = 15;  // each doubling of the length adds this much: ♬ 26, ♪ 41, ♩ 56, ½ 71, 1 86
+    private const double BarAir = 10;       // after a bar line, before its first note
+    private const double MeterWidth = 24;   // a time signature after the bar line
+    private const double PadX = 20;
+    private const double SymbolRow = 20;    // bar numbers, part names and marks (h, p, sl, bends) above the strings
+    private const double RhythmRow = 30;    // stems, beams and flags under the strings
     private const double SpanRow = 13;      // each "P.M. ----|" / "let ring ----|" line above them
 
     /// <summary>Marks that last over several notes: drawn once with a line to where they end, as in printed tabs.</summary>
     private static readonly (string Mark, string Label)[] SpanMarks = [("PM", "P.M."), ("LR", "let ring")];
-    private const double PadBottom = 24; // room for bar numbers and section names
-    private const double StringGap = 18;
+    private const double PadBottom = RhythmRow + 6; // the rhythm and its triplet marks
+    private const double StringGap = 16;
 
     private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#30FFFFFF"));
     private static readonly IPen BarPen = new Pen(new SolidColorBrush(Color.Parse("#55FFFFFF")), 1.2);
@@ -95,8 +107,8 @@ public sealed class PhraseLaneView : Control
     static PhraseLaneView()
     {
         AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
-            RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty);
-        AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty);
+            RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty, MetersProperty);
+        AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty, BarStartsProperty, MetersProperty);
     }
 
     public PhraseLaneView() => Cursor = new Cursor(StandardCursorType.Hand);
@@ -212,20 +224,51 @@ public sealed class PhraseLaneView : Control
 
     private double TotalWhole => _startWhole[^1];
 
+    private double[] _air = [0];                     // room before a step: a bar line's air and a time signature
+    private (IReadOnlyList<PhraseStep>?, IReadOnlyList<double>?, object?) _layoutKey;
+
+    /// <summary>A step's own width: grows by the same amount each time its length doubles.</summary>
+    private static double StepWidth(NoteDuration duration) =>
+        Math.Max(MinStepWidth, SixteenthWidth + PerDoubling * Math.Log2(duration.Value * 16));
+
     private void Layout()
     {
         var steps = Steps ?? [];
-        if (ReferenceEquals(steps, _laidOut)) return;
+        var key = (steps, BarStarts, (object?)Meters);
+        if (ReferenceEquals(steps, _laidOut) && ReferenceEquals(key.Item2, _layoutKey.Item2) && ReferenceEquals(key.Item3, _layoutKey.Item3)) return;
         _laidOut = steps;
+        _layoutKey = key;
         _startWhole = new double[steps.Count + 1];
         _startX = new double[steps.Count + 1];
-        _startX[0] = PadX;
-        for (var i = 0; i < steps.Count; i++)
+        _air = new double[steps.Count + 1];
+        var bars = BarStarts ?? [];
+        var meters = Meters ?? [];
+        var bar = 0;
+        var x = PadX;
+        for (var i = 0; i <= steps.Count; i++)
         {
-            _startWhole[i + 1] = _startWhole[i] + steps[i].Duration.Value;
-            _startX[i + 1] = _startX[i] + Math.Max(MinStepWidth, steps[i].Duration.Value * PxPerWhole);
+            if (i > 0) _startWhole[i] = _startWhole[i - 1] + steps[i - 1].Duration.Value;
+            // a bar begins here: air after its line, and its time signature when that changes
+            while (bar < bars.Count && bars[bar] < _startWhole[i] - 1e-9) bar++;
+            var air = 0.0;
+            if (bar < bars.Count && Math.Abs(bars[bar] - _startWhole[i]) < 1e-9 && i < steps.Count)
+                air = BarAir + (meters.Any(m => Math.Abs(m.Start - _startWhole[i]) < 1e-9) ? MeterWidth : 0);
+            _air[i] = air;
+            x += air;
+            _startX[i] = x;
+            if (i < steps.Count) x += StepWidth(steps[i].Duration);
         }
         LayOutMarks(steps);
+        LayOutRhythm(steps);
+    }
+
+    /// <summary>x of a bar line at a position: before the air of the step that starts there.</summary>
+    private double BarX(double whole)
+    {
+        Layout();
+        var i = Array.BinarySearch(_startWhole, whole);
+        if (i < 0) for (var k = 0; k < _startWhole.Length; k++) if (Math.Abs(_startWhole[k] - whole) < 1e-9) { i = k; break; }
+        return i >= 0 && i < _startX.Length ? _startX[i] - _air[i] + 2 : X(whole);
     }
 
     /// <summary>The signs above the blocks: each only where it doesn't run into the one before.</summary>
@@ -237,15 +280,7 @@ public sealed class PhraseLaneView : Control
         for (var i = 0; i < steps.Count; i++)
         {
             var step = steps[i];
-            double left = _startX[i] + 2, right = _startX[i + 1] - 2;
-            // in a fast run of short notes the duration stands only where there is room (the first of a run)
-            var width = Label(step.Duration.Symbol, 12, MutedBrush).Width;
-            var symbolLeft = left + 10 - width / 2;
-            if (symbolLeft > labelsEnd + 3)
-            {
-                _symbolX[i] = symbolLeft;
-                labelsEnd = symbolLeft + width;
-            }
+            double left = _startX[i] + 2, right = _startX[i + 1] - _air[i + 1] - 2;
             // one-note marks (x, h/p, sl, >, bends); P.M. and let ring are drawn as lines above
             // (a muted "x" stands in place of the fret number, and h or p depends on the note before)
             var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => m is not ("x" or "h/p") && SpanMarks.All(sm => sm.Mark != m)) ?? [];
@@ -253,7 +288,7 @@ public sealed class PhraseLaneView : Control
             var marks = step.Tied ? "" : string.Join(" ", step.Notes.Select(n => n.Technique?.Mark).Concat(step.Notes.Select(n => PhraseStep.LegatoMark(n, before)))
                 .OfType<string>().Distinct().Concat(own));
             if (marks.Length == 0) continue;
-            var markLeft = Math.Max(left + 20, labelsEnd + 4);
+            var markLeft = Math.Max(left + (_air[i] > 0 ? 16 : 2), labelsEnd + 4); // clear of the bar's number
             var markWidth = Label(marks, 10, AccentBrush).Width;
             if (markLeft + markWidth > right + 2) continue; // only inside its own block
             _marks[i] = (marks, markLeft);
@@ -278,6 +313,168 @@ public sealed class PhraseLaneView : Control
         }
         _spans = spans;
     }
+
+    private double EndX(int i) => _startX[i + 1] - _air[i + 1];
+
+    // ---- Rhythm under the strings ----
+
+    private IReadOnlyList<(int First, int Last)> _beamGroups = []; // notes of one beat joined by beams
+    private IReadOnlyList<(int First, int Last)> _triplets = [];   // "3" under each three of a triplet run
+
+    /// <summary>How many beams (or flags) a length has: ♪ 1, ♬ 2, 32nd 3.</summary>
+    private static int Beams(NoteDuration d) => d.Base.Denominator switch { >= 32 => 3, 16 => 2, 8 => 1, _ => 0 };
+
+    /// <summary>Notes of the same beat are beamed together, as printed music does; a rest or a longer note breaks the group.</summary>
+    private void LayOutRhythm(IReadOnlyList<PhraseStep> steps)
+    {
+        var bars = BarStarts ?? [];
+        var meters = Meters ?? [];
+        var groups = new List<(int, int)>();
+        int? open = null;
+        (int Bar, int Beat) openBeat = (-1, -1);
+        for (var i = 0; i < steps.Count; i++)
+        {
+            var step = steps[i];
+            var at = _startWhole[i];
+            var barStart = bars.LastOrDefault(b => b <= at + 1e-9);
+            var bar = bars.Count(b => b <= at + 1e-9);
+            var (num, den) = meters.LastOrDefault(m => m.Start <= at + 1e-9) is { Numerator: > 0 } m ? (m.Numerator, m.Denominator) : (4, 4);
+            var beat = den == 8 && num % 3 == 0 ? 3 / 8.0 : den >= 8 ? 1 / 4.0 : 1.0 / den;
+            var beatIndex = (int)Math.Floor((at - barStart) / beat + 1e-6);
+            var beamable = !step.IsRest && Beams(step.Duration) > 0;
+            if (open is { } first && (!beamable || openBeat != (bar, beatIndex)))
+            {
+                groups.Add((first, i - 1));
+                open = null;
+            }
+            if (beamable && open is null) { open = i; openBeat = (bar, beatIndex); }
+        }
+        if (open is { } last) groups.Add((last, steps.Count - 1));
+        _beamGroups = groups;
+
+        var triplets = new List<(int, int)>();
+        for (var i = 0; i < steps.Count; i++)
+        {
+            if (!steps[i].Duration.IsTriplet) continue;
+            var run = i;
+            while (run + 1 < steps.Count && steps[run + 1].Duration.IsTriplet) run++;
+            for (var k = i; k <= run; k += 3) triplets.Add((k, Math.Min(k + 2, run)));
+            i = run;
+        }
+        _triplets = triplets;
+    }
+
+    private static readonly IPen StemPen = new Pen(new SolidColorBrush(Color.Parse("#9AA0AD")), 1.2);
+    private static readonly IBrush StemBrush = new SolidColorBrush(Color.Parse("#9AA0AD"));
+
+    /// <summary>The note's x: where its fret number stands.</summary>
+    private double NoteX(int i) => _startX[i] + 13;
+
+    /// <summary>Stems, beams, flags, dots and triplet marks under the strings; rests as their own signs on the strings.</summary>
+    private void DrawRhythm(DrawingContext ctx, IReadOnlyList<PhraseStep> steps, double from, double to, double top, double bottom)
+    {
+        var stemTop = bottom + 9;
+        var stemEnd = bottom + RhythmRow - 4;
+        var first = LastAt(_startX, from);
+        for (var i = first; i < steps.Count && _startX[i] <= to; i++)
+        {
+            var step = steps[i];
+            var d = step.Duration;
+            var x = NoteX(i);
+            if (step.IsRest)
+            {
+                DrawRest(ctx, d, x, top, bottom);
+                continue;
+            }
+            if (d.Base.Denominator <= 1) continue;                      // a whole note: no stem
+            var start = d.Base.Denominator == 2 ? stemTop + 9 : stemTop; // a half: a short stem
+            ctx.DrawLine(StemPen, new Point(x, start), new Point(x, stemEnd));
+            if (d.IsDotted) ctx.DrawEllipse(StemBrush, null, new Point(x + 5, stemEnd - 3), 1.6, 1.6);
+        }
+        foreach (var (a, b) in _beamGroups)
+        {
+            if (_startX[a] > to || EndX(b) < from) continue;
+            if (a == b) // alone in its beat: flags
+            {
+                var x = NoteX(a);
+                for (var k = 0; k < Beams(steps[a].Duration); k++)
+                {
+                    var y = stemEnd - k * 4;
+                    ctx.DrawLine(StemPen, new Point(x, y), new Point(x + 6, y - 5));
+                }
+                continue;
+            }
+            for (var i = a; i < b; i++)
+            {
+                double x0 = NoteX(i), x1 = NoteX(i + 1);
+                int here = Beams(steps[i].Duration), next = Beams(steps[i + 1].Duration);
+                for (var k = 0; k < Math.Max(here, next); k++)
+                {
+                    var y = stemEnd - 1.25 - k * 4;
+                    if (k < Math.Min(here, next)) ctx.DrawRectangle(StemBrush, null, new Rect(x0, y, x1 - x0, 2.5));
+                    else if (k < here && (i == a || Beams(steps[i - 1].Duration) <= k)) ctx.DrawRectangle(StemBrush, null, new Rect(x0, y, 7, 2.5)); // a stub toward the next
+                    else if (k < next && (i + 1 == b || Beams(steps[i + 2].Duration) <= k)) ctx.DrawRectangle(StemBrush, null, new Rect(x1 - 7, y, 7, 2.5));
+                }
+            }
+        }
+        foreach (var (a, b) in _triplets)
+        {
+            if (_startX[a] > to || EndX(b) < from) continue;
+            Text(ctx, "3", new Point((NoteX(a) + NoteX(b)) / 2, stemEnd + 8), 9, MutedBrush);
+        }
+    }
+
+    /// <summary>Rests as printed music draws them, in the middle of the strings.</summary>
+    private static void DrawRest(DrawingContext ctx, NoteDuration d, double x, double top, double bottom)
+    {
+        var mid = (top + bottom) / 2;
+        var line = top + (bottom - top) * 0.4;
+        switch (d.Base.Denominator)
+        {
+            case 1: ctx.DrawRectangle(StemBrush, null, new Rect(x - 6, line, 12, 5)); break;      // hangs from a line
+            case 2: ctx.DrawRectangle(StemBrush, null, new Rect(x - 6, line + (bottom - top) * 0.2 - 5, 12, 5)); break; // sits on one
+            case 4:
+            {
+                var g = new StreamGeometry();
+                using (var c = g.Open())
+                {
+                    c.BeginFigure(new Point(x - 3, mid - 12), false);
+                    c.LineTo(new Point(x + 3, mid - 5));
+                    c.LineTo(new Point(x - 2, mid + 1));
+                    c.LineTo(new Point(x + 3, mid + 7));
+                    c.QuadraticBezierTo(new Point(x - 4, mid + 5), new Point(x, mid + 12));
+                    c.EndFigure(false);
+                }
+                ctx.DrawGeometry(null, RestPen, g);
+                break;
+            }
+            default:
+            {
+                var flags = Beams(d);
+                for (var k = 0; k < flags; k++)
+                {
+                    var y = mid - 7 + k * 6;
+                    ctx.DrawEllipse(StemBrush, null, new Point(x - 3 - k * 1.2, y), 2.2, 2.2);
+                    ctx.DrawLine(RestPen, new Point(x - 3 - k * 1.2, y + 1), new Point(x + 4 - k * 1.2, y - 1));
+                }
+                ctx.DrawLine(RestPen, new Point(x + 4, mid - 8), new Point(x - 1 - flags * 1.2, mid + 9));
+                break;
+            }
+        }
+        if (d.IsDotted) ctx.DrawEllipse(StemBrush, null, new Point(x + 8, mid - 3), 1.6, 1.6);
+    }
+
+    private static readonly IPen RestPen = new Pen(new SolidColorBrush(Color.Parse("#9AA0AD")), 1.8, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+
+    /// <summary>A time signature: two numbers over each other across the strings.</summary>
+    private static void DrawMeter(DrawingContext ctx, int numerator, int denominator, double x, double top, double bottom)
+    {
+        var h = bottom - top;
+        Text(ctx, numerator.ToString(CultureInfo.InvariantCulture), new Point(x, top + h * 0.27), 20, MeterBrush);
+        Text(ctx, denominator.ToString(CultureInfo.InvariantCulture), new Point(x, top + h * 0.73), 20, MeterBrush);
+    }
+
+    private static readonly IBrush MeterBrush = new SolidColorBrush(Color.Parse("#D6D9E0"));
 
     private double PadTop
     {
@@ -355,20 +552,23 @@ public sealed class PhraseLaneView : Control
         const double labelRoom = 200; // a bar's number and the part's name stand to the right of its line
         foreach (var start in BarStarts ?? [])
         {
-            var x = X(start);
+            var x = BarX(start);
             if (x > Bounds.Width - PadX + 0.5 || x > to) break;
             bar++;
             if (x < from - labelRoom) continue;
-            ctx.DrawLine(BarPen, new Point(x, top - 4), new Point(x, bottom + 4));
+            if (start > 1e-9) ctx.DrawLine(BarPen, new Point(x, top), new Point(x, bottom)); // the first is the strings' own start
+            if ((Meters ?? []).FirstOrDefault(m => Math.Abs(m.Start - start) < 1e-9) is { Numerator: > 0 } meter && start < songEnd - 1e-9)
+                DrawMeter(ctx, meter.Numerator, meter.Denominator, x + BarAir / 2 + MeterWidth / 2, top, bottom);
             if (start >= songEnd - 1e-9) continue; // the empty bars after the end get no number
+            // the bar's number over its line, as in printed tabs, and the part's name after it
             var number = Label(bar.ToString(CultureInfo.InvariantCulture), 9, MutedBrush);
-            number.Draw(ctx, new Point(x + 3, bottom + 12 - number.Height / 2));
+            number.Draw(ctx, new Point(x - 1, top - 9 - number.Height / 2));
             if (sections.TryGetValue(Math.Round(start, 6), out var name))
-                LeftText(ctx, name, new Point(x + 3 + number.Width + 5, bottom + 12), 10, AccentBrush);
+                LeftText(ctx, name, new Point(x - 1 + number.Width + 5, top - 9), 10, AccentBrush);
         }
         foreach (var (start, name) in Sections ?? []) // a part that starts inside a bar
             if (!(BarStarts ?? []).Any(b => Math.Abs(b - start) < 1e-6))
-                LeftText(ctx, name, new Point(X(start) + 4, bottom + 12), 10, AccentBrush);
+                LeftText(ctx, name, new Point(X(start) + 4, top - 9), 10, AccentBrush);
 
         if (Steps is not { Count: > 0 } steps)
         {
@@ -379,7 +579,7 @@ public sealed class PhraseLaneView : Control
         // practice range (A–B): a band behind its steps
         if (ShownStart >= 0 && ShownEnd >= ShownStart && ShownEnd < steps.Count)
         {
-            double a = _startX[ShownStart], b = _startX[ShownEnd + 1];
+            double a = _startX[ShownStart], b = EndX(ShownEnd);
             var band = new Rect(a - 1, top - 14, b - a + 2, bottom - top + 28);
             ctx.DrawRectangle(RangeBrush, RangePen, band, 8, 8);
             // grips on both edges: drag them to move the loop's start or end
@@ -388,19 +588,16 @@ public sealed class PhraseLaneView : Control
         }
 
         DrawSpanMarks(ctx, from, to);
+        DrawRhythm(ctx, steps, from, to, top, bottom);
 
         for (var i = LastAt(_startX, from); i < steps.Count && _startX[i] <= to; i++)
         {
             var step = steps[i];
-            var rect = new Rect(_startX[i] + 2, top - 8, _startX[i + 1] - _startX[i] - 4, bottom - top + 16);
-            var fill = i == PlayingIndex ? PlayingBrush : IsSelected(i) ? SelectedBrush : BlockBrush;
-            ctx.DrawRectangle(fill, IsSelected(i) ? SelectedPen : null, rect, 6, 6);
-
-            if (_symbolX[i] is { } symbolX)
-            {
-                var symbol = Label(step.Duration.Symbol, 12, MutedBrush);
-                symbol.Draw(ctx, new Point(symbolX, PadTop - 12 - symbol.Height / 2));
-            }
+            var rect = new Rect(_startX[i] + 2, top - 8, EndX(i) - _startX[i] - 4, bottom - top + 16);
+            // no card around every step, as on paper: only the chosen one and the one sounding are lit
+            if (i == PlayingIndex || IsSelected(i))
+                ctx.DrawRectangle(i == PlayingIndex ? PlayingBrush : SelectedBrush, IsSelected(i) ? SelectedPen : null,
+                    rect.WithWidth(Math.Min(rect.Width, 26)), 6, 6);
             if (_marks[i] is var (marks, marksX))
             {
                 var label = Label(marks, 10, AccentBrush);
@@ -426,15 +623,12 @@ public sealed class PhraseLaneView : Control
                     if (note.Style is { SlideOut: not 0 } away) DrawSlides(ctx, steps, i, note.StringIndex, away with { SlideFrom = 0 }, held);
                 }
             }
-            else if (step.IsRest)
-            {
-                Text(ctx, Core.Localization.CoreText.Phrase_Rest, new Point(rect.Center.X, rect.Center.Y), 11, MutedBrush);
-            }
+            else if (step.IsRest) { } // its sign is drawn with the rhythm
             else
             {
                 foreach (var note in step.Notes)
                 {
-                    var center = new Point(rect.X + 11, Y(note.StringIndex));
+                    var center = new Point(NoteX(i), Y(note.StringIndex));
                     var label = note.Style is { Dead: true } ? "x" : note.Fret.ToString(CultureInfo.InvariantCulture);
                     var chosen = i == SelectedIndex && note.StringIndex == SelectedString;
                     ctx.DrawRectangle(chosen ? ChosenBg : FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
@@ -510,7 +704,7 @@ public sealed class PhraseLaneView : Control
             var label = Label(text, 10, AccentBrush);
             label.Draw(ctx, new Point(x0, y - label.Height / 2));
             var lineFrom = x0 + label.Width + 3;
-            var lineTo = _startX[last + 1] - 4;
+            var lineTo = EndX(last) - 4;
             if (lineTo <= lineFrom + 4) continue;
             ctx.DrawLine(SpanPen, new Point(lineFrom, y), new Point(lineTo, y));
             ctx.DrawLine(SpanEndPen, new Point(lineTo, y - 4), new Point(lineTo, y + 4));
@@ -558,7 +752,7 @@ public sealed class PhraseLaneView : Control
     {
         if (Steps is not { } steps || RangeStart < 0 || RangeEnd < RangeStart || RangeEnd >= steps.Count) return Edge.None;
         Layout();
-        double left = _startX[RangeStart], right = _startX[RangeEnd + 1];
+        double left = _startX[RangeStart], right = EndX(RangeEnd);
         // the middle of a short loop stays free for its step
         var inside = Math.Min(8, (right - left) / 4);
         if (p.X >= left - 8 && p.X <= left + inside) return Edge.Start;
@@ -616,7 +810,7 @@ public sealed class PhraseLaneView : Control
 
     /// <summary>The string of the fret number under the pointer, in a step with several notes.</summary>
     private int? NoteAt(PhraseStep step, int index, Point p) =>
-        step is { Tied: false, Notes.Count: > 1 } && Math.Abs(p.X - (_startX[index] + 13)) <= 13
+        step is { Tied: false, Notes.Count: > 1 } && Math.Abs(p.X - NoteX(index)) <= 13
             ? step.Notes.Where(n => Math.Abs(Y(n.StringIndex) - p.Y) <= StringGap / 2).Select(n => (int?)n.StringIndex).FirstOrDefault()
             : null;
 

@@ -1156,6 +1156,7 @@
                                 PlayingIndex="{Binding PlayingStep}"
                                 StringCount="{Binding Board.StringCount}"
                                 BarStarts="{Binding PhraseBarStarts}"
+                                Meters="{Binding PhraseMeters}"
                                 Sections="{Binding PhraseSections}"
                                 Flipped="{Binding FlipNeck}"
                                 SelectedString="{Binding SelectedString, Mode=OneWay}"

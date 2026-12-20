@@ -677,6 +677,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseSteps));
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
         OnPropertyChanged(nameof(PhraseBarStarts));
+        OnPropertyChanged(nameof(PhraseMeters));
         OnPhraseInfoChanged();
         if (_mode == BuildMode.Phrase) Current = phrase;
     }
@@ -685,6 +686,25 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Where the bar lines go in the tab strip (own bars from a file, or every BeatsPerBar).</summary>
     public IReadOnlyList<double> PhraseBarStarts => _phrase.BarStarts(Math.Max(_phrase.Length, 1) + 4);
+
+    /// <summary>The time signatures in the tab strip: where the song starts and wherever it changes.</summary>
+    public IReadOnlyList<(double Start, int Numerator, int Denominator)> PhraseMeters
+    {
+        get
+        {
+            if (_phrase.Bars is not { Count: > 0 } bars) return [(0, _phrase.BeatsPerBar, 4)];
+            var list = new List<(double, int, int)>();
+            var t = 0.0;
+            (int, int)? last = null;
+            foreach (var b in bars)
+            {
+                if (last != (b.Numerator, b.Denominator)) list.Add((t, b.Numerator, b.Denominator));
+                last = (b.Numerator, b.Denominator);
+                t += b.Length;
+            }
+            return list;
+        }
+    }
 
     /// <summary>Section names ("Intro", "Solo") and where they start.</summary>
     public IReadOnlyList<(double Start, string Name)> PhraseSections
