@@ -115,6 +115,25 @@ export function play(name, samplesView, loop, dry = name === "metronome") {
   return ch.buffer.duration;
 }
 
+// ---- Clicks laid over the original recording: each one set on the audio clock a moment ahead ----
+
+const clicks = new Set();
+
+export function clickIn(samplesView, delay) {
+  const c = context();
+  const source = c.createBufferSource();
+  source.buffer = toBuffer(samplesView);
+  source.connect(speakersOut());
+  source.start(c.currentTime + Math.max(0, delay));
+  clicks.add(source);
+  source.onended = () => clicks.delete(source);
+}
+
+export function clicksStop() {
+  for (const source of clicks) { try { source.stop(); } catch { /* not started */ } }
+  clicks.clear();
+}
+
 export function stop(name) {
   const ch = channels.get(name);
   if (!ch) return;

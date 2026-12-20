@@ -27,6 +27,51 @@ public class VideoTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
+    private sealed class Clicks : IMetronome
+    {
+        public readonly List<(double In, bool Accent)> Set = [];
+        public int Cancels;
+        public bool IsRunning => false;
+        public void Start(int bpm, int beatsPerBar = 4) { }
+        public void Stop() { }
+        public void ClickIn(double seconds, bool accent) => Set.Add((seconds, accent));
+        public void CancelClicks() => Cancels++;
+    }
+
+    [Fact]
+    public async Task The_metronome_clicks_over_the_video_on_its_beats()
+    {
+        var (video, clicks) = (new FakeVideo(), new Clicks());
+        var sound = new VideoSound(new Synth(), video, clicks);
+        var song = Quarters(8, 120); // a beat every half second, from the second 2 of the video
+        sound.SetVideo(new VideoPart(song, 0, Shift: 2));
+        await sound.PlayPhraseAsync(song, loop: false, clicks: true);
+        _ = sound.PictureWhole;
+        Assert.Empty(clicks.Set); // loading: no clicks yet
+        (video.Time, video.IsRunning) = (1.9, true);
+        _ = sound.PictureWhole;
+        Assert.Equal((0.1, true), (Math.Round(clicks.Set.Single().In, 6), clicks.Set.Single().Accent)); // the first beat, accented
+        video.Time = 2.3;
+        _ = sound.PictureWhole;
+        Assert.Equal(2, clicks.Set.Count); // the second beat, once
+        Assert.Equal(0.2, clicks.Set[1].In, 6);
+        Assert.False(clicks.Set[1].Accent);
+        sound.PausePhrase();
+        Assert.True(clicks.Cancels > 0);
+    }
+
+    [Fact]
+    public async Task Without_the_metronome_the_video_has_no_clicks()
+    {
+        var (video, clicks) = (new FakeVideo { IsRunning = true }, new Clicks());
+        var sound = new VideoSound(new Synth(), video, clicks);
+        var song = Quarters(8, 120);
+        sound.SetVideo(new VideoPart(song, 0, Shift: 0));
+        await sound.PlayPhraseAsync(song, loop: false);
+        _ = sound.PictureWhole;
+        Assert.Empty(clicks.Set);
+    }
+
     private sealed class FakeVideo : IVideoPlayer
     {
         public string? Id;

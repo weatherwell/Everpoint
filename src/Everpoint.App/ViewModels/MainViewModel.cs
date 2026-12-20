@@ -71,7 +71,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (video is not null && sound is not null)
         {
             _video = video;
-            _sound = _videoSound = new VideoSound(sound, video);
+            _sound = _videoSound = new VideoSound(sound, video, metronome);
             video.Changed += OnVideoEvent;
         }
         else _sound = sound;
@@ -391,6 +391,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             if (value is null || _song is null || !SetField(ref _selectedTrack, value)) return;
             ApplyTuning(_song.Tracks[(int)value.Value].Tuning);
+            RefreshMix();
             var phrase = _song.ToPhrase((int)value.Value);
             var selected = SelectedStep;
             SetPhrase(phrase, Math.Min(selected, phrase.Steps.Count - 1));

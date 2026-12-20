@@ -182,4 +182,10 @@ public sealed class BrowserMetronome : IMetronome
         IsRunning = false;
         WebAudio.Stop("metronome");
     }
+
+    private static readonly short[] Accented = ClickTrackRenderer.ClickSamples(true), Plain = ClickTrackRenderer.ClickSamples(false);
+
+    public void ClickIn(double seconds, bool accent) => WebAudio.ClickIn(accent ? Accented : Plain, seconds);
+
+    public void CancelClicks() => WebAudio.StopClicks();
 }

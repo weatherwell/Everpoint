@@ -15,7 +15,10 @@ public sealed partial class MainViewModel
         get => _isBandOn;
         set
         {
-            if (!SetField(ref _isBandOn, value) || !HasSong) return;
+            if (!SetField(ref _isBandOn, value)) return;
+            if (value) _mutedTracks.Clear(); // the band as a whole: everyone again
+            RefreshMix();
+            if (!HasSong) return;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase); // the band joins in or stops
         }
     }
@@ -31,7 +34,9 @@ public sealed partial class MainViewModel
         get => _isBackingTrack;
         set
         {
-            if (!SetField(ref _isBackingTrack, value) || !HasSong) return;
+            if (!SetField(ref _isBackingTrack, value)) return;
+            RefreshMix();
+            if (!HasSong) return;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase);
         }
     }
@@ -53,12 +58,64 @@ public sealed partial class MainViewModel
     {
         if (_sound is null) return;
         SyncVideo();
-        var parts = IsBandOn || IsBackingTrack ? BandParts() : [];
+        var parts = IsBandOn || IsBackingTrack ? BandParts().Where(p => !_mutedTracks.Contains(p.Index)).ToList() : [];
         var starts = _phrase.StepStarts();
         var from = _playOffset > 0 && _playOffset < starts.Count ? starts[_playOffset] : 0;
-        _sound.SetBacking(parts.Count > 0
+        _sound.SetBacking(parts.Count > 0 || IsBackingTrack // yours silent even with every other track off
             ? new BackingPart(parts, from, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack, Main: _phrase)
             : null);
+    }
+
+    // ---- Every track of the song, each heard or not ----
+
+    private readonly HashSet<int> _mutedTracks = [];
+    private GuitarProFile? _mixSong;
+
+    /// <summary>The song's tracks in the play-along menu: yours (on the neck) first, then the others.</summary>
+    public IReadOnlyList<MixTrackViewModel> MixTracks { get; private set; } = [];
+
+    /// <summary>The menu shows the tracks one by one (a song from a file, heard from its own sound).</summary>
+    public bool ShowsMixTracks => ShowsBand && MixTracks.Count > 1;
+
+    /// <summary>A song with no other tracks listed: the band and the backing track as two switches.</summary>
+    public bool ShowsBandChips => ShowsBand && !ShowsMixTracks;
+
+    /// <summary>A new song or track: the list again (a new song starts with everyone heard).</summary>
+    private void RefreshMix()
+    {
+        if (!ReferenceEquals(_mixSong, _song)) { _mixSong = _song; _mutedTracks.Clear(); }
+        var mine = SelectedTrack?.Value as int?;
+        if (_song is null || mine is null)
+        {
+            if (MixTracks.Count > 0) { MixTracks = []; OnPropertyChanged(nameof(MixTracks)); }
+            OnPropertyChanged(nameof(ShowsMixTracks));
+            OnPropertyChanged(nameof(ShowsBandChips));
+            return;
+        }
+        if (MixTracks.FirstOrDefault()?.Index != mine || MixTracks.Count != BandParts().Count + 1)
+        {
+            MixTracks = [new(this, mine.Value, SelectedTrack!.Label, isMine: true),
+                .. BandParts().Select(p => new MixTrackViewModel(this, p.Index, p.Name, isMine: false))];
+            OnPropertyChanged(nameof(MixTracks));
+        }
+        else foreach (var track in MixTracks) track.Refresh();
+        OnPropertyChanged(nameof(ShowsMixTracks));
+        OnPropertyChanged(nameof(ShowsBandChips));
+    }
+
+    internal bool IsTrackHeard(MixTrackViewModel track) =>
+        track.IsMine ? !IsBackingTrack : (IsBandOn || IsBackingTrack) && !_mutedTracks.Contains(track.Index);
+
+    internal void SetTrackHeard(MixTrackViewModel track, bool heard)
+    {
+        if (track.IsMine) { IsBackingTrack = !heard; return; }
+        if (heard) _mutedTracks.Remove(track.Index);
+        else _mutedTracks.Add(track.Index);
+        var anyone = BandParts().Any(p => !_mutedTracks.Contains(p.Index));
+        if (anyone && !IsBandOn) { SetField(ref _isBandOn, true, nameof(IsBandOn)); }
+        else if (!anyone && IsBandOn) { SetField(ref _isBandOn, false, nameof(IsBandOn)); }
+        RefreshMix();
+        if (HasSong && PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase);
     }
 
     /// <summary>The band on its own is no longer "under" a guitar: about as loud as the guitar part would be.</summary>

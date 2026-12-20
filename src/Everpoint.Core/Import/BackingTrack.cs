@@ -15,9 +15,11 @@ public sealed record BackingHit(double StartWhole, double LengthWhole, int Midi,
 /// Another track of the song (bass, drums, a second guitar, a melody), played quietly together with the part
 /// on the neck, so practising feels like playing with the band. It isn't edited or drawn; it only sounds.
 /// </summary>
-public sealed class BackingTrack(string name, BackingKind kind, IReadOnlyList<BackingHit> hits)
+/// <param name="index">The track's number in the song (-1 = not from a song).</param>
+public sealed class BackingTrack(string name, BackingKind kind, IReadOnlyList<BackingHit> hits, int index = -1)
 {
     public string Name { get; } = name;
+    public int Index { get; } = index;
     public BackingKind Kind { get; } = kind;
     public IReadOnlyList<BackingHit> Hits { get; } = hits;
 

@@ -221,7 +221,7 @@ public sealed class GuitarProFile
                 : type.Contains("bass", StringComparison.OrdinalIgnoreCase) ? BackingKind.Bass
                 : type.Contains("guitar", StringComparison.OrdinalIgnoreCase) ? BackingKind.Guitar
                 : BackingKind.Other;
-            result.Add(new BackingTrack(track.Name, kind, [.. hits.OrderBy(h => h.StartWhole)]));
+            result.Add(new BackingTrack(track.Name, kind, [.. hits.OrderBy(h => h.StartWhole)], track.Index));
         }
         return result;
     }

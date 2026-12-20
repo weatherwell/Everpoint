@@ -36,6 +36,9 @@ public static class ClickTrackRenderer
         return Clicks(bpm, length, beats);
     }
 
+    /// <summary>One click as 16-bit samples.</summary>
+    public static short[] ClickSamples(bool accent) => [.. Click(accent).Select(s => (short)(s * short.MaxValue))];
+
     /// <summary>One click: higher and louder on the first beat of a bar.</summary>
     public static float[] Click(bool accent)
     {

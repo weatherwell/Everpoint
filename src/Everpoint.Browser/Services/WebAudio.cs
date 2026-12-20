@@ -19,6 +19,14 @@ internal static partial class WebAudio
 
     [JSImport("stop", Module)] public static partial void Stop(string channel);
 
+    [JSImport("clickIn", Module)]
+    private static partial void ClickIn([JSMarshalAs<JSType.MemoryView>] Span<byte> samples, double delay);
+
+    /// <summary>A click in so many seconds (over the original recording).</summary>
+    public static void ClickIn(short[] samples, double delay) => ClickIn(MemoryMarshal.AsBytes(samples.AsSpan()), delay);
+
+    [JSImport("clicksStop", Module)] public static partial void StopClicks();
+
     [JSImport("volume", Module)] public static partial void SetVolume(double volume);
 
     /// <summary>A new song from a sample on, replacing the one playing; its sound follows in pieces (<see cref="PushSong"/>).</summary>

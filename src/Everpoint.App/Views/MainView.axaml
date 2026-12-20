@@ -930,10 +930,28 @@
                             <TextBlock Classes="soon" Text="{x:Static loc:Strings.Beta}" />
                           </StackPanel>
                         </ToggleButton>
-                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding ShowsBand}"
+                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding ShowsBandChips}"
                                       IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
-                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding ShowsBand}"
+                        <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding ShowsBandChips}"
                                       IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
+                        <!-- every track of the song, each on or off -->
+                        <StackPanel Spacing="2" IsVisible="{Binding ShowsMixTracks}" Margin="0,6,0,0" MaxWidth="300">
+                          <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Mix_Tracks}" Margin="2,0,0,2" />
+                          <ItemsControl ItemsSource="{Binding MixTracks}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:MixTrackViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,0">
+                                  <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="muted" FontSize="11" Text="{x:Static loc:Strings.Mix_Yours}" IsVisible="{Binding IsMine}" />
+                                  </StackPanel>
+                                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsHeard}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,4,0,0" Text="{x:Static loc:Strings.Mix_Hint}" />
+                        </StackPanel>
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>

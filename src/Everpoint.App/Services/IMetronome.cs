@@ -9,4 +9,10 @@ public interface IMetronome
     void Start(int bpm, int beatsPerBar = 4);
 
     void Stop();
+
+    /// <summary>One click in so many seconds: the metronome over a recording, which keeps its own time.</summary>
+    void ClickIn(double seconds, bool accent) { }
+
+    /// <summary>The clicks set but not yet heard are dropped (the recording paused or jumped).</summary>
+    void CancelClicks() { }
 }

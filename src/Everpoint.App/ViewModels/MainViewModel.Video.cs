@@ -115,11 +115,14 @@ public partial class MainViewModel
     {
         OnPropertyChanged(nameof(HasSong));
         OnVideoChanged();
+        RefreshMix();
     }
 
     private void OnVideoChanged()
     {
         OnPropertyChanged(nameof(ShowsBand));
+        OnPropertyChanged(nameof(ShowsMixTracks));
+        OnPropertyChanged(nameof(ShowsBandChips));
         OnPropertyChanged(nameof(CanUseVideo));
         OnPropertyChanged(nameof(IsVideoOn));
         OnPropertyChanged(nameof(ShowsVideo));
@@ -157,7 +160,7 @@ public partial class MainViewModel
                     PhraseState = PlayState.Playing;
                     _metronome?.Stop();
                     SyncVideo();
-                    _videoSound.Join(_playingPhrase, IsLooping);
+                    _videoSound.Join(_playingPhrase, IsLooping, PhraseClicks);
                     StartPhraseCursor();
                 }
                 break;
