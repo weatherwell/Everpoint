@@ -31,6 +31,8 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(IsPlayView));
             OnPropertyChanged(nameof(ShowsEditTools));
+            OnPropertyChanged(nameof(ShowsNeck));
+            OnPropertyChanged(nameof(SheetRows));
             OnPropertyChanged(nameof(ShowsEditorArea));
             OnPropertyChanged(nameof(ShowsPhraseRows));
             OnPropertyChanged(nameof(ShowsVideo));

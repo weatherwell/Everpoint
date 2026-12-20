@@ -316,6 +316,8 @@ public sealed partial class MainViewModel : ViewModelBase
             if (value) IsExploring = false; // its dimmed tab would be of no use here
             OnPropertyChanged(nameof(IsPlayView));
             OnPropertyChanged(nameof(ShowsEditTools));
+            OnPropertyChanged(nameof(ShowsNeck));
+            OnPropertyChanged(nameof(SheetRows));
             OnPropertyChanged(nameof(ShowsEditorArea));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(ShowsExploreSwitch));
@@ -327,6 +329,26 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>The editor and the song's card above the neck: not in Play, not in Technique.</summary>
     public bool ShowsEditorArea => !_isTechnique && !IsPlayView;
+
+    private bool _isNeckHidden;
+
+    /// <summary>Play with the neck put away: the sheet gets its room, up to five rows.</summary>
+    public bool IsNeckHidden
+    {
+        get => _isNeckHidden;
+        set
+        {
+            if (!SetField(ref _isNeckHidden, value)) return;
+            OnPropertyChanged(nameof(ShowsNeck));
+            OnPropertyChanged(nameof(SheetRows));
+        }
+    }
+
+    /// <summary>The neck: everywhere but Technique, and in Play unless put away.</summary>
+    public bool ShowsNeck => !_isTechnique && !(IsPlayView && _isNeckHidden);
+
+    /// <summary>How many rows of the sheet are in view at most.</summary>
+    public int SheetRows => IsPlayView && _isNeckHidden ? 5 : 3;
 
     /// <summary>The tools that write in the phrase (in the playback bar): the editor only.</summary>
     public bool ShowsEditTools => IsPhraseMode && !IsPlayView;
@@ -565,6 +587,8 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(IsPlayView));
             OnPropertyChanged(nameof(ShowsEditTools));
+            OnPropertyChanged(nameof(ShowsNeck));
+            OnPropertyChanged(nameof(SheetRows));
             OnPropertyChanged(nameof(ShowsEditorArea));
             OnPropertyChanged(nameof(SelectedMode));
             OnPropertyChanged(nameof(IsolateShape));
@@ -714,6 +738,8 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseBeatsPerBar));
         OnPropertyChanged(nameof(PhraseBarStarts));
         OnPropertyChanged(nameof(PhraseMeters));
+        OnPropertyChanged(nameof(PhraseTempos));
+        OnPropertyChanged(nameof(SongPartMarks));
         OnPhraseInfoChanged();
         if (_mode == BuildMode.Phrase) Current = phrase;
     }
@@ -739,6 +765,26 @@ public sealed partial class MainViewModel : ViewModelBase
                 t += b.Length;
             }
             return list;
+        }
+    }
+
+    /// <summary>The tempo marks over the sheet: a song's tempo where it starts and wherever its bars change it (none for a phrase of one tempo).</summary>
+    public IReadOnlyList<(double Start, int Bpm)> PhraseTempos
+    {
+        get
+        {
+            if (_phrase.Bars is not { Count: > 0 } bars) return [];
+            var list = new List<(double, int)>();
+            var t = 0.0;
+            var last = -1;
+            foreach (var b in bars)
+            {
+                var bpm = (int)Math.Round(_phrase.Tempo * b.TempoScale);
+                if (bpm != last) list.Add((t, bpm));
+                last = bpm;
+                t += b.Length;
+            }
+            return list.Count > 1 ? list : [];
         }
     }
 
@@ -1021,6 +1067,7 @@ public sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(PhraseSections));
         OnPropertyChanged(nameof(SongParts));
         OnPropertyChanged(nameof(HasSongParts));
+        OnPropertyChanged(nameof(SongPartMarks));
         _shownPart = null;
         OnCurrentPartChanged();
         OnPhraseInfoChanged();

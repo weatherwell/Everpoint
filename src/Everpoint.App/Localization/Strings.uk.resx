@@ -332,6 +332,8 @@
   <data name="Tip_ColoredStrings" xml:space="preserve"><value>Струна при ударі світиться кольором ступеня своєї ноти, а не білим</value></data>
   <data name="Tab_Theory" xml:space="preserve"><value>Теорія</value></data>
   <data name="Header_Section" xml:space="preserve"><value>Розділ</value></data>
+  <data name="Song_Bar" xml:space="preserve"><value>Такт {0} / {1}</value></data>
+  <data name="Neck_Hide" xml:space="preserve"><value>Сховати гриф</value></data>
   <data name="Tab_Play" xml:space="preserve"><value>Гра</value></data>
   <data name="Tab_Editor" xml:space="preserve"><value>Редактор</value></data>
   <data name="Button_AllChords" xml:space="preserve"><value>Усі ▾</value></data>

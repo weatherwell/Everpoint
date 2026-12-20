@@ -42,6 +42,18 @@ public sealed class PhraseLaneView : Control
 
     public IReadOnlyList<(double Start, int Numerator, int Denominator)>? Meters { get => GetValue(MetersProperty); set => SetValue(MetersProperty, value); }
 
+    /// <summary>The tempo where the song starts and wherever it changes, written over the bar as a printed score does.</summary>
+    public static readonly StyledProperty<IReadOnlyList<(double Start, int Bpm)>?> TemposProperty =
+        AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<(double Start, int Bpm)>?>(nameof(Tempos));
+
+    public IReadOnlyList<(double Start, int Bpm)>? Tempos { get => GetValue(TemposProperty); set => SetValue(TemposProperty, value); }
+
+    /// <summary>The open strings' names, low string first: written at the start of every row.</summary>
+    public static readonly StyledProperty<IReadOnlyList<string>?> StringNamesProperty =
+        AvaloniaProperty.Register<PhraseLaneView, IReadOnlyList<string>?>(nameof(StringNames));
+
+    public IReadOnlyList<string>? StringNames { get => GetValue(StringNamesProperty); set => SetValue(StringNamesProperty, value); }
+
     /// <summary>First and last step of the practice range (−1 = none), drawn as a band with A and B.</summary>
     /// <summary>The chosen note of the selected step, by its string; −1 = all of them.</summary>
     public static readonly StyledProperty<int> SelectedStringProperty =
@@ -107,7 +119,7 @@ public sealed class PhraseLaneView : Control
     static PhraseLaneView()
     {
         AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
-            RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty, MetersProperty);
+            RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty, MetersProperty, TemposProperty, StringNamesProperty);
         AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty, BarStartsProperty, MetersProperty, MaxSheetHeightProperty, VisibleRowsProperty);
     }
 
@@ -655,6 +667,10 @@ public sealed class PhraseLaneView : Control
 
         for (var s = 0; s < StringCount; s++)
             ctx.DrawRectangle(LineBrush, null, new Rect(from + PadX, Y(s), lineEnd - from - PadX, 1));
+        // the strings' names in the margin of every row, so a row read on its own still says which string is which
+        if (StringNames is { } names)
+            for (var s = 0; s < StringCount && s < names.Count; s++)
+                Text(ctx, names[s], new Point(from + PadX / 2 - 1, Y(s) + 0.5), 8.5, MutedBrush);
 
         // bar lines, each bar's number under its line, and the part's name after the number
         var sections = (Sections ?? []).GroupBy(x => Math.Round(x.Start, 6)).ToDictionary(g => g.Key, g => g.First().Name);
@@ -674,8 +690,21 @@ public sealed class PhraseLaneView : Control
             // the bar's number over its line, as in printed tabs, and the part's name after it
             var number = Label(bar.ToString(CultureInfo.InvariantCulture), 9, MutedBrush);
             number.Draw(ctx, new Point(x - 1, top - 9 - number.Height / 2));
+            var after = x - 1 + number.Width + 5;
             if (sections.TryGetValue(Math.Round(start, 6), out var name))
-                LeftText(ctx, name, new Point(x - 1 + number.Width + 5, top - 9), 10, AccentBrush);
+            {
+                var part = Label(name, 10, AccentBrush);
+                part.Draw(ctx, new Point(after, top - 9 - part.Height / 2));
+                after += part.Width + 8;
+            }
+            if ((Tempos ?? []).FirstOrDefault(t => Math.Abs(t.Start - start) < 1e-9) is { Bpm: > 0 } tempo)
+            {
+                // a quarter note drawn by hand (the labels' font has no note sign), then "= 140"
+                var y = top - 9;
+                ctx.DrawEllipse(MutedBrush, null, new Point(after + 3, y + 3), 3, 2.2);
+                ctx.DrawRectangle(MutedBrush, null, new Rect(after + 5.4, y - 6, 1, 9));
+                LeftText(ctx, $"= {tempo.Bpm}", new Point(after + 10, y), 10, MutedBrush);
+            }
         }
         foreach (var (start, name) in Sections ?? []) // a part that starts inside a bar
             if (!(BarStarts ?? []).Any(b => Math.Abs(b - start) < 1e-6))

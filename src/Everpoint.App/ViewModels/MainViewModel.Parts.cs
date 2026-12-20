@@ -45,8 +45,54 @@ public partial class MainViewModel
         }
     }
 
+    // ---- The song as one line in the playback bar (Play) ----
+
+    /// <summary>The step the song line shows: the one playing, or the selected one.</summary>
+    private int SongStep => PlayingStep >= 0 ? PlayingStep : Math.Max(0, SelectedStep);
+
+    private double SongTimeOf(int step)
+    {
+        var starts = _phrase.StepStarts();
+        return starts.Count == 0 || _phrase.Length <= 0 ? 0 : starts[Math.Clamp(step, 0, starts.Count - 1)] / _phrase.Length;
+    }
+
+    /// <summary>How far in the song, 0 to 1.</summary>
+    public double SongPosition => SongTimeOf(SongStep);
+
+    /// <summary>Where the song's parts start on its line, 0 to 1.</summary>
+    public IReadOnlyList<double> SongPartMarks => SongParts.Select(p => SongTimeOf((int)p.Value)).ToList();
+
+    /// <summary>"Bar 54 / 242": the bar the song line is at.</summary>
+    public string SongBarText
+    {
+        get
+        {
+            var bars = _phrase.Bars is { Count: > 0 } own ? own.Count : (int)Math.Ceiling(_phrase.Length / Math.Max(0.25, _phrase.BarLength) - 1e-9);
+            if (bars <= 0) return "";
+            var t = _phrase.StepStarts() is { Count: > 0 } s ? s[Math.Clamp(SongStep, 0, s.Count - 1)] : 0;
+            var starts = _phrase.BarStarts(_phrase.Length + 1);
+            var bar = 0;
+            while (bar + 1 < starts.Count && starts[bar + 1] <= t + 1e-9) bar++;
+            return string.Format(Localization.Strings.Song_Bar, Math.Min(bar + 1, bars), bars);
+        }
+    }
+
+    /// <summary>A place on the song line clicked: the step there selected (playback goes on from it), the sheet brought to it.</summary>
+    public ICommand SeekSongCommand => _seekSongCommand ??= new RelayCommand(p =>
+    {
+        if (p is not double f || _phrase.Steps.Count == 0) return;
+        var target = f * _phrase.Length;
+        var starts = _phrase.StepStarts();
+        var step = 0;
+        while (step + 1 < starts.Count && starts[step + 1] <= target + 1e-9) step++;
+        GoToPartCommand.Execute(step);
+    });
+    private ICommand? _seekSongCommand;
+
     private void OnCurrentPartChanged()
     {
+        OnPropertyChanged(nameof(SongPosition));
+        OnPropertyChanged(nameof(SongBarText));
         var part = CurrentPart;
         if (ReferenceEquals(part, _shownPart)) return;
         _shownPart = part;
