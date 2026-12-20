@@ -824,7 +824,26 @@ public sealed partial class MainViewModel : ViewModelBase
     public int PlayingStep
     {
         get => _playingStep;
-        private set { if (value >= 0) _lastStep = value; if (SetField(ref _playingStep, value)) { OnTempoHereChanged(); OnCurrentPartChanged(); } }
+        private set
+        {
+            if (value >= 0) _lastStep = value;
+            if (!SetField(ref _playingStep, value)) return;
+            if (value < 0) PlayingProgress = -1;
+            OnTempoHereChanged();
+            OnCurrentPartChanged();
+        }
+    }
+
+    private double _playingProgress = -1;
+
+    /// <summary>
+    /// Where the sound is, counted in steps: 12.5 is halfway through step 12. The cursor on the sheet glides by it,
+    /// as fast as the notes go (−1: nothing playing).
+    /// </summary>
+    public double PlayingProgress
+    {
+        get => _playingProgress;
+        private set => SetField(ref _playingProgress, value);
     }
 
     // ---- Techniques on the selected step: bend / release / vibrato ----
@@ -1417,6 +1436,11 @@ public sealed partial class MainViewModel : ViewModelBase
             }
 
             var index = phrase.StepAt(position + 1e-9);
+            if (index >= 0)
+            {
+                var length = phrase.Steps[index].Duration.Value;
+                PlayingProgress = index + _playOffset + (length > 0 ? Math.Clamp((position - starts[index]) / length, 0, 0.999) : 0);
+            }
             var wrapped = position < lastPosition - 1e-6;
             var again = wrapped && PlayingStep == _playOffset; // a loop of one step starts over
             if (wrapped) OnLoopPassed();

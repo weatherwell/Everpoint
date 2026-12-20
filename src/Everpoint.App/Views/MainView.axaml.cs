@@ -166,12 +166,12 @@ public partial class MainView : UserControl
         {
             // the sheet first, then the neck, the playback bar; in the editor its own order
             Grid.SetRow(TabsRow, play ? 0 : 3);
-            Grid.SetRow(NeckScroller, 1);
+            Grid.SetRow(NeckRow, 1);
             Grid.SetRow(WorkGrid, play ? 3 : 0);
             return;
         }
         Grid.SetRow(TabsRow, play ? 0 : 2);
-        Grid.SetRow(NeckScroller, 1);
+        Grid.SetRow(NeckRow, 1);
         Grid.SetRow(WorkGrid, play ? 2 : 0);
         Grid.SetColumnSpan(TransportRow, 2);
         TransportRow.Margin = new Avalonia.Thickness(0, play ? -8 : 0, 0, 0); // under the neck, as close as under the editor
@@ -261,13 +261,7 @@ public partial class MainView : UserControl
         Grid.SetRow(TabsRow, compact ? 3 : 2);
         ApplyPlayLayout(); // Play puts the sheet first
         // the video: beside the tabs ⇄ over the scrolling page, in sight with the neck and the tabs alike
-        ((Panel)(compact ? TabsRow : PageDock)).Children.Remove(VideoCard);
-        DockPanel.SetDock(VideoCard, Dock.Top);
-        ((Panel)(compact ? PageDock : TabsRow)).Children.Insert(compact ? 0 : 1, VideoCard);
-        VideoCard.Margin = compact ? new Avalonia.Thickness(0, 0, 0, 8) : new Avalonia.Thickness(8, 0, 0, 0);
-        VideoPlace.FillsWidth = compact;
-        VideoPlace.Window = compact ? PageDock : Page;
-        FitTabsToVideo();
+        PlaceVideo();
         Grid.SetRow(EditorPanel, compact ? 4 : 0);
         Transport.Margin = new Avalonia.Thickness(0, compact ? 0 : 8, 0, 0);
         EditorPanel.Margin = new Avalonia.Thickness(0, 0, compact ? 0 : 10, 0);
@@ -285,9 +279,39 @@ public partial class MainView : UserControl
         }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
-    /// <summary>The tabs are never lower than the smallest player allowed beside them.</summary>
-    private void FitTabsToVideo() =>
-        Tabs.MinHeight = !_compact && DataContext is MainViewModel { ShowsVideo: true } ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : 0;
+    /// <summary>
+    /// Where the song's video stands: over the scrolling page on a phone; in Play beside the neck, so the sheet keeps
+    /// the window's width (beside the sheet when the neck is put away); in the editor beside the tabs.
+    /// </summary>
+    private void PlaceVideo()
+    {
+        var byNeck = !_compact && DataContext is MainViewModel { IsPlayView: true, IsNeckHidden: false };
+        Panel target = _compact ? PageDock : byNeck ? NeckRow : TabsRow;
+        if (VideoCard.Parent != target)
+        {
+            ((Panel?)VideoCard.Parent)?.Children.Remove(VideoCard);
+            DockPanel.SetDock(VideoCard, Dock.Top);
+            target.Children.Insert(_compact ? 0 : Math.Min(1, target.Children.Count), VideoCard);
+        }
+        Grid.SetColumn(VideoCard, 1);
+        // in Play the player stays small (the sheet is what is read): as high as YouTube allows at least, at the top
+        var play = !_compact && DataContext is MainViewModel { IsPlayView: true };
+        VideoCard.MaxHeight = play ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : double.PositiveInfinity;
+        VideoCard.VerticalAlignment = play ? Avalonia.Layout.VerticalAlignment.Top : Avalonia.Layout.VerticalAlignment.Stretch;
+        VideoCard.Margin = _compact ? new Avalonia.Thickness(0, 0, 0, 8) : new Avalonia.Thickness(8, 0, 0, 0);
+        VideoPlace.FillsWidth = _compact;
+        VideoPlace.Window = _compact ? PageDock : Page;
+        FitTabsToVideo();
+    }
+
+    /// <summary>The row beside the player is never lower than the smallest player allowed (YouTube's least is 200 high).</summary>
+    private void FitTabsToVideo()
+    {
+        var least = !_compact && DataContext is MainViewModel { ShowsVideo: true } ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : 0;
+        var byNeck = VideoCard.Parent == NeckRow;
+        Tabs.MinHeight = byNeck ? 0 : least;
+        NeckRow.MinHeight = byNeck ? least : 0;
+    }
 
     private void ShowVideo() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         VideoCard.BringIntoView(new Avalonia.Rect(VideoCard.Bounds.Size)), Avalonia.Threading.DispatcherPriority.Background); // once it has its size
@@ -340,6 +364,7 @@ public partial class MainView : UserControl
         {
             if (e.PropertyName == nameof(MainViewModel.ShowsShapeSwitch)) CenterSwitchesSoon();
             if (e.PropertyName == nameof(MainViewModel.IsPlayView)) ApplyPlayLayout();
+            if (e.PropertyName is nameof(MainViewModel.IsPlayView) or nameof(MainViewModel.IsNeckHidden)) PlaceVideo();
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))
             {

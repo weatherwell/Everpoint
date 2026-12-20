@@ -144,11 +144,61 @@ public sealed class PhraseLaneView : Control
             EndsAtSongProperty, SectionsProperty, TemposProperty);
     }
 
-    public PhraseLaneView() => Cursor = new Cursor(StandardCursorType.Hand);
+    public PhraseLaneView()
+    {
+        Cursor = new Cursor(StandardCursorType.Hand);
+        _cursor = new CursorLayer(this) { IsHitTestVisible = false };
+        VisualChildren.Add(_cursor);
+    }
 
     public IReadOnlyList<PhraseStep>? Steps { get => GetValue(StepsProperty); set => SetValue(StepsProperty, value); }
     public int SelectedIndex { get => GetValue(SelectedIndexProperty); set => SetValue(SelectedIndexProperty, value); }
     public int PlayingIndex { get => GetValue(PlayingIndexProperty); set => SetValue(PlayingIndexProperty, value); }
+
+    /// <summary>Where the sound is, in steps (12.5: halfway through step 12); the cursor glides along by it. −1: not playing.</summary>
+    public static readonly StyledProperty<double> PlayingProgressProperty =
+        AvaloniaProperty.Register<PhraseLaneView, double>(nameof(PlayingProgress), -1);
+
+    public double PlayingProgress { get => GetValue(PlayingProgressProperty); set => SetValue(PlayingProgressProperty, value); }
+
+    /// <summary>
+    /// The cursor on a layer of its own over the sheet: it moves many times a second, and only it is drawn again then,
+    /// not the whole sheet.
+    /// </summary>
+    private sealed class CursorLayer(PhraseLaneView sheet) : Control
+    {
+        public override void Render(DrawingContext ctx) => sheet.DrawCursor(ctx);
+    }
+
+    private readonly CursorLayer _cursor;
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        _cursor.Arrange(new Rect(finalSize));
+        return finalSize;
+    }
+
+    /// <summary>The cursor: a lit outline in the logo's colours with a soft glow, the notes clear under it, gliding from one step to the next.</summary>
+    private void DrawCursor(DrawingContext ctx)
+    {
+        var steps = Steps;
+        var at = PlayingProgress >= 0 ? PlayingProgress : PlayingIndex;
+        if (steps is not { Count: > 0 } || at < 0 || PlayingIndex < 0) return;
+        Layout();
+        LayOutRows(Bounds.Width);
+        var i = Math.Clamp((int)Math.Floor(at), 0, steps.Count - 1);
+        if (Math.Abs(i - PlayingIndex) > 1) i = PlayingIndex; // the step changed before the glide caught up
+        var frac = i == (int)Math.Floor(at) ? at - i : 0;
+        var r = RowOf(_startX[i]);
+        // towards the next step on the same row; at a row's end only to the end of its own block
+        var next = i + 1 < _startX.Length && RowOf(_startX[i + 1]) == r && i + 1 < steps.Count ? _startX[i + 1] : EndX(i) - 2;
+        var x = _startX[i] + (next - _startX[i]) * frac;
+        var top = Math.Min(Y(0), Y(StringCount - 1));
+        var bottom = Math.Max(Y(0), Y(StringCount - 1));
+        var rect = new Rect(x + 2 - _rows[r], r * RowHeight + top - 8, Math.Min(EndX(i) - _startX[i] - 4, 26), bottom - top + 16);
+        ctx.DrawRectangle(PlayingBrush, PlayingPen, new RoundedRect(rect, 6),
+            new BoxShadows(new BoxShadow { Blur = 10, Spread = 0, Color = Color.Parse("#90FF8FB8") }));
+    }
     public int StringCount { get => GetValue(StringCountProperty); set => SetValue(StringCountProperty, value); }
     public IReadOnlyList<double>? BarStarts { get => GetValue(BarStartsProperty); set => SetValue(BarStartsProperty, value); }
     public IReadOnlyList<(double Start, string Name)>? Sections { get => GetValue(SectionsProperty); set => SetValue(SectionsProperty, value); }
@@ -212,6 +262,8 @@ public sealed class PhraseLaneView : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        _cursor?.InvalidateVisual(); // (null while the base constructor sets its defaults)
+        if (change.Property == PlayingProgressProperty) return;
         if (change.Property == AnchorProperty && change.NewValue is int anchor && anchor >= 0)
         {
             // after the new steps are laid out and measured
@@ -774,11 +826,7 @@ public sealed class PhraseLaneView : Control
             var step = steps[i];
             var rect = new Rect(_startX[i] + 2, top - 8, EndX(i) - _startX[i] - 4, bottom - top + 16);
             // no card around every step, as on paper: only the chosen one and the one sounding are lit
-            if (i == PlayingIndex)
-                // the cursor: a lit outline in the logo's colours with a soft glow, the notes left clear under it
-                ctx.DrawRectangle(PlayingBrush, PlayingPen, new RoundedRect(rect.WithWidth(Math.Min(rect.Width, 26)), 6),
-                    new BoxShadows(new BoxShadow { Blur = 10, Spread = 0, Color = Color.Parse("#90FF8FB8") }));
-            else if (IsSelected(i))
+            if (IsSelected(i) && i != PlayingIndex) // the cursor is drawn on a layer of its own
                 ctx.DrawRectangle(SelectedBrush, SelectedPen, rect.WithWidth(Math.Min(rect.Width, 26)), 6, 6);
             if (_marks[i] is var (marks, marksX))
             {

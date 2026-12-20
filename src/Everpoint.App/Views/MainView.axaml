@@ -1123,7 +1123,9 @@
 
 
         <!-- Fretboard: fills the width, but never thinner than a finger needs; on a narrow screen it scrolls sideways -->
-        <ScrollViewer x:Name="NeckScroller" Grid.Row="1" IsVisible="{Binding ShowsNeck}" ctl:Motion.FadesIn="True"
+        <!-- the neck; in Play the song's video beside it, so the sheet keeps the whole width -->
+        <Grid x:Name="NeckRow" Grid.Row="1" ColumnDefinitions="*,Auto">
+        <ScrollViewer x:Name="NeckScroller" IsVisible="{Binding ShowsNeck}" VerticalAlignment="Center" ctl:Motion.FadesIn="True"
                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <ctl:FretboardView x:Name="Board" Margin="0,2" HorizontalAlignment="Center" MinFretWidth="30"
                            StringCount="{Binding Board.StringCount}"
@@ -1136,6 +1138,7 @@
                            OpenStringNames="{Binding OpenStringNames}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         </ScrollViewer>
+        </Grid>
         <!-- Phrase as a tab strip: block width = duration  -->
         <Grid x:Name="TabsRow" Grid.Row="2" ColumnDefinitions="*,Auto">
         <Border x:Name="Tabs" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
@@ -1205,6 +1208,7 @@
                                 Anchor="{Binding LaneAnchor}"
                                 SelectedIndex="{Binding SelectedStep}"
                                 PlayingIndex="{Binding PlayingStep}"
+                                PlayingProgress="{Binding PlayingProgress}"
                                 StringCount="{Binding Board.StringCount}"
                                 BarStarts="{Binding PhraseBarStarts}"
                                 Meters="{Binding PhraseMeters}"
