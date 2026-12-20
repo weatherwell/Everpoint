@@ -125,11 +125,12 @@ public sealed partial class MainViewModel : ViewModelBase
         TuneDownCommand = new RelayCommand(p => Retune(p, -1));
         ClearVoicingCommand = new RelayCommand(() => SetVoicing(Voicing.Empty));
         EditAsVoicingCommand = new RelayCommand(EditAsVoicing);
-        AddStepCommand = new RelayCommand(AddStep);
-        DeleteStepCommand = new RelayCommand(DeleteStep);
+        // Play only reads the song: what writes in it (keys too) waits for the editor
+        AddStepCommand = new RelayCommand(() => { if (!IsPlayView) AddStep(); });
+        DeleteStepCommand = new RelayCommand(() => { if (!IsPlayView) DeleteStep(); });
         ClearPhraseCommand = new RelayCommand(() =>
         {
-            if (Exploring) return;
+            if (Exploring || IsPlayView) return;
             _origin = null;    // a new phrase from scratch
             StopPhrase();      // nothing left to play
             _song = null;
@@ -140,8 +141,8 @@ public sealed partial class MainViewModel : ViewModelBase
             SetPhrase(Phrase.Empty.WithMeter(_phrase.BeatsPerBar), -1); // undoable: ⌘Z brings it back
         });
         SelectStepCommand = new RelayCommand(SelectStep);
-        UndoCommand = new RelayCommand(Undo);
-        RedoCommand = new RelayCommand(Redo);
+        UndoCommand = new RelayCommand(() => { if (!IsPlayView) Undo(); });
+        RedoCommand = new RelayCommand(() => { if (!IsPlayView) Redo(); });
         StopPhraseCommand = new RelayCommand(StopPhrase);
         _selectedDuration = Durations[2]; // quarter
         _selectedMeter = Meters[0];
@@ -288,15 +289,47 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Selection in the sidebar: Phrase, or Theory for any of its sections (back to the one used last).</summary>
     public ModeItem? SelectedFeaturedMode
     {
-        get => _isTechnique ? _technique : _mode == BuildMode.Phrase ? EditorModes[0] : _theory;
+        get => _isTechnique ? _technique : _mode == BuildMode.Phrase ? (_isViewing ? _play : EditorModes[0]) : _theory;
         set
         {
             if (value is null) return;
             IsTechnique = ReferenceEquals(value, _technique);
             if (IsTechnique) return;
+            if (value.Mode == BuildMode.Phrase) IsViewing = ReferenceEquals(value, _play);
             ModeIndex = (int)(ReferenceEquals(value, _theory) ? _lastTheoryMode : value.Mode);
+            OnPropertyChanged(nameof(SelectedFeaturedMode));
         }
     }
+
+    // ---- Play: the song read and played, as a player and a sheet; Edit: the same song with the editor around it ----
+
+    private readonly ModeItem _play = new(BuildMode.Phrase, Strings.Tab_Play);
+    private bool _isViewing; // the app opens in Play (its address "/" leads there); a new view model, as in tests, is in the editor
+
+    /// <summary>The song is only read and played: no editor, no file rail, the sheet on top (in the editor's section).</summary>
+    public bool IsViewing
+    {
+        get => _isViewing;
+        set
+        {
+            if (!SetField(ref _isViewing, value)) return;
+            if (value) IsExploring = false; // its dimmed tab would be of no use here
+            OnPropertyChanged(nameof(IsPlayView));
+            OnPropertyChanged(nameof(ShowsEditTools));
+            OnPropertyChanged(nameof(ShowsEditorArea));
+            OnPropertyChanged(nameof(SelectedFeaturedMode));
+            OnPropertyChanged(nameof(ShowsExploreSwitch));
+        }
+    }
+
+    /// <summary>Play is open (the editor's section, read only).</summary>
+    public bool IsPlayView => _isViewing && _mode == BuildMode.Phrase && !_isTechnique;
+
+    /// <summary>The editor and the song's card above the neck: not in Play, not in Technique.</summary>
+    public bool ShowsEditorArea => !_isTechnique && !IsPlayView;
+
+    /// <summary>The tools that write in the phrase (in the playback bar): the editor only.</summary>
+    public bool ShowsEditTools => IsPhraseMode && !IsPlayView;
 
     /// <summary>Selection among the theory sections (null while Phrase is on).</summary>
     public ModeItem? SelectedMode
@@ -530,6 +563,9 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsNotPhraseMode));
             OnPropertyChanged(nameof(UsesRoot));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
+            OnPropertyChanged(nameof(IsPlayView));
+            OnPropertyChanged(nameof(ShowsEditTools));
+            OnPropertyChanged(nameof(ShowsEditorArea));
             OnPropertyChanged(nameof(SelectedMode));
             OnPropertyChanged(nameof(IsolateShape));
             OnPropertyChanged(nameof(IsShapePickerVisible));
@@ -2037,9 +2073,9 @@ public sealed partial class MainViewModel : ViewModelBase
             var pitchClass = Board.GetNoteAt(stringIndex, fret);
             var stringNumber = Board.StringCount - stringIndex; // guitarists count strings from the thinnest
             var name = NoteNames.ToName(pitchClass);
-            if (Exploring)
+            if (Exploring || IsPlayView)
             {
-                // trying notes out: heard and lit with the chosen style, nothing written
+                // trying notes out (or only reading the song): heard and lit with the chosen style, nothing written
                 Status = string.Format(Strings.Status_FretClicked, name, stringNumber, fret);
                 PlayExplored(stringIndex, fret);
                 return;

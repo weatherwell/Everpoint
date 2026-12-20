@@ -108,7 +108,7 @@ public sealed class PhraseLaneView : Control
     {
         AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
             RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty, MetersProperty);
-        AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty, BarStartsProperty, MetersProperty);
+        AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty, BarStartsProperty, MetersProperty, MaxSheetHeightProperty, VisibleRowsProperty);
     }
 
     public PhraseLaneView() => Cursor = new Cursor(StandardCursorType.Hand);
@@ -133,7 +133,7 @@ public sealed class PhraseLaneView : Control
         Layout();
         if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this) is not { } scroll) return;
         _touched = null; // shown on purpose: follow the cursor again
-        ScrollTo(scroll, _startX[index] - PadX);
+        ScrollTo(scroll, RowOf(_startX[index]) * RowHeight);
     }
 
     // ---- The strip follows the playing cursor, but not while the user looks around in it ----
@@ -148,10 +148,10 @@ public sealed class PhraseLaneView : Control
 
     private bool UserIsLooking => _touched is { } t && t.Elapsed < FollowAgainAfter;
 
-    private void ScrollTo(ScrollViewer scroll, double x)
+    private void ScrollTo(ScrollViewer scroll, double y)
     {
-        scroll.Offset = new Vector(Math.Max(0, x), scroll.Offset.Y);
-        _ownOffset = scroll.Offset.X; // after it was kept within the limits
+        scroll.Offset = new Vector(scroll.Offset.X, Math.Max(0, y));
+        _ownOffset = scroll.Offset.Y; // after it was kept within the limits
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -172,8 +172,8 @@ public sealed class PhraseLaneView : Control
     private void OnScrolled(object? sender, ScrollChangedEventArgs e)
     {
         if (_scroll is not null && Shown() is var (from, to) && (from < _drawn.From || to > _drawn.To)) InvalidateVisual();
-        if (_scroll is null || e.OffsetDelta.X == 0 || e.ExtentDelta.X != 0 || e.ViewportDelta.X != 0) return; // resized, not scrolled
-        if (Math.Abs(_scroll.Offset.X - _ownOffset) > 1) _touched = System.Diagnostics.Stopwatch.StartNew();
+        if (_scroll is null || e.OffsetDelta.Y == 0 || e.ExtentDelta.Y != 0 || e.ViewportDelta.Y != 0) return; // resized, not scrolled
+        if (Math.Abs(_scroll.Offset.Y - _ownOffset) > 1) _touched = System.Diagnostics.Stopwatch.StartNew();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -191,16 +191,15 @@ public sealed class PhraseLaneView : Control
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ScrollToStep(i), Avalonia.Threading.DispatcherPriority.Background);
     }
 
+    /// <summary>The row of a step comes into view: as the first row shown, so the rows after it can be read ahead.</summary>
     private void ScrollToStep(int index)
     {
         if (Steps is not { } steps || index >= steps.Count) return;
         Layout();
-        var x = _startX[Math.Min(index, _startX.Length - 1)];
         if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(this) is not { } scroll) return;
-        var left = scroll.Offset.X;
-        var right = left + scroll.Viewport.Width;
-        if (x < left + 40 || x > right - 160)          // keep some context on both sides
-            ScrollTo(scroll, x - 120);
+        var top = RowOf(_startX[Math.Min(index, _startX.Length - 1)]) * RowHeight;
+        if (top < scroll.Offset.Y - 1 || top + RowHeight > scroll.Offset.Y + scroll.Viewport.Height + 1)
+            ScrollTo(scroll, top);
     }
     public ICommand? SelectStepCommand { get => GetValue(SelectStepCommandProperty); set => SetValue(SelectStepCommandProperty, value); }
     public ICommand? SetLoopCommand { get => GetValue(SetLoopCommandProperty); set => SetValue(SetLoopCommandProperty, value); }
@@ -258,9 +257,13 @@ public sealed class PhraseLaneView : Control
             _startX[i] = x;
             if (i < steps.Count) x += StepWidth(steps[i].Duration);
         }
+        (_lineX, _lineAir) = ((double[])_startX.Clone(), (double[])_air.Clone());
+        _rowsWidth = -1; // rows again, from these
         LayOutMarks(steps);
         LayOutRhythm(steps);
     }
+
+    private double[] _lineX = [PadX], _lineAir = [0]; // the line before its rows were stretched to the strip's width
 
     /// <summary>x of a bar line at a position: before the air of the step that starts there.</summary>
     private double BarX(double whole)
@@ -291,7 +294,7 @@ public sealed class PhraseLaneView : Control
             var markLeft = Math.Max(left + (_air[i] > 0 ? 16 : 2), labelsEnd + 4); // clear of the bar's number
             var markWidth = Label(marks, 10, AccentBrush).Width;
             if (markLeft + markWidth > right + 2) continue; // only inside its own block
-            _marks[i] = (marks, markLeft);
+            _marks[i] = (marks, markLeft - _startX[i]); // from the step's start: the rows may stretch the line
             labelsEnd = markLeft + markWidth;
         }
 
@@ -315,6 +318,98 @@ public sealed class PhraseLaneView : Control
     }
 
     private double EndX(int i) => _startX[i + 1] - _air[i + 1];
+
+    // ---- Rows: the line of bars is cut into rows the width of the strip, at bar lines, as on a printed page ----
+
+    private const double RowGap = 10;
+
+    /// <summary>How many rows the sheet shows at once (the scroll viewer around it is kept that high).</summary>
+    public static readonly StyledProperty<int> VisibleRowsProperty =
+        AvaloniaProperty.Register<PhraseLaneView, int>(nameof(VisibleRows), 3);
+
+    public int VisibleRows { get => GetValue(VisibleRowsProperty); set => SetValue(VisibleRowsProperty, value); }
+
+    /// <summary>The most the sheet may take in height (a low window): fewer rows then, but always whole ones and at least one.</summary>
+    public static readonly StyledProperty<double> MaxSheetHeightProperty =
+        AvaloniaProperty.Register<PhraseLaneView, double>(nameof(MaxSheetHeight), double.PositiveInfinity);
+
+    public double MaxSheetHeight { get => GetValue(MaxSheetHeightProperty); set => SetValue(MaxSheetHeightProperty, value); }
+
+    /// <summary>How high the sheet's window is: as many whole rows as are wanted and fit.</summary>
+    public double SheetHeight(int rows) => rows * RowHeight - RowGap + 8;
+
+    public int RowsThatFit => double.IsFinite(MaxSheetHeight)
+        ? Math.Clamp((int)Math.Floor((MaxSheetHeight - 8 + RowGap) / RowHeight), 1, Math.Max(1, VisibleRows))
+        : Math.Max(1, VisibleRows);
+    private double[] _rows = [0, double.MaxValue]; // where each row starts on the line (and the last one ends)
+    private double _rowsWidth = -1;
+    private object? _rowsFor;
+
+    private double RowHeight => PadTop + (StringCount - 1) * StringGap + PadBottom + RowGap;
+
+    /// <summary>The whole line as long as it is drawn: the song and a few empty bars after it.</summary>
+    private double LineLength => Math.Max(_startX[^1] + 0.25 * PxPerWhole + PadX, BarStarts is { Count: > 0 } b ? BarX(b[^1]) + PadX : 0);
+
+    private void LayOutRows(double width)
+    {
+        Layout();
+        if (width == _rowsWidth && ReferenceEquals(_rowsFor, _layoutKey.Item1) && _rowsFor is not null) return;
+        (_rowsWidth, _rowsFor) = (width, _layoutKey.Item1);
+        (_startX, _air) = ((double[])_lineX.Clone(), (double[])_lineAir.Clone());
+        var rows = new List<double> { 0 };
+        var room = Math.Max(200, width - PadX);
+        var length = LineLength;
+        var cuts = (BarStarts ?? []).Where(b => b > 1e-9).Select(b => BarX(b) - 2 - PadX).ToList(); // a row starts with its bar line
+        while (length - rows[^1] > room)
+        {
+            var start = rows[^1];
+            var cut = cuts.LastOrDefault(c => c > start + 1 && c - start <= room);
+            if (cut <= start + 1) // one bar wider than a row: cut it between two notes
+                cut = _startX.LastOrDefault(x => x - 4 - PadX > start + 1 && x - 4 - start <= room, start + room + 4) - 4 - PadX; // the note before it still clear of the edge
+            rows.Add(cut);
+        }
+        rows.Add(length);
+        // every full row is stretched to the strip's width, as a printed page lines its bars up on both sides
+        var line = rows.ToArray();
+        var justified = new double[line.Length];
+        for (var r = 0; r + 1 < line.Length; r++)
+        {
+            var last = r + 2 == line.Length;
+            // the margin before the first bar line stays as it is; the bars themselves get wider
+            var scale = last || line[r + 1] - line[r] <= PadX ? 1 : (room - PadX) / (line[r + 1] - line[r] - PadX);
+            justified[r + 1] = justified[r] + (last ? line[r + 1] - line[r] : room);
+            for (var i = 0; i < _startX.Length; i++)
+                if (_lineX[i] >= line[r] - 1e-6 && (_lineX[i] < line[r + 1] - 1e-6 || last))
+                {
+                    _startX[i] = justified[r] + PadX + (_lineX[i] - line[r] - PadX) * scale;
+                    _air[i] = _lineAir[i] * scale;
+                }
+        }
+        _rows = justified;
+    }
+
+    private int RowCount => _rows.Length - 1;
+
+    /// <summary>The first step that starts in a row (not the last one of the row before, which ends there).</summary>
+    private int FirstFrom(double from)
+    {
+        var i = LastAt(_startX, from);
+        return i < _startX.Length - 1 && _startX[i] < from - 1e-6 ? i + 1 : i;
+    }
+
+    /// <summary>The row a place on the line is in.</summary>
+    private int RowOf(double x)
+    {
+        for (var r = 1; r < _rows.Length - 1; r++) if (x < _rows[r]) return r - 1;
+        return Math.Max(0, _rows.Length - 2);
+    }
+
+    /// <summary>A point on the screen as a place on the line (the row it is in, and where in that row).</summary>
+    private Point ToLine(Point p)
+    {
+        var r = Math.Clamp((int)Math.Floor(p.Y / RowHeight), 0, Math.Max(0, RowCount - 1));
+        return new Point(p.X + _rows[r], p.Y - r * RowHeight);
+    }
 
     // ---- Rhythm under the strings ----
 
@@ -375,7 +470,7 @@ public sealed class PhraseLaneView : Control
     {
         var stemTop = bottom + 9;
         var stemEnd = bottom + RhythmRow - 4;
-        var first = LastAt(_startX, from);
+        var first = FirstFrom(from);
         for (var i = first; i < steps.Count && _startX[i] <= to; i++)
         {
             var step = steps[i];
@@ -393,7 +488,7 @@ public sealed class PhraseLaneView : Control
         }
         foreach (var (a, b) in _beamGroups)
         {
-            if (_startX[a] > to || EndX(b) < from) continue;
+            if (_startX[a] > to || _startX[a] < from - 1e-6) continue; // (one of the row before ends here)
             if (a == b) // alone in its beat: flags
             {
                 var x = NoteX(a);
@@ -419,7 +514,7 @@ public sealed class PhraseLaneView : Control
         }
         foreach (var (a, b) in _triplets)
         {
-            if (_startX[a] > to || EndX(b) < from) continue;
+            if (_startX[a] > to || _startX[a] < from - 1e-6) continue;
             Text(ctx, "3", new Point((NoteX(a) + NoteX(b)) / 2, stemEnd + 8), 9, MutedBrush);
         }
     }
@@ -501,16 +596,17 @@ public sealed class PhraseLaneView : Control
 
     private (double From, double To) Shown()
     {
-        if (_scroll is null || _scroll.Viewport.Width <= 0) return (0, double.MaxValue);
-        return (_scroll.Offset.X, _scroll.Offset.X + _scroll.Viewport.Width);
+        if (_scroll is null || _scroll.Viewport.Height <= 0) return (0, double.MaxValue);
+        return (_scroll.Offset.Y, _scroll.Offset.Y + _scroll.Viewport.Height);
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
         Layout();
-        var needed = _startX[^1] + 0.25 * PxPerWhole + PadX;
-        var width = double.IsInfinity(availableSize.Width) ? needed : Math.Max(availableSize.Width, needed);
-        return new Size(width, PadTop + (StringCount - 1) * StringGap + PadBottom + 8);
+        var width = double.IsInfinity(availableSize.Width) ? LineLength : availableSize.Width;
+        LayOutRows(width);
+        if (_scroll is not null) _scroll.MaxHeight = SheetHeight(RowsThatFit);
+        return new Size(width, RowCount * RowHeight - RowGap + 8);
     }
 
     /// <summary>x of a position in whole notes (inside a step: proportionally across its block).</summary>
@@ -535,15 +631,30 @@ public sealed class PhraseLaneView : Control
     public override void Render(DrawingContext ctx)
     {
         Layout();
-        var (from, to) = Shown();
-        var around = to - from < double.MaxValue ? (to - from) / 2 : 0; // a scroll this far needs no new drawing
-        _drawn = (from, to) = (from - around, to + around);
+        LayOutRows(Bounds.Width);
+        var (shownFrom, shownTo) = Shown();
+        var around = shownTo - shownFrom < double.MaxValue ? (shownTo - shownFrom) / 2 : 0; // a scroll this far needs no new drawing
+        _drawn = (shownFrom - around, shownTo + around);
+        for (var r = 0; r < RowCount; r++)
+        {
+            var y = r * RowHeight;
+            if (y + RowHeight < _drawn.From || y > _drawn.To) continue;
+            var start = _rows[r];
+            using (ctx.PushClip(new Rect(0, y - 2, Bounds.Width, RowHeight + 2)))
+            using (ctx.PushTransform(Matrix.CreateTranslation(-start, y)))
+                RenderRow(ctx, start, Math.Min(_rows[r + 1] + PadX, start + Bounds.Width), r == RowCount - 1 ? start + Bounds.Width - PadX : _rows[r + 1] + PadX);
+        }
+    }
+
+    /// <summary>One row: the part of the line from <paramref name="from"/> to <paramref name="to"/>, its strings up to <paramref name="lineEnd"/>.</summary>
+    private void RenderRow(DrawingContext ctx, double from, double to, double lineEnd)
+    {
 
         var top = Math.Min(Y(0), Y(StringCount - 1));    // works the same when flipped
         var bottom = Math.Max(Y(0), Y(StringCount - 1));
 
         for (var s = 0; s < StringCount; s++)
-            ctx.DrawRectangle(LineBrush, null, new Rect(PadX, Y(s), Bounds.Width - PadX * 2, 1));
+            ctx.DrawRectangle(LineBrush, null, new Rect(from + PadX, Y(s), lineEnd - from - PadX, 1));
 
         // bar lines, each bar's number under its line, and the part's name after the number
         var sections = (Sections ?? []).GroupBy(x => Math.Round(x.Start, 6)).ToDictionary(g => g.Key, g => g.First().Name);
@@ -553,7 +664,7 @@ public sealed class PhraseLaneView : Control
         foreach (var start in BarStarts ?? [])
         {
             var x = BarX(start);
-            if (x > Bounds.Width - PadX + 0.5 || x > to) break;
+            if (x > lineEnd + 0.5 || x > to) break;
             bar++;
             if (x < from - labelRoom) continue;
             if (start > 1e-9) ctx.DrawLine(BarPen, new Point(x, top), new Point(x, bottom)); // the first is the strings' own start
@@ -590,7 +701,7 @@ public sealed class PhraseLaneView : Control
         DrawSpanMarks(ctx, from, to);
         DrawRhythm(ctx, steps, from, to, top, bottom);
 
-        for (var i = LastAt(_startX, from); i < steps.Count && _startX[i] <= to; i++)
+        for (var i = FirstFrom(from); i < steps.Count && _startX[i] <= to; i++)
         {
             var step = steps[i];
             var rect = new Rect(_startX[i] + 2, top - 8, EndX(i) - _startX[i] - 4, bottom - top + 16);
@@ -601,7 +712,7 @@ public sealed class PhraseLaneView : Control
             if (_marks[i] is var (marks, marksX))
             {
                 var label = Label(marks, 10, AccentBrush);
-                label.Draw(ctx, new Point(marksX, PadTop - 12 - label.Height / 2));
+                label.Draw(ctx, new Point(_startX[i] + marksX, PadTop - 12 - label.Height / 2));
             }
 
             if (step.Tied && i > 0)
@@ -784,7 +895,7 @@ public sealed class PhraseLaneView : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var p = e.GetPosition(this);
+        var p = ToLine(e.GetPosition(this));
         if (_dragging != Edge.None) { Drag(p); e.Handled = true; return; }
         if (_selecting && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
@@ -820,14 +931,14 @@ public sealed class PhraseLaneView : Control
         if (Steps is not { Count: > 0 } steps) return;
         _touched = System.Diagnostics.Stopwatch.StartNew();
         Layout();
-        if (EdgeAt(e.GetPosition(this)) is var edge and not Edge.None)
+        if (EdgeAt(ToLine(e.GetPosition(this))) is var edge and not Edge.None)
         {
             _dragging = edge;
             e.Pointer.Capture(this);
             e.Handled = true;
             return;
         }
-        var x = e.GetPosition(this).X;
+        var x = ToLine(e.GetPosition(this)).X;
         // shift-click: the selection reaches to here
         if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) && StepAt(x) is var to and >= 0 && ExtendSelectionCommand?.CanExecute(to) == true)
         {
@@ -848,7 +959,7 @@ public sealed class PhraseLaneView : Control
                 _clicking = true;
                 try
                 {
-                    if (NoteAt(steps[i], i, e.GetPosition(this)) is { } note && SelectNoteCommand?.CanExecute((i, note)) == true) SelectNoteCommand.Execute((i, note));
+                    if (NoteAt(steps[i], i, ToLine(e.GetPosition(this))) is { } note && SelectNoteCommand?.CanExecute((i, note)) == true) SelectNoteCommand.Execute((i, note));
                     else if (SelectStepCommand?.CanExecute(i) == true) SelectStepCommand.Execute(i);
                 }
                 finally { _clicking = false; }

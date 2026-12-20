@@ -14,7 +14,7 @@ public sealed partial class MainViewModel
     public IReadOnlyList<ModeItem> TechniqueModes => [_technique];
 
     /// <summary>The three sections in the switch at the top: Editor, Theory, Technique.</summary>
-    public IReadOnlyList<ModeItem> Sections => [EditorModes[0], _theory, _technique];
+    public IReadOnlyList<ModeItem> Sections => [_play, EditorModes[0], _theory, _technique];
 
     public bool IsTechnique
     {
@@ -29,6 +29,9 @@ public sealed partial class MainViewModel
             }
             OnPropertyChanged(nameof(IsNotTechnique));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
+            OnPropertyChanged(nameof(IsPlayView));
+            OnPropertyChanged(nameof(ShowsEditTools));
+            OnPropertyChanged(nameof(ShowsEditorArea));
             OnPropertyChanged(nameof(ShowsPhraseRows));
             OnPropertyChanged(nameof(ShowsVideo));
             OnPropertyChanged(nameof(IsRootPickerActive));
@@ -45,7 +48,7 @@ public sealed partial class MainViewModel
 
     public bool IsRootPickerActive => (UsesRoot || (IsVoicingMode && !_voicing.IsEmpty)) && !_isTechnique;
     public bool ShowsShapeSwitch => UsesRoot && !_isTechnique;
-    public bool ShowsExploreSwitch => IsExploreAvailable && !_isTechnique;
+    public bool ShowsExploreSwitch => IsExploreAvailable && !_isTechnique && !IsPlayView;
 
     // ---- Topics ----
 
@@ -93,7 +96,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The address of what is open: /editor, /theory or /technique/&lt;topic&gt;.</summary>
-    public string Route => _isTechnique ? "/technique/" + SlugOf(SelectedTopic) : _mode == BuildMode.Phrase ? "/editor" : "/theory";
+    public string Route => _isTechnique ? "/technique/" + SlugOf(SelectedTopic) : _mode == BuildMode.Phrase ? (_isViewing ? "/play" : "/editor") : "/theory";
 
     /// <summary>The page's title for that address.</summary>
     public string RouteTitle => _isTechnique ? $"{SelectedTopic.Label} · {Strings.Tab_Technique} · Everpoint"
@@ -105,7 +108,10 @@ public sealed partial class MainViewModel
         var parts = path.Trim('/').ToLowerInvariant().Split('/', StringSplitOptions.RemoveEmptyEntries);
         switch (parts)
         {
-            case [] or ["editor"]:
+            case [] or ["play"]:
+                SelectedFeaturedMode = _play;
+                return true;
+            case ["editor"]:
                 SelectedFeaturedMode = EditorModes[0];
                 return true;
             case ["theory"]:
@@ -143,7 +149,7 @@ public sealed partial class MainViewModel
     public System.Windows.Input.ICommand GoHomeCommand => _goHomeCommand ??= new RelayCommand(() =>
     {
         IsExploring = false;
-        SelectedFeaturedMode = EditorModes[0];
+        SelectedFeaturedMode = _play;
     });
     private System.Windows.Input.ICommand? _goHomeCommand;
 
@@ -153,7 +159,7 @@ public sealed partial class MainViewModel
     private void OpenTopicTab()
     {
         if (!HasTopicTab) return;
-        SelectedFeaturedMode = EditorModes[0];
+        SelectedFeaturedMode = _play;
         OpenShared(SelectedTopic.Hint);
     }
 }

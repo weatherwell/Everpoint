@@ -54,6 +54,8 @@ public partial class MainView : UserControl
         // drag the whole page along to where it stands
         // after the layout, not in it: finding the switch's own width lays it out again
         Header.SizeChanged += (_, _) => CenterSwitchesSoon();
+        Page.SizeChanged += (_, _) => FitSheetSoon();
+        PageBody.SizeChanged += (_, _) => FitSheetSoon();
         ViewSwitches.SizeChanged += (_, _) => CenterSwitchesSoon();
         ViewSwitches.LayoutUpdated += (_, _) => { if (_compact && Math.Abs(ViewSwitches.DesiredSize.Width - _switchesWidth) > 0.5) CenterSwitchesSoon(); };
         PageBody.AddHandler(RequestBringIntoViewEvent, (_, e) => { if (_compact) e.Handled = true; });
@@ -116,6 +118,65 @@ public partial class MainView : UserControl
         _switchesWidth = ViewSwitches.DesiredSize.Width;
     }
 
+    /// <summary>
+    /// Play on a wide window: the sheet on top, the neck under it, the playback bar last; no file rail (its actions are
+    /// in the menu over the sheet). The editor's own order everywhere else.
+    /// </summary>
+    /// <summary>
+    /// Play on a low window: the sheet gives up rows (whole ones) until the neck and the playback bar fit under it.
+    /// Measured after the layout, from what is left over or missing.
+    /// </summary>
+    private void FitSheet()
+    {
+        if (DataContext is not MainViewModel { IsPlayView: true } || _compact)
+        {
+            if (!double.IsPositiveInfinity(Sheet.MaxSheetHeight)) Sheet.MaxSheetHeight = double.PositiveInfinity;
+            return;
+        }
+        var spare = Page.Viewport.Height - PageBody.Bounds.Height - PageBody.Margin.Bottom;
+        if (Page.Viewport.Height <= 0 || SheetScroll.Bounds.Height <= 0) return;
+        var wanted = SheetScroll.Bounds.Height + spare;
+        if (Math.Abs(wanted - Sheet.MaxSheetHeight) > 4 && (spare < -1 || Sheet.RowsThatFit < Sheet.VisibleRows))
+            Sheet.MaxSheetHeight = wanted;
+    }
+
+    private bool _fitting;
+
+    private void FitSheetSoon()
+    {
+        if (_fitting) return;
+        _fitting = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { _fitting = false; FitSheet(); }, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void ApplyPlayLayout()
+    {
+        var play = DataContext is MainViewModel { IsPlayView: true };
+        WorkGrid.ColumnDefinitions[0].Width = new GridLength(_compact || play ? 0 : 160);
+        FitSheetSoon();
+        // a phone: the files are in the header's menu already; the title on a line of its own over the tempo and tuning
+        SheetMenu.IsVisible = !_compact;
+        PlayLine.Children.Remove(PlayTitle);
+        DockPanel.SetDock(PlayTitle, _compact ? Dock.Top : Dock.Left);
+        PlayTitle.Margin = new Avalonia.Thickness(_compact ? 4 : 0, 0, 0, _compact ? 4 : 0);
+        if (_compact) PlayLine.Children.Insert(0, PlayTitle); else PlayLine.Children.Add(PlayTitle);
+        ((Panel)PlayTuning.Parent!).Children.Remove(PlayTuning); // the tuning beside the title there
+        if (_compact) PlayTitle.Children.Insert(0, PlayTuning); else PlayLine.Children.Insert(1, PlayTuning);
+        if (_compact)
+        {
+            // the sheet first, then the neck, the playback bar; in the editor its own order
+            Grid.SetRow(TabsRow, play ? 0 : 3);
+            Grid.SetRow(NeckScroller, 1);
+            Grid.SetRow(WorkGrid, play ? 3 : 0);
+            return;
+        }
+        Grid.SetRow(TabsRow, play ? 0 : 2);
+        Grid.SetRow(NeckScroller, 1);
+        Grid.SetRow(WorkGrid, play ? 2 : 0);
+        Grid.SetColumnSpan(TransportRow, 2);
+        TransportRow.Margin = new Avalonia.Thickness(0, play ? -8 : 0, 0, 0); // under the neck, as close as under the editor
+    }
+
     private void ApplyCompact(bool compact)
     {
         if (compact == _compact) return;
@@ -134,7 +195,7 @@ public partial class MainView : UserControl
         else
         {
             BottomBar.Child = null;
-            SectionSwitch.Width = 542;
+            SectionSwitch.Width = 640;
             SectionSwitch.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
             Header.Children.Insert(1, SectionSwitch);
         }
@@ -157,7 +218,6 @@ public partial class MainView : UserControl
         FileMenuButton.IsVisible = compact;
         if (compact) WorkGrid.Children.Remove(Rail); // not just hidden: its binding would show it again
         else WorkGrid.Children.Insert(0, Rail);
-        WorkGrid.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 160);
 
         // the view switches in the header only on a phone; on a wide window they sit where they act (the playback bar, the theory panel)
         ViewSwitches.IsVisible = compact;
@@ -199,6 +259,7 @@ public partial class MainView : UserControl
         Grid.SetRow(Footer, compact ? 5 : 3);
         Grid.SetRow(TransportRow, compact ? 2 : 1);
         Grid.SetRow(TabsRow, compact ? 3 : 2);
+        ApplyPlayLayout(); // Play puts the sheet first
         // the video: beside the tabs ⇄ over the scrolling page, in sight with the neck and the tabs alike
         ((Panel)(compact ? TabsRow : PageDock)).Children.Remove(VideoCard);
         DockPanel.SetDock(VideoCard, Dock.Top);
@@ -274,9 +335,11 @@ public partial class MainView : UserControl
         DataContext = vm;
         _ = vm.StartAccountAsync();
         Avalonia.Threading.DispatcherTimer.RunOnce(WarmSettings, TimeSpan.FromSeconds(2.5));
+        ApplyPlayLayout();
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.ShowsShapeSwitch)) CenterSwitchesSoon();
+            if (e.PropertyName == nameof(MainViewModel.IsPlayView)) ApplyPlayLayout();
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))
             {
@@ -434,7 +497,7 @@ public partial class MainView : UserControl
         if (SectionSwitch.Parent != Header) return; // at the bottom on a phone
         var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
         // between them it gives way rather than lie over the logo
-        SectionSwitch.Width = Math.Clamp(Header.Bounds.Width - HeaderLeft.Bounds.Width - HeaderRight.Bounds.Width - 24, 400, 542);
+        SectionSwitch.Width = Math.Clamp(Header.Bounds.Width - HeaderLeft.Bounds.Width - HeaderRight.Bounds.Width - 24, 440, 640);
         var symmetric = SectionSwitch.Width + 2 * side <= Header.Bounds.Width;
         Grid.SetColumn(SectionSwitch, symmetric ? 0 : 1);
         Grid.SetColumnSpan(SectionSwitch, symmetric ? 3 : 1);

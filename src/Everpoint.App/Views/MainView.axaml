@@ -111,7 +111,7 @@
         </StackPanel>
         <!-- the three sections, a glass switch in the exact middle of the window (or the middle column when narrow) -->
         <!-- as long as the root picker (12 notes of 44): three equal parts -->
-        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="542">
+        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="640">
           <!-- the open section lit in the song parts' gradient, a little softened: warm, not snow-white -->
           <ctl:SlidingHighlight Highlight="{StaticResource SectionGradient}">
             <ListBox x:Name="SectionList" Classes="segments big thirds" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
@@ -122,7 +122,7 @@
               </ListBox.Styles>
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <UniformGrid Rows="1" Columns="3" />
+                  <UniformGrid Rows="1" Columns="4" />
                 </ItemsPanelTemplate>
               </ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
@@ -381,7 +381,7 @@
         <Grid x:Name="WorkGrid" ColumnDefinitions="160,*" RowDefinitions="Auto,Auto">
 
           <!-- Modes rail -->
-          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" IsVisible="{Binding IsNotTechnique}">
+          <Border x:Name="Rail" Classes="glass rail" Padding="8,8" Margin="0,0,10,0" IsVisible="{Binding ShowsEditorArea}">
             <StackPanel>
               <Button Classes="nav" Command="{Binding ImportCommand}" Content="{x:Static loc:Strings.Button_Import}" />
               <Button Classes="nav" Command="{Binding LibraryCommand}" Content="{x:Static loc:Strings.Button_Library}" />
@@ -407,12 +407,12 @@
           </Grid>
 
           <!-- as tall as what the section shows; another section glides to its own height, the neck below with it -->
-          <ctl:GlidingHeight Grid.Column="1" IsVisible="{Binding IsNotTechnique}" ctl:Motion.FadesIn="True">
+          <ctl:GlidingHeight Grid.Column="1" IsVisible="{Binding ShowsEditorArea}" ctl:Motion.FadesIn="True">
           <Grid x:Name="EditorGrid" ColumnDefinitions="*,340" MaxHeight="450">
 
           <!-- Editor: what you build in the current mode -->
           <Border x:Name="EditorPanel" Grid.Column="0" Classes="glass" Padding="18,12,14,12" Margin="0,0,10,0" ClipToBounds="True"
-                  IsVisible="{Binding IsNotTechnique}">
+                  IsVisible="{Binding ShowsEditorArea}">
             <!-- in a narrow window the rows wrap: the editor scrolls instead of hiding its last rows -->
             <ScrollViewer Classes="editor">
             <StackPanel Spacing="8">
@@ -958,7 +958,7 @@
                 </Button>
               </WrapPanel>
               </DockPanel>
-              <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsPhraseMode}">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding ShowsEditTools}">
                 <Button Classes="ghost" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
                 <Button Classes="ghost" Padding="8,6" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}" ><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Classes="ghost" Padding="8,6" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Redo}" ><Path Data="M10,1 L14,5 L10,9 M14,5 H5 A4,4 0 0 0 5,13 H8" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
@@ -991,7 +991,7 @@
                   <Button Classes="play" Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_Play}" />
                 </Panel>
               </Grid>
-              <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding ShowsEditTools}">
                 <Button Classes="ghost even main" Content="{x:Static loc:Strings.Button_AddStep}" Command="{Binding AddStepCommand}" />
                 <Button Grid.Column="1" Classes="ghost even" Command="{Binding DeleteStepCommand}" IsEnabled="{Binding HasSelectedStep}" ToolTip.Tip="{x:Static loc:Strings.Button_DeleteStep}"><Path Data="M6,1 H17 A2,2 0 0 1 19,3 V11 A2,2 0 0 1 17,13 H6 L1,7 Z M9,4.5 L14,9.5 M14,4.5 L9,9.5" Width="19" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
                 <Button Grid.Column="2" Classes="ghost even" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{x:Static loc:Strings.Tip_Undo}"><Path Data="M5,1 L1,5 L5,9 M1,5 H10 A4,4 0 0 1 10,13 H7" Width="15" Height="13" Stretch="Uniform" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" /></Button>
@@ -999,7 +999,7 @@
                 <Button Grid.Column="4" Classes="ghost even" Content="{x:Static loc:Strings.Button_Clear}" Command="{Binding ClearPhraseCommand}" />
               </Grid>
               <StackPanel Grid.Row="2" Spacing="10">
-              <UniformGrid Rows="1" ColumnSpacing="8">
+              <UniformGrid Rows="1" ColumnSpacing="8" IsVisible="{Binding ShowsEditTools}">
                 <Button Classes="ghost even" Content="{x:Static loc:Strings.Button_Copy}" Command="{Binding CopyStepsCommand}" IsEnabled="{Binding CanCopySteps}" HorizontalAlignment="Stretch" />
                 <Button Classes="ghost even" Content="{x:Static loc:Strings.Button_Paste}" Command="{Binding PasteStepsCommand}" IsEnabled="{Binding CanPasteSteps}" HorizontalAlignment="Stretch" />
               </UniformGrid>
@@ -1134,6 +1134,43 @@
         <Border x:Name="Tabs" Classes="glass" Padding="6,4" CornerRadius="16" Opacity="{Binding PhraseLaneOpacity}" IsHitTestVisible="{Binding IsLaneActive}"
                 IsVisible="{Binding ShowsPhraseRows}" ctl:Motion.FadesIn="True">
           <DockPanel>
+          <!-- Play: the song in one line over its sheet — the files' menu, the title, the track, tempo and time, the tuning -->
+          <DockPanel x:Name="PlayLine" DockPanel.Dock="Top" IsVisible="{Binding IsPlayView}" Margin="6,6,6,2">
+            <Button x:Name="SheetMenu" Classes="icon" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip.Tip="{x:Static loc:Strings.Tip_FileMenu}">
+              <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
+                <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
+                <Ellipse Width="4" Height="4" Fill="{Binding $parent[Button].Foreground}" />
+              </StackPanel>
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <MenuItem Header="{x:Static loc:Strings.Button_Import}" Command="{Binding ImportCommand}" />
+                  <MenuItem Header="{x:Static loc:Strings.Button_Library}" Command="{Binding LibraryCommand}" />
+                  <MenuItem Header="{x:Static loc:Strings.Button_Save}" Command="{Binding SaveCommand}" />
+                  <MenuItem Header="{x:Static loc:Strings.Button_Export}" Command="{Binding ExportCommand}" />
+                  <MenuItem Header="{x:Static loc:Strings.Button_Share}" Command="{Binding ShareCommand}" IsVisible="{Binding ShowsShare}" IsEnabled="{Binding CanShare}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <ctl:TuningButton x:Name="PlayTuning" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Spacing="0" Margin="10,0,0,0">
+              <Button Classes="tempostep" Content="‹" Command="{Binding TempoDownCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoDown}" />
+              <TextBox Classes="tempo" Text="{Binding TempoField, UpdateSourceTrigger=LostFocus}" KeyDown="OnTempoKey" GotFocus="OnTempoFocus" LostFocus="OnTempoLeft" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoType}" />
+              <Button Classes="tempostep" Content="›" Command="{Binding TempoUpCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoUp}" />
+              <TextBlock Text="{Binding PhraseMeterFacts}" FontSize="14" VerticalAlignment="Center" Margin="2,0,0,0" />
+            </StackPanel>
+            <ComboBox DockPanel.Dock="Right" IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
+                      MinHeight="30" MaxWidth="220" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0" ToolTip.Tip="{x:Static loc:Strings.Header_Track}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:Choice">
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <DockPanel x:Name="PlayTitle">
+              <TextBlock Text="{Binding SongTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
+            </DockPanel>
+          </DockPanel>
           <!-- the song's parts (Intro, Chorus…) above the tabs: click to jump there; a long list scrolls sideways,
                its scroll bar in the gap under the row, the tabs' own scroll bar at the bottom -->
             <ListBox DockPanel.Dock="Top" IsVisible="{Binding HasSongParts}" Margin="8,4,8,0"
@@ -1149,8 +1186,9 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <ctl:PhraseLaneView Steps="{Binding PhraseSteps}"
+          <!-- the sheet: rows of bars, as on a printed page; up to three in view, the rest scroll up as the song plays -->
+          <ScrollViewer x:Name="SheetScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+            <ctl:PhraseLaneView x:Name="Sheet" Steps="{Binding PhraseSteps}" VisibleRows="3"
                                 Anchor="{Binding LaneAnchor}"
                                 SelectedIndex="{Binding SelectedStep}"
                                 PlayingIndex="{Binding PlayingStep}"

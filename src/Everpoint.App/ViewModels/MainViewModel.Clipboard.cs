@@ -31,7 +31,7 @@ public sealed partial class MainViewModel
     /// <summary>Right after the part copied from while it is still picked (the repeat it most likely is), else after the selected step.</summary>
     private void PasteSteps()
     {
-        if (_mode != BuildMode.Phrase || Exploring || _isTechnique || _copied is not { Count: > 0 } copied) return;
+        if (_mode != BuildMode.Phrase || Exploring || _isTechnique || IsPlayView || _copied is not { Count: > 0 } copied) return;
         var at = IsMultiSelected ? SelectionLast + 1 : HasRange ? RangeEnd + 1 : HasSelectedStep ? SelectedStep + 1 : _phrase.Steps.Count;
         SetPhrase(_phrase.InsertRange(at, copied), at + copied.Count - 1);
         Status = string.Format(Strings.Status_Pasted, copied.Count);

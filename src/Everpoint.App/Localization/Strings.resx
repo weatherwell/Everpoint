@@ -332,6 +332,7 @@ Moving the index finger aside to make room for the middle one has **no practical
   <data name="Tip_ColoredStrings" xml:space="preserve"><value>A plucked string lights up in the colour of its note’s degree instead of white</value></data>
   <data name="Tab_Theory" xml:space="preserve"><value>Theory</value></data>
   <data name="Header_Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Tab_Play" xml:space="preserve"><value>Play</value></data>
   <data name="Tab_Editor" xml:space="preserve"><value>Editor</value></data>
   <data name="Button_AllChords" xml:space="preserve"><value>All ▾</value></data>
   <data name="Header_CommonChords" xml:space="preserve"><value>Common chords:</value></data>

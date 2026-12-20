@@ -381,8 +381,8 @@
     </Style>
     <!-- at the bottom of a phone -->
     <Style Selector="ListBox.segments.thirds.tight ListBoxItem">
-      <Setter Property="Padding" Value="2,0" />
-      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="14" />
     </Style>
     <!-- no room beside the name there: "soon" sits over its end -->
     <Style Selector="ListBox.segments.thirds.tight TextBlock.soon">
