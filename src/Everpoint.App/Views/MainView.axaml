@@ -1210,6 +1210,7 @@
                                 Meters="{Binding PhraseMeters}"
                                 Tempos="{Binding PhraseTempos}"
                                 StringNames="{Binding OpenStringNames}"
+                                EndsAtSong="{Binding IsPlayView}"
                                 Sections="{Binding PhraseSections}"
                                 Flipped="{Binding FlipNeck}"
                                 SelectedString="{Binding SelectedString, Mode=OneWay}"

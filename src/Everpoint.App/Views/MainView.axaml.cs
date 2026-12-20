@@ -133,7 +133,7 @@ public partial class MainView : UserControl
             if (!double.IsPositiveInfinity(Sheet.MaxSheetHeight)) Sheet.MaxSheetHeight = double.PositiveInfinity;
             return;
         }
-        var spare = Page.Viewport.Height - PageBody.Bounds.Height - 14; // the playback bar's shadow clear of the footer
+        var spare = Page.Viewport.Height - Page.Extent.Height - 4; // all the page's content, its margins included
         if (Page.Viewport.Height <= 0 || SheetScroll.Bounds.Height <= 0) return;
         var wanted = SheetScroll.Bounds.Height + spare;
         if (Math.Abs(wanted - Sheet.MaxSheetHeight) > 4 && (spare < -1 || Sheet.RowsThatFit < Sheet.VisibleRows))

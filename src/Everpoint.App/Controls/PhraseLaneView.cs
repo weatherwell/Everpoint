@@ -54,6 +54,15 @@ public sealed class PhraseLaneView : Control
 
     public IReadOnlyList<string>? StringNames { get => GetValue(StringNamesProperty); set => SetValue(StringNamesProperty, value); }
 
+    /// <summary>The sheet stops where the song does, with a closing double bar line (Play); the editor keeps empty bars to write in.</summary>
+    public static readonly StyledProperty<bool> EndsAtSongProperty =
+        AvaloniaProperty.Register<PhraseLaneView, bool>(nameof(EndsAtSong));
+
+    public bool EndsAtSong { get => GetValue(EndsAtSongProperty); set => SetValue(EndsAtSongProperty, value); }
+
+    /// <summary>x of the song's end, where the closing bar line stands.</summary>
+    private double SongEndX => BarX(TotalWhole);
+
     /// <summary>First and last step of the practice range (−1 = none), drawn as a band with A and B.</summary>
     /// <summary>The chosen note of the selected step, by its string; −1 = all of them.</summary>
     public static readonly StyledProperty<int> SelectedStringProperty =
@@ -111,7 +120,18 @@ public sealed class PhraseLaneView : Control
     private static readonly IBrush RangeBrush = new SolidColorBrush(Color.Parse("#268B6BFF"));
     private static readonly IPen RangePen = new Pen(new SolidColorBrush(Color.Parse("#B08B6BFF")), 1.2);
     private static readonly IBrush RangeTextBrush = new SolidColorBrush(Color.Parse("#B6A8FF"));
-    private static readonly IBrush PlayingBrush = new SolidColorBrush(Color.Parse("#70FFB37A"));
+    private static readonly IBrush PlayingBrush = new SolidColorBrush(Color.Parse("#14FFB37A"));
+    private static readonly IPen PlayingPen = new Pen(new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.Parse("#FFB37A"), 0),
+            new GradientStop(Color.Parse("#FF8FB8"), 0.5),
+            new GradientStop(Color.Parse("#BE9BFF"), 1),
+        },
+    }, 1.8);
     private static readonly IBrush FretBg = new SolidColorBrush(Color.Parse("#E6101116"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#ECEEF3"));
     private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#8C919D"));
@@ -120,7 +140,8 @@ public sealed class PhraseLaneView : Control
     {
         AffectsRender<PhraseLaneView>(StepsProperty, SelectedIndexProperty, PlayingIndexProperty, StringCountProperty, BarStartsProperty, SectionsProperty, FlippedProperty,
             RangeStartProperty, RangeEndProperty, SelectedStringProperty, SelectionEndProperty, MetersProperty, TemposProperty, StringNamesProperty);
-        AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty, BarStartsProperty, MetersProperty, MaxSheetHeightProperty, VisibleRowsProperty);
+        AffectsMeasure<PhraseLaneView>(StepsProperty, StringCountProperty, BarStartsProperty, MetersProperty, MaxSheetHeightProperty, VisibleRowsProperty,
+            EndsAtSongProperty, SectionsProperty, TemposProperty);
     }
 
     public PhraseLaneView() => Cursor = new Cursor(StandardCursorType.Hand);
@@ -298,9 +319,10 @@ public sealed class PhraseLaneView : Control
             double left = _startX[i] + 2, right = _startX[i + 1] - _air[i + 1] - 2;
             // one-note marks (x, h/p, sl, >, bends); P.M. and let ring are drawn as lines above
             // (a muted "x" stands in place of the fret number, and h or p depends on the note before)
-            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(m => m is not ("x" or "h/p") && SpanMarks.All(sm => sm.Mark != m)) ?? [];
-            var before = i > 0 ? steps[i - 1] : null;
-            var marks = step.Tied ? "" : string.Join(" ", step.Notes.Select(n => n.Technique?.Mark).Concat(step.Notes.Select(n => PhraseStep.LegatoMark(n, before)))
+            // slides are their slanted lines, hammer-ons and pull-offs their arcs, bends their arrows: no letters for them
+            var own = step.Marks?.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Where(m => m is not ("x" or "h/p") && !m.StartsWith("sl", StringComparison.Ordinal) && SpanMarks.All(sm => sm.Mark != m)) ?? [];
+            var marks = step.Tied ? "" : string.Join(" ", step.Notes.Select(n => n.Technique is { Vibrato: true } ? "~" : null)
                 .OfType<string>().Distinct().Concat(own));
             if (marks.Length == 0) continue;
             var markLeft = Math.Max(left + (_air[i] > 0 ? 16 : 2), labelsEnd + 4); // clear of the bar's number
@@ -360,7 +382,8 @@ public sealed class PhraseLaneView : Control
     private double RowHeight => PadTop + (StringCount - 1) * StringGap + PadBottom + RowGap;
 
     /// <summary>The whole line as long as it is drawn: the song and a few empty bars after it.</summary>
-    private double LineLength => Math.Max(_startX[^1] + 0.25 * PxPerWhole + PadX, BarStarts is { Count: > 0 } b ? BarX(b[^1]) + PadX : 0);
+    private double LineLength => EndsAtSong && Steps is { Count: > 0 } ? SongEndX + 2
+        : Math.Max(_startX[^1] + 0.25 * PxPerWhole + PadX, BarStarts is { Count: > 0 } b ? BarX(b[^1]) + PadX : 0);
 
     private void LayOutRows(double width)
     {
@@ -588,9 +611,16 @@ public sealed class PhraseLaneView : Control
         get
         {
             Layout();
-            return SymbolRow + _spanRows * SpanRow;
+            return SymbolRow + _spanRows * SpanRow + (HasHead ? HeadRow : 0);
         }
     }
+
+    private const double HeadRow = 16; // the parts' names and tempo marks: the top line, over P.M. and let ring
+
+    private bool HasHead => Sections is { Count: > 0 } || Tempos is { Count: > 0 };
+
+    /// <summary>y of the top line: the parts' names and tempo marks.</summary>
+    private double HeadY => PadTop - SymbolRow - _spanRows * SpanRow - HeadRow / 2 - 2;
 
     private static bool HasMark(PhraseStep step, string mark) =>
         step.Marks is { } marks && marks.Split(' ').Contains(mark);
@@ -654,7 +684,8 @@ public sealed class PhraseLaneView : Control
             var start = _rows[r];
             using (ctx.PushClip(new Rect(0, y - 2, Bounds.Width, RowHeight + 2)))
             using (ctx.PushTransform(Matrix.CreateTranslation(-start, y)))
-                RenderRow(ctx, start, Math.Min(_rows[r + 1] + PadX, start + Bounds.Width), r == RowCount - 1 ? start + Bounds.Width - PadX : _rows[r + 1] + PadX);
+                RenderRow(ctx, start, Math.Min(_rows[r + 1] + PadX, start + Bounds.Width),
+                    r < RowCount - 1 ? _rows[r + 1] + PadX : EndsAtSong && Steps is { Count: > 0 } ? SongEndX : start + Bounds.Width - PadX);
         }
     }
 
@@ -683,6 +714,13 @@ public sealed class PhraseLaneView : Control
             if (x > lineEnd + 0.5 || x > to) break;
             bar++;
             if (x < from - labelRoom) continue;
+            if (EndsAtSong && start >= songEnd - 1e-9 && Steps is { Count: > 0 })
+            {
+                // the end: a thin line and a thick one, as a printed piece closes
+                ctx.DrawLine(BarPen, new Point(x - 5, top), new Point(x - 5, bottom));
+                ctx.DrawRectangle(MeterBrush, null, new Rect(x - 2, top, 3, bottom - top + 1));
+                break;
+            }
             if (start > 1e-9) ctx.DrawLine(BarPen, new Point(x, top), new Point(x, bottom)); // the first is the strings' own start
             if ((Meters ?? []).FirstOrDefault(m => Math.Abs(m.Start - start) < 1e-9) is { Numerator: > 0 } meter && start < songEnd - 1e-9)
                 DrawMeter(ctx, meter.Numerator, meter.Denominator, x + BarAir / 2 + MeterWidth / 2, top, bottom);
@@ -690,17 +728,18 @@ public sealed class PhraseLaneView : Control
             // the bar's number over its line, as in printed tabs, and the part's name after it
             var number = Label(bar.ToString(CultureInfo.InvariantCulture), 9, MutedBrush);
             number.Draw(ctx, new Point(x - 1, top - 9 - number.Height / 2));
-            var after = x - 1 + number.Width + 5;
+            // the part's name and the tempo on the top line, over P.M. and let ring, as a printed score heads a section
+            var after = x - 1;
             if (sections.TryGetValue(Math.Round(start, 6), out var name))
             {
-                var part = Label(name, 10, AccentBrush);
-                part.Draw(ctx, new Point(after, top - 9 - part.Height / 2));
-                after += part.Width + 8;
+                var part = Label(name, 11.5, AccentBrush);
+                part.Draw(ctx, new Point(after, HeadY - part.Height / 2));
+                after += part.Width + 10;
             }
             if ((Tempos ?? []).FirstOrDefault(t => Math.Abs(t.Start - start) < 1e-9) is { Bpm: > 0 } tempo)
             {
                 // a quarter note drawn by hand (the labels' font has no note sign), then "= 140"
-                var y = top - 9;
+                var y = HeadY;
                 ctx.DrawEllipse(MutedBrush, null, new Point(after + 3, y + 3), 3, 2.2);
                 ctx.DrawRectangle(MutedBrush, null, new Rect(after + 5.4, y - 6, 1, 9));
                 LeftText(ctx, $"= {tempo.Bpm}", new Point(after + 10, y), 10, MutedBrush);
@@ -708,7 +747,7 @@ public sealed class PhraseLaneView : Control
         }
         foreach (var (start, name) in Sections ?? []) // a part that starts inside a bar
             if (!(BarStarts ?? []).Any(b => Math.Abs(b - start) < 1e-6))
-                LeftText(ctx, name, new Point(X(start) + 4, top - 9), 10, AccentBrush);
+                LeftText(ctx, name, new Point(X(start) + 4, HeadY), 11.5, AccentBrush);
 
         if (Steps is not { Count: > 0 } steps)
         {
@@ -735,9 +774,12 @@ public sealed class PhraseLaneView : Control
             var step = steps[i];
             var rect = new Rect(_startX[i] + 2, top - 8, EndX(i) - _startX[i] - 4, bottom - top + 16);
             // no card around every step, as on paper: only the chosen one and the one sounding are lit
-            if (i == PlayingIndex || IsSelected(i))
-                ctx.DrawRectangle(i == PlayingIndex ? PlayingBrush : SelectedBrush, IsSelected(i) ? SelectedPen : null,
-                    rect.WithWidth(Math.Min(rect.Width, 26)), 6, 6);
+            if (i == PlayingIndex)
+                // the cursor: a lit outline in the logo's colours with a soft glow, the notes left clear under it
+                ctx.DrawRectangle(PlayingBrush, PlayingPen, new RoundedRect(rect.WithWidth(Math.Min(rect.Width, 26)), 6),
+                    new BoxShadows(new BoxShadow { Blur = 10, Spread = 0, Color = Color.Parse("#90FF8FB8") }));
+            else if (IsSelected(i))
+                ctx.DrawRectangle(SelectedBrush, SelectedPen, rect.WithWidth(Math.Min(rect.Width, 26)), 6, 6);
             if (_marks[i] is var (marks, marksX))
             {
                 var label = Label(marks, 10, AccentBrush);
@@ -773,8 +815,13 @@ public sealed class PhraseLaneView : Control
                     var chosen = i == SelectedIndex && note.StringIndex == SelectedString;
                     ctx.DrawRectangle(chosen ? ChosenBg : FretBg, null, new Rect(center.X - 9, center.Y - 8, 18, 16), 4, 4);
                     Text(ctx, label, center, 12, chosen ? ChosenText : note.Style is { IsHarmonic: true } ? AccentBrush : TextBrush);
-                    if (step.Notes.Count > 1 && note.Technique is { IsNone: false } technique) DrawTechnique(ctx, technique, center);
+                    if (note.Technique is { MaxBend: > 0 } bent) DrawBend(ctx, bent, center, top);
+                    else if (step.Notes.Count > 1 && note.Technique is { Vibrato: true } shaken) DrawTechnique(ctx, shaken, center);
                     if (note.Style is { } style) DrawSlides(ctx, steps, i, note.StringIndex, style, center);
+                    // hammer-on, pull-off, a slide played legato: one arc over the two notes, the same for all of them
+                    if (note.Style is { Legato: true } && i > 0 && !steps[i - 1].IsRest
+                        && steps[i - 1].Notes.Any(n => n.StringIndex == note.StringIndex))
+                        DrawLegatoArc(ctx, NoteX(i - 1) + (steps[i - 1].Tied ? 3 : 0), center.X, center.Y);
                 }
             }
         }
@@ -798,6 +845,73 @@ public sealed class PhraseLaneView : Control
         var goesOn = index + 1 < steps.Count && steps[index + 1].Tied; // then it is drawn where the tie ends
         if (style.SlideOut != 0 && !goesOn) Line(center.X + 11, center.X + 22, style.SlideOut > 0);
     }
+
+    /// <summary>The arc of a hammer-on, pull-off or legato slide: over the fret numbers, from one to the next.</summary>
+    private static void DrawLegatoArc(DrawingContext ctx, double x0, double x1, double y)
+    {
+        var top = y - 9;
+        var arc = new StreamGeometry();
+        using (var g = arc.Open())
+        {
+            g.BeginFigure(new Point(x0 + 2, top + 1), false);
+            g.QuadraticBezierTo(new Point((x0 + x1) / 2, top - Math.Min(9, 4 + (x1 - x0) / 10)), new Point(x1 - 2, top + 1));
+            g.EndFigure(false);
+        }
+        ctx.DrawGeometry(null, ArcPen, arc);
+    }
+
+    private static readonly IPen ArcPen = new Pen(new SolidColorBrush(Color.Parse("#C8D6D9E0")), 1.3, lineCap: PenLineCap.Round);
+
+    /// <summary>
+    /// A bend as printed: a curve from the fret number up to an arrow over the strings, how far it goes written above
+    /// (¼, ½, full, 1½); a release comes back down beside it. A bend held from before the pick (pre-bend) goes straight up.
+    /// </summary>
+    private void DrawBend(DrawingContext ctx, Articulation bend, Point center, double stringsTop)
+    {
+        var top = Math.Max(4, stringsTop - 21); // the arrow ends over the strings, its amount above it
+        var curve = bend.Curve is { Count: > 0 } c ? c : null;
+        var pre = curve is not null && curve[0].Semitones > 0.25;
+        var height = bend.MaxBend;
+        var amount = height switch { <= 0.75 => "¼", <= 1.25 => "½", <= 2.5 => "full", _ => "1½" };
+        var release = bend.Release || curve is not null && curve[^1].Semitones < height - 0.25;
+        var tip = pre ? new Point(center.X, top + 9) : new Point(center.X + 14, top + 9);
+        var g = new StreamGeometry();
+        using (var s = g.Open())
+        {
+            if (pre)
+            {
+                s.BeginFigure(new Point(center.X, center.Y - 9), false);
+                s.LineTo(tip);
+            }
+            else
+            {
+                s.BeginFigure(new Point(center.X + 9, center.Y), false);
+                s.QuadraticBezierTo(new Point(tip.X, center.Y), tip);
+            }
+            s.EndFigure(false);
+            // the arrowhead
+            s.BeginFigure(new Point(tip.X - 3, tip.Y + 4), false);
+            s.LineTo(tip);
+            s.LineTo(new Point(tip.X + 3, tip.Y + 4));
+            s.EndFigure(false);
+            if (release)
+            {
+                var down = new Point(tip.X + 9, Math.Max(tip.Y + 8, Math.Min(center.Y - 9, tip.Y + 22)));
+                s.BeginFigure(tip, false);
+                s.QuadraticBezierTo(new Point(down.X, tip.Y), down);
+                s.EndFigure(false);
+                s.BeginFigure(new Point(down.X - 3, down.Y - 4), false);
+                s.LineTo(down);
+                s.LineTo(new Point(down.X + 3, down.Y - 4));
+                s.EndFigure(false);
+            }
+        }
+        ctx.DrawGeometry(null, BendPen, g);
+        Text(ctx, amount, new Point(tip.X, top), 10, MutedBrush);
+        if (bend.Vibrato) DrawTechnique(ctx, bend with { BendSemitones = 0, Curve = null }, center);
+    }
+
+    private static readonly IPen BendPen = new Pen(new SolidColorBrush(Color.Parse("#D6D9E0")), 1.3, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
 
     /// <summary>In a chord: which of its notes is bent (an arrow curving up beside the number) or shaken (a small wave).</summary>
     private static void DrawTechnique(DrawingContext ctx, Articulation technique, Point center)
