@@ -425,7 +425,7 @@ public sealed class PhraseLaneView : Control
     public double SheetHeight(int rows) => rows * RowHeight - RowGap + 8;
 
     public int RowsThatFit => double.IsFinite(MaxSheetHeight)
-        ? Math.Clamp((int)Math.Floor((MaxSheetHeight - 8 + RowGap) / RowHeight), 1, Math.Max(1, VisibleRows))
+        ? Math.Max(1, (int)Math.Floor((MaxSheetHeight - 8 + RowGap) / RowHeight))
         : Math.Max(1, VisibleRows);
     private double[] _rows = [0, double.MaxValue]; // where each row starts on the line (and the last one ends)
     private double _rowsWidth = -1;
@@ -699,7 +699,13 @@ public sealed class PhraseLaneView : Control
         Layout();
         var width = double.IsInfinity(availableSize.Width) ? LineLength : availableSize.Width;
         LayOutRows(width);
-        if (_scroll is not null) _scroll.MaxHeight = SheetHeight(RowsThatFit);
+        if (_scroll is not null)
+        {
+            // fitted to the page: exactly the height left, the rows scroll inside it (a part of the next one may show)
+            var fitted = double.IsFinite(MaxSheetHeight);
+            _scroll.MaxHeight = fitted ? MaxSheetHeight : SheetHeight(RowsThatFit);
+            _scroll.MinHeight = fitted ? MaxSheetHeight : 0;
+        }
         return new Size(width, RowCount * RowHeight - RowGap + 8);
     }
 

@@ -769,9 +769,16 @@
                 <TextBlock IsVisible="{Binding !HasSong}" Text="{Binding TrackName}" FontSize="14" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackName}" />
                 <!-- the tempo can be changed right here: the arrows a beat at a time, or a click on the number to type it -->
                 <StackPanel Orientation="Horizontal" Margin="-4,4,0,0" Spacing="0">
-                  <Button Classes="tempostep" Content="‹" Command="{Binding TempoDownCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoDown}" />
+                  <!-- up and down in a column left of the number, so the number stays with its "BPM" -->
+                  <StackPanel VerticalAlignment="Center" Spacing="0">
+                    <Button Classes="tempostep" Command="{Binding TempoUpCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoUp}">
+                      <Path Data="M0,5 L4,1 L8,5" Width="8" Height="5" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" />
+                    </Button>
+                    <Button Classes="tempostep" Command="{Binding TempoDownCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoDown}">
+                      <Path Data="M0,1 L4,5 L8,1" Width="8" Height="5" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" />
+                    </Button>
+                  </StackPanel>
                   <TextBox Classes="tempo" Text="{Binding TempoField, UpdateSourceTrigger=LostFocus}" KeyDown="OnTempoKey" GotFocus="OnTempoFocus" LostFocus="OnTempoLeft" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoType}" />
-                  <Button Classes="tempostep" Content="›" Command="{Binding TempoUpCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoUp}" />
                   <TextBlock Text="{Binding PhraseMeterFacts}" FontSize="15" VerticalAlignment="Center" Margin="2,0,0,0" />
                 </StackPanel>
                 <DockPanel Margin="0,4,0,0">
@@ -1179,9 +1186,16 @@
                     Data="M0,1 H22 M0,5 H22 M0,9 H22 M0,13 H22 M3,0 V14 M9,0 V14 M15,0 V14 M21,0 V14" />
             </ToggleButton>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Spacing="0" Margin="10,0,0,0">
-              <Button Classes="tempostep" Content="‹" Command="{Binding TempoDownCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoDown}" />
+              <!-- up and down in a column left of the number, so the number stays with its "BPM" -->
+              <StackPanel VerticalAlignment="Center" Spacing="0">
+                <Button Classes="tempostep" Command="{Binding TempoUpCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoUp}">
+                  <Path Data="M0,5 L4,1 L8,5" Width="8" Height="5" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" />
+                </Button>
+                <Button Classes="tempostep" Command="{Binding TempoDownCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoDown}">
+                  <Path Data="M0,1 L4,5 L8,1" Width="8" Height="5" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}" />
+                </Button>
+              </StackPanel>
               <TextBox Classes="tempo" Text="{Binding TempoField, UpdateSourceTrigger=LostFocus}" KeyDown="OnTempoKey" GotFocus="OnTempoFocus" LostFocus="OnTempoLeft" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoType}" />
-              <Button Classes="tempostep" Content="›" Command="{Binding TempoUpCommand}" ToolTip.Tip="{x:Static loc:Strings.Tip_TempoUp}" />
               <TextBlock Text="{Binding PhraseMeterFacts}" FontSize="14" VerticalAlignment="Center" Margin="2,0,0,0" />
             </StackPanel>
             <ComboBox DockPanel.Dock="Right" IsVisible="{Binding HasSong}" ItemsSource="{Binding TrackChoices}" SelectedItem="{Binding SelectedTrack}"
@@ -1223,7 +1237,7 @@
                                 Meters="{Binding PhraseMeters}"
                                 Tempos="{Binding PhraseTempos}"
                                 StringNames="{Binding OpenStringNames}"
-                                EndsAtSong="{Binding IsPlayView}"
+                                EndsAtSong="True"
                                 Sections="{Binding PhraseSections}"
                                 Flipped="{Binding FlipNeck}"
                                 SelectedString="{Binding SelectedString, Mode=OneWay}"

@@ -128,17 +128,20 @@ public partial class MainView : UserControl
     /// </summary>
     private void FitSheet()
     {
-        if (DataContext is not MainViewModel { IsPlayView: true } || _compact)
+        // a wide window, Play and the editor: the tabs' panel takes all the height left, so the page itself never
+        // scrolls and nothing is left empty under it; the rows scroll inside the panel
+        if (DataContext is not MainViewModel { IsPhraseMode: true, IsTechnique: false } || _compact)
         {
             if (!double.IsPositiveInfinity(Sheet.MaxSheetHeight)) Sheet.MaxSheetHeight = double.PositiveInfinity;
             return;
         }
         var spare = Page.Viewport.Height - Page.Extent.Height - 4; // all the page's content, its margins included
         if (Page.Viewport.Height <= 0 || SheetScroll.Bounds.Height <= 0) return;
-        var wanted = SheetScroll.Bounds.Height + spare;
-        if (Math.Abs(wanted - Sheet.MaxSheetHeight) > 4 && (spare < -1 || Sheet.RowsThatFit < Sheet.VisibleRows))
-            Sheet.MaxSheetHeight = wanted;
+        var wanted = Math.Max(MinSheet, Math.Floor(SheetScroll.Bounds.Height + spare));
+        if (Math.Abs(wanted - Sheet.MaxSheetHeight) > 1) Sheet.MaxSheetHeight = wanted;
     }
+
+    private const double MinSheet = 150; // a window too low for even this: the page scrolls
 
     private bool _fitting;
 
@@ -337,8 +340,8 @@ public partial class MainView : UserControl
     /// </summary>
     private void AlignTop()
     {
-        // Play is the exception: the sheet starts right under the header, all the height is for its rows
-        var play = DataContext is MainViewModel { IsPlayView: true };
+        // Play and the editor are the exception: they start right under the header, all the height left is for the tabs
+        var play = DataContext is MainViewModel { IsPhraseMode: true, IsTechnique: false };
         var spare = play ? 0 : Page.Bounds.Height - TallestWithoutNeck - NeckScroller.Bounds.Height;
         PageBody.Margin = new Avalonia.Thickness(14, _compact ? 0 : Math.Max(0, Math.Floor(spare / 2)), 14, _compact ? 14 : 2);
     }
@@ -378,6 +381,7 @@ public partial class MainView : UserControl
         {
             if (e.PropertyName == nameof(MainViewModel.ShowsShapeSwitch)) CenterSwitchesSoon();
             if (e.PropertyName == nameof(MainViewModel.IsPlayView)) ApplyPlayLayout();
+            if (e.PropertyName is nameof(MainViewModel.ModeIndex) or nameof(MainViewModel.IsTechnique)) { AlignTop(); FitSheetSoon(); }
             if (e.PropertyName is nameof(MainViewModel.IsPlayView) or nameof(MainViewModel.IsNeckHidden)) PlaceVideo();
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))

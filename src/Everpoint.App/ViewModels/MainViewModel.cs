@@ -315,6 +315,7 @@ public sealed partial class MainViewModel : ViewModelBase
             if (!SetField(ref _isViewing, value)) return;
             if (value) IsExploring = false; // its dimmed tab would be of no use here
             OnPropertyChanged(nameof(IsPlayView));
+            SelectFirstInPlay();
             OnPropertyChanged(nameof(ShowsEditTools));
             OnPropertyChanged(nameof(ShowsNeck));
             OnPropertyChanged(nameof(SheetRows));
@@ -322,6 +323,12 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedFeaturedMode));
             OnPropertyChanged(nameof(ShowsExploreSwitch));
         }
+    }
+
+    /// <summary>Play always has a note in hand (the cursor at the start): the fingering menu works on it at once.</summary>
+    private void SelectFirstInPlay()
+    {
+        if (IsPlayView && _selectedStep < 0 && _phrase.Steps.Count > 0) SelectedStep = 0;
     }
 
     /// <summary>Play is open (the editor's section, read only).</summary>
@@ -2362,6 +2369,7 @@ public sealed partial class MainViewModel : ViewModelBase
             _selectedMeter = Meters.FirstOrDefault(m => (int)m.Value == phrase.BeatsPerBar) ?? _selectedMeter;
             OnPropertyChanged(nameof(SelectedMeter));
             SetPhrase(phrase, -1);
+            SelectFirstInPlay();
             ResetPhraseHistory();
             return;
         }
