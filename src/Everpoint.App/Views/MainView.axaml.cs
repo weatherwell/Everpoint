@@ -170,11 +170,12 @@ public partial class MainView : UserControl
             Grid.SetRow(WorkGrid, play ? 3 : 0);
             return;
         }
+        // Play: the sheet, the playback bar right under it (the video comes out of it as a tab), the neck last
         Grid.SetRow(TabsRow, play ? 0 : 2);
-        Grid.SetRow(NeckRow, 1);
-        Grid.SetRow(WorkGrid, play ? 2 : 0);
+        Grid.SetRow(NeckRow, play ? 2 : 1);
+        Grid.SetRow(WorkGrid, play ? 1 : 0);
         Grid.SetColumnSpan(TransportRow, 2);
-        TransportRow.Margin = new Avalonia.Thickness(0, play ? -8 : 0, 0, 0); // under the neck, as close as under the editor
+        TransportRow.Margin = new Avalonia.Thickness(0, play ? -8 : 0, 0, 0); // under the sheet, as close as under the editor
     }
 
     private void ApplyCompact(bool compact)
@@ -285,20 +286,29 @@ public partial class MainView : UserControl
     /// </summary>
     private void PlaceVideo()
     {
-        var byNeck = !_compact && DataContext is MainViewModel { IsPlayView: true, IsNeckHidden: false };
-        Panel target = _compact ? PageDock : byNeck ? NeckRow : TabsRow;
+        var play = !_compact && DataContext is MainViewModel { IsPlayView: true };
+        Panel target = _compact ? PageDock : play ? PageBody : TabsRow;
         if (VideoCard.Parent != target)
         {
             ((Panel?)VideoCard.Parent)?.Children.Remove(VideoCard);
             DockPanel.SetDock(VideoCard, Dock.Top);
-            target.Children.Insert(_compact ? 0 : Math.Min(1, target.Children.Count), VideoCard);
+            if (target == PageBody) target.Children.Add(VideoCard); // over the sheet
+            else target.Children.Insert(_compact ? 0 : Math.Min(1, target.Children.Count), VideoCard);
         }
-        Grid.SetColumn(VideoCard, 1);
-        // in Play the player stays small (the sheet is what is read): as high as YouTube allows at least, at the top
-        var play = !_compact && DataContext is MainViewModel { IsPlayView: true };
-        VideoCard.MaxHeight = play ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : double.PositiveInfinity;
-        VideoCard.VerticalAlignment = play ? Avalonia.Layout.VerticalAlignment.Top : Avalonia.Layout.VerticalAlignment.Stretch;
-        VideoCard.Margin = _compact ? new Avalonia.Thickness(0, 0, 0, 8) : new Avalonia.Thickness(8, 0, 0, 0);
+        // Play: a tab that comes up out of the playback bar at its right end, over the corner of the sheet, as small as
+        // YouTube allows (200 high); it can't be closed, only the video removed. The editor: beside the tabs.
+        Grid.SetColumn(VideoCard, play ? 0 : 1);
+        Grid.SetRow(VideoCard, 0);
+        VideoCard.Height = play ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : double.NaN;
+        VideoCard.VerticalAlignment = play ? Avalonia.Layout.VerticalAlignment.Bottom : Avalonia.Layout.VerticalAlignment.Stretch;
+        VideoCard.HorizontalAlignment = play ? Avalonia.Layout.HorizontalAlignment.Right : Avalonia.Layout.HorizontalAlignment.Stretch;
+        VideoCard.CornerRadius = play ? new Avalonia.CornerRadius(16, 16, 0, 0) : new Avalonia.CornerRadius(16);
+        // over the sheet: solid, so no notes show through it
+        if (play) VideoCard.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#1D1B2C"));
+        else VideoCard.ClearValue(Border.BackgroundProperty);
+        VideoCard.Margin = _compact ? new Avalonia.Thickness(0, 0, 0, 8)
+            : play ? new Avalonia.Thickness(0, 0, 28, -8) // down to the bar's edge: the gap between the rows closed
+            : new Avalonia.Thickness(8, 0, 0, 0);
         VideoPlace.FillsWidth = _compact;
         VideoPlace.Window = _compact ? PageDock : Page;
         FitTabsToVideo();
@@ -308,9 +318,7 @@ public partial class MainView : UserControl
     private void FitTabsToVideo()
     {
         var least = !_compact && DataContext is MainViewModel { ShowsVideo: true } ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : 0;
-        var byNeck = VideoCard.Parent == NeckRow;
-        Tabs.MinHeight = byNeck ? 0 : least;
-        NeckRow.MinHeight = byNeck ? least : 0;
+        Tabs.MinHeight = VideoCard.Parent == PageBody ? Math.Max(0, least - 8) : least; // in Play the tab stands over the sheet: no lower than it
     }
 
     private void ShowVideo() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>

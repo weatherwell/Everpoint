@@ -101,7 +101,7 @@ public sealed class PhraseLaneView : Control
     private const double SixteenthWidth = 26;
     private const double PerDoubling = 15;  // each doubling of the length adds this much: ♬ 26, ♪ 41, ♩ 56, ½ 71, 1 86
     private const double BarAir = 10;       // after a bar line, before its first note
-    private const double MeterWidth = 24;   // a time signature after the bar line
+    private const double MeterWidth = 30;   // a time signature after the bar line
     private const double PadX = 20;
     private const double SymbolRow = 20;    // bar numbers, part names and marks (h, p, sl, bends) above the strings
     private const double RhythmRow = 30;    // stems, beams and flags under the strings
@@ -652,8 +652,8 @@ public sealed class PhraseLaneView : Control
     private static void DrawMeter(DrawingContext ctx, int numerator, int denominator, double x, double top, double bottom)
     {
         var h = bottom - top;
-        Text(ctx, numerator.ToString(CultureInfo.InvariantCulture), new Point(x, top + h * 0.27), 20, MeterBrush);
-        Text(ctx, denominator.ToString(CultureInfo.InvariantCulture), new Point(x, top + h * 0.73), 20, MeterBrush);
+        Text(ctx, numerator.ToString(CultureInfo.InvariantCulture), new Point(x, top + h * 0.25), 26, MeterBrush);
+        Text(ctx, denominator.ToString(CultureInfo.InvariantCulture), new Point(x, top + h * 0.75), 26, MeterBrush);
     }
 
     private static readonly IBrush MeterBrush = new SolidColorBrush(Color.Parse("#D6D9E0"));
@@ -753,7 +753,7 @@ public sealed class PhraseLaneView : Control
         // the strings' names in the margin of every row, so a row read on its own still says which string is which
         if (StringNames is { } names)
             for (var s = 0; s < StringCount && s < names.Count; s++)
-                Text(ctx, names[s], new Point(from + PadX / 2 - 1, Y(s) + 0.5), 8.5, MutedBrush);
+                Text(ctx, names[s], new Point(from + PadX / 2 - 1, Y(s) + 0.5), 10.5, MutedBrush);
 
         // bar lines, each bar's number under its line, and the part's name after the number
         var sections = (Sections ?? []).GroupBy(x => Math.Round(x.Start, 6)).ToDictionary(g => g.Key, g => g.First().Name);
@@ -998,10 +998,17 @@ public sealed class PhraseLaneView : Control
     /// <summary>"P.M. -------|": the label on the first note of a run, a dashed line to its last note, a tick at the end.</summary>
     private void DrawSpanMarks(DrawingContext ctx, double from, double to)
     {
-        foreach (var (first, last, row, text) in _spans)
+        foreach (var (wholeFirst, wholeLast, row, text) in _spans)
         {
+            if (_startX[wholeLast + 1] < from || _startX[wholeFirst] > to) continue;
+            // a run over a row's end is written on each row whole, "P.M. ---|" on both, as printed tabs do
+            var first = wholeFirst;
+            while (first < wholeLast && _startX[first] < from - 1e-6) first++;
+            if (_startX[first] < from - 1e-6 || _startX[first] > to) continue;
+            var last = wholeLast;
+            var r = RowOf(_startX[first]);
+            while (last > first && RowOf(_startX[last]) != r) last--;
             var x0 = _startX[first] + 3;
-            if (_startX[last + 1] < from || x0 > to) continue;
             var y = PadTop - SymbolRow - row * SpanRow - 4;
             var label = Label(text, 10, AccentBrush);
             label.Draw(ctx, new Point(x0, y - label.Height / 2));

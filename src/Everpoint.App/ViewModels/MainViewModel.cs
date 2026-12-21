@@ -400,7 +400,8 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             var file = GuitarProFile.Open(path);
             var playable = file.Tracks.Where(t => t.IsSixStringGuitar).ToList();
-            int? track = playable.Count == 1 ? playable[0].Index : await _dialogs.PickTrackAsync(
+            // the first guitar opens at once (another is a click away in the header); the list only says why none can
+            int? track = playable.Count > 0 ? playable[0].Index : await _dialogs.PickTrackAsync(
                 file.Artist is null ? file.Title : $"{file.Artist} – {file.Title}", file.Tracks);
             if (track is null) return;
             OpenSong(file, track.Value);
