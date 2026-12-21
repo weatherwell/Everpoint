@@ -153,6 +153,7 @@ public partial class MainView : UserControl
     {
         var play = DataContext is MainViewModel { IsPlayView: true };
         WorkGrid.ColumnDefinitions[0].Width = new GridLength(_compact || play ? 0 : 160);
+        AlignTop();
         FitSheetSoon();
         // a phone: the files are in the header's menu already; the title on a line of its own over the tempo and tuning
         SheetMenu.IsVisible = !_compact;
@@ -299,15 +300,18 @@ public partial class MainView : UserControl
         // YouTube allows (200 high); it can't be closed, only the video removed. The editor: beside the tabs.
         Grid.SetColumn(VideoCard, play ? 0 : 1);
         Grid.SetRow(VideoCard, 0);
-        VideoCard.Height = play ? VideoView.Least + VideoCard.Padding.Top * 2 + 2 : double.NaN;
-        VideoCard.VerticalAlignment = play ? Avalonia.Layout.VerticalAlignment.Bottom : Avalonia.Layout.VerticalAlignment.Stretch;
+        // small on a wide window in both sections (the editor's sheet wraps its bars beside it); a phone's fills the width
+        VideoCard.Height = _compact ? double.NaN : VideoView.Least + VideoCard.Padding.Top * 2 + 2;
+        VideoCard.VerticalAlignment = play ? Avalonia.Layout.VerticalAlignment.Bottom
+            : _compact ? Avalonia.Layout.VerticalAlignment.Stretch : Avalonia.Layout.VerticalAlignment.Top;
         VideoCard.HorizontalAlignment = play ? Avalonia.Layout.HorizontalAlignment.Right : Avalonia.Layout.HorizontalAlignment.Stretch;
-        VideoCard.CornerRadius = play ? new Avalonia.CornerRadius(16, 16, 0, 0) : new Avalonia.CornerRadius(16);
+        VideoCard.CornerRadius = new Avalonia.CornerRadius(16);
+        VideoSide.IsVisible = _compact; // on a wide window its settings are in the playback bar's menu (the two notes)
         // over the sheet: solid, so no notes show through it
         if (play) VideoCard.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#1D1B2C"));
         else VideoCard.ClearValue(Border.BackgroundProperty);
         VideoCard.Margin = _compact ? new Avalonia.Thickness(0, 0, 0, 8)
-            : play ? new Avalonia.Thickness(0, 0, 28, -8) // down to the bar's edge: the gap between the rows closed
+            : play ? new Avalonia.Thickness(0) // its lower right corner on the sheet panel's
             : new Avalonia.Thickness(8, 0, 0, 0);
         VideoPlace.FillsWidth = _compact;
         VideoPlace.Window = _compact ? PageDock : Page;
@@ -333,7 +337,9 @@ public partial class MainView : UserControl
     /// </summary>
     private void AlignTop()
     {
-        var spare = Page.Bounds.Height - TallestWithoutNeck - NeckScroller.Bounds.Height;
+        // Play is the exception: the sheet starts right under the header, all the height is for its rows
+        var play = DataContext is MainViewModel { IsPlayView: true };
+        var spare = play ? 0 : Page.Bounds.Height - TallestWithoutNeck - NeckScroller.Bounds.Height;
         PageBody.Margin = new Avalonia.Thickness(14, _compact ? 0 : Math.Max(0, Math.Floor(spare / 2)), 14, _compact ? 14 : 2);
     }
 

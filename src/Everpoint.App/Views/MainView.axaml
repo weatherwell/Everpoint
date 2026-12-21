@@ -930,6 +930,15 @@
                             <TextBlock Classes="soon" Text="{x:Static loc:Strings.Beta}" />
                           </StackPanel>
                         </ToggleButton>
+                        <!-- the video's own settings: when it starts against the tabs, another link, none -->
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsVideo}" Margin="2,2,0,4">
+                          <TextBlock Text="{x:Static loc:Strings.Video_Shift}" Classes="muted" FontSize="12" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShift}" />
+                          <RepeatButton Classes="shift" Content="−" Width="30" Command="{Binding ShiftVideoCommand}" CommandParameter="-0.05" />
+                          <TextBlock Text="{Binding VideoShiftText}" FontSize="13" MinWidth="40" TextAlignment="Center" VerticalAlignment="Center" />
+                          <RepeatButton Classes="shift" Content="+" Width="30" Command="{Binding ShiftVideoCommand}" CommandParameter="0.05" />
+                          <Button Classes="foot" Padding="8,4" Content="{x:Static loc:Strings.Video_Change}" Command="{Binding ChangeVideoCommand}" />
+                          <Button Classes="foot" Padding="8,4" Content="{x:Static loc:Strings.Video_Remove}" Command="{Binding RemoveVideoCommand}" />
+                        </StackPanel>
                         <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Band}" IsVisible="{Binding ShowsBandChips}"
                                       IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
                         <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding ShowsBandChips}"
@@ -1232,7 +1241,7 @@
         <Border x:Name="VideoCard" Grid.Column="1" Classes="glass" Padding="6" CornerRadius="16" Margin="8,0,0,0" IsVisible="{Binding ShowsVideo}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
             <ctl:VideoView x:Name="VideoPlace" />
-            <Grid Grid.Column="1" Width="62" RowDefinitions="Auto,*,Auto">
+            <Grid x:Name="VideoSide" Grid.Column="1" Width="62" RowDefinitions="Auto,*,Auto">
               <StackPanel Spacing="4" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShift}">
                 <TextBlock Text="{x:Static loc:Strings.Video_Shift}" Classes="muted" FontSize="11" TextAlignment="Center" />
                 <RepeatButton Classes="shift" Content="+" Command="{Binding ShiftVideoCommand}" CommandParameter="0.05" />
