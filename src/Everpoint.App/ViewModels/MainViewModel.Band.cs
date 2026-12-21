@@ -58,13 +58,20 @@ public sealed partial class MainViewModel
     {
         if (_sound is null) return;
         SyncVideo();
-        var parts = IsBandOn || IsBackingTrack ? BandParts().Where(p => !_mutedTracks.Contains(p.Index)).ToList() : [];
+        var backing = PlaysBacking;
+        var parts = IsBandOn || backing ? BandParts().Where(p => !_mutedTracks.Contains(p.Index)).ToList() : [];
         var starts = _phrase.StepStarts();
         var from = _playOffset > 0 && _playOffset < starts.Count ? starts[_playOffset] : 0;
-        _sound.SetBacking(parts.Count > 0 || IsBackingTrack // yours silent even with every other track off
-            ? new BackingPart(parts, from, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack, Main: _phrase)
+        _sound.SetBacking(parts.Count > 0 || backing // yours silent even with every other track off
+            ? new BackingPart(parts, from, backing ? BackingTrackVolume : 1, MainMuted: backing, Main: _phrase)
             : null);
     }
+
+    /// <summary>
+    /// Your part is left out only in a song that has other tracks to play: the switch is kept for the next such song, but
+    /// a piece from the library (or a song with you alone) would otherwise be silent.
+    /// </summary>
+    private bool PlaysBacking => IsBackingTrack && _song is not null && BandParts().Count > 0;
 
     // ---- Every track of the song, each heard or not ----
 
