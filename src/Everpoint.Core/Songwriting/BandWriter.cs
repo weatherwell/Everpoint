@@ -28,6 +28,7 @@ internal static class BandWriter
     private sealed record Groove(string Kick, string Snare, string Cymbal, int CymbalDrum = Hat, int SnareDrum = Snare);
 
     private static readonly Groove RockBeat = new("x-------x-x-----", "----x-------x---", "x-x-x-x-x-x-x-x-");
+    private static readonly Groove BalladBeat = new("x------xx-------", "----x-------x---", "x-x-x-x-x-x-x-x-"); // the kick pushes into beat 3
     private static readonly Groove RockChorus = new("x-------x-x-----", "----x-------x---", "x-x-x-x-x-x-x-x-", Ride);
     private static readonly Groove EighthKicks = new("x-x-x-x-x-x-x-x-", "----x-------x---", "x-x-x-x-x-x-x-x-");
     private static readonly Groove GallopKicks = new("x-xxx-xxx-xxx-xx", "----x-------x---", "x---x---x---x---");
@@ -41,12 +42,12 @@ internal static class BandWriter
     {
         Texture.Ring => Silent,
         Texture.Gallop => GallopKicks,
-        _ when style.OpenChords => bar.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? SoftChorus : SoftVerse,
+        _ when style.OpenChords => bar.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? SoftChorus with { Kick = BalladBeat.Kick } : SoftVerse,
         Texture.PowerChords when style.Genre == "Metal" => MetalChorus,
         Texture.PowerChords => RockChorus,
         Texture.Pedal or Texture.Riff when style.Key == "HeavierMetal" => Skank,
         Texture.Pedal or Texture.Riff when style.Genre == "Metal" => EighthKicks,
-        _ => RockBeat,
+        _ => bar.Section % 2 == 1 ? BalladBeat : RockBeat,
     };
 
     private static List<BackingHit> Drums(SongStyle style, IReadOnlyList<PlannedBar> bars)
@@ -96,9 +97,18 @@ internal static class BandWriter
                 // half notes root and fifth in the verse, a walking quarter feel in the chorus
                 var chorus = bar.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge;
                 (int At, int Length, int Midi)[] notes = chorus
-                    ? [(0, 4, root), (4, 4, root), (8, 4, fifth), (12, 4, root)]
+                    ? [(0, 4, root), (4, 4, root), (8, 4, fifth), (12, 4, Approach(bars, i, tonicPc, root))]
                     : [(0, 8, root), (8, 8, fifth)];
                 foreach (var (at, length, midi) in notes) hits.Add(Note(i, at, length, midi));
+                continue;
+            }
+            if (style.Genre != "Metal" && i + 1 < bars.Count && bars[i + 1].Chord != bar.Chord && !bars[i + 1].IsLast)
+            {
+                // a rock bass holds the root and walks into the next chord on the last eighth, from a step below or above
+                var next = BassNote(tonicPc + bars[i + 1].Chord.Semitones);
+                var from = next > root ? next - 2 : next + 2;
+                foreach (var (at, length) in Runs("x-x-x-x-x-x-x-")) hits.Add(Note(i, at, length, root));
+                hits.Add(Note(i, 14, 2, from));
                 continue;
             }
             var pattern = bar.Texture == Texture.Gallop ? "x-xxx-xxx-xxx-xx" : "x-x-x-x-x-x-x-x-";
@@ -106,6 +116,14 @@ internal static class BandWriter
             foreach (var (at, length) in Runs(held)) hits.Add(Note(i, at, length, root));
         }
         return hits;
+    }
+
+    /// <summary>The last note of a bar: a step into the next chord's root when the chord changes, else the root again.</summary>
+    private static int Approach(IReadOnlyList<PlannedBar> bars, int i, int tonicPc, int root)
+    {
+        if (i + 1 >= bars.Count || bars[i + 1].Chord == bars[i].Chord) return root;
+        var next = BassNote(tonicPc + bars[i + 1].Chord.Semitones);
+        return next > root ? next - 2 : next + 2;
     }
 
     /// <summary>A pitch class as a bass note: from E1 (28) up to D#2.</summary>
@@ -128,75 +146,104 @@ internal static class BandWriter
     }
 
     // ---- Melody: where a voice would sing ----
+    // Built the way a sung line is: a short phrase of two bars (5 to 7 notes, only 3 or 4 different pitches, mostly
+    // steps, long notes and breaths), then the same phrase again as its answer. The verse sits low around the tonic;
+    // the chorus hook comes down by steps from the fifth (5 4 3 2 3, as in so many rock choruses) and returns the
+    // same every time. The notes are the style's own scale (minor, Phrygian, major), not a pentatonic run.
 
-    // rhythms of one bar: 'x' a note, '-' held, '.' silent
-    private static readonly string[] VerseRhythms =
-        ["x-x-x---x-x-....", "..x-x-x-x---x---", "x---x-x-x-------", "x-x-x-x-x---....", "..x-x-x---x-x---", "x-----x-x-x-....", "x-x---x-x-x-x---"];
-    private static readonly string[] HookRhythms = ["x---x---x-------", "x-----x-x-------", "x---x-----x-----", "x-x-x-----------"];
-    private static readonly string[] HookEndings = ["x---------------", "x-x-x-----------", "..x-x-x---------"];
+    // two bars of rhythm: 'x' a note, '-' it holds on, '.' a breath
+    internal static readonly string[] VerseRhythms =
+    [
+        "....x-x-x---x-----x-x-x-------..", "x---x---x-x-x-----------........", "..x-x-x-x---x---x-------........",
+        "x-x-x-----x-x-x---x-------......", "........x-x-x-x---x---x-------..", "x-----x-x-----x---x-x-x-------..",
+    ];
+    internal static readonly string[] HookRhythms =
+    [
+        "........x---x-x---x-x-----------", "x-----x-----x---x---------......", "....x-x---x---x---------........",
+        "........x-x-x---x-------x-------", "x---x---x---x-------------------",
+    ];
+
+    /// <summary>Hooks as steps of the scale above the tonic (0 the tonic, 4 the fifth): few notes, falling to rest.</summary>
+    private static readonly int[][] Hooks = [[4, 3, 2, 1, 2], [4, 4, 3, 2, 2], [2, 3, 4, 4, 2], [5, 4, 4, 2, 2], [4, 2, 3, 1, 1], [4, 5, 4, 2, 2]];
 
     private static List<BackingHit> Melody(SongStyle style, IReadOnlyList<PlannedBar> bars, Random random)
     {
         var hits = new List<BackingHit>();
         var tonicPc = NoteNames.Mod12(style.TonicMidi);
-        var minor = SongBuilder.IsMinor(style);
-        int[] steps = minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9];
-        // the pentatonic scale over two octaves, from the tonic around middle E (64) where a voice sits
-        var home = 64 + NoteNames.Mod12(tonicPc - 4);
+        var formula = style.Mode.Formula();
+        var home = 64 + NoteNames.Mod12(tonicPc - 4); // the tonic around E4, where a voice sits
         if (home > 68) home -= 12;
-        var scale = Enumerable.Range(-1, 3).SelectMany(o => steps.Select(s => home + 12 * o + s)).Where(m => m >= home - 5 && m <= home + 14).ToList();
-        var tonicAt = scale.IndexOf(home);
+        // the scale's notes as steps from the tonic: step 0 the tonic, 7 its octave, -1 the note below
+        int Pitch(int step) => home + 12 * (int)Math.Floor(step / (double)formula.Count) + formula[((step % formula.Count) + formula.Count) % formula.Count];
 
-        // the chorus hook: a few notes, the same every time it comes, high and long
-        var hookRhythm = HookRhythms[random.Next(HookRhythms.Length)];
-        var hookEnding = HookEndings[random.Next(HookEndings.Length)];
-        var hook = Enumerable.Range(0, 3).Select(_ => tonicAt + 2 + random.Next(4)).ToArray();
-        var verseRhythms = (VerseRhythms[random.Next(VerseRhythms.Length)], VerseRhythms[random.Next(VerseRhythms.Length)]);
+        // one motif per kind of section, the same each time the section comes back
+        var verse = (Rhythm: Runs32(VerseRhythms[random.Next(VerseRhythms.Length)]), Steps: VerseSteps(random, centre: random.Next(0, 3)));
+        var bridge = (Rhythm: Runs32(VerseRhythms[random.Next(VerseRhythms.Length)]), Steps: VerseSteps(random, centre: 3));
+        var hook = (Rhythm: Runs32(HookRhythms[random.Next(HookRhythms.Length)]), Steps: Hooks[random.Next(Hooks.Length)]);
 
-        var at = tonicAt + 2;
         for (var i = 0; i < bars.Count; i++)
         {
             var bar = bars[i];
-            if (bar.Kind is SongSectionKind.Intro or SongSectionKind.Outro || bar.IsLast) continue;
-            var chordTones = bar.Chord.PitchClasses(tonicPc);
-            var answer = bar.InSection % 2 == 1; // bars in pairs: a question, then its answer
-            if (bar.Kind == SongSectionKind.Chorus)
+            // a phrase starts on every second bar of a section and needs both its bars
+            if (bar.InSection % 2 != 0 || bar.InSection + 1 >= bar.SectionBars) continue;
+            if (bar.Kind is SongSectionKind.Intro or SongSectionKind.Outro || bars[i + 1].IsLast) continue;
+            var (rhythm, steps) = bar.Kind switch
             {
-                var rhythm = answer ? hookEnding : hookRhythm;
-                var n = 0;
-                foreach (var (x, length) in Runs(rhythm))
-                {
-                    var degree = answer && n == Runs(rhythm).Count() - 1
-                        ? (bar.InSection / 2 % 2 == 1 ? tonicAt : tonicAt + 2) // every second time the hook comes home to the tonic
-                        : hook[n % hook.Length] - (answer ? 1 : 0);
-                    hits.Add(Sung(i, x, length, scale[Math.Clamp(degree, 0, scale.Count - 1)], chordTones, scale, x % 8 == 0));
-                    n++;
-                }
-                continue;
-            }
-            // verse (and bridge): small steps through the scale; the question ends up in the air, the answer on a chord's root
-            var notes = Runs(answer ? verseRhythms.Item2 : verseRhythms.Item1).ToList();
-            for (var k = 0; k < notes.Count; k++)
+                SongSectionKind.Chorus => hook,
+                SongSectionKind.Bridge => bridge,
+                _ => verse,
+            };
+            var phrase = bar.InSection / 2;
+            var answer = phrase % 2 == 1;   // question, answer, question, answer
+            var lift = phrase % 4 == 2 && bar.Kind != SongSectionKind.Chorus ? 1 : 0; // the third phrase a step higher: the line goes somewhere
+            for (var k = 0; k < rhythm.Count; k++)
             {
-                var (x, length) = notes[k];
-                at = Math.Clamp(at + random.Next(-2, 3), 1, scale.Count - 3);
-                var midi = scale[at];
-                if (k == notes.Count - 1)
-                    midi = answer ? Nearest(scale, midi, m => NoteNames.Mod12(m) == chordTones[0]) : Nearest(scale, midi, m => !chordTones.Contains(NoteNames.Mod12(m)));
-                hits.Add(Sung(i, x, length, midi, chordTones, scale, strong: k > 0 && k < notes.Count - 1 && x % 8 == 0));
-                at = scale.IndexOf(midi) is >= 0 and var found ? found : at;
+                var (x, length) = rhythm[k];
+                var step = steps[Math.Min(k, steps.Length - 1)] + lift;
+                var lastNote = k == rhythm.Count - 1;
+                // the question stops in the air (the second or the fifth), the answer comes home (the tonic or the third)
+                if (lastNote) step = answer ? (step >= 2 ? 2 : 0) : (step >= 3 ? 4 : 1);
+                var at = i + x / 16;
+                var chord = bars[at].Chord.PitchClasses(tonicPc);
+                hits.Add(Sung(i, x, length, Pitch(step), chord, length >= 4 || x % 8 == 0));
             }
         }
         return hits;
     }
 
-    /// <summary>A sung note; on a strong beat it moves to the nearest note of the chord so the melody sits on the harmony.</summary>
-    private static BackingHit Sung(int bar, int sixteenth, int length, int midi, IReadOnlyList<int> chordTones, IReadOnlyList<int> scale, bool strong)
+    /// <summary>Shapes of a verse line around its centre (four neighbouring steps at most): rising and falling back, mostly by step.</summary>
+    private static readonly int[][] VerseShapes =
+    [
+        [0, 1, 2, 2, 1, 0, 1, 0], [2, 1, 0, 1, 2, 1, 0, 0], [0, 0, 1, 2, 2, 1, 1, 0], [1, 2, 1, 0, -1, 0, 1, 0],
+        [0, 1, 0, -1, 0, 1, 2, 1], [2, 2, 1, 0, 1, 0, -1, 0], [-1, 0, 1, 2, 1, 2, 1, 0],
+    ];
+
+    private static int[] VerseSteps(Random random, int centre) =>
+        VerseShapes[random.Next(VerseShapes.Length)].Select(s => centre + s).ToArray();
+
+    /// <summary>The notes of a two-bar rhythm: where each starts and how many sixteenths it lasts (a breath ends it).</summary>
+    private static List<(int At, int Length)> Runs32(string rhythm)
     {
-        if (strong) midi = Nearest(scale, midi, m => chordTones.Contains(NoteNames.Mod12(m)));
-        return new BackingHit(bar + sixteenth * Sixteenth, length * Sixteenth * 0.9, midi, 0);
+        var runs = new List<(int, int)>();
+        for (var i = 0; i < rhythm.Length; i++)
+        {
+            if (rhythm[i] != 'x') continue;
+            var j = i + 1;
+            while (j < rhythm.Length && rhythm[j] == '-') j++;
+            runs.Add((i, j - i));
+        }
+        return runs;
     }
 
-    private static int Nearest(IReadOnlyList<int> scale, int midi, Func<int, bool> fits) =>
-        scale.Where(fits).OrderBy(m => Math.Abs(m - midi)).Cast<int?>().FirstOrDefault() ?? midi;
+    /// <summary>
+    /// A sung note. A long or strong note that rubs against the chord by a half step moves onto the chord's note
+    /// next to it; anything else keeps the line's own note, so the phrase stays recognisable over other chords.
+    /// </summary>
+    private static BackingHit Sung(int bar, int sixteenth, int length, int midi, IReadOnlyList<int> chordTones, bool exposed)
+    {
+        if (exposed && !chordTones.Contains(NoteNames.Mod12(midi)))
+            foreach (var shift in new[] { -1, 1 }) // a whole step off (a ninth, a fourth) is a colour; a half step is a clash
+                if (chordTones.Contains(NoteNames.Mod12(midi + shift))) { midi += shift; break; }
+        return new BackingHit(bar + sixteenth * Sixteenth, length * Sixteenth * 0.92, midi, 0);
+    }
 }

@@ -102,9 +102,11 @@ internal sealed class BarWriter
     internal static readonly string[] Chugs = ["P-c-c-c-c-c-c-c-", "P-c-c-P-c-c-P-c-", "Pcccccccc-c-c-c-", "P-c-P-c-P-c-P-c-"];
     // D the whole chord down, U its top strings up; picking: a digit is a note of the chord from the bass (0) up.
     internal static readonly string[] Strums =
-        ["D---D-U---U-D-U-", "D---D---D-U-D-U-", "D-D-U-D-U-D-U-D-", "D---D---D---D-U-", "D-----U---U-D-U-", "D---D-U-D---D-U-"];
+        ["D---D-U---U-D-U-", "D---D---D-U-D-U-", "D-D-U-D-U-D-U-D-", "D---D---D---D-U-", "D-----U---U-D-U-", "D---D-U-D---D-U-",
+         "D-------D-U-D-U-", "D-----------D-U-"]; // a chord left to ring, then strummed again into the next bar
     internal static readonly string[] Pickings =
-        ["0-2-3-4-5-4-3-2-", "0-3-2-4-0-3-2-4-", "0-2-4-3-1-2-4-3-", "0-3-4-5-3-4-1-4-", "0-2-3-2-4-2-3-2-", "0---2-3-4---3-2-", "0-4-3-4-2-4-3-4-"];
+        ["0-2-3-4-5-4-3-2-", "0-3-2-4-0-3-2-4-", "0-2-4-3-1-2-4-3-", "0-3-4-5-3-4-1-4-", "0-2-3-2-4-2-3-2-", "0---2-3-4---3-2-", "0-4-3-4-2-4-3-4-",
+         "0--2--3-0--2--3-", "0--3--4-5--4--3-", "0--2--4-3--2--1-"]; // 3+3+2: the ballad's arpeggio
 
     /// <summary>Every bank, for the check that each pattern fills a bar with note values a tab can write.</summary>
     internal static IEnumerable<string> AllPatterns => Riffs.Concat(RiffFills).Concat(Gallops).Concat(GallopFills).Concat(Pedals)

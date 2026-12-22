@@ -141,7 +141,7 @@ public class SongBuilderTests
 
     [Theory]
     [MemberData(nameof(Styles))]
-    public void The_band_plays_drums_a_bass_on_the_roots_and_a_pentatonic_melody(string key)
+    public void The_band_plays_drums_a_bass_on_the_roots_and_a_sung_melody(string key)
     {
         var style = Style(key);
         var plan = SongPlan.Default(style);
@@ -160,10 +160,25 @@ public class SongBuilderTests
         Assert.Equal(NoteNames.Mod12(tonic + verse[0].Semitones), NoteNames.Mod12(bass[0].Midi));
         Assert.All(song.Band[1].Hits, h => Assert.InRange(h.Midi, 28, 47));
 
-        int[] pentatonic = SongBuilder.IsMinor(style) ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9];
+        var scale = style.Mode.Formula();
         var melody = song.Band[2].Hits;
         Assert.NotEmpty(melody);
-        Assert.All(melody, h => Assert.Contains(NoteNames.Mod12(h.Midi - tonic), pentatonic));
+        // the style's own scale; a note moved off a clash lands on the chord, which may lie outside it (bVII in major)
+        Assert.All(melody, h => Assert.True(scale.Contains(NoteNames.Mod12(h.Midi - tonic)) ||
+            ChordAt(h.StartWhole).Contains(NoteNames.Mod12(h.Midi)), $"{h.Midi} at {h.StartWhole}"));
+        // sung in phrases of two bars: a handful of notes, three or four pitches, room to breathe
+        foreach (var phrase in melody.GroupBy(h => (int)h.StartWhole / 2))
+        {
+            Assert.InRange(phrase.Count(), 4, 8);
+            Assert.InRange(phrase.Select(h => h.Midi).Distinct().Count(), 2, 5);
+            Assert.True(phrase.Sum(h => h.LengthWhole) < 1.85, "a phrase leaves a breath");
+        }
+        IReadOnlyList<int> ChordAt(double whole)
+        {
+            var b = (int)whole;
+            var steps = b < 4 || b >= 12 && b < 20 || b >= 28 && b < 36 ? ChordStep.ParseAll(plan.Mood.Chorus) : verse;
+            return (b < 4 ? verse : steps)[b % 4 % (b < 4 ? verse.Count : steps.Count)].PitchClasses(tonic);
+        }
         Assert.DoesNotContain(melody, h => h.StartWhole < 4 || h.StartWhole >= bars - 2); // no singing in the intro or the outro
     }
 
