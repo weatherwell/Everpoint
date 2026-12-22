@@ -173,5 +173,20 @@ public static class SongStyles
             [Texture.Ring, Texture.Picking]),
         OpenChords: true);
 
-    public static IReadOnlyList<SongStyle> All { get; } = [HeavyMetal, HeavierMetal, Rock, Acoustic];
+    /// <summary>Pop: a clean electric in G, open chords picked in the verse and strummed in the chorus, four on the floor.</summary>
+    public static SongStyle Pop { get; } = new("Pop", "Pop", "CleanElectric", Tuning.Standard, 43, ScaleType.Major, 115,
+        [
+            new("Uplifting", "IV V vi vi", "IV V vi I"),
+            new("Bright", "I V vi IV", "IV I V V"),
+            new("Bittersweet", "vi IV I V", "IV V iii vi"),
+        ],
+        Textures(
+            [Texture.Picking, Texture.Ring],
+            [Texture.Picking, Texture.Strum],
+            [Texture.Strum, Texture.Picking],
+            [Texture.Picking, Texture.Strum],
+            [Texture.Ring, Texture.Picking]),
+        OpenChords: true);
+
+    public static IReadOnlyList<SongStyle> All { get; } = [HeavyMetal, HeavierMetal, Rock, Pop, Acoustic];
 }

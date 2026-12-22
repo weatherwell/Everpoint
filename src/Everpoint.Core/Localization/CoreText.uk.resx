@@ -333,4 +333,14 @@
   <data name="Create_TrackMelody" xml:space="preserve"><value>Мелодія (синт)</value></data>
   <data name="Instrument_WideSynth" xml:space="preserve"><value>Широкий синт</value></data>
   <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Кілька розстроєних пилок: широкий, співучий лід</value></data>
+  <data name="Genre_Pop" xml:space="preserve"><value>Поп</value></data>
+  <data name="GenreInfo_Pop" xml:space="preserve"><value>Чиста гітара, рівна бочка і приспів, що запам'ятовується</value></data>
+  <data name="Style_Pop" xml:space="preserve"><value>Поп</value></data>
+  <data name="StyleInfo_Pop" xml:space="preserve"><value>Чиста електрогітара в соль мажорі: перебір у куплетах, бій у приспівах</value></data>
+  <data name="Mood_Uplifting" xml:space="preserve"><value>Піднесений</value></data>
+  <data name="MoodInfo_Uplifting" xml:space="preserve"><value>Підіймається з куплету і розкривається в приспіві</value></data>
+  <data name="Mood_Bright" xml:space="preserve"><value>Світлий</value></data>
+  <data name="MoodInfo_Bright" xml:space="preserve"><value>Сонячно і просто: чотири акорди, які знають усі</value></data>
+  <data name="Mood_Bittersweet" xml:space="preserve"><value>Щемкий</value></data>
+  <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Починається з мінорного акорду: радісно і трохи сумно водночас</value></data>
 </root>

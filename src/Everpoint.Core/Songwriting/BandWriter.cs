@@ -6,8 +6,9 @@ namespace Everpoint.Core.Songwriting;
 
 /// <summary>
 /// The band around a written guitar part: the most ordinary drum beats of the style, a bass that keeps to the
-/// chords' roots without standing out, and a simple melody on a wide synth where a voice would sing: question and
-/// answer in the pentatonic scale in the verse, a short hook of a few long notes in the chorus.
+/// chords' roots without standing out, and a simple melody on a wide synth where a voice would sing. Arranged the way
+/// songs build: the first verse starts thin (no bass, no snare), the end of a verse lifts towards the chorus (busier
+/// hats, the melody higher), the chorus is fullest.
 /// </summary>
 internal static class BandWriter
 {
@@ -22,7 +23,7 @@ internal static class BandWriter
 
     // ---- Drums (General MIDI numbers) ----
 
-    private const int Kick = 36, Snare = 38, SideStick = 37, Hat = 42, Ride = 51, Crash = 49, HighTom = 48, MidTom = 45, LowTom = 43;
+    private const int Kick = 36, Snare = 38, SideStick = 37, Clap = 39, Hat = 42, OpenHat = 46, Ride = 51, Crash = 49, HighTom = 48, MidTom = 45, LowTom = 43;
 
     /// <summary>A beat: for each drum the sixteenths it is struck on ('x').</summary>
     private sealed record Groove(string Kick, string Snare, string Cymbal, int CymbalDrum = Hat, int SnareDrum = Snare);
@@ -36,12 +37,15 @@ internal static class BandWriter
     private static readonly Groove Skank = new("x---x---x---x---", "--x---x---x---x-", "x-x-x-x-x-x-x-x-");
     private static readonly Groove SoftVerse = new("x-------x-------", "----x-------x---", "x-x-x-x-x-x-x-x-", Hat, SideStick);
     private static readonly Groove SoftChorus = new("x-------x-x-----", "----x-------x---", "x-x-x-x-x-x-x-x-", Ride);
+    private static readonly Groove PopVerse = new("x---x---x---x---", "----x-------x---", "x-x-x-x-x-x-x-x-", Hat, Clap); // four on the floor, a clap
+    private static readonly Groove PopChorus = new("x---x---x---x---", "----x-------x---", "--x---x---x---x-", OpenHat);
     private static readonly Groove Silent = new("x---------------", "----------------", "----------------", Crash);
 
     private static Groove GrooveFor(SongStyle style, PlannedBar bar) => bar.Texture switch
     {
         Texture.Ring => Silent,
         Texture.Gallop => GallopKicks,
+        _ when style.Genre == "Pop" => bar.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? PopChorus : PopVerse,
         _ when style.OpenChords => bar.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? SoftChorus with { Kick = BalladBeat.Kick } : SoftVerse,
         Texture.PowerChords when style.Genre == "Metal" => MetalChorus,
         Texture.PowerChords => RockChorus,
@@ -57,6 +61,10 @@ internal static class BandWriter
         {
             var bar = bars[i];
             var groove = GrooveFor(style, bar);
+            if (style.Genre != "Metal" && StartsThin(bars, i))
+                groove = groove with { Snare = "----------------", CymbalDrum = Hat, Kick = style.Genre == "Pop" ? "x---x---x---x---" : "x-------x-------" };
+            else if (style.Genre != "Metal" && LiftsToChorus(bars, i) && bar.Texture != Texture.Ring)
+                groove = groove with { Cymbal = "xxxxxxxxxxxxxxxx", CymbalDrum = Hat }; // sixteenths on the hat: the chorus is coming
             // the last bar of a section rolls into the next one: snare and toms down over beats 3 and 4
             var fill = bar.IsLastInSection && !bar.IsLast && bar.SectionBars > 1;
             var until = fill ? 8 : 16;
@@ -92,6 +100,15 @@ internal static class BandWriter
             var root = BassNote(tonicPc + bar.Chord.Semitones);
             var fifth = root + 7;
             if (bar.Texture == Texture.Ring) { hits.Add(Note(i, 0, 16, root)); continue; }
+            if (style.Genre != "Metal" && StartsThin(bars, i)) continue; // the bass comes in halfway through the first verse
+            if (style.Genre == "Pop" && bar.Kind == SongSectionKind.Chorus)
+            {
+                // the pop push: the root, then the next chord comes an eighth early, on the "and" of four
+                hits.Add(Note(i, 0, 6, root));
+                hits.Add(Note(i, 6, 2, root));
+                hits.Add(Note(i, 14, 2, i + 1 < bars.Count ? BassNote(tonicPc + bars[i + 1].Chord.Semitones) : root));
+                continue;
+            }
             if (style.OpenChords)
             {
                 // half notes root and fifth in the verse, a walking quarter feel in the chorus
@@ -116,6 +133,20 @@ internal static class BandWriter
             foreach (var (at, length) in Runs(held)) hits.Add(Note(i, at, length, root));
         }
         return hits;
+    }
+
+    /// <summary>The first half of the song's first verse: the band hasn't all come in yet.</summary>
+    private static bool StartsThin(IReadOnlyList<PlannedBar> bars, int i) =>
+        bars[i] is { Kind: SongSectionKind.Verse } bar && bars.First(b => b.Kind == SongSectionKind.Verse).Section == bar.Section &&
+        bar.InSection < bar.SectionBars / 2 && bar.SectionBars >= 4;
+
+    /// <summary>The last two bars of a verse that leads into a chorus.</summary>
+    private static bool LiftsToChorus(IReadOnlyList<PlannedBar> bars, int i)
+    {
+        var bar = bars[i];
+        var next = i + bar.SectionBars - bar.InSection;
+        return bar.Kind == SongSectionKind.Verse && bar.SectionBars >= 4 && bar.InSection >= bar.SectionBars - 2 &&
+            next < bars.Count && bars[next].Kind == SongSectionKind.Chorus;
     }
 
     /// <summary>The last note of a bar: a step into the next chord's root when the chord changes, else the root again.</summary>
@@ -161,10 +192,17 @@ internal static class BandWriter
     [
         "........x---x-x---x-x-----------", "x-----x-----x---x---------......", "....x-x---x---x---------........",
         "........x-x-x---x-------x-------", "x---x---x---x-------------------",
+        // pop: syncopated, off the beat, a held note tied over
+        "....x--.x-x-x---......x-x-x-----", "..x-x-x-x-x---x-------..........", "....x---x-x---x---x-------......",
     ];
 
     /// <summary>Hooks as steps of the scale above the tonic (0 the tonic, 4 the fifth): few notes, falling to rest.</summary>
-    private static readonly int[][] Hooks = [[4, 3, 2, 1, 2], [4, 4, 3, 2, 2], [2, 3, 4, 4, 2], [5, 4, 4, 2, 2], [4, 2, 3, 1, 1], [4, 5, 4, 2, 2]];
+    private static readonly int[][] Hooks =
+    [
+        [4, 3, 2, 1, 2], [4, 4, 3, 2, 2], [2, 3, 4, 4, 2], [5, 4, 4, 2, 2], [4, 2, 3, 1, 1], [4, 5, 4, 2, 2],
+        // up in the octave, as a pop chorus jumps above its verse: up the chord to the tonic, or turning around it
+        [2, 4, 7, 7, 4, 4, 4], [7, 8, 9, 8, 7, 7, 7], [7, 8, 8, 7, 7, 4, 4], [4, 7, 7, 8, 7, 7, 7],
+    ];
 
     private static List<BackingHit> Melody(SongStyle style, IReadOnlyList<PlannedBar> bars, Random random)
     {
@@ -196,16 +234,24 @@ internal static class BandWriter
             var phrase = bar.InSection / 2;
             var answer = phrase % 2 == 1;   // question, answer, question, answer
             var lift = phrase % 4 == 2 && bar.Kind != SongSectionKind.Chorus ? 1 : 0; // the third phrase a step higher: the line goes somewhere
+            if (LiftsToChorus(bars, i) && bar.SectionBars >= 6) { lift = 2; answer = false; } // the verse's last phrase climbs and stays open
             for (var k = 0; k < rhythm.Count; k++)
             {
                 var (x, length) = rhythm[k];
                 var step = steps[Math.Min(k, steps.Length - 1)] + lift;
                 var lastNote = k == rhythm.Count - 1;
                 // the question stops in the air (the second or the fifth), the answer comes home (the tonic or the third)
-                if (lastNote) step = answer ? (step >= 2 ? 2 : 0) : (step >= 3 ? 4 : 1);
+                // in the octave the line is in, so the end doesn't jump away from it
+                var octave = (int)Math.Floor(step / (double)formula.Count) * formula.Count;
+                var within = step - octave;
+                if (lastNote) step = octave + (answer ? (within >= 2 ? 2 : 0) : (within >= 3 ? 4 : 1));
                 var at = i + x / 16;
                 var chord = bars[at].Chord.PitchClasses(tonicPc);
-                hits.Add(Sung(i, x, length, Pitch(step), chord, length >= 4 || x % 8 == 0));
+                var sung = Sung(i, x, length, Pitch(step), chord, length >= 4 || x % 8 == 0);
+                // a phrase on one pitch only is a monotone, not a tune: its end then steps away
+                if (lastNote && hits.Count >= k && hits.Skip(hits.Count - k).All(h => h.Midi == sung.Midi))
+                    sung = sung with { Midi = Pitch(step - 1) == sung.Midi ? Pitch(step - 2) : Pitch(step - 1) };
+                hits.Add(sung);
             }
         }
         return hits;
@@ -216,6 +262,8 @@ internal static class BandWriter
     [
         [0, 1, 2, 2, 1, 0, 1, 0], [2, 1, 0, 1, 2, 1, 0, 0], [0, 0, 1, 2, 2, 1, 1, 0], [1, 2, 1, 0, -1, 0, 1, 0],
         [0, 1, 0, -1, 0, 1, 2, 1], [2, 2, 1, 0, 1, 0, -1, 0], [-1, 0, 1, 2, 1, 2, 1, 0],
+        // the pop verse: almost spoken on one note, a neighbour now and then, a small leap at the end
+        [1, 1, 0, 1, 1, 1, 0, 1], [1, 0, 1, 1, 1, 1, 0, 0], [0, 1, 1, 1, 0, -1, 2, 1],
     ];
 
     private static int[] VerseSteps(Random random, int centre) =>

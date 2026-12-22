@@ -333,4 +333,14 @@
   <data name="Create_TrackMelody" xml:space="preserve"><value>Melody (synth)</value></data>
   <data name="Instrument_WideSynth" xml:space="preserve"><value>Wide synth</value></data>
   <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Several detuned saws: a wide, singing lead</value></data>
+  <data name="Genre_Pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="GenreInfo_Pop" xml:space="preserve"><value>Clean guitar, four on the floor and a chorus you remember</value></data>
+  <data name="Style_Pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="StyleInfo_Pop" xml:space="preserve"><value>A clean electric in G: picked verses, strummed choruses</value></data>
+  <data name="Mood_Uplifting" xml:space="preserve"><value>Uplifting</value></data>
+  <data name="MoodInfo_Uplifting" xml:space="preserve"><value>Climbs from the verse and opens up in the chorus</value></data>
+  <data name="Mood_Bright" xml:space="preserve"><value>Bright</value></data>
+  <data name="MoodInfo_Bright" xml:space="preserve"><value>Sunny and simple, the four chords everyone knows</value></data>
+  <data name="Mood_Bittersweet" xml:space="preserve"><value>Bittersweet</value></data>
+  <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Starts on the minor chord: happy and a little sad at once</value></data>
 </root>

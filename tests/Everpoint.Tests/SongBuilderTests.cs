@@ -155,7 +155,7 @@ public class SongBuilderTests
 
         var tonic = NoteNames.Mod12(style.TonicMidi);
         var verse = ChordStep.ParseAll(plan.Mood.Verse);
-        var firstVerseBar = 4; // after a 4-bar intro
+        var firstVerseBar = 8; // the second half of the first verse (bars 4–11): the bass comes in there
         var bass = song.Band[1].Hits.Where(h => h.StartWhole >= firstVerseBar && h.StartWhole < firstVerseBar + 1).ToList();
         Assert.Equal(NoteNames.Mod12(tonic + verse[0].Semitones), NoteNames.Mod12(bass[0].Midi));
         Assert.All(song.Band[1].Hits, h => Assert.InRange(h.Midi, 28, 47));
