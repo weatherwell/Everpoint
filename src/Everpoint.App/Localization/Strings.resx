@@ -618,4 +618,5 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Create_FeelInfoSlow" xml:space="preserve"><value>{0} BPM: heavier, more room to breathe</value></data>
   <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM: the style's natural pace</value></data>
   <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM: urgent and driving</value></data>
+  <data name="Create_GuitarTrack" xml:space="preserve"><value>Guitar</value></data>
 </root>

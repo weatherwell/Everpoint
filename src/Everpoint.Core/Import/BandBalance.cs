@@ -28,6 +28,7 @@ public static class BandBalance
         BackingKind.Guitar => 0.40,
         BackingKind.Bass => 0.45,
         BackingKind.Drums => 0.65, // the groove: the part you play along to
+        BackingKind.Melody => 0.55, // the voice of a written song: over the band, a little under the guitar
         _ => 0.28,
     };
 

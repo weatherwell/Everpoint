@@ -269,6 +269,8 @@ public sealed partial class MainViewModel
         var song = SongBuilder.Build(CreatePlan(seed));
         OpenLent(new SavedConstruction(song.Phrase.Title ?? "", song.Phrase) { Tuning = song.Tuning.OpenStringsMidi, Tone = song.ToneId });
         Bpm = song.Phrase.Tempo;
+        _createdBand = song.Band; // after the phrase is in: opening it let go of any band before
+        OnSongChanged();
         SelectedFeaturedMode = EditorModes[0];
         Status = string.Format(Strings.Status_SongCreated, song.Phrase.Title);
     }

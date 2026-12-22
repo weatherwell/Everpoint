@@ -50,7 +50,7 @@ public partial class MainViewModel
     public bool ShowsVideo => IsVideoOn && CanUseVideo && ShowsPhraseRows;
 
     /// <summary>The song's other tracks can play along.</summary>
-    public bool ShowsBand => HasSong && IsSynthesised;
+    public bool ShowsBand => HasBand && IsSynthesised;
 
     /// <summary>The band and the count-in belong to the synthesised sound.</summary>
     public bool IsSynthesised => !(IsVideoOn && CanUseVideo);

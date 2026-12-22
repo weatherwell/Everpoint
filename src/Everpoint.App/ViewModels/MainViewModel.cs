@@ -133,7 +133,7 @@ public sealed partial class MainViewModel : ViewModelBase
             if (Exploring || IsPlayView) return;
             _origin = null;    // a new phrase from scratch
             StopPhrase();      // nothing left to play
-            _song = null;
+            _song = null; DropCreatedBand();
             SetVideo(null, 0);
             LendTone(null);
             if (_ownTuning is { } own) ApplyTuning(own);
@@ -438,6 +438,7 @@ public sealed partial class MainViewModel : ViewModelBase
         SetVideo(null, 0); // the one before had its own
         LendTone(null);
         _song = file;
+        DropCreatedBand();
         ApplyTuning(savedTuning ?? file.Tracks[track].Tuning);
         TrackChoices = file.Tracks.Where(t => t.IsSixStringGuitar).Select(t => new Choice(t.Index, t.Name, t.InstrumentType)).ToList();
         _selectedTrack = TrackChoices.FirstOrDefault(c => (int)c.Value == track);
@@ -2364,7 +2365,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         if (element is Phrase phrase)
         {
-            _song = null; // a phrase of its own: an opened song's band doesn't belong to it
+            _song = null; DropCreatedBand(); // a phrase of its own: an opened song's band doesn't belong to it
             SetVideo(null, 0);
             OnSongChanged();
             Bpm = phrase.Tempo;

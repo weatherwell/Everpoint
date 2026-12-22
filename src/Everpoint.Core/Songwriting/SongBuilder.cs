@@ -1,10 +1,19 @@
 using Everpoint.Core.Localization;
+using Everpoint.Core.Import;
 using Everpoint.Core.Model;
 
 namespace Everpoint.Core.Songwriting;
 
 /// <summary>A song put together: the tab, and the tuning and tone it is meant for.</summary>
-public sealed record BuiltSong(Phrase Phrase, Tuning Tuning, string ToneId);
+/// <param name="Band">Drums, bass and a melody that play along (empty when the plan asks for none).</param>
+public sealed record BuiltSong(Phrase Phrase, Tuning Tuning, string ToneId, IReadOnlyList<BackingTrack> Band);
+
+/// <summary>One bar of the song as it was planned: what the band reads to play along with the guitar.</summary>
+public sealed record PlannedBar(ChordStep Chord, SongSectionKind Kind, Texture Texture, int Section, int InSection, int SectionBars, bool IsLast)
+{
+    public bool IsFirstInSection => InSection == 0;
+    public bool IsLastInSection => InSection == SectionBars - 1;
+}
 
 /// <summary>
 /// Writes a song from a plan: each section takes its progression (verse or chorus chords of the mood), one bar per
@@ -22,14 +31,15 @@ public static class SongBuilder
         var steps = new List<PhraseStep>();
         var bars = new List<PhraseBar>();
         var tonicPc = NoteNames.Mod12(style.TonicMidi);
-        var minor = style.Mode.Formula() is { Count: > 2 } f && f[2] == 3;
+        var minor = IsMinor(style);
+        var planned = new List<PlannedBar>();
 
         for (var s = 0; s < plan.Sections.Count; s++)
         {
             var section = plan.Sections[s];
             var chords = section.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? plan.Mood.ChorusChords : plan.Mood.VerseChords;
             if (section.Kind == SongSectionKind.Bridge) chords = chords.Reverse().ToList(); // the same chords from the other end
-            var random = new Random(HashCode.Combine(plan.Seed, s, section.Kind, section.Texture) & int.MaxValue);
+            var random = new Random(Mix(plan.Seed, s, (int)section.Kind, (int)section.Texture));
             var player = new BarWriter(board, style, tonicPc, section.Texture, random);
             var count = Math.Clamp(section.Bars, 1, SectionPlan.MaxBars);
             for (var b = 0; b < count; b++)
@@ -39,11 +49,26 @@ public static class SongBuilder
                 var texture = last ? Texture.Ring : section.Texture;
                 steps.AddRange(player.Bar(chord, texture, fill: b == count - 1 && !last && count > 1, bar: b));
                 bars.Add(new PhraseBar(4, 4, b == 0 ? SectionName(section.Kind) : null));
+                planned.Add(new PlannedBar(chord, section.Kind, texture, s, b, count, last));
             }
         }
 
         var title = Loc.Format(Loc.Get("Create_Title"), style.Name, plan.Mood.Name);
-        return new BuiltSong(new Phrase(steps, plan.Tempo, 4, bars, title), style.Tuning, style.ToneId);
+        var band = plan.WithBand ? BandWriter.Write(style, planned, new Random(Mix(plan.Seed, 7, 77, 777))) : [];
+        return new BuiltSong(new Phrase(steps, plan.Tempo, 4, bars, title), style.Tuning, style.ToneId, band);
+    }
+
+    internal static bool IsMinor(SongStyle style) => style.Mode.Formula() is { Count: > 2 } f && f[2] == 3;
+
+    /// <summary>A seed from several numbers, the same in every run (HashCode.Combine changes from run to run).</summary>
+    internal static int Mix(params int[] parts)
+    {
+        unchecked
+        {
+            var h = 17;
+            foreach (var p in parts) h = h * 31 + p;
+            return h & int.MaxValue;
+        }
     }
 
     public static string SectionName(SongSectionKind kind) => Loc.Get("Section_" + kind);

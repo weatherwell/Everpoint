@@ -5,7 +5,7 @@ using Everpoint.Core.Sound;
 namespace Everpoint.Core.Import;
 
 /// <summary>What kind of part a backing track is: it decides the sound and how loud it sits under the main part.</summary>
-public enum BackingKind { Guitar, Bass, Drums, Other }
+public enum BackingKind { Guitar, Bass, Drums, Other, Melody }
 
 /// <summary>One note of a backing part, in whole notes from the start of the song.</summary>
 /// <param name="Midi">The pitch; for drums the General MIDI drum number (36 kick, 38 snare, 42 hi-hat…).</param>

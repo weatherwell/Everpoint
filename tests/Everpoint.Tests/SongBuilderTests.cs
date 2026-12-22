@@ -138,6 +138,43 @@ public class SongBuilderTests
             .Select(s => $"{s.Duration}:{string.Join(",", s.Notes.Select(n => $"{n.StringIndex}/{n.Fret}"))}"))).Distinct().Count();
         Assert.True(songs >= 18, $"{songs} different songs out of 20");
     }
+
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void The_band_plays_drums_a_bass_on_the_roots_and_a_pentatonic_melody(string key)
+    {
+        var style = Style(key);
+        var plan = SongPlan.Default(style);
+        var song = SongBuilder.Build(plan);
+        Assert.Equal([Everpoint.Core.Import.BackingKind.Drums, Everpoint.Core.Import.BackingKind.Bass, Everpoint.Core.Import.BackingKind.Melody],
+            song.Band.Select(t => t.Kind));
+        var bars = song.Phrase.Bars!.Count;
+        Assert.All(song.Band, t => Assert.All(t.Hits, h => Assert.InRange(h.StartWhole, 0, bars)));
+        Assert.Contains(song.Band[0].Hits, h => h.Midi == 38); // a snare
+        Assert.Contains(song.Band[0].Hits, h => h.Midi == 49); // a crash opens sections
+
+        var tonic = NoteNames.Mod12(style.TonicMidi);
+        var verse = ChordStep.ParseAll(plan.Mood.Verse);
+        var firstVerseBar = 4; // after a 4-bar intro
+        var bass = song.Band[1].Hits.Where(h => h.StartWhole >= firstVerseBar && h.StartWhole < firstVerseBar + 1).ToList();
+        Assert.Equal(NoteNames.Mod12(tonic + verse[0].Semitones), NoteNames.Mod12(bass[0].Midi));
+        Assert.All(song.Band[1].Hits, h => Assert.InRange(h.Midi, 28, 47));
+
+        int[] pentatonic = SongBuilder.IsMinor(style) ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9];
+        var melody = song.Band[2].Hits;
+        Assert.NotEmpty(melody);
+        Assert.All(melody, h => Assert.Contains(NoteNames.Mod12(h.Midi - tonic), pentatonic));
+        Assert.DoesNotContain(melody, h => h.StartWhole < 4 || h.StartWhole >= bars - 2); // no singing in the intro or the outro
+    }
+
+    [Fact]
+    public void The_chorus_hook_comes_back_the_same_each_time()
+    {
+        var song = SongBuilder.Build(SongPlan.Default(SongStyles.Rock) with { Seed = 5 });
+        string Hook(double from) => string.Join(" ", song.Band[2].Hits.Where(h => h.StartWhole >= from && h.StartWhole < from + 1).Select(h => $"{h.StartWhole - from}:{h.Midi}"));
+        Assert.Equal(Hook(12), Hook(16)); // the chorus starts at bar 12 (intro 4, verse 8): with its chords, every four bars
+        Assert.Equal(Hook(12), Hook(28)); // and so does the second chorus
+    }
 }
 
 /// <summary>The Create page: it covers the work area like Technique, and Build opens the song in the editor.</summary>
@@ -227,5 +264,17 @@ public class CreatePageTests
         Assert.Equal((105, 140, 170), (slow.Tempo, balanced.Tempo, fast.Tempo));
         Assert.Equal(balanced.Steps.Select(s => s.Duration), slow.Steps.Select(s => s.Duration));
         Assert.Equal(balanced.Steps.Select(s => s.Duration), fast.Steps.Select(s => s.Duration));
+    }
+
+    [Fact]
+    public void A_written_song_brings_its_band_into_the_mix_and_another_phrase_lets_it_go()
+    {
+        var vm = new Everpoint.App.ViewModels.MainViewModel();
+        vm.SelectedFeaturedMode = vm.Sections[0];
+        vm.BuildSongCommand.Execute(null);
+        Assert.True(vm.ShowsBand);
+        Assert.Equal(4, vm.MixTracks.Count); // guitar, drums, bass, melody
+        vm.ClearPhraseCommand.Execute(null);
+        Assert.False(vm.ShowsBand);
     }
 }

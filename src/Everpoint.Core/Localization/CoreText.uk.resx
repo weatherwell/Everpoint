@@ -328,4 +328,7 @@
   <data name="GenreInfo_Metal" xml:space="preserve"><value>Дісторшн і вага: рифи, галоп і глушіння</value></data>
   <data name="GenreInfo_Rock" xml:space="preserve"><value>Овердрайв і пауер-акорди: прямо, гучно і чіпко</value></data>
   <data name="GenreInfo_Acoustic" xml:space="preserve"><value>Відкриті акорди перебором і боєм: тепло й близько</value></data>
+  <data name="Create_TrackDrums" xml:space="preserve"><value>Барабани</value></data>
+  <data name="Create_TrackBass" xml:space="preserve"><value>Бас</value></data>
+  <data name="Create_TrackMelody" xml:space="preserve"><value>Мелодія (синт)</value></data>
 </root>

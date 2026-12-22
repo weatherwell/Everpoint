@@ -328,4 +328,7 @@
   <data name="GenreInfo_Metal" xml:space="preserve"><value>Distorted and heavy: riffs, gallops and palm mutes</value></data>
   <data name="GenreInfo_Rock" xml:space="preserve"><value>Overdrive and power chords: straight, loud and catchy</value></data>
   <data name="GenreInfo_Acoustic" xml:space="preserve"><value>Open chords, picked and strummed: warm and close</value></data>
+  <data name="Create_TrackDrums" xml:space="preserve"><value>Drums</value></data>
+  <data name="Create_TrackBass" xml:space="preserve"><value>Bass</value></data>
+  <data name="Create_TrackMelody" xml:space="preserve"><value>Melody (synth)</value></data>
 </root>

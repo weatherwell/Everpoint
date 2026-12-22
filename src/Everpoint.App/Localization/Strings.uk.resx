@@ -618,4 +618,5 @@
   <data name="Create_FeelInfoSlow" xml:space="preserve"><value>{0} BPM: важче, більше простору</value></data>
   <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM: природний темп стилю</value></data>
   <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM: напористо й драйвово</value></data>
+  <data name="Create_GuitarTrack" xml:space="preserve"><value>Гітара</value></data>
 </root>
