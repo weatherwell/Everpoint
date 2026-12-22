@@ -291,6 +291,7 @@ public partial class MainView : UserControl
     /// </summary>
     private void PlaceVideo()
     {
+        if (_staged) { PlaceVideoOnStage(); return; }
         var play = !_compact && DataContext is MainViewModel { IsPlayView: true };
         Panel target = _compact ? PageDock : play ? PageBody : TabsRow;
         if (VideoCard.Parent != target)
@@ -384,6 +385,8 @@ public partial class MainView : UserControl
             if (e.PropertyName == nameof(MainViewModel.IsPlayView)) ApplyPlayLayout();
             if (e.PropertyName is nameof(MainViewModel.ModeIndex) or nameof(MainViewModel.IsCovered)) { AlignTop(); FitSheetSoon(); }
             if (e.PropertyName is nameof(MainViewModel.IsPlayView) or nameof(MainViewModel.IsNeckHidden)) PlaceVideo();
+            if (e.PropertyName == nameof(MainViewModel.IsPlayView) && !vm.IsPlayView) vm.IsStage = false; // the stage is Play's
+            if (e.PropertyName == nameof(MainViewModel.IsStage)) ApplyStage(vm.IsStage);
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))
             {
@@ -651,5 +654,111 @@ public partial class MainView : UserControl
         _dragged = null;
         _isDragging = false;
         foreach (var card in SectionCards()) card.Classes.Set("dragged", false);
+    }
+
+    // ---- the stage: the neck and the video alone on a dark screen, to record the song ----
+
+    /// <summary>In the browser: the page fills the screen (true) or stops (false). Null on the desktop.</summary>
+    public static Action<bool>? FullScreen { get; set; }
+
+    private bool _staged;
+    private Avalonia.Threading.DispatcherTimer? _stageIdle;
+
+    /// <summary>
+    /// Onto the stage: the page (header, sheet, panels) is hidden, the neck and the song's video move under the glowing
+    /// logo. Back: they return to where they were and the page lays itself out again.
+    /// </summary>
+    private void ApplyStage(bool on)
+    {
+        if (on == _staged) return;
+        _staged = on;
+        ((Panel)NeckScroller.Parent!).Children.Remove(NeckScroller);
+        if (on)
+        {
+            StageBody.Children.Add(NeckScroller);
+            PlaceVideoOnStage();
+            Board.IsHitTestVisible = false; // a tap anywhere plays or pauses, the neck too
+            NeckScroller.HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden; // not in the picture; it still follows
+            Frame.IsVisible = false;
+            Stage.IsVisible = true;
+            StageGlow.Classes.Add("breathing");
+            Stage.Focus(); // Space and Esc keep working with the page hidden
+            ShowStageLeave();
+            FullScreen?.Invoke(true);
+        }
+        else
+        {
+            NeckRow.Children.Insert(0, NeckScroller);
+            StageBody.Children.Remove(VideoCard);
+            Board.IsHitTestVisible = true;
+            NeckScroller.HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+            StageGlow.Classes.Remove("breathing");
+            Stage.IsVisible = false;
+            Stage.Cursor = Avalonia.Input.Cursor.Default;
+            _stageIdle?.Stop();
+            Frame.IsVisible = true;
+            PlaceVideo();
+            AlignTop();
+            FitSheetSoon();
+            Focusable = true;
+            Focus();
+            FullScreen?.Invoke(false);
+        }
+    }
+
+    /// <summary>
+    /// The video over the neck, centred: on a wide screen larger than in the page (360 high), on a phone the whole width.
+    /// </summary>
+    private void PlaceVideoOnStage()
+    {
+        if (VideoCard.Parent != StageBody)
+        {
+            ((Panel?)VideoCard.Parent)?.Children.Remove(VideoCard);
+            StageBody.Children.Insert(0, VideoCard);
+        }
+        DockPanel.SetDock(VideoCard, Dock.Top);
+        VideoCard.Height = _compact ? double.NaN : 360 + VideoCard.Padding.Top * 2;
+        VideoCard.HorizontalAlignment = _compact ? Avalonia.Layout.HorizontalAlignment.Stretch : Avalonia.Layout.HorizontalAlignment.Center;
+        VideoCard.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
+        VideoCard.Margin = new Avalonia.Thickness(0, 0, 0, _compact ? 20 : 28);
+        VideoCard.ClearValue(Border.BackgroundProperty);
+        VideoSide.IsVisible = false;
+        VideoPlace.FillsWidth = _compact;
+        VideoPlace.Window = Stage;
+        StageBody.Margin = _compact ? new Avalonia.Thickness(0, 8, 0, 40) : new Avalonia.Thickness(28, 8, 28, 56);
+        StageBrand.Margin = new Avalonia.Thickness(0, _compact ? 28 : 40, 0, 8);
+    }
+
+    /// <summary>The browser left full screen by itself (its own Esc): off the stage too.</summary>
+    public void FullScreenChanged(bool on)
+    {
+        if (!on && DataContext is MainViewModel { IsStage: true } vm) vm.IsStage = false;
+    }
+
+    /// <summary>A tap on the stage plays or pauses; on the video or the way out it is theirs.</summary>
+    private void OnStagePressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        ShowStageLeave();
+        if (e.Source is Visual v && (Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(StageLeave, v) || v == StageLeave || Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(VideoCard, v))) return;
+        (DataContext as MainViewModel)?.PlayCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    private void OnStageMoved(object? sender, Avalonia.Input.PointerEventArgs e) => ShowStageLeave();
+
+    /// <summary>The way out and the pointer show while it moves, and go after a moment of stillness: out of the picture.</summary>
+    private void ShowStageLeave()
+    {
+        StageLeave.Opacity = 1;
+        Stage.Cursor = Avalonia.Input.Cursor.Default;
+        _stageIdle ??= new Avalonia.Threading.DispatcherTimer(TimeSpan.FromSeconds(2.5), Avalonia.Threading.DispatcherPriority.Normal, (_, _) =>
+        {
+            _stageIdle!.Stop();
+            if (!_staged) return;
+            StageLeave.Opacity = 0;
+            Stage.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.None);
+        });
+        _stageIdle.Stop();
+        _stageIdle.Start();
     }
 }

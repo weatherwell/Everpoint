@@ -50,5 +50,7 @@ internal sealed partial class Program
         Everpoint.App.Controls.ClipView.Player = new ClipPlayer();
         single.MainView = view;
         BrowserRoute.Listen(path => Avalonia.Threading.Dispatcher.UIThread.Post(() => view.ShowRoute(path)));
+        MainView.FullScreen = BrowserRoute.FullScreen;
+        BrowserRoute.ListenFullScreen(on => Avalonia.Threading.Dispatcher.UIThread.Post(() => view.FullScreenChanged(on)));
     }
 }

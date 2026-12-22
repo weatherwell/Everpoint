@@ -13,4 +13,6 @@ internal static partial class BrowserRoute
     [JSImport("replace", Module)] public static partial void Replace(string path, string title);
     [JSImport("path", Module)] public static partial string Path();
     [JSImport("listen", Module)] public static partial void Listen([JSMarshalAs<JSType.Function<JSType.String>>] Action<string> changed);
+    [JSImport("fullScreen", Module)] public static partial void FullScreen(bool on);
+    [JSImport("listenFullScreen", Module)] public static partial void ListenFullScreen([JSMarshalAs<JSType.Function<JSType.Boolean>>] Action<bool> changed);
 }

@@ -3,7 +3,7 @@ using Everpoint.App.Localization;
 namespace Everpoint.App.ViewModels;
 
 /// <summary>
-/// Speed up (experimental): the loop plays over and over, and every few times round the speed goes up a little, from
+/// Speed up: the loop plays over and over, and every few times round the speed goes up a little, from
 /// where the slider is to a goal. Nothing listens to the guitar: it is a patient metronome, not a judge.
 /// </summary>
 public sealed partial class MainViewModel

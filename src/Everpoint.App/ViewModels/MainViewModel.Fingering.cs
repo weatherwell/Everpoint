@@ -6,7 +6,7 @@ using Everpoint.Core.Model;
 namespace Everpoint.App.ViewModels;
 
 /// <summary>
-/// Experimental: fingering by hand. Which finger holds a note (shown on its dot), and where else on the neck the same
+/// Fingering by hand. Which finger holds a note (shown on its dot), and where else on the neck the same
 /// note is: on the next string five frets lower (four from the G to the B), on the one before five higher… Each place is
 /// tried out on the neck and heard before it is kept; the jumps from the note before and to the next one tell which
 /// place the hand likes best.
