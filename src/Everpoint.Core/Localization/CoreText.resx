@@ -191,7 +191,7 @@
   <data name="Error_LibraryDamaged" xml:space="preserve"><value>The library file was damaged. A backup was saved and a new library was started.</value></data>
   <data name="Error_LibraryRead" xml:space="preserve"><value>Couldn't read the library</value></data>
   <data name="Error_LibrarySave" xml:space="preserve"><value>Couldn't save the library</value></data>
-  <data name="Error_NotGuitarPro" xml:space="preserve"><value>This file can't be read as a Guitar Pro 7/8 (.gp) file</value></data>
+  <data name="Error_NotGuitarPro" xml:space="preserve"><value>This file can't be read as a Guitar Pro file</value></data>
   <data name="Gp_Untitled" xml:space="preserve"><value>Untitled</value></data>
   <data name="Gp_Track" xml:space="preserve"><value>Track {0}</value></data>
   <data name="Retune_TooLow" xml:space="preserve"><value>Can't switch to {0}: {1} on the {2}{3} is lower than the open {4}</value></data>

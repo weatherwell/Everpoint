@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\Everpoint.Desktop\Everpoint.Desktop.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

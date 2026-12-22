@@ -191,7 +191,7 @@
   <data name="Error_LibraryDamaged" xml:space="preserve"><value>Файл бібліотеки пошкоджено. Резервну копію збережено, створено нову бібліотеку.</value></data>
   <data name="Error_LibraryRead" xml:space="preserve"><value>Не вдалося прочитати бібліотеку</value></data>
   <data name="Error_LibrarySave" xml:space="preserve"><value>Не вдалося зберегти бібліотеку</value></data>
-  <data name="Error_NotGuitarPro" xml:space="preserve"><value>Цей файл не вдається прочитати як файл Guitar Pro 7/8 (.gp)</value></data>
+  <data name="Error_NotGuitarPro" xml:space="preserve"><value>Цей файл не вдається прочитати як файл Guitar Pro</value></data>
   <data name="Gp_Untitled" xml:space="preserve"><value>Без назви</value></data>
   <data name="Gp_Track" xml:space="preserve"><value>Доріжка {0}</value></data>
   <data name="Retune_TooLow" xml:space="preserve"><value>Не можна перейти на {0}: {1} на {2}{3} нижче за відкриту {4}</value></data>

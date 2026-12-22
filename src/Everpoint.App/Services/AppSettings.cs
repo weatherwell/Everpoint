@@ -11,12 +11,12 @@ namespace Everpoint.App.Services;
 public sealed class AppSettings
 {
     /// <summary>Languages the interface is translated into (two-letter codes).</summary>
-    public static IReadOnlyList<string> Languages { get; } = ["en", "uk"];
+    public static IReadOnlyList<string> Languages { get; } = ["en", "uk", "de", "fr"];
 
     public static string DefaultPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Everpoint", "settings.json");
 
-    /// <summary>"en" or "uk"; null = follow the system language.</summary>
+    /// <summary>"en", "uk", "de" or "fr"; null = follow the system language.</summary>
     public string? Language { get; set; }
 
     /// <summary>Tone, colours, tuning, metronome… (see <see cref="Services.Preferences"/>); null = all defaults.</summary>

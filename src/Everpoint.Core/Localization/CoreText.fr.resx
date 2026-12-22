@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Scale_Major" xml:space="preserve"><value>majeure</value></data>
+  <data name="ScaleMood_Major" xml:space="preserve"><value>Lumineux, joyeux, simple</value></data>
+  <data name="Scale_Dorian" xml:space="preserve"><value>dorienne</value></data>
+  <data name="ScaleMood_Dorian" xml:space="preserve"><value>Cool, jazzy, mineur plein d’espoir</value></data>
+  <data name="Scale_Phrygian" xml:space="preserve"><value>phrygienne</value></data>
+  <data name="ScaleMood_Phrygian" xml:space="preserve"><value>Sombre, espagnol, metal</value></data>
+  <data name="Scale_Lydian" xml:space="preserve"><value>lydienne</value></data>
+  <data name="ScaleMood_Lydian" xml:space="preserve"><value>Rêveur, flottant, cinématographique</value></data>
+  <data name="Scale_Mixolydian" xml:space="preserve"><value>mixolydienne</value></data>
+  <data name="ScaleMood_Mixolydian" xml:space="preserve"><value>Décontracté, rock, majeur bluesy</value></data>
+  <data name="Scale_NaturalMinor" xml:space="preserve"><value>mineure naturelle</value></data>
+  <data name="ScaleMood_NaturalMinor" xml:space="preserve"><value>Triste, calme, pensif</value></data>
+  <data name="Scale_Locrian" xml:space="preserve"><value>locrienne</value></data>
+  <data name="ScaleMood_Locrian" xml:space="preserve"><value>Instable, inquiétant</value></data>
+  <data name="Scale_MelodicMinor" xml:space="preserve"><value>mineure mélodique</value></data>
+  <data name="ScaleMood_MelodicMinor" xml:space="preserve"><value>Mineur doux et jazzy</value></data>
+  <data name="Scale_DorianFlat2" xml:space="preserve"><value>dorienne ♭2</value></data>
+  <data name="ScaleMood_DorianFlat2" xml:space="preserve"><value>Sombre, exotique, jazzy</value></data>
+  <data name="Scale_LydianAugmented" xml:space="preserve"><value>lydienne augmentée</value></data>
+  <data name="ScaleMood_LydianAugmented" xml:space="preserve"><value>Lumineux, étrange, en suspens</value></data>
+  <data name="Scale_LydianDominant" xml:space="preserve"><value>lydienne dominante</value></data>
+  <data name="ScaleMood_LydianDominant" xml:space="preserve"><value>Espiègle, fusion, comme un dessin animé</value></data>
+  <data name="Scale_MixolydianFlat6" xml:space="preserve"><value>mixolydienne ♭6</value></data>
+  <data name="ScaleMood_MixolydianFlat6" xml:space="preserve"><value>Doux-amer, épique</value></data>
+  <data name="Scale_LocrianNatural2" xml:space="preserve"><value>locrienne ♮2</value></data>
+  <data name="ScaleMood_LocrianNatural2" xml:space="preserve"><value>Tendu, pour les accords m7♭5</value></data>
+  <data name="Scale_Altered" xml:space="preserve"><value>altérée</value></data>
+  <data name="ScaleMood_Altered" xml:space="preserve"><value>Tension maximale sur une dominante</value></data>
+  <data name="Scale_HarmonicMinor" xml:space="preserve"><value>mineure harmonique</value></data>
+  <data name="ScaleMood_HarmonicMinor" xml:space="preserve"><value>Dramatique, oriental, classique</value></data>
+  <data name="Scale_LocrianNatural6" xml:space="preserve"><value>locrienne ♮6</value></data>
+  <data name="ScaleMood_LocrianNatural6" xml:space="preserve"><value>Sombre, mystérieux</value></data>
+  <data name="Scale_IonianSharp5" xml:space="preserve"><value>ionienne ♯5</value></data>
+  <data name="ScaleMood_IonianSharp5" xml:space="preserve"><value>Lumineux mais inquiet</value></data>
+  <data name="Scale_DorianSharp4" xml:space="preserve"><value>dorienne ♯4</value></data>
+  <data name="ScaleMood_DorianSharp4" xml:space="preserve"><value>Tzigane, Europe de l’Est</value></data>
+  <data name="Scale_PhrygianDominant" xml:space="preserve"><value>phrygienne dominante</value></data>
+  <data name="ScaleMood_PhrygianDominant" xml:space="preserve"><value>Flamenco, Moyen-Orient, metal</value></data>
+  <data name="Scale_LydianSharp2" xml:space="preserve"><value>lydienne ♯2</value></data>
+  <data name="ScaleMood_LydianSharp2" xml:space="preserve"><value>Exotique, scintillant</value></data>
+  <data name="Scale_Ultralocrian" xml:space="preserve"><value>ultralocrienne</value></data>
+  <data name="ScaleMood_Ultralocrian" xml:space="preserve"><value>Très sombre, pour les accords diminués</value></data>
+  <data name="Scale_MajorPentatonic" xml:space="preserve"><value>pentatonique majeure</value></data>
+  <data name="ScaleMood_MajorPentatonic" xml:space="preserve"><value>Enjoué, country, folk</value></data>
+  <data name="Scale_MinorPentatonic" xml:space="preserve"><value>pentatonique mineure</value></data>
+  <data name="ScaleMood_MinorPentatonic" xml:space="preserve"><value>Blues, rock, un peu triste</value></data>
+  <data name="Scale_DominantPentatonic" xml:space="preserve"><value>pentatonique dominante</value></data>
+  <data name="ScaleMood_DominantPentatonic" xml:space="preserve"><value>Majeur bluesy, sur les accords de septième</value></data>
+  <data name="Scale_MinorSixthPentatonic" xml:space="preserve"><value>pentatonique mineure 6</value></data>
+  <data name="ScaleMood_MinorSixthPentatonic" xml:space="preserve"><value>Couleur dorienne, soul</value></data>
+  <data name="Scale_Blues" xml:space="preserve"><value>blues</value></data>
+  <data name="ScaleMood_Blues" xml:space="preserve"><value>Rugueux, soul, bluesy</value></data>
+  <data name="Scale_MajorBlues" xml:space="preserve"><value>blues majeure</value></data>
+  <data name="ScaleMood_MajorBlues" xml:space="preserve"><value>Blues joyeux, country</value></data>
+  <data name="Scale_WholeTone" xml:space="preserve"><value>par tons</value></data>
+  <data name="ScaleMood_WholeTone" xml:space="preserve"><value>Rêveur, en apesanteur</value></data>
+  <data name="Scale_DiminishedHalfWhole" xml:space="preserve"><value>diminuée demi-ton/ton</value></data>
+  <data name="ScaleMood_DiminishedHalfWhole" xml:space="preserve"><value>Tendu, pour les accords 7♭9</value></data>
+  <data name="Scale_DiminishedWholeHalf" xml:space="preserve"><value>diminuée ton/demi-ton</value></data>
+  <data name="ScaleMood_DiminishedWholeHalf" xml:space="preserve"><value>Plein de suspense, pour les accords diminués</value></data>
+  <data name="Scale_Augmented" xml:space="preserve"><value>augmentée</value></data>
+  <data name="ScaleMood_Augmented" xml:space="preserve"><value>Anguleux, moderne, science-fiction</value></data>
+  <data name="Scale_BebopMajor" xml:space="preserve"><value>bebop majeure</value></data>
+  <data name="ScaleMood_BebopMajor" xml:space="preserve"><value>Lignes majeures qui swinguent</value></data>
+  <data name="Scale_BebopDominant" xml:space="preserve"><value>bebop dominante</value></data>
+  <data name="ScaleMood_BebopDominant" xml:space="preserve"><value>Lignes de jazz classiques sur les accords de septième</value></data>
+  <data name="Scale_BebopDorian" xml:space="preserve"><value>bebop dorienne</value></data>
+  <data name="ScaleMood_BebopDorian" xml:space="preserve"><value>Lignes mineures qui swinguent</value></data>
+  <data name="Scale_HungarianMinor" xml:space="preserve"><value>mineure hongroise</value></data>
+  <data name="ScaleMood_HungarianMinor" xml:space="preserve"><value>Sombre, tzigane, dramatique</value></data>
+  <data name="Scale_DoubleHarmonic" xml:space="preserve"><value>double harmonique</value></data>
+  <data name="ScaleMood_DoubleHarmonic" xml:space="preserve"><value>Arabe, byzantin</value></data>
+  <data name="Scale_Hirajoshi" xml:space="preserve"><value>hirajoshi</value></data>
+  <data name="ScaleMood_Hirajoshi" xml:space="preserve"><value>Japonais, calme et mélancolique</value></data>
+  <data name="Scale_InSen" xml:space="preserve"><value>in-sen</value></data>
+  <data name="ScaleMood_InSen" xml:space="preserve"><value>Japonais, dépouillé et obsédant</value></data>
+  <data name="ScaleFamily_MajorModes" xml:space="preserve"><value>majeure</value></data>
+  <data name="ScaleFamily_MelodicMinorModes" xml:space="preserve"><value>mineure mélodique</value></data>
+  <data name="ScaleFamily_HarmonicMinorModes" xml:space="preserve"><value>mineure harmonique</value></data>
+  <data name="ScaleFamily_PentatonicBlues" xml:space="preserve"><value>pentatonique et blues</value></data>
+  <data name="ScaleFamily_Symmetric" xml:space="preserve"><value>symétriques</value></data>
+  <data name="ScaleFamily_Bebop" xml:space="preserve"><value>bebop</value></data>
+  <data name="ScaleFamily_World" xml:space="preserve"><value>du monde</value></data>
+  <data name="Chord_Major" xml:space="preserve"><value>majeur</value></data>
+  <data name="ChordMood_Major" xml:space="preserve"><value>Lumineux, stable, joyeux</value></data>
+  <data name="Chord_Minor" xml:space="preserve"><value>mineur</value></data>
+  <data name="ChordMood_Minor" xml:space="preserve"><value>Triste, sérieux, émouvant</value></data>
+  <data name="Chord_Diminished" xml:space="preserve"><value>diminué</value></data>
+  <data name="ChordMood_Diminished" xml:space="preserve"><value>Tendu, veut se résoudre</value></data>
+  <data name="Chord_Augmented" xml:space="preserve"><value>augmenté</value></data>
+  <data name="ChordMood_Augmented" xml:space="preserve"><value>Rêveur, mystérieux, non résolu</value></data>
+  <data name="Chord_Sus2" xml:space="preserve"><value>sus2</value></data>
+  <data name="ChordMood_Sus2" xml:space="preserve"><value>Ouvert, aérien, neutre</value></data>
+  <data name="Chord_Sus4" xml:space="preserve"><value>sus4</value></data>
+  <data name="ChordMood_Sus4" xml:space="preserve"><value>En suspens, dans l’attente</value></data>
+  <data name="Chord_Power" xml:space="preserve"><value>power chord</value></data>
+  <data name="ChordMood_Power" xml:space="preserve"><value>Lourd, neutre, rock et metal</value></data>
+  <data name="ExtensionMood_Sixth" xml:space="preserve"><value>Chaleureux, nostalgique</value></data>
+  <data name="ExtensionMood_Seventh" xml:space="preserve"><value>Bluesy, agité</value></data>
+  <data name="ExtensionMood_MajorSeventh" xml:space="preserve"><value>Doux, rêveur, jazzy</value></data>
+  <data name="ExtensionMood_Ninth" xml:space="preserve"><value>Riche, coloré</value></data>
+  <data name="ExtensionMood_Eleventh" xml:space="preserve"><value>Ouvert, moderne, flottant</value></data>
+  <data name="ExtensionMood_Thirteenth" xml:space="preserve"><value>Luxuriant, raffiné</value></data>
+  <data name="ExtensionMood_FlatNinth" xml:space="preserve"><value>Tension sombre, espagnole</value></data>
+  <data name="ExtensionMood_SharpNinth" xml:space="preserve"><value>Rugueux, l’« accord Hendrix »</value></data>
+  <data name="ExtensionMood_SharpEleventh" xml:space="preserve"><value>Lumineux, scintillement lydien</value></data>
+  <data name="ExtensionMood_FlatThirteenth" xml:space="preserve"><value>Sombre, doux-amer</value></data>
+  <data name="Error_ExtensionTwice" xml:space="preserve"><value>Cette extension est déjà ajoutée</value></data>
+  <data name="Error_SevenAndMaj7" xml:space="preserve"><value>7 et maj7 ne peuvent pas être combinés : ce sont deux versions du même degré</value></data>
+  <data name="Error_SixAndThirteen" xml:space="preserve"><value>6 et 13 ne peuvent pas être combinés : c’est la même note</value></data>
+  <data name="Error_PowerExtensions" xml:space="preserve"><value>Un power chord n’a que la fondamentale et la quinte : pas d’extensions</value></data>
+  <data name="Error_SameTension" xml:space="preserve"><value>{0} et {1} ne peuvent pas être combinés : ce sont deux versions de la même tension</value></data>
+  <data name="Error_ExtensionInTriad" xml:space="preserve"><value>{0} est déjà dans un accord {1} : c’est la même note que sa {2}</value></data>
+  <data name="Interval_0" xml:space="preserve"><value>unisson</value></data>
+  <data name="IntervalMood_0" xml:space="preserve"><value>La même note</value></data>
+  <data name="Interval_1" xml:space="preserve"><value>seconde mineure</value></data>
+  <data name="IntervalMood_1" xml:space="preserve"><value>Aigu, anxieux, dissonant</value></data>
+  <data name="Interval_2" xml:space="preserve"><value>seconde majeure</value></data>
+  <data name="IntervalMood_2" xml:space="preserve"><value>Légère tension, instable</value></data>
+  <data name="Interval_3" xml:space="preserve"><value>tierce mineure</value></data>
+  <data name="IntervalMood_3" xml:space="preserve"><value>Mineur : triste, chagrin</value></data>
+  <data name="Interval_4" xml:space="preserve"><value>tierce majeure</value></data>
+  <data name="IntervalMood_4" xml:space="preserve"><value>Majeur : gai, lumineux</value></data>
+  <data name="Interval_5" xml:space="preserve"><value>quarte juste</value></data>
+  <data name="IntervalMood_5" xml:space="preserve"><value>Solennel, puissant, comme un hymne</value></data>
+  <data name="Interval_6" xml:space="preserve"><value>triton</value></data>
+  <data name="IntervalMood_6" xml:space="preserve"><value>Dissonant, tendu, dangereux</value></data>
+  <data name="Interval_7" xml:space="preserve"><value>quinte juste</value></data>
+  <data name="IntervalMood_7" xml:space="preserve"><value>Puissant, le cœur de la musique lourde</value></data>
+  <data name="Interval_8" xml:space="preserve"><value>sixte mineure</value></data>
+  <data name="IntervalMood_8" xml:space="preserve"><value>Épique, sombre, dramatique</value></data>
+  <data name="Interval_9" xml:space="preserve"><value>sixte majeure</value></data>
+  <data name="IntervalMood_9" xml:space="preserve"><value>Lumineux, clair, calme</value></data>
+  <data name="Interval_10" xml:space="preserve"><value>septième mineure</value></data>
+  <data name="IntervalMood_10" xml:space="preserve"><value>Ample, agité</value></data>
+  <data name="Interval_11" xml:space="preserve"><value>septième majeure</value></data>
+  <data name="IntervalMood_11" xml:space="preserve"><value>Instable, veut se résoudre</value></data>
+  <data name="Interval_12" xml:space="preserve"><value>octave</value></data>
+  <data name="IntervalMood_12" xml:space="preserve"><value>Pur, stable</value></data>
+  <data name="Note_Describe" xml:space="preserve"><value>Note {0}, {1} Hz</value></data>
+  <data name="Phrase_Empty" xml:space="preserve"><value>Phrase vide</value></data>
+  <data name="Phrase_Name" xml:space="preserve"><value>Phrase – {0}</value></data>
+  <data name="Phrase_HintEmpty" xml:space="preserve"><value>Choisis une durée, clique sur le manche pour placer des notes dans le pas, puis ajoute le pas suivant.</value></data>
+  <data name="Phrase_Summary" xml:space="preserve"><value>{0}, {1} en {2}/4 à {3} BPM :</value></data>
+  <data name="Phrase_Tie" xml:space="preserve"><value>liaison</value></data>
+  <data name="Phrase_Rest" xml:space="preserve"><value>silence</value></data>
+  <data name="Error_FirstStepTied" xml:space="preserve"><value>Le premier pas ne peut pas être lié : il n’y a rien avant lui</value></data>
+  <data name="Error_StepOneNotePerString" xml:space="preserve"><value>Un pas ne peut avoir qu’une note par corde</value></data>
+  <data name="Voicing_Empty" xml:space="preserve"><value>Accord vide</value></data>
+  <data name="Voicing_HintEmpty" xml:space="preserve"><value>Clique sur le manche pour placer des notes sur les cordes (une par corde).</value></data>
+  <data name="Voicing_Chord" xml:space="preserve"><value>{0}, position {1} : {2}</value></data>
+  <data name="Voicing_Plain" xml:space="preserve"><value>Accord personnalisé {0} : {1}</value></data>
+  <data name="Error_VoicingOneNotePerString" xml:space="preserve"><value>Un accord ne peut avoir qu’une note par corde</value></data>
+  <data name="Error_NegativeFret" xml:space="preserve"><value>La case ne peut pas être négative</value></data>
+  <data name="Error_StringOutside" xml:space="preserve"><value>La corde {0} est hors de 0–{1}</value></data>
+  <data name="Error_FretOutside" xml:space="preserve"><value>La case {0} est hors de 0–{1}</value></data>
+  <data name="Error_UnknownNote" xml:space="preserve"><value>Note inconnue « {0} »</value></data>
+  <data name="Error_OctaveOutside" xml:space="preserve"><value>L’octave {0} est hors de 0–8</value></data>
+  <data name="Error_PitchClassOutside" xml:space="preserve"><value>Le numéro de note {0} est hors de 0–11</value></data>
+  <data name="Error_LibraryDamaged" xml:space="preserve"><value>Le fichier de la bibliothèque était endommagé. Une sauvegarde a été faite et une nouvelle bibliothèque a été créée.</value></data>
+  <data name="Error_LibraryRead" xml:space="preserve"><value>Impossible de lire la bibliothèque</value></data>
+  <data name="Error_LibrarySave" xml:space="preserve"><value>Impossible d’enregistrer la bibliothèque</value></data>
+  <data name="Error_NotGuitarPro" xml:space="preserve"><value>Ce fichier ne peut pas être lu comme un fichier Guitar Pro</value></data>
+  <data name="Gp_Untitled" xml:space="preserve"><value>Sans titre</value></data>
+  <data name="Gp_Track" xml:space="preserve"><value>Piste {0}</value></data>
+  <data name="Retune_TooLow" xml:space="preserve"><value>Impossible de passer en {0} : {1} sur la {2}{3} est plus grave que la {4} à vide</value></data>
+  <data name="Retune_TooHigh" xml:space="preserve"><value>Impossible de passer en {0} : {1} sur la {2}{3} dépasserait la case {4}</value></data>
+  <data name="Retune_Step" xml:space="preserve"><value> (pas {0})</value></data>
+  <data name="String_On" xml:space="preserve"><value>{0}e corde</value></data>
+  <data name="String_Label" xml:space="preserve"><value>{0}e corde</value></data>
+  <data name="Tuning_Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Tuning_EbStandard" xml:space="preserve"><value>Mi♭ standard</value></data>
+  <data name="Tuning_DStandard" xml:space="preserve"><value>Ré standard</value></data>
+  <data name="Tuning_Custom" xml:space="preserve"><value>Personnalisé</value></data>
+  <data name="Duration_Whole" xml:space="preserve"><value>ronde</value></data>
+  <data name="Duration_Half" xml:space="preserve"><value>blanche</value></data>
+  <data name="Duration_Quarter" xml:space="preserve"><value>noire</value></data>
+  <data name="Duration_Eighth" xml:space="preserve"><value>croche</value></data>
+  <data name="Duration_Sixteenth" xml:space="preserve"><value>double croche</value></data>
+  <data name="Duration_Dotted" xml:space="preserve"><value>{0} pointée</value></data>
+  <data name="Duration_Triplet" xml:space="preserve"><value>{0} de triolet</value></data>
+  <data name="Shape_PatternHint" xml:space="preserve"><value>Motif {0} : commence sur le degré {0} de la 6e corde, {1} notes par corde</value></data>
+  <data name="Shape_BoxHint" xml:space="preserve"><value>Box {0} de la {1}, plus la blue note ({2})</value></data>
+  <data name="Shape_RootHint" xml:space="preserve"><value>Fondamentale sur la {0}, seulement les notes à quelques cases autour</value></data>
+  <data name="Shape_Title3Nps" xml:space="preserve"><value>Motif 3 notes par corde</value></data>
+  <data name="Shape_TitleBox" xml:space="preserve"><value>Box</value></data>
+  <data name="Shape_TitleRoot" xml:space="preserve"><value>Fondamentale sur</value></data>
+  <data name="Plural_Bar" xml:space="preserve"><value>{0} mesure|{0} mesures</value></data>
+  <data name="Plural_Step" xml:space="preserve"><value>{0} pas|{0} pas</value></data>
+  <data name="Instrument_Acoustic" xml:space="preserve"><value>Acoustique</value></data>
+  <data name="InstrumentInfo_Acoustic" xml:space="preserve"><value>Folk à cordes acier : brillante et ouverte</value></data>
+  <data name="Instrument_Nylon" xml:space="preserve"><value>Nylon</value></data>
+  <data name="InstrumentInfo_Nylon" xml:space="preserve"><value>Guitare classique : chaude, ronde, jouée aux doigts</value></data>
+  <data name="Instrument_Clean" xml:space="preserve"><value>Électrique clean</value></data>
+  <data name="InstrumentInfo_Clean" xml:space="preserve"><value>Guitare électrique, ampli clair : long sustain, son doux</value></data>
+  <data name="Instrument_Overdrive" xml:space="preserve"><value>Overdrive</value></data>
+  <data name="InstrumentInfo_Overdrive" xml:space="preserve"><value>Guitare électrique, ampli saturé : épais, soutenu, rock</value></data>
+  <data name="Instrument_Synth" xml:space="preserve"><value>Synthé</value></data>
+  <data name="InstrumentInfo_Synth" xml:space="preserve"><value>Synthétiseur : dents de scie désaccordées et chaudes, filtre en mouvement</value></data>
+  <data name="Instrument_Bass" xml:space="preserve"><value>Basse</value></data>
+  <data name="InstrumentInfo_Bass" xml:space="preserve"><value>Basse électrique pour le groupe d’accompagnement</value></data>
+  <data name="Instrument_Drums" xml:space="preserve"><value>Batterie</value></data>
+  <data name="InstrumentInfo_Drums" xml:space="preserve"><value>Batterie synthétisée pour le groupe d’accompagnement</value></data>
+  <data name="Featured_OdeToJoy" xml:space="preserve"><value>Hymne à la joie</value></data>
+  <data name="Featured_OdeToJoy_By" xml:space="preserve"><value>Ludwig van Beethoven</value></data>
+  <data name="Featured_FurElise" xml:space="preserve"><value>Lettre à Élise (début)</value></data>
+  <data name="Featured_FurElise_By" xml:space="preserve"><value>Ludwig van Beethoven</value></data>
+  <data name="Featured_MinuetInG" xml:space="preserve"><value>Menuet en sol</value></data>
+  <data name="Featured_MinuetInG_By" xml:space="preserve"><value>Christian Petzold</value></data>
+  <data name="Featured_BourreeEMinor" xml:space="preserve"><value>Bourrée en mi mineur (thème)</value></data>
+  <data name="Featured_BourreeEMinor_By" xml:space="preserve"><value>Jean-Sébastien Bach</value></data>
+  <data name="Featured_CanonInD" xml:space="preserve"><value>Canon en ré (arpèges)</value></data>
+  <data name="Featured_CanonInD_By" xml:space="preserve"><value>Johann Pachelbel</value></data>
+  <data name="Featured_MountainKing" xml:space="preserve"><value>Dans l’antre du roi de la montagne</value></data>
+  <data name="Featured_MountainKing_By" xml:space="preserve"><value>Edvard Grieg</value></data>
+  <data name="Featured_Greensleeves" xml:space="preserve"><value>Greensleeves</value></data>
+  <data name="Featured_Greensleeves_By" xml:space="preserve"><value>Traditionnel, Angleterre</value></data>
+  <data name="Featured_AmazingGrace" xml:space="preserve"><value>Amazing Grace</value></data>
+  <data name="Featured_AmazingGrace_By" xml:space="preserve"><value>Traditionnel, États-Unis</value></data>
+  <data name="Featured_DrunkenSailor" xml:space="preserve"><value>Drunken Sailor</value></data>
+  <data name="Featured_DrunkenSailor_By" xml:space="preserve"><value>Chant de marins traditionnel</value></data>
+  <data name="Featured_Sakura" xml:space="preserve"><value>Sakura Sakura</value></data>
+  <data name="Featured_Sakura_By" xml:space="preserve"><value>Traditionnel, Japon</value></data>
+  <data name="Featured_Spider" xml:space="preserve"><value>Araignée chromatique</value></data>
+  <data name="Featured_Spider_By" xml:space="preserve"><value>Exercice : quatre doigts, toutes les cordes</value></data>
+  <data name="Featured_PentatonicTriplets" xml:space="preserve"><value>Triolets pentatoniques</value></data>
+  <data name="Featured_PentatonicTriplets_By" xml:space="preserve"><value>Exercice : pentatonique de la mineur, box 1</value></data>
+  <data name="Featured_ThreePerString" xml:space="preserve"><value>Trois notes par corde</value></data>
+  <data name="Featured_ThreePerString_By" xml:space="preserve"><value>Exercice : la mineur naturel</value></data>
+  <data name="Featured_Fingerpicking" xml:space="preserve"><value>Fingerpicking en do</value></data>
+  <data name="Featured_Fingerpicking_By" xml:space="preserve"><value>Exercice : C, Am, Fmaj7, G</value></data>
+  <data name="Featured_BluesShuffle" xml:space="preserve"><value>Blues shuffle 12 mesures en la</value></data>
+  <data name="Featured_BluesShuffle_By" xml:space="preserve"><value>Exercice : rythmique avec swing</value></data>
+  <data name="Featured_Gallop" xml:space="preserve"><value>Galop metal en mi</value></data>
+  <data name="Featured_Gallop_By" xml:space="preserve"><value>Exercice : palm mute et power chords</value></data>
+  <data name="Instrument_Distortion" xml:space="preserve"><value>Distorsion</value></data>
+  <data name="InstrumentInfo_Distortion" xml:space="preserve"><value>Guitare électrique, gros gain : lourd, serré, rugissant</value></data>
+  <data name="Featured_OpenRoad" xml:space="preserve"><value>Open Road</value></data>
+  <data name="Featured_OpenRoad_By" xml:space="preserve"><value>Acoustique : accords arpégés, puis grattés</value></data>
+  <data name="Featured_ScaleRuns" xml:space="preserve"><value>Traits de gammes</value></data>
+  <data name="Featured_ScaleRuns_By" xml:space="preserve"><value>Shred : traits rapides sur tout le manche</value></data>
+  <data name="Featured_FunkInE" xml:space="preserve"><value>Funk en mi</value></data>
+  <data name="Featured_FunkInE_By" xml:space="preserve"><value>Funk : accords de neuvième, cordes étouffées, une réponse grave</value></data>
+  <data name="Featured_JazzInC" xml:space="preserve"><value>Jazz en do</value></data>
+  <data name="Featured_JazzInC_By" xml:space="preserve"><value>Jazz : accords II–V–I et une ligne qui swingue</value></data>
+  <data name="Featured_ThrashRiff" xml:space="preserve"><value>Riff de thrash metal</value></data>
+  <data name="Featured_ThrashRiff_By" xml:space="preserve"><value>Metal : le riff de l’analyse Technique</value></data>
+</root>

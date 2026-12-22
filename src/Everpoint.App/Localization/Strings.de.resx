@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Everpoint</value></data>
+  <data name="Tab_Note" xml:space="preserve"><value>Ton</value></data>
+  <data name="Tab_Chord" xml:space="preserve"><value>Akkord</value></data>
+  <data name="Tab_Scale" xml:space="preserve"><value>Tonleiter</value></data>
+  <data name="Tab_Interval" xml:space="preserve"><value>Intervall</value></data>
+  <data name="Header_Type" xml:space="preserve"><value>Art</value></data>
+  <data name="Header_Extensions" xml:space="preserve"><value>Erweiterungen</value></data>
+  <data name="Header_Common" xml:space="preserve"><value>Gängig</value></data>
+  <data name="Header_Family" xml:space="preserve"><value>Familie</value></data>
+  <data name="Header_Scale" xml:space="preserve"><value>Tonleiter</value></data>
+  <data name="Header_Size" xml:space="preserve"><value>Größe</value></data>
+  <data name="Hint_NoteMode" xml:space="preserve"><value>Wähle oben einen Ton oder klicke irgendwo aufs Griffbrett. Rechtsklick auf einen Ton baut daraus ein Intervall, einen Akkord oder eine Tonleiter.</value></data>
+  <data name="Hint_Semitones" xml:space="preserve"><value>{0} Halbtöne</value></data>
+  <data name="Labels_Notes" xml:space="preserve"><value>Tonnamen</value></data>
+  <data name="Labels_Degrees" xml:space="preserve"><value>Stufen</value></data>
+  <data name="Status_Ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="Status_FretClicked" xml:space="preserve"><value>{0} auf Saite {1}, Bund {2}</value></data>
+  <data name="Tip_Play" xml:space="preserve"><value>Abspielen / Stopp (Leertaste)</value></data>
+  <data name="Error_Sound" xml:space="preserve"><value>Der Ton konnte nicht abgespielt werden. Details stehen im Protokoll.</value></data>
+  <data name="Button_Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Button_Library" xml:space="preserve"><value>Bibliothek</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Button_Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Button_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Button_Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Save_Title" xml:space="preserve"><value>Konstruktion speichern</value></data>
+  <data name="Save_Prompt" xml:space="preserve"><value>Gib ihr einen Namen, damit du sie später findest:</value></data>
+  <data name="Library_Mine" xml:space="preserve"><value>Meine Bibliothek</value></data>
+  <data name="Library_Featured" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Bibliothek</value></data>
+  <data name="Library_Empty" xml:space="preserve"><value>Noch nichts gespeichert.
+Baue etwas und drücke auf Speichern.</value></data>
+  <data name="Status_Saved" xml:space="preserve"><value>„{0}“ in der Bibliothek gespeichert</value></data>
+  <data name="Status_Opened" xml:space="preserve"><value>„{0}“ geöffnet</value></data>
+  <data name="Tray_Tooltip" xml:space="preserve"><value>Everpoint läuft im Infobereich</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Everpoint öffnen</value></data>
+  <data name="Tray_Play" xml:space="preserve"><value>Aktuelles abspielen</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Beenden</value></data>
+  <data name="Settings_Tip" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Settings_Volume" xml:space="preserve"><value>Lautstärke</value></data>
+  <data name="Settings_Frets" xml:space="preserve"><value>Bünde auf dem Hals</value></data>
+  <data name="Settings_FretsValue" xml:space="preserve"><value>{0} Bünde</value></data>
+  <data name="Status_NoteInConstruction" xml:space="preserve"><value>{0} – Stufe {1} · Saite {3}, Bund {4}</value></data>
+  <data name="Status_NoteOutside" xml:space="preserve"><value>{0} – außerhalb · Saite {2}, Bund {3}</value></data>
+  <data name="Menu_From" xml:space="preserve"><value>Von {0} aus bauen</value></data>
+  <data name="Menu_JustNote" xml:space="preserve"><value>Nur dieser Ton</value></data>
+  <data name="Menu_Interval" xml:space="preserve"><value>Intervall</value></data>
+  <data name="Menu_Chord" xml:space="preserve"><value>Akkord</value></data>
+  <data name="Menu_Scale" xml:space="preserve"><value>Tonleiter</value></data>
+  <data name="Settings_Colors" xml:space="preserve"><value>Stufenfarben</value></data>
+  <data name="Settings_Metronome" xml:space="preserve"><value>Metronom</value></data>
+  <data name="Metronome_Bpm" xml:space="preserve"><value>{0} BPM</value></data>
+  <data name="Isolate_Shape" xml:space="preserve"><value>Form isolieren</value></data>
+  <data name="Whole_Neck" xml:space="preserve"><value>Ganzer Hals</value></data>
+  <data name="Tab_Voicing" xml:space="preserve"><value>Eigener Akkord</value></data>
+  <data name="Hint_VoicingMode" xml:space="preserve"><value>Klicke auf den Hals, um einen Ton auf eine Saite zu setzen, klicke erneut, um ihn zu entfernen. Ein Ton pro Saite; Akkordname und Grundton werden automatisch erkannt. Wähle oben einen anderen Grundton, um den ganzen Akkord zu verschieben.</value></data>
+  <data name="Button_Clear" xml:space="preserve"><value>Leeren</value></data>
+  <data name="Button_EditAsVoicing" xml:space="preserve"><value>Als eigenen bearbeiten</value></data>
+  <data name="Tip_EditAsVoicing" xml:space="preserve"><value>Mach aus dieser Form deinen eigenen Akkord (ein Ton pro Saite), den du ändern kannst</value></data>
+  <data name="Status_VoicingFromShape" xml:space="preserve"><value>Eigener Akkord aus der Form {0} – klicke auf den Hals, um ihn zu ändern</value></data>
+  <data name="Tab_Phrase" xml:space="preserve"><value>Phrase</value></data>
+  <data name="Hint_PhraseMode" xml:space="preserve"><value>Klicke Töne auf dem Hals an, um sie in den gewählten Schritt zu setzen (mehrere Töne = ein Akkord); erneut klicken entfernt einen. Enter fügt den nächsten Schritt hinzu; ein Schritt ohne Töne ist eine Pause. Die Dauer gilt für den gewählten Schritt; Spielweise und Bendings für alle seine Töne oder für einen davon: wähle ihn unter Töne oder klicke seine Zahl in der Tab an. Klicke einen Schritt in der Tab an, um ihn zu wählen – beim Abspielen springt es dorthin. Die Phrase spielt im Metronomtempo × Geschwindigkeit; die Leertaste spielt und pausiert.</value></data>
+  <data name="Header_Duration" xml:space="preserve"><value>Dauer</value></data>
+  <data name="Dotted" xml:space="preserve"><value>Punktiert</value></data>
+  <data name="Tip_Dotted" xml:space="preserve"><value>Anderthalbmal so lang (♩. = ♩ + ♪)</value></data>
+  <data name="Button_AddStep" xml:space="preserve"><value>+ Schritt</value></data>
+  <data name="Button_DeleteStep" xml:space="preserve"><value>Schritt löschen</value></data>
+  <data name="Triplet" xml:space="preserve"><value>Triole</value></data>
+  <data name="Tip_Triplet" xml:space="preserve"><value>Drei Töne in der Zeit von zweien (drei Triolenachtel = ein Schlag)</value></data>
+  <data name="Tie" xml:space="preserve"><value>Haltebogen</value></data>
+  <data name="Tip_Tie" xml:space="preserve"><value>Die Töne des vorigen Schritts halten, statt sie neu anzuschlagen</value></data>
+  <data name="Loop" xml:space="preserve"><value>Schleife</value></data>
+  <data name="Tip_Loop" xml:space="preserve"><value>Den gespielten (oder gewählten) Takt wiederholen; zieh die Ränder der Schleife in der Tab, um sie länger oder bis auf einen Schritt kurz zu machen</value></data>
+  <data name="Settings_Tone" xml:space="preserve"><value>Klang</value></data>
+  <data name="Release" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Tip_Bend" xml:space="preserve"><value>Die Saite um einen Halbton, einen Ganzton oder mehr hochziehen und wieder zurücklassen</value></data>
+  <data name="Slide_Repick" xml:space="preserve"><value>Neu anschlagen</value></data>
+  <data name="Tip_SlideRepick" xml:space="preserve"><value>Das Slide kommt an und der Ton wird noch einmal angeschlagen (Shift-Slide); aus: es fließt ohne neuen Anschlag weiter</value></data>
+  <data name="Button_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Button_Paste" xml:space="preserve"><value>Einfügen</value></data>
+  <data name="Tip_Copy" xml:space="preserve"><value>Kopiert die gewählten Schritte (in der Tab darüberziehen), die Schleife oder den gewählten Schritt (⌘C)</value></data>
+  <data name="Tip_Paste" xml:space="preserve"><value>Fügt die kopierten Schritte nach dem gewählten Teil oder Schritt ein (⌘V)</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Kopiert: {0} Schritte</value></data>
+  <data name="Status_Pasted" xml:space="preserve"><value>Eingefügt: {0} Schritte</value></data>
+  <data name="Finger_None" xml:space="preserve"><value>Kein Finger angegeben</value></data>
+  <data name="Finger_Index" xml:space="preserve"><value>Zeigefinger</value></data>
+  <data name="Finger_Middle" xml:space="preserve"><value>Mittelfinger</value></data>
+  <data name="Finger_Ring" xml:space="preserve"><value>Ringfinger</value></data>
+  <data name="Finger_Little" xml:space="preserve"><value>Kleiner Finger</value></data>
+  <data name="Finger_Thumb" xml:space="preserve"><value>Daumen über dem Hals</value></data>
+  <data name="Fingering" xml:space="preserve"><value>Fingersatz</value></data>
+  <data name="Fingering_Finger" xml:space="preserve"><value>Finger</value></data>
+  <data name="Fingering_Places" xml:space="preserve"><value>Derselbe Ton woanders</value></data>
+  <data name="Fingering_Place" xml:space="preserve"><value>Saite {0}, Bund {1}</value></data>
+  <data name="Fingering_Jumps" xml:space="preserve"><value>{0} Bünde vom vorigen Ton, {1} zum nächsten</value></data>
+  <data name="Fingering_Written" xml:space="preserve"><value>Wie notiert</value></data>
+  <data name="Fingering_PickOne" xml:space="preserve"><value>Ein Akkord: wähle unter Töne einen seiner Töne, um ihn zu verschieben.</value></data>
+  <data name="Fingering_Keep" xml:space="preserve"><value>Diese Stelle behalten</value></data>
+  <data name="Fingering_Back" xml:space="preserve"><value>Zurück zur notierten</value></data>
+  <data name="Fingering_Hint" xml:space="preserve"><value>Probiere eine Stelle aus: Sie leuchtet auf dem Hals und ist zu hören; die Zahlen sagen, wie viele Bünde die Hand springt. Nichts ändert sich, bis du sie behältst.</value></data>
+  <data name="Tip_Fingering" xml:space="preserve"><value>Welcher Finger den Ton greift und wo er sonst noch auf dem Hals liegt</value></data>
+  <data name="Tip_Home" xml:space="preserve"><value>Start: der Editor</value></data>
+  <data name="Technique_More" xml:space="preserve"><value>Mehr folgt bald!</value></data>
+  <data name="Topic_Vibrato" xml:space="preserve"><value>Vibrato</value></data>
+  <data name="Technique_VibratoText" xml:space="preserve"><value># Vibrato
+Das vertikale Vibrato auf der E-Gitarre ist **eine Folge von Auslenkungen des Tons in eine Richtung** (meist 2–3). Am Ende muss das Vibrato immer zum Ausgangston zurückkehren, statt bei noch gezogener Saite abzubrechen.
+
+Der Kern der Technik ist, die ganze Kraft in eine einzige Bewegung zu legen: **die Drehung der Hand um ihre eigene Achse**. Nicht die Finger schieben die Saite, keine Bewegungen in alle Richtungen, kein Wackeln des Körpers. Je ruhiger der Hals, desto eher gelingt eine saubere, wirkungsvolle Bewegung. Beim Anfänger-Vibrato wackelt alles – die Hand, die Finger, der Hals, der Körper, der Gitarrist –, nur der Ton selbst nicht: Statt die Kontrolle langsam aufzubauen, versucht man, das Ergebnis zu erzwingen, das System auszutricksen und schneller zu lernen, und behält dann ein schwaches, ruckeliges Vibrato fürs Leben.
+
+Meist wird das Vibrato **nach unten** gespielt: Die Saite nach unten zu ziehen ist natürlicher und leichter, als sie nach oben zu schieben. Auf der 1. Saite ergibt das Ziehen nach unten aber keinen Sinn, und schon auf der 2. kann ein kräftiges Vibrato nach unten manchmal abrutschen.
+
+## So übst du es
+Auf der E-Gitarre klappt nichts auf Anhieb. Versuche nicht, den Ton in alle Richtungen zu schaukeln:
+1. Lege den **Daumen** oben über den Hals, genau über der Stelle, an der der Zeigefinger die Saite greift: Der Hals ist wie in einem Schraubstock gehalten, und der Daumen ist der Drehpunkt.
+2. Achte darauf, dass der **Zeigefinger** weit genug hinter den Hals zurückgezogen ist und die Saiten unter der gegriffenen lückenlos abdämpft.
+3. Spiele den Ton (anfangs am **7. oder 9. Bund der 3. Saite**) und übe mit der Greifhand **langsam** eine scharfe, aber kontrollierte Auslenkung nach unten mit langsamer Rückkehr zum Ton:
+!&gt;[video:vibrato-exercise]
+Das Gefühl für die Achse kommt nach und nach und braucht Zeit.
+
+![video:vibrato-good-2]
+~+ Richtiges Vibrato
+
+![video:vibrato-wrong]
+~- Falsches Vibrato</value></data>
+  <data name="Riff_New" xml:space="preserve"><value>Neu</value></data>
+  <data name="Technique_Guide" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="Tip_Release" xml:space="preserve"><value>Hochziehen, halten, dann die Saite zurücklassen</value></data>
+  <data name="Vibrato" xml:space="preserve"><value>Vibrato</value></data>
+  <data name="Tip_Vibrato" xml:space="preserve"><value>Die Saite bewegen, damit die Tonhöhe schwingt</value></data>
+  <data name="Button_Import" xml:space="preserve"><value>Importieren</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Guitar-Pro-Datei öffnen</value></data>
+  <data name="Import_PickTrack" xml:space="preserve"><value>Spur wählen</value></data>
+  <data name="Import_StandardTuning" xml:space="preserve"><value>Standardstimmung</value></data>
+  <data name="Import_OtherTuning" xml:space="preserve"><value>andere Stimmung (mit den Tonpositionen der Standardstimmung angezeigt)</value></data>
+  <data name="Import_NotSupported" xml:space="preserve"><value>noch nicht unterstützt (nur 6-saitige Gitarren)</value></data>
+  <data name="Status_Imported" xml:space="preserve"><value>Geöffnet – klicke einen Schritt in der Tab an, um dort zu beginnen</value></data>
+  <data name="Status_Preparing" xml:space="preserve"><value>Klang wird vorbereitet…</value></data>
+  <data name="Header_Track" xml:space="preserve"><value>Spur</value></data>
+  <data name="Settings_Tuning" xml:space="preserve"><value>Stimmung</value></data>
+  <data name="Tip_Tuning" xml:space="preserve"><value>Jede Saite kann gegenüber der Standardstimmung höher oder tiefer sein; ▲ ▼ ändern sie um einen Halbton</value></data>
+  <data name="Status_Tuned" xml:space="preserve"><value>Stimmung: {0}</value></data>
+  <data name="Header_Speed" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Style_LetRing" xml:space="preserve"><value>Let Ring</value></data>
+  <data name="Style_PalmMute" xml:space="preserve"><value>Palm Mute</value></data>
+  <data name="Style_Dead" xml:space="preserve"><value>Dead Note</value></data>
+  <data name="Style_Staccato" xml:space="preserve"><value>Staccato</value></data>
+  <data name="Style_HammerOn" xml:space="preserve"><value>Hammer-on</value></data>
+  <data name="Style_PullOff" xml:space="preserve"><value>Pull-off</value></data>
+  <data name="Style_Accent" xml:space="preserve"><value>Akzent</value></data>
+  <data name="Style_Ghost" xml:space="preserve"><value>Ghost Note</value></data>
+  <data name="Tip_LetRing" xml:space="preserve"><value>Weiterklingen lassen, bis die Saite erneut gespielt wird</value></data>
+  <data name="Tip_PalmMute" xml:space="preserve"><value>Mit der Handkante der Anschlagshand abdämpfen: dunkel und kurz</value></data>
+  <data name="Tip_Dead" xml:space="preserve"><value>Ein gedämpfter Klick ohne Tonhöhe</value></data>
+  <data name="Tip_Staccato" xml:space="preserve"><value>Kurz abgesetzt: halbe Länge</value></data>
+  <data name="Tip_HammerOn" xml:space="preserve"><value>Ein Finger hämmert ohne neuen Anschlag auf einen höheren Ton: Der vorige Ton auf dieser Saite muss tiefer sein</value></data>
+  <data name="Tip_PullOff" xml:space="preserve"><value>Der Finger wird ohne neuen Anschlag zu einem tieferen Ton abgezogen: Der vorige Ton auf dieser Saite muss höher sein</value></data>
+  <data name="Header_Notes" xml:space="preserve"><value>Töne</value></data>
+  <data name="Notes_All" xml:space="preserve"><value>Alle Töne</value></data>
+  <data name="Tip_NotesAll" xml:space="preserve"><value>Spielweise und Bendings gelten für jeden Ton des Schritts</value></data>
+  <data name="Tip_NoteTarget" xml:space="preserve"><value>Nur der Ton auf Saite {0}, Bund {1}</value></data>
+  <data name="Tip_Accent" xml:space="preserve"><value>Lauter</value></data>
+  <data name="Tip_Ghost" xml:space="preserve"><value>Ghost Note: leiser</value></data>
+  <data name="Header_Playing" xml:space="preserve"><value>Technik</value></data>
+  <data name="Header_TechniqueShort" xml:space="preserve"><value>Bending</value></data>
+  <data name="Hint_Keys" xml:space="preserve"><value>Enter fügt einen Schritt hinzu, die Leertaste spielt oder pausiert</value></data>
+  <data name="Tip_NotesText" xml:space="preserve"><value>Die Töne und ihre Stufe im Akkord / in der Tonleiter (1 = Grundton, ♭3 = kleine Terz, 5 = Quinte …)</value></data>
+  <data name="Settings_Ghosts" xml:space="preserve"><value>Kommende Töne (blass)</value></data>
+  <data name="Settings_Flip" xml:space="preserve"><value>Hals spiegeln (tiefe E-Saite oben)</value></data>
+  <data name="Phrase_Facts" xml:space="preserve"><value>{0} BPM      {1}      {2}</value></data>
+  <data name="Tuning_FromFile" xml:space="preserve"><value>Aus der Datei</value></data>
+  <data name="DurationHint_1" xml:space="preserve"><value>Ganze Note: ein ganzer 4/4-Takt</value></data>
+  <data name="DurationHint_2" xml:space="preserve"><value>Halbe Note: zwei Schläge</value></data>
+  <data name="DurationHint_4" xml:space="preserve"><value>Viertelnote: ein Schlag</value></data>
+  <data name="DurationHint_8" xml:space="preserve"><value>Achtelnote: ein halber Schlag</value></data>
+  <data name="DurationHint_16" xml:space="preserve"><value>Sechzehntelnote: ein Viertel Schlag</value></data>
+  <data name="Meter_Even" xml:space="preserve"><value>Gleich</value></data>
+  <data name="MeterHint_4" xml:space="preserve"><value>Akzent auf jedem 4. Schlag</value></data>
+  <data name="MeterHint_3" xml:space="preserve"><value>Akzent auf jedem 3. Schlag (Walzer)</value></data>
+  <data name="MeterHint_Even" xml:space="preserve"><value>Keine Akzente: jeder Klick gleich</value></data>
+  <data name="Bend_None" xml:space="preserve"><value>Kein Bending</value></data>
+  <data name="Bend_Full" xml:space="preserve"><value>Voll</value></data>
+  <data name="BendHint_0" xml:space="preserve"><value>Den Ton so spielen, wie er ist</value></data>
+  <data name="BendHint_1" xml:space="preserve"><value>Halbes Bending: einen Halbton höher</value></data>
+  <data name="BendHint_2" xml:space="preserve"><value>Volles Bending: einen Ganzton höher</value></data>
+  <data name="BendHint_3" xml:space="preserve"><value>Um anderthalb Töne hochziehen</value></data>
+  <data name="Ghost_Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Ghost_Always" xml:space="preserve"><value>Immer</value></data>
+  <data name="Ghost_Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="GhostHint_Auto" xml:space="preserve"><value>Beim Abspielen: in langsamen Passagen (Riffs, Arpeggien) ab 100 BPM angezeigt; in schnellen Läufen (Soli) und unter 100 BPM ausgeblendet</value></data>
+  <data name="GhostHint_Always" xml:space="preserve"><value>Die nächsten Töne immer blass anzeigen</value></data>
+  <data name="GhostHint_Off" xml:space="preserve"><value>Nur die Töne, die gerade klingen</value></data>
+  <data name="Lane_Empty" xml:space="preserve"><value>Wähle eine Dauer und klicke auf den Hals</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Language_Restart" xml:space="preserve"><value>Die neue Sprache gilt nach einem Neustart</value></data>
+  <data name="Button_RestartNow" xml:space="preserve"><value>Jetzt neu starten</value></data>
+  <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro</value></data>
+  <data name="CountIn" xml:space="preserve"><value>Einzählen</value></data>
+  <data name="Tip_CountIn" xml:space="preserve"><value>Ein Takt Metronomklicks, bevor die Phrase beginnt</value></data>
+  <data name="Tip_Undo" xml:space="preserve"><value>Rückgängig (⌘Z / Strg+Z)</value></data>
+  <data name="Tip_Redo" xml:space="preserve"><value>Wiederholen (⇧⌘Z / Strg+Y)</value></data>
+  <data name="About_Menu" xml:space="preserve"><value>Über Everpoint</value></data>
+  <data name="About_Short" xml:space="preserve"><value>Über</value></data>
+  <data name="Footer_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
+  <data name="Footer_Privacy" xml:space="preserve"><value>Datenschutz</value></data>
+  <data name="Footer_Feedback" xml:space="preserve"><value>Feedback geben</value></data>
+  <data name="Footer_Issue" xml:space="preserve"><value>Problem melden</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Ein interaktives Gitarrengriffbrett: Tonleitern, Akkorde, Phrasen und Guitar-Pro-Tabs</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="About_LibrariesWeb" xml:space="preserve"><value>Erstellt mit .NET, Avalonia, SkiaSharp und HarfBuzz.</value></data>
+  <data name="About_Libraries" xml:space="preserve"><value>Erstellt mit .NET, Avalonia, SkiaSharp, Silk.NET und OpenAL Soft.</value></data>
+  <data name="About_Licenses" xml:space="preserve"><value>Lizenzen von Drittanbietern</value></data>
+  <data name="Mix_Tracks" xml:space="preserve"><value>Spuren</value></data>
+  <data name="Mix_Yours" xml:space="preserve"><value>deine, auf dem Hals</value></data>
+  <data name="Mix_Hint" xml:space="preserve"><value>Schalte eine Spur aus, um sie wegzulassen; schalte deine aus und spiele sie selbst</value></data>
+  <data name="Band" xml:space="preserve"><value>Band</value></data>
+  <data name="BackingTrack" xml:space="preserve"><value>Begleitung</value></data>
+  <data name="Tip_BackingTrack" xml:space="preserve"><value>Backing-Track: alle anderen Spuren des Songs in voller Lautstärke und deine stumm, damit du sie selbst spielst; Hals und Tab folgen weiter deiner Stimme</value></data>
+  <data name="Tip_Band" xml:space="preserve"><value>Die anderen Spuren des Songs (Bass, Schlagzeug, andere Gitarren, Melodie) spielen leise zu deiner mit</value></data>
+  <data name="Arpeggio" xml:space="preserve"><value>Arpeggio</value></data>
+  <data name="Tip_Arpeggio" xml:space="preserve"><value>Saite für Saite statt alle auf einmal</value></data>
+  <data name="ArpeggioReversed" xml:space="preserve"><value>Umgekehrt</value></data>
+  <data name="Tip_ArpeggioReversed" xml:space="preserve"><value>Andersherum: von der dünnsten Saite, eine Tonleiter von oben nach unten</value></data>
+  <data name="Tip_ArpeggioLoop" xml:space="preserve"><value>Ohne Pause wiederholen, bis ▶ erneut gedrückt wird; ändere zwischendurch die Töne, und es spielt mit den neuen weiter</value></data>
+  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Settings_DotLabels" xml:space="preserve"><value>Was die Töne zeigen</value></data>
+  <data name="Tab_Technique" xml:space="preserve"><value>Technik</value></data>
+  <data name="Topic_Principles" xml:space="preserve"><value>Grundprinzipien</value></data>
+  <data name="Topic_Guitar" xml:space="preserve"><value>Die Gitarre halten</value></data>
+  <data name="Topic_Pick" xml:space="preserve"><value>Das Plektrum halten</value></data>
+  <data name="Technique_PrinciplesText" xml:space="preserve"><value># Grundprinzipien
+Gut in etwas zu werden läuft auf eines hinaus: eine **große Zahl** gleicher Wiederholungen.
+
+Wiederholungen werden gleich, wenn du die **Kontrolle** hast, und Kontrolle entsteht aus völlig entspannten Muskeln, natürlichen Bewegungen und natürlichen Winkeln.
+Jeder unnatürliche Winkel in Schulter, Handgelenk oder anderswo ist, wie jede **Verkrampfung** oder Anspannung, eine ernste Gefahr für sauberes Spiel und ruhiges Lernen: Kraft geht verloren, die Effizienz sinkt stark, und dein Körper trägt viel Belastung, die er nicht braucht.
+
+Die zweite große Gefahr beim Lernen ist **Eile**.
+Übe **diszipliniert** und immer in langsamem Tempo. Beginne ohne Metronom: Konzentriere dich auf die Bewegung selbst und versuche ein paar gute Wiederholungen. Stelle dann das Metronom auf 70 BPM (vor allem, damit Langeweile oder Ungeduld dich nicht unbemerkt schneller werden lassen) und spiele genau eine Wiederholung pro Klick. Sobald dir genug saubere Wiederholungen am Stück gelingen, etwa 10, erhöhe das Tempo um 5 BPM.
+Sei streng bei **Fehlern, die immer wiederkehren**. Ein gelegentlicher Ausrutscher ist in Ordnung.
+
+Die einfachste, grundlegendste Technik auf der E-Gitarre ist ein **Abschlag** auf der 6. Saite.</value></data>
+  <data name="Technique_GuitarText" xml:space="preserve"><value># So hältst du eine E-Gitarre
+Der Korpus der Gitarre liegt leicht an deinem an. Hat er **Shapings**, nutze sie voll aus. Eine richtige, völlig entspannte Haltung erinnert ein wenig an das Halten eines Gewehrs: Der Hals zeigt leicht nach vorn, von dir weg (etwa 45 Grad), und ist ein wenig nach oben geneigt.
+Sitzt der Korpus richtig, bleibt eine gut ausbalancierte Gitarre (etwa eine Strat oder Superstrat) meist **ohne Hände** und ohne zusätzliche Kraft in Position. Das ist ein gutes Zeichen, dass du die Balance gefunden hast.
+
+Wenn der Hals nach vorn zeigt, geht deine rechte Schulter nach hinten und der Arm **entspannt sich völlig**. Seine einzige, passive Stütze ist die Oberseite der Gitarre.
+Vor dir ist jetzt Platz, also kann dein linker Arm **nah am Körper** bleiben. Lass den linken Ellbogen nie nach links „in die Luft“ wandern: Das führt zu Anspannung und kostet Effizienz. Wie schwer der Part auch ist und in welcher Haltung du spielst, der linke Arm bleibt am Körper.
+
+In einer entspannten Ruheposition kannst du den **linken Daumen** leicht oben über den Hals legen und die Kante der rechten Hand auf die Saiten legen.
+
+## Häufige Fehler
+Der wichtigste sind **unnatürliche Winkel**. Mit der Zeit führen sie zu Schmerzen, chronischer Überlastung, weniger effizienten Bewegungen und im schlimmsten Fall zum Karpaltunnelsyndrom.
+Oft wird die Gitarre **parallel zum Körper** gedreht und der Hals mit der linken Hand zu sich gezogen. Der linke Arm wird dann unbequem an die Seite gedrückt und schläft ein, der rechte wird nach oben geschoben, und die Unterarmmuskeln stehen ständig unter Spannung.
+
+![posture-right]
++ Die rechte Schulter ist hinten, daher ist der rechte Arm völlig entspannt
++ Der linke Arm liegt frei
++ Die Schultern sind auf einer Höhe
++ Die Shapings werden genutzt, daher ist der ganze Körper entspannt
++ Die Gitarre hält sich von selbst
++ Die rechte Hand liegt vor dem Steg: Palm Mutes haben Biss, und Nebengeräusche der dicken Saiten werden gedämpft
+![posture-wrong]
+- Die rechte Schulter ist nach vorn geschoben und stark angespannt
+- Der linke Arm ist verkrampft
+- Die Schultern sind ungleich
+- Die Gitarre hält sich nicht von selbst
+- Die Shapings werden nicht genutzt, daher krümmt und verspannt sich der Spieler
+- Die rechte Hand liegt hinter dem Steg: Palm Mutes werden zu Wackelpudding, und Nebengeräusche der dicken Saiten werden nicht gedämpft</value></data>
+  <data name="Technique_PickText" xml:space="preserve"><value># So hältst du ein Plektrum
+Krümme den Zeigefinger der rechten Hand und lege das Plektrum auf sein **letztes Glied**, das mit der Fingerkuppe, sodass es das Glied ganz bedeckt, aber nicht bis zum nächsten reicht (ungewöhnliche Plektrumgrößen können eine Ausnahme sein). Die Kante des Plektrums kann dann in der kleinen Falte zwischen den Gliedern liegen, was dir einen weiteren Stützpunkt gibt.
+Lege den **Daumen** so darauf, dass er das ganze Plektrum außer der Spitze bedeckt, aber nicht weit darüber hinausragt, sonst lässt sich der Winkel des Plektrums beim Spielen schwerer ändern. Wie viel von der Spitze herausschaut, entscheidest du: Passe es deinem Geschmack, deinem Stil oder einem bestimmten Part an.
+
+Bei richtigem Griff **bewegt sich das Plektrum kaum**, und die Hand bleibt entspannt. Deshalb können Plektren mit griffiger Oberfläche (etwa Dunlop Max-Grip) dir einen Streich spielen: Sie wirken wie eine Krücke und verdecken einen Griff, der von Anfang an falsch und ineffizient war.
+
+Drehe die Spitze des Plektrums **ganz leicht zum Hals hin**: Trifft sie die Saite im rechten Winkel, kann sie dir aus den Fingern rutschen. Dieser Winkel ändert sich nie, egal was du spielst. Die beiden anderen Winkel, in denen das Plektrum die Saite trifft, darfst du je nach Geschmack, Stil oder Part verändern und ausprobieren. Vermeide nur Extreme und stelle immer einen klaren, sauberen Klang an erste Stelle.
+
+## Der Drei-Finger-Griff
+Den Zeigefinger beiseitezuschieben, um Platz für den Mittelfinger zu machen, hat **keinen praktischen Nutzen**: Die Hand verspannt sich mehr, und der Griff ist viel weniger stabil als der klassische. Höchstens kann der Mittelfinger den Zeigefinger von unten stützen, ohne auf das Plektrum selbst zu drücken.
+
+![pick-1]
+![pick-2]
+![pick-3]
+
+![pick-4]
+![pick-5]</value></data>
+  <data name="Explore" xml:space="preserve"><value>Erkunden</value></data>
+  <data name="Tip_Explore" xml:space="preserve"><value>Töne ausprobieren, ohne das Geschriebene zu ändern: Die Tab wird abgedunkelt, deine Töne bleiben blass auf dem Hals, jeder Klick ist zu hören, und die Stil-Chips (Staccato, Palm Mute, ein Bending …) formen die Töne, die du ausprobierst</value></data>
+  <data name="Save_OverwriteQuestion" xml:space="preserve"><value>„{0}“ ist schon in der Bibliothek. Überschreiben?</value></data>
+  <data name="Button_Overwrite" xml:space="preserve"><value>Überschreiben</value></data>
+  <data name="Status_ImportedToLibrary" xml:space="preserve"><value>{0} – zur Bibliothek hinzugefügt</value></data>
+  <data name="Button_Export" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="Export_Wav" xml:space="preserve"><value>Audio (WAV)</value></data>
+  <data name="Export_Midi" xml:space="preserve"><value>MIDI</value></data>
+  <data name="Export_GuitarPro" xml:space="preserve"><value>Guitar Pro (.gp)</value></data>
+  <data name="Export_Text" xml:space="preserve"><value>Text-Tab</value></data>
+  <data name="Export_Empty" xml:space="preserve"><value>Noch nichts zu exportieren: Die Phrase ist leer</value></data>
+  <data name="Export_Working" xml:space="preserve"><value>Wird exportiert…</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>Exportiert: {0}</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Die Datei konnte nicht geschrieben werden</value></data>
+  <data name="Settings_ColoredStrings" xml:space="preserve"><value>Farbige Saiten</value></data>
+  <data name="Tip_ColoredStrings" xml:space="preserve"><value>Eine angeschlagene Saite leuchtet in der Farbe der Stufe ihres Tons statt in Weiß</value></data>
+  <data name="Tab_Theory" xml:space="preserve"><value>Theorie</value></data>
+  <data name="Header_Section" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="Song_Bar" xml:space="preserve"><value>Takt {0} / {1}</value></data>
+  <data name="Neck_Hide" xml:space="preserve"><value>Hals ausblenden</value></data>
+  <data name="Tab_Play" xml:space="preserve"><value>Spielen</value></data>
+  <data name="Tab_Editor" xml:space="preserve"><value>Editor</value></data>
+  <data name="Button_AllChords" xml:space="preserve"><value>Alle ▾</value></data>
+  <data name="Header_CommonChords" xml:space="preserve"><value>Gängige Akkorde:</value></data>
+  <data name="Button_AddToEditor" xml:space="preserve"><value>+ Zum Editor</value></data>
+  <data name="Tip_AddToEditor" xml:space="preserve"><value>In die Phrase im Editor einfügen, nach dem zuletzt gewählten oder gespielten Schritt (eine Tonleiter: ein Schritt pro Ton)</value></data>
+  <data name="Status_AddedToEditor" xml:space="preserve"><value>{0} bei Schritt {1} zum Editor hinzugefügt</value></data>
+  <data name="Soon" xml:space="preserve"><value>bald</value></data>
+  <data name="Settings_FollowNotes" xml:space="preserve"><value>Hals folgt den Tönen</value></data>
+  <data name="Tip_FollowNotes" xml:space="preserve"><value>Ist der Hals breiter als der Bildschirm, scrollt er von selbst zur gewählten Form und zum klingenden Ton</value></data>
+  <data name="Tip_FileMenu" xml:space="preserve"><value>Importieren, speichern, Bibliothek, exportieren</value></data>
+  <data name="Style_Slide" xml:space="preserve"><value>Slide</value></data>
+  <data name="Tip_Slide" xml:space="preserve"><value>Slides: vom vorigen Ton, aus dem Nichts oder ins Nichts</value></data>
+  <data name="Slide_On" xml:space="preserve"><value>Vom vorigen Ton</value></data>
+  <data name="Tip_SlideOn" xml:space="preserve"><value>Der Klang fließt ohne neuen Anschlag zu diesem Ton weiter</value></data>
+  <data name="Slide_In" xml:space="preserve"><value>In den Ton, aus dem Nichts</value></data>
+  <data name="Slide_FromBelow" xml:space="preserve"><value>↗ Von unten</value></data>
+  <data name="Tip_SlideFromBelow" xml:space="preserve"><value>Von der Kopfplatte her: aufwärts in der Tonhöhe</value></data>
+  <data name="Slide_FromAbove" xml:space="preserve"><value>↘ Von oben</value></data>
+  <data name="Tip_SlideFromAbove" xml:space="preserve"><value>Vom Korpus her: abwärts in der Tonhöhe</value></data>
+  <data name="Slide_Out" xml:space="preserve"><value>Weg vom Ton, ins Nichts</value></data>
+  <data name="Slide_Down" xml:space="preserve"><value>↘ Abwärts</value></data>
+  <data name="Tip_SlideDown" xml:space="preserve"><value>Zur Kopfplatte hin: abwärts in der Tonhöhe</value></data>
+  <data name="Slide_Up" xml:space="preserve"><value>↗ Aufwärts</value></data>
+  <data name="Tip_SlideUp" xml:space="preserve"><value>Zum Korpus hin: aufwärts in der Tonhöhe</value></data>
+  <data name="Tip_Tone" xml:space="preserve"><value>Gitarrenklang</value></data>
+  <data name="Original" xml:space="preserve"><value>Originalaufnahme</value></data>
+  <data name="Tip_Original" xml:space="preserve"><value>Die eigene Aufnahme des Songs von YouTube statt des Everpoint-Klangs hören; Tabs und Hals folgen ihr</value></data>
+  <data name="Video_Title" xml:space="preserve"><value>Originalaufnahme hinzufügen</value></data>
+  <data name="Video_Hint" xml:space="preserve"><value>Füge einen YouTube-Link zur Studioaufnahme dieses Songs ein. Eine Live-Version, ein Cover oder ein Musikvideo passen womöglich nicht zu den Tabs.</value></data>
+  <data name="Video_WrongLink" xml:space="preserve"><value>Das sieht nicht nach einem Link zu einem YouTube-Video aus</value></data>
+  <data name="Video_Find" xml:space="preserve"><value>Auf YouTube suchen</value></data>
+  <data name="Video_Agreement" xml:space="preserve"><value>Das Video wird von YouTubes eigenem Player gezeigt, der deine IP-Adresse erhält und Daten in deinem Browser speichern kann. Mit dem Hinzufügen stimmst du den YouTube-Nutzungsbedingungen und dem Umgang von Google und Everpoint mit Daten zu.</value></data>
+  <data name="Video_YouTubeTerms" xml:space="preserve"><value>YouTube-Nutzungsbedingungen</value></data>
+  <data name="Video_GooglePrivacy" xml:space="preserve"><value>Google-Datenschutzerklärung</value></data>
+  <data name="Video_OurPrivacy" xml:space="preserve"><value>Datenschutz bei Everpoint</value></data>
+  <data name="Video_Add" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="Video_Change" xml:space="preserve"><value>Ändern</value></data>
+  <data name="Video_Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Video_Shift" xml:space="preserve"><value>Start, s</value></data>
+  <data name="Tip_VideoShift" xml:space="preserve"><value>Die Sekunde des Videos, in der der erste Takt beginnt. Laufen die Tabs der Musik voraus: etwas mehr; hinken sie hinterher: etwas weniger. Gedrückt halten geht schneller.</value></data>
+  <data name="Status_VideoBlocked" xml:space="preserve"><value>Der Browser hat das Video nicht starten lassen: Drücke im Video selbst auf Abspielen</value></data>
+  <data name="Status_VideoRefused" xml:space="preserve"><value>YouTube spielt dieses Video hier nicht ab. Versuche einen anderen Upload des Songs</value></data>
+  <data name="Beta" xml:space="preserve"><value>Beta</value></data>
+  <data name="Style_Harmonic" xml:space="preserve"><value>Flageolett</value></data>
+  <data name="Tip_Harmonic" xml:space="preserve"><value>Flageoletts: natürlich, getappt, künstlich, Pinch und Halb-Flageolett</value></data>
+  <data name="Harmonic_Natural" xml:space="preserve"><value>Natürlich</value></data>
+  <data name="Tip_HarmonicNatural" xml:space="preserve"><value>Die leere Saite direkt über dem Bundstäbchen leicht berühren. Bünde 2, 3, 4, 5, 7, 9, 12, 16, 19 und 24</value></data>
+  <data name="Harmonic_Tap" xml:space="preserve"><value>Getappt</value></data>
+  <data name="Tip_HarmonicTap" xml:space="preserve"><value>Den Ton halten und dieselbe Saite über einem höheren Bund antippen</value></data>
+  <data name="Harmonic_ByPick" xml:space="preserve"><value>Künstlich, mit der Anschlagshand</value></data>
+  <data name="Harmonic_Artificial" xml:space="preserve"><value>Künstlich</value></data>
+  <data name="Tip_HarmonicArtificial" xml:space="preserve"><value>Ein Finger berührt die Saite weiter oben, ein anderer zupft sie: eine sanfte Glocke</value></data>
+  <data name="Harmonic_Pinch" xml:space="preserve"><value>Pinch</value></data>
+  <data name="Tip_HarmonicPinch" xml:space="preserve"><value>Der Daumen streift die Saite direkt nach dem Plektrum: Der Ton selbst wird erstickt, nur das Quietschen bleibt</value></data>
+  <data name="Harmonic_Semi" xml:space="preserve"><value>Halb-Flageolett</value></data>
+  <data name="Tip_HarmonicSemi" xml:space="preserve"><value>Ein Pinch, der den Ton durchlässt: Ton und Quietschen sind beide zu hören</value></data>
+  <data name="Harmonic_Height" xml:space="preserve"><value>Klingt höher um</value></data>
+  <data name="Harmonic_Octave" xml:space="preserve"><value>Oktave</value></data>
+  <data name="HarmonicHint_Octave" xml:space="preserve"><value>12 Bünde über dem Ton berührt</value></data>
+  <data name="Harmonic_OctaveFifth" xml:space="preserve"><value>Oktave + Quinte</value></data>
+  <data name="HarmonicHint_OctaveFifth" xml:space="preserve"><value>7 Bünde über dem Ton berührt</value></data>
+  <data name="Harmonic_TwoOctaves" xml:space="preserve"><value>2 Oktaven</value></data>
+  <data name="HarmonicHint_TwoOctaves" xml:space="preserve"><value>5 Bünde über dem Ton berührt</value></data>
+  <data name="Harmonic_TwoOctavesThird" xml:space="preserve"><value>2 Oktaven + Terz</value></data>
+  <data name="HarmonicHint_TwoOctavesThird" xml:space="preserve"><value>4 Bünde über dem Ton berührt</value></data>
+  <data name="Button_Share" xml:space="preserve"><value>Teilen</value></data>
+  <data name="Share_Title" xml:space="preserve"><value>Link teilen</value></data>
+  <data name="Share_VoicingHint" xml:space="preserve"><value>Wer diesen Link öffnet, bekommt diesen Akkord in sein eigenes Everpoint, auf dem Hals in Theorie. Alles steckt im Link: Nichts wird hochgeladen.</value></data>
+  <data name="Tip_TempoType" xml:space="preserve"><value>Klicke auf die Zahl, um ein Tempo einzugeben, 40 bis 220</value></data>
+  <data name="Tip_TempoDown" xml:space="preserve"><value>Ein BPM langsamer</value></data>
+  <data name="Tip_TempoUp" xml:space="preserve"><value>Ein BPM schneller</value></data>
+  <data name="Tip_Metronome" xml:space="preserve"><value>Das Metronom: an und aus, sein Tempo und der Akzent</value></data>
+  <data name="Metronome_On" xml:space="preserve"><value>Metronom an</value></data>
+  <data name="Metronome_Accent" xml:space="preserve"><value>Taktart</value></data>
+  <data name="Header_Neck" xml:space="preserve"><value>Hals</value></data>
+  <data name="Tip_TuningButton" xml:space="preserve"><value>Stimmung: die leeren Saiten, und eine Saite einen Halbton höher oder tiefer</value></data>
+  <data name="PlayAlong" xml:space="preserve"><value>Mitspielen</value></data>
+  <data name="Tip_PlayAlong" xml:space="preserve"><value>Was zur Tab mitspielt: die Originalaufnahme, die anderen Spuren des Songs oder alles außer deiner Stimme</value></data>
+  <data name="Share_Hint" xml:space="preserve"><value>Wer diesen Link öffnet, bekommt die Phrase in sein eigenes Everpoint. Alles steckt im Link: Nichts wird hochgeladen.</value></data>
+  <data name="Share_PartHint" xml:space="preserve"><value>Dieser Link enthält nur den in der Tab gewählten Teil. Alles steckt im Link: Nichts wird hochgeladen.</value></data>
+  <data name="Share_TooLong" xml:space="preserve"><value>Das ist zu lang für einen Link. Zieh über die Tab, um einen Teil zu wählen und ihn zu teilen, oder schick das Ganze per Exportieren als Datei.</value></data>
+  <data name="Share_PartTooLong" xml:space="preserve"><value>Der gewählte Teil ist zu lang für einen Link. Wähle einen kürzeren oder schick das Ganze per Exportieren als Datei.</value></data>
+  <data name="Share_Empty" xml:space="preserve"><value>Noch nichts zu teilen: Die Phrase ist leer</value></data>
+  <data name="Share_Copy" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="Share_Copied" xml:space="preserve"><value>Kopiert</value></data>
+  <data name="Share_Opened" xml:space="preserve"><value>Über einen Link geöffnet</value></data>
+  <data name="Share_Damaged" xml:space="preserve"><value>Dieser Link ist beschädigt oder unvollständig</value></data>
+  <data name="Library_Community" xml:space="preserve"><value>Community</value></data>
+  <data name="Community_Publish" xml:space="preserve"><value>Veröffentlichen</value></data>
+  <data name="Community_Report" xml:space="preserve"><value>Melden / DMCA</value></data>
+  <data name="Tip_CommunityReport" xml:space="preserve"><value>Das gewählte Stück melden: Urheberrecht, Spam oder anderes</value></data>
+  <data name="Community_Search" xml:space="preserve"><value>Titel oder Autor</value></data>
+  <data name="Community_Bars" xml:space="preserve"><value>{0} Takte</value></data>
+  <data name="Community_Loading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="Community_Opening" xml:space="preserve"><value>Wird geöffnet…</value></data>
+  <data name="Community_Closed" xml:space="preserve"><value>Die Community ist noch nicht geöffnet.
+Bald kannst du hier deine eigene Musik veröffentlichen.</value></data>
+  <data name="Community_Empty" xml:space="preserve"><value>Noch nichts veröffentlicht. Sei der Erste!</value></data>
+  <data name="Community_NothingFound" xml:space="preserve"><value>Nichts gefunden</value></data>
+  <data name="Community_Offline" xml:space="preserve"><value>Keine Verbindung. Prüfe das Internet und versuche es erneut.</value></data>
+  <data name="Community_Failed" xml:space="preserve"><value>Bei uns ist etwas schiefgelaufen. Bitte versuche es später erneut.</value></data>
+  <data name="Community_Damaged" xml:space="preserve"><value>Dieses Stück kann nicht geöffnet werden</value></data>
+  <data name="Community_Banned" xml:space="preserve"><value>Für diese Adresse ist das Veröffentlichen gesperrt: Zwei ihrer Stücke wurden entfernt. Schreib an dmca@everpoint.me, falls das ein Irrtum ist.</value></data>
+  <data name="Community_Limit" xml:space="preserve"><value>Für heute reicht es. Versuche es morgen wieder.</value></data>
+  <data name="Community_WasRemoved" xml:space="preserve"><value>Dieses Stück wurde nach einer Beschwerde entfernt und kann nicht erneut veröffentlicht werden</value></data>
+  <data name="Community_Gone" xml:space="preserve"><value>Dieses Stück ist nicht mehr in der Community</value></data>
+  <data name="Community_Invalid" xml:space="preserve"><value>Bitte fülle alle Felder aus und prüfe die E-Mail-Adresse</value></data>
+  <data name="Community_SelectToReport" xml:space="preserve"><value>Wähle zuerst ein Stück in der Liste. Du kannst auch an dmca@everpoint.me schreiben</value></data>
+  <data name="Community_Published" xml:space="preserve"><value>Veröffentlicht! Das ist der Link zu deinem Stück.</value></data>
+  <data name="Community_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
+  <data name="Community_Privacy" xml:space="preserve"><value>Datenschutz</value></data>
+  <data name="Publish_Heading" xml:space="preserve"><value>In der Community veröffentlichen</value></data>
+  <data name="Publish_Title" xml:space="preserve"><value>Titel</value></data>
+  <data name="Publish_Author" xml:space="preserve"><value>Dein Name oder Spitzname, falls die Musik nicht von dir ist</value></data>
+  <data name="Publish_Email" xml:space="preserve"><value>E-Mail, für niemanden sichtbar: Wir schreiben nur zu diesem Stück</value></data>
+  <data name="Publish_Rights" xml:space="preserve"><value>Ich habe diese Musik selbst gemacht oder habe das Recht, sie zu veröffentlichen (zum Beispiel ist sie gemeinfrei). Ich stimme den Nutzungsbedingungen zu.</value></data>
+  <data name="Publish_Note" xml:space="preserve"><value>Tabs zu Songs anderer brauchen die Erlaubnis der Rechteinhaber. Nach einer berechtigten Beschwerde wird ein Stück entfernt, nach der zweiten wird das Veröffentlichen für dich gesperrt. Wir speichern deine E-Mail und ein halbes Jahr lang deine IP-Adresse.</value></data>
+  <data name="Publish_Nothing" xml:space="preserve"><value>Der Editor ist leer: Schreibe oder öffne zuerst etwas</value></data>
+  <data name="Publish_TooLong" xml:space="preserve"><value>Das ist zu lang für die Community: Veröffentliche einen Teil davon</value></data>
+  <data name="Report_Copyright" xml:space="preserve"><value>Urheberrecht (DMCA)</value></data>
+  <data name="Report_Spam" xml:space="preserve"><value>Spam oder Missbrauch</value></data>
+  <data name="Report_Other" xml:space="preserve"><value>Sonstiges</value></data>
+  <data name="Report_Email" xml:space="preserve"><value>Deine E-Mail</value></data>
+  <data name="Report_Name" xml:space="preserve"><value>Dein vollständiger rechtlicher Name. Ihn hier einzugeben ist deine elektronische Unterschrift</value></data>
+  <data name="Report_Contact" xml:space="preserve"><value>Postanschrift und Telefonnummer</value></data>
+  <data name="Report_Work" xml:space="preserve"><value>Das verletzte Werk: Titel und Urheber</value></data>
+  <data name="Report_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Report_Statements" xml:space="preserve"><value>Ich bin in gutem Glauben der Ansicht, dass diese Nutzung weder vom Rechteinhaber, seinem Vertreter noch vom Gesetz erlaubt ist. Diese Meldung ist zutreffend, und ich versichere unter Strafandrohung für Meineid, dass ich der Rechteinhaber bin oder befugt bin, für ihn zu handeln.</value></data>
+  <data name="Report_Note" xml:space="preserve"><value>Das Stück wird ausgeblendet, sobald dies gesendet ist, bis wir es geprüft haben. Der Autor kann über die Meldung informiert werden.</value></data>
+  <data name="Report_Incomplete" xml:space="preserve"><value>Eine Urheberrechtsmeldung braucht alle Felder außer den Details sowie die Erklärung</value></data>
+  <data name="Report_Send" xml:space="preserve"><value>Senden</value></data>
+  <data name="Report_Held" xml:space="preserve"><value>Danke. Das Stück ist ausgeblendet, während wir deine Meldung prüfen.</value></data>
+  <data name="Report_Sent" xml:space="preserve"><value>Danke. Wir sehen es uns an.</value></data>
+  <data name="Button_Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Community_By" xml:space="preserve"><value>Tab: {0}</value></data>
+  <data name="Community_WrongCode" xml:space="preserve"><value>Dieser Code passt nicht. Prüfe die letzte E-Mail oder lass dir einen neuen Code schicken.</value></data>
+  <data name="Community_Wait" xml:space="preserve"><value>Vor weniger als einer Minute wurde ein Code gesendet. Warte kurz und versuche es erneut.</value></data>
+  <data name="Publish_Composer" xml:space="preserve"><value>Urheber der Musik</value></data>
+  <data name="Publish_GetCode" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Publish_CodeSent" xml:space="preserve"><value>Wir haben einen sechsstelligen Code an {0} gesendet. Gib ihn hier ein, um zu veröffentlichen. Er gilt 15 Minuten; sieh auch im Spam nach.</value></data>
+  <data name="Publish_SendAgain" xml:space="preserve"><value>Neuen Code senden</value></data>
+  <data name="Publish_SentAgain" xml:space="preserve"><value>Ein neuer Code ist unterwegs; der alte gilt nicht mehr.</value></data>
+  <data name="Trainer" xml:space="preserve"><value>Beschleunigen</value></data>
+  <data name="Experimental" xml:space="preserve"><value>experimentell</value></data>
+  <data name="Tip_Trainer" xml:space="preserve"><value>Die Schleife läuft immer wieder und wird alle paar Durchgänge etwas schneller</value></data>
+  <data name="Trainer_On" xml:space="preserve"><value>Schleife beschleunigen</value></data>
+  <data name="Trainer_Goal" xml:space="preserve"><value>Bis</value></data>
+  <data name="Trainer_Step" xml:space="preserve"><value>Jedes Mal</value></data>
+  <data name="Trainer_Every" xml:space="preserve"><value>Alle … Durchgänge</value></data>
+  <data name="Trainer_Hint" xml:space="preserve"><value>Beginnt mit dem Tempo des Schiebereglers und spielt die Schleife: Schalte Schleife über den gewünschten Takten ein. Everpoint hört deine Gitarre nicht: Wird es zu schnell, schieb den Regler zurück.</value></data>
+  <data name="Trainer_Experimental" xml:space="preserve"><value>Experimentell: vorerst kostenlos; später kann es Teil eines kostenpflichtigen Plans werden.</value></data>
+  <data name="Trainer_Status" xml:space="preserve"><value>Beschleunigen: {0} % von {1} %, Durchgang {2} von {3}</value></data>
+  <data name="Trainer_Done" xml:space="preserve"><value>{0} %: geschafft!</value></data>
+  <data name="Topic_Attack" xml:space="preserve"><value>Anschlagshand: Attack, Abschlag, Palm Mute</value></data>
+  <data name="Technique_AttackText" xml:space="preserve"><value># Attack
+Ein Anschlag der rechten Hand ist eine **peitschende, werfende** und vor allem scharfe Bewegung. Der Attack wird nur an der Schärfe gemessen, nicht an körperlicher Kraft. Der Impuls soll nur aus dem Handgelenk kommen (getrennt vom Unterarm bewegt, für die größte Effizienz), nicht aus den Fingern oder dem Unterarm. Der Schlüssel zu Schärfe und Biss ist der Schwung: Du brauchst ihn fast überall, und er hält zum Teil den Rhythmus für dich, wie ein Pendel.
+
+Beim Anschlag soll das Plektrum die Saite schnell **mit der äußersten Spitze durchschlagen**, in einem leicht streifenden Winkel, meist so nah am Steg wie möglich: Dort sind die Saiten straffer, also gräbt man sich schwerer ein und zieht die Saite weniger mit. Das Mitziehen der Saite ist die Hauptquelle schiefer Töne auf den dicken Saiten, besonders auf der 6. Ein Gitarrist, der nicht recht spürt, wo die Saite ist, und Angst hat, sie zu verlieren, stützt sich unbemerkt auf sie und hebelt sie, statt sie zu durchschlagen, und verschmiert so den Attack. Bei einem scharfen Schlag mit der Spitze bewegt sich die Saite nicht sichtbar zur Seite: Sie schwingt nach innen, ohne Schwebungen und ohne schiefe Töne.
+
+# Haltung der Anschlagshand und Palm Mute
+Die rechte Hand soll **quer über den Saiten** liegen, nicht längs, und sich von dir weg bewegen, nicht zu dir hin: So ist die Bewegung größer und der Anschlag leichter. In der neutralen Position liegt die Handkante so auf den Saiten, dass die „Herzlinie“ ungefähr zwischen der 4. und 5. Saite liegt, und so nah am Steg wie möglich, ohne den Steg selbst zu berühren. Das ist Palm Muting.
+
+Die Grenzen sind entscheidend. Etwas weiter vom Steg weg, und der Klang wird trocken, wie gewöhnliche gedämpfte Töne. Berührst du den Steg, klingt es halb offen und **„wackelpuddingartig“**, und der meiste perkussive Biss ist sofort weg.
+
+# Der Abschlag und wie du ihn übst
+Der Abschlag ist die grundlegendste und einfachste Technik auf der E-Gitarre, und mit Palm Mute ist er sogar leichter als ohne: Die Hand liegt entspannt auf, statt in der Luft zu hängen. Beginne im freien Tempo, **sehr langsam**, mit einem gezielten, präzisen Anschlag auf der 6. Saite, mit Schwung. Wichtig ist, nicht danebenzuschlagen, sich nicht zu beeilen und jeden Anschlag gleich zu machen. Füge nach und nach Schwung, Schärfe und „Wurf“ hinzu, ohne die Genauigkeit aufzugeben.
+
+Sind die Wiederholungen ungefähr gleich und gehen leicht, geh zum Metronom über: Beginne bei **70 BPM** und erhöhe das Tempo um 5 BPM nach je 10 sauberen, sicheren Wiederholungen am Stück, und achte streng auf systematische Fehler.
+
+![video:downstroke-1]
++ Ein scharfer Wurf aus dem Handgelenk
++ Die Hand ist entspannt
++ Die Spitze des Plektrums durchschlägt die Saite, sauber und schnell
++ Die Handkante liegt vor dem Steg: Das Palm Mute ist perkussiv und straff
+
+![video:downstroke-2]
+- Das Plektrum wird zerkaut: Der Attack ist verschmiert
+- Die Saite wird mitgezogen: schiefe Töne
+- Die Hand ist verkrampft
+- Das Handgelenk ist nicht vom Unterarm getrennt: Die Kraft geht in die falsche Richtung und schiebt den Korpus der Gitarre
+- Die Handkante liegt hinter dem Steg: Das Palm Mute ist wackelig und verschmiert</value></data>
+  <data name="Technique_Riffs" xml:space="preserve"><value>Riff-Analysen</value></data>
+  <data name="Topic_RiffThrash" xml:space="preserve"><value>Thrash-Metal-Riff</value></data>
+  <data name="Riff_ThrashText" xml:space="preserve"><value># Thrash-Metal-Riff
+Das Original wird in Achteln gespielt (zwei Anschläge pro Metronomklick) bei **200 BPM**, also ziemlich schnell. Der Schwerpunkt liegt hier darauf, Nebengeräusche beim Positionswechsel im Griff zu behalten.
+
+![video:thrash-slow]
+~ Langsam
+![video:thrash-fast]
+~ Im vollen Tempo
+
+## Schritt für Schritt
+1. Das Riff beginnt mit einer **C-Quinte**: In Standardstimmung liegt sie am 3. Bund der 5. Saite. Spiele sie synchron, ohne Fremdtöne oder Kratzen; der Zeigefinger der Greifhand liegt auf den dünnen Saiten und dämpft sie die ganze Zeit. Quinten greift man fast immer besser mit Zeige- und kleinem Finger als mit Zeige- und Ringfinger. In solchen Riffs lässt man die 6. Saite manchmal mitbrummen, aber für einen sauberen Klang nimm den Mittelfinger zum Zeige- und kleinen Finger dazu, damit er die 6. dämpft.
+2. Von der C-Quinte aus mach ein scharfes, sauberes **Slide zwei Bünde aufwärts** (zur D-Quinte), ohne den Druck zu lockern, und schlag nach dem Slide erneut an.
+3. Danach kommt die leere 6. Saite mit Palm Mute. Du kannst die Greifhand nicht einfach von der Quinte reißen: Nebengeräusche schleichen sich ein und die dünnen Saiten fangen an zu klingen. Bring zuerst die **Kante der Anschlagshand** auf die Saiten (schnell, aber am Ende weich, ohne Klatschen), entspanne dann sanft die Finger der Greifhand, um Geräusche durch grobes Abheben zu vermeiden, und lass erst dann die Quinte los. Der Zeigefinger der Greifhand dämpft weiter alle Saiten unter der 6.
+4. Spiele mit dem Palm Mute zwei Abschläge auf der leeren 6. Saite.
+5. Heb die Anschlagshand vorsichtig an und greif die Quinte synchron zum Anschlag der Anschlagshand.
+6. Dann kommen 3 weitere abgesetzte Quinten – eine auf der 5. Saite und zwei auf der 6., jede nach zwei gedämpften Abschlägen auf der 6. Saite, auf dieselbe Weise.
+7. Der Aufbau der Durchgänge: In den ersten 3 Durchgängen wiederholt sich der Hauptteil, aber im zweiten klingen die letzten beiden Quinten frei aus (nicht durch gedämpfte Töne auf der 6. getrennt). Der 4. Durchgang ist das Ende des Riffs: gedämpfte Abschläge im Wechsel auf dem Grundton der Quinte auf der 6. Saite (erst die erste Quinte, dann die zweite).
+
+Wisse immer, **wie viele Saiten** du gerade anschlägst – eine, zwei oder sogar drei. Auf einer verzerrten E-Gitarre kannst du nicht blind schrammeln.</value></data>
+  <data name="Button_OpenRiff" xml:space="preserve"><value>Im Editor öffnen</value></data>
+  <data name="Tip_OpenRiff" xml:space="preserve"><value>Öffnet die Tab des Riffs im Editor: spiel es, verlangsame es und sieh es auf dem Hals</value></data>
+  <data name="Topic_LeftHand" xml:space="preserve"><value>Haltung der Greifhand</value></data>
+  <data name="Technique_LeftHandText" xml:space="preserve"><value># Haltung der Greifhand
+Die linke Hand hat zwei Stützpunkte: den **Daumen** und das untere (breite) Gelenk des Zeigefingers.
+
+Der Daumen bleibt fast immer **hinter dem Hals**, in seiner oberen Hälfte, nie bis zur Mitte abgesenkt, ungefähr gegenüber von Zeige- und Mittelfinger. Ausnahmen sind Bendings und Vibrato (wenn du den Hals wie einen Schraubstock zur Stütze umgreifst), das Dämpfen der 6. Saite (wenn weder der Mittelfinger noch die Kante der rechten Hand es können) und der Blues-Griff.
+
+Das Wichtigste für eine natürliche, leichte Bewegung der linken Hand ist ein **völlig gerades, entspanntes Handgelenk**: Die Hand ragt nicht nach vorn und knickt nicht in seltsamen Winkeln ab, sie zieht sich zu dir hin zurück, hinter den Hals.
+
+Der Zeigefinger **liegt nur leicht** an der Unterseite des Halses an. Ein häufiger Fehler ist, den Stützpunkt nach vorn zu verlagern und die 1. Saite herunterzudrücken, was ständiges pulsierendes Rauschen und einen „matschigen“ Klang bringt.
+
+## Dämpfen und der Zeigefinger
+Sauberes Spiel auf einer verzerrten E-Gitarre bedeutet (mit seltenen Ausnahmen), **jede Saite zu dämpfen, die du gerade nicht spielst**, und der Zeigefinger erledigt den Großteil davon. In den meisten Parts liegt er teilweise über den dünnen Saiten und berührt sie leicht, damit sie nicht klingen. Dafür steht er etwas von den anderen Fingern ab, ist leicht auf die Kante gedreht und liegt schräg zum Bund: Er darf nie vom Hals in die Luft springen.
+
+Die schlimmste Saite für Nebengeräusche ist die **3.**: Dort öffnet sich am häufigsten eine Lücke unter dem Zeigefinger, und die ungenutzten Saiten fangen an zu klingen.
+
+## Fingerkuppen und gerade genug Druck
+Eine der wichtigsten Regeln für leichte, saubere Technik: Jede Technik der linken Hand (außer dem Barré) wird mit **den äußersten Fingerspitzen** gespielt. So braucht der Finger am wenigsten Kraft für die größte Wirkung.
+
+Um überflüssige Kraft loszuwerden und nicht zu fest zu drücken (eine der Hauptquellen verstimmter Töne, besonders hoch am Hals), setze die Fingerkuppe **so nah wie möglich an das metallene Bundstäbchen**, ohne darauf zu geraten, aber drücke noch nicht. Schlag die Saite an und senke den Finger langsam bis zum geringsten Druck, bei dem der Ton sauber klingt, ohne Schnarren auf den Bünden. Mehr brauchst du nicht.
+
+## Saiten über der gegriffenen und Kreuzdämpfung
+Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beispiel die 6., wenn du die 5. spielst): Das stört Rolls, verdirbt Slides und zwingt dich beim Positionswechsel, die Hand mehr als nötig umzuformen. Spielt der Zeigefinger etwa die 5. Saite, dämpft er die Saiten darunter, und die Saite darüber dämpft man leichter mit dem Mittelfinger (in manchen Parts lässt man die 6. allerdings absichtlich brummen). Ist der Mittelfinger beschäftigt, kannst du den Hals wie einen Schraubstock umgreifen und die 6. mit dem Daumen von oben dämpfen. Ansonsten dämpft man die Saiten über dem Zeigefinger grundsätzlich mit der Kante der rechten Hand (besonders beim Spiel auf den Saiten 1–4); auf hohem Niveau dämpft sie selbst bei Tempo präzise, ohne die Nachbarsaiten zu berühren.
+
+![video:left-hand]
+~ Die richtige Haltung der Greifhand: das Handgelenk völlig gerade, die Finger geneigt und mit den Kuppen spielend, der Daumen am oberen Teil des Halses, die Hand entspannt, die Spreizung am weitesten</value></data>
+  <data name="Account_SignIn" xml:space="preserve"><value>Anmelden</value></data>
+  <data name="Account_Heading" xml:space="preserve"><value>Bei Everpoint anmelden</value></data>
+  <data name="Account_Why" xml:space="preserve"><value>Kein Passwort: Wir schicken dir einen Code per E-Mail. Angemeldet kannst du in der Community veröffentlichen und Stücke liken.</value></data>
+  <data name="Account_Email" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="Account_SignOut" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="Account_Supporter" xml:space="preserve"><value>Früher Unterstützer #{0}</value></data>
+  <data name="Account_SupporterNote" xml:space="preserve"><value>Alles in Everpoint Pro ist für dich kostenlos, für immer.</value></data>
+  <data name="Account_Tip" xml:space="preserve"><value>Dein Konto</value></data>
+  <data name="Account_SignedInAs" xml:space="preserve"><value>Angemeldet als {0}</value></data>
+  <data name="Supporter_Heading" xml:space="preserve"><value>Du bist ein früher Unterstützer!</value></data>
+  <data name="Supporter_Text" xml:space="preserve"><value>Du bist Nummer {0} der ersten 100. Alles, was in Everpoint Pro kommt, ist für dich kostenlos, für immer. Danke, dass du von Anfang an dabei bist.</value></data>
+  <data name="Supporter_Ok" xml:space="preserve"><value>Danke!</value></data>
+  <data name="Community_SignedOut" xml:space="preserve"><value>Du wurdest abgemeldet: Melde dich erneut an.</value></data>
+  <data name="Account_CodeSent" xml:space="preserve"><value>Wir haben einen sechsstelligen Code an {0} gesendet. Gib ihn hier ein, um dich anzumelden. Er gilt 15 Minuten; sieh auch im Spam nach.</value></data>
+  <data name="Tip_Like" xml:space="preserve"><value>Gefällt mir: Gelikte Stücke steigen in der Liste nach oben</value></data>
+</root>

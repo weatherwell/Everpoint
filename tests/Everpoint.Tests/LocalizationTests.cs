@@ -9,12 +9,15 @@ using Everpoint.Core.Model;
 
 namespace Everpoint.Tests;
 
-/// <summary>The Ukrainian translation: complete, with the same placeholders, and really used.</summary>
+/// <summary>The translations (Ukrainian, German, French): complete, with the same placeholders, and really used.</summary>
 public class LocalizationTests
 {
     private static readonly CultureInfo Ukrainian = new("uk");
 
     public static TheoryData<string> Resources() => new("App", "Core");
+
+    public static TheoryData<string, string> Translations() =>
+        new() { { "App", "uk" }, { "Core", "uk" }, { "App", "de" }, { "Core", "de" }, { "App", "fr" }, { "Core", "fr" } };
 
     private static ResourceManager Manager(string which) => which == "App" ? Strings.ResourceManager : CoreText.ResourceManager;
 
@@ -23,11 +26,11 @@ public class LocalizationTests
             .Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value!);
 
     [Theory]
-    [MemberData(nameof(Resources))]
-    public void Every_text_is_translated_with_the_same_placeholders(string which)
+    [MemberData(nameof(Translations))]
+    public void Every_text_is_translated_with_the_same_placeholders(string which, string language)
     {
         var english = Texts(Manager(which), CultureInfo.InvariantCulture);
-        var ukrainian = Texts(Manager(which), Ukrainian);
+        var ukrainian = Texts(Manager(which), new CultureInfo(language));
         Assert.Equal(english.Keys.Order(), ukrainian.Keys.Order());
         foreach (var (key, text) in english)
         {
@@ -41,7 +44,7 @@ public class LocalizationTests
     [MemberData(nameof(Resources))]
     public void Hints_and_moods_start_with_a_capital_letter(string which)
     {
-        foreach (var culture in new[] { CultureInfo.InvariantCulture, Ukrainian })
+        foreach (var culture in new[] { CultureInfo.InvariantCulture, Ukrainian, new CultureInfo("de"), new CultureInfo("fr") })
             foreach (var (key, text) in Texts(Manager(which), culture))
                 if (key.Contains("Mood") || key.Contains("Hint") || key.StartsWith("Tip_") || key.StartsWith("Error_"))
                     Assert.False(char.IsLower(text[0]), $"{culture.Name}/{key}: \"{text}\"");
