@@ -478,14 +478,12 @@ Bientôt, tu pourras y publier ta propre musique.</value></data>
   <data name="Publish_SendAgain" xml:space="preserve"><value>Envoyer un nouveau code</value></data>
   <data name="Publish_SentAgain" xml:space="preserve"><value>Un nouveau code est en route ; l’ancien ne fonctionne plus.</value></data>
   <data name="Trainer" xml:space="preserve"><value>Accélérer</value></data>
-  <data name="Experimental" xml:space="preserve"><value>expérimental</value></data>
   <data name="Tip_Trainer" xml:space="preserve"><value>La boucle tourne encore et encore et accélère un peu tous les quelques tours</value></data>
   <data name="Trainer_On" xml:space="preserve"><value>Accélérer la boucle</value></data>
   <data name="Trainer_Goal" xml:space="preserve"><value>Jusqu’à</value></data>
   <data name="Trainer_Step" xml:space="preserve"><value>À chaque fois</value></data>
   <data name="Trainer_Every" xml:space="preserve"><value>Tous les … tours</value></data>
   <data name="Trainer_Hint" xml:space="preserve"><value>Part de la vitesse du curseur et joue la boucle : active Boucle sur les mesures voulues. Everpoint n’entend pas ta guitare : si ça devient trop rapide, recule le curseur.</value></data>
-  <data name="Trainer_Experimental" xml:space="preserve"><value>Expérimental : gratuit pour l’instant ; cela pourra plus tard faire partie d’une offre payante.</value></data>
   <data name="Trainer_Status" xml:space="preserve"><value>Accélération : {0} % sur {1} %, tour {2} sur {3}</value></data>
   <data name="Trainer_Done" xml:space="preserve"><value>{0} % : réussi !</value></data>
   <data name="Topic_Attack" xml:space="preserve"><value>Main droite : attaque, aller, palm mute</value></data>
@@ -578,4 +576,6 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Community_SignedOut" xml:space="preserve"><value>Tu as été déconnecté : reconnecte-toi.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>Nous avons envoyé un code à six chiffres à {0}. Saisis-le ici pour te connecter. Il est valable 15 minutes ; regarde aussi dans les spams.</value></data>
   <data name="Tip_Like" xml:space="preserve"><value>J’aime : les morceaux aimés montent dans la liste</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Scène : seulement le manche et la vidéo sur un écran sombre, pour filmer le morceau. Espace lance, Échap quitte</value></data>
+  <data name="Stage_Leave" xml:space="preserve"><value>Quitter la scène (Échap)</value></data>
 </root>

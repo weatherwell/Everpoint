@@ -10,6 +10,7 @@
   <!-- the whole app: shown in the desktop window, and on its own in the browser -->
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Space" Command="{Binding PlayCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding LeaveStageCommand}" />
     <KeyBinding Gesture="Enter" Command="{Binding AddStepCommand}" />
     <KeyBinding Gesture="Meta+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Meta+Shift+Z" Command="{Binding RedoCommand}" />
@@ -867,7 +868,6 @@
                           <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
                         </ListBox>
                         <TextBlock FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" Text="{x:Static loc:Strings.Trainer_Hint}" />
-                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Trainer_Experimental}" />
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>
@@ -1055,7 +1055,6 @@
                           <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
                         </ListBox>
                         <TextBlock FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" Text="{x:Static loc:Strings.Trainer_Hint}" />
-                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,2,0,0" Text="{x:Static loc:Strings.Trainer_Experimental}" />
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>
@@ -1179,6 +1178,12 @@
               </Button.Flyout>
             </Button>
             <ctl:TuningButton x:Name="PlayTuning" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <!-- the stage: the neck (and the video) alone on a dark screen, to record the song -->
+            <Button DockPanel.Dock="Right" Classes="chip" VerticalAlignment="Center" Margin="10,0,0,0" Padding="8,4"
+                    Command="{Binding StageCommand}" ToolTip.Tip="{x:Static loc:Strings.Stage_Tip}">
+              <Path Width="20" Height="14" Stretch="Uniform" StrokeThickness="1.4" StrokeJoin="Round" Stroke="{Binding $parent[Button].Foreground}"
+                    Data="M1,1 H19 V13 H1 Z M5,1 V13 M15,1 V13 M8,5 L12,7 L8,9 Z" />
+            </Button>
             <!-- the neck put away: more rows of the sheet -->
             <ToggleButton DockPanel.Dock="Right" Classes="chip" VerticalAlignment="Center" Margin="10,0,0,0" Padding="8,4"
                           IsChecked="{Binding !IsNeckHidden}" ToolTip.Tip="{x:Static loc:Strings.Neck_Hide}">
@@ -1324,6 +1329,50 @@
       </Panel>
       </Panel>
       </DockPanel>
+    </Grid>
+    <!-- the stage: for recording the song. The page goes dark and everything on it is put away but the neck and the
+         song's video, which the code-behind moves here; only the logo glows. A tap plays or pauses; the way out (×)
+         fades away with the pointer, so it isn't in the picture -->
+    <Grid x:Name="Stage" IsVisible="False" Focusable="True" Background="#F2040309" RowDefinitions="Auto,*"
+          PointerPressed="OnStagePressed" PointerMoved="OnStageMoved">
+      <Border Grid.RowSpan="2" IsHitTestVisible="False">
+        <Border.Background>
+          <RadialGradientBrush Center="50%,100%" GradientOrigin="50%,100%" RadiusX="75%" RadiusY="65%">
+            <GradientStop Color="#3A4B2E9A" Offset="0" />
+            <GradientStop Color="#00000000" Offset="1" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+      <StackPanel x:Name="StageBrand" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14" Margin="0,40,0,8" IsHitTestVisible="False">
+        <Panel Width="64" Height="64">
+          <!-- the glow: a blurred copy of the mark, breathing slowly -->
+          <Image x:Name="StageGlow" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64">
+            <Image.Effect><BlurEffect Radius="22" /></Image.Effect>
+            <Image.Styles>
+              <Style Selector="Image.breathing">
+                <Style.Animations>
+                  <Animation Duration="0:0:2.6" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                  </Animation>
+                </Style.Animations>
+              </Style>
+            </Image.Styles>
+          </Image>
+          <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64" />
+        </Panel>
+        <TextBlock x:Name="StageName" Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="White">
+          <TextBlock.Effect><DropShadowEffect Color="#C98BFF" BlurRadius="22" OffsetX="0" OffsetY="0" Opacity="0.9" /></TextBlock.Effect>
+        </TextBlock>
+      </StackPanel>
+      <DockPanel x:Name="StageBody" Grid.Row="1" VerticalAlignment="Center" Margin="28,8,28,56" />
+      <Button x:Name="StageLeave" Grid.RowSpan="2" Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18"
+              Command="{Binding LeaveStageCommand}" ToolTip.Tip="{x:Static loc:Strings.Stage_Leave}">
+        <Button.Transitions>
+          <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.4" /></Transitions>
+        </Button.Transitions>
+        <Path Width="12" Height="12" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" Stroke="{Binding $parent[Button].Foreground}" Data="M0,0 L12,12 M12,0 L0,12" />
+      </Button>
     </Grid>
     <!-- browser: dialogs appear here, over the page (the desktop opens windows instead) -->
     <Panel x:Name="DialogLayer" IsVisible="False" Focusable="False" />

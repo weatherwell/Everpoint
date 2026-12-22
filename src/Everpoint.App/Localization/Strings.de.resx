@@ -478,14 +478,12 @@ Bald kannst du hier deine eigene Musik veröffentlichen.</value></data>
   <data name="Publish_SendAgain" xml:space="preserve"><value>Neuen Code senden</value></data>
   <data name="Publish_SentAgain" xml:space="preserve"><value>Ein neuer Code ist unterwegs; der alte gilt nicht mehr.</value></data>
   <data name="Trainer" xml:space="preserve"><value>Beschleunigen</value></data>
-  <data name="Experimental" xml:space="preserve"><value>experimentell</value></data>
   <data name="Tip_Trainer" xml:space="preserve"><value>Die Schleife läuft immer wieder und wird alle paar Durchgänge etwas schneller</value></data>
   <data name="Trainer_On" xml:space="preserve"><value>Schleife beschleunigen</value></data>
   <data name="Trainer_Goal" xml:space="preserve"><value>Bis</value></data>
   <data name="Trainer_Step" xml:space="preserve"><value>Jedes Mal</value></data>
   <data name="Trainer_Every" xml:space="preserve"><value>Alle … Durchgänge</value></data>
   <data name="Trainer_Hint" xml:space="preserve"><value>Beginnt mit dem Tempo des Schiebereglers und spielt die Schleife: Schalte Schleife über den gewünschten Takten ein. Everpoint hört deine Gitarre nicht: Wird es zu schnell, schieb den Regler zurück.</value></data>
-  <data name="Trainer_Experimental" xml:space="preserve"><value>Experimentell: vorerst kostenlos; später kann es Teil eines kostenpflichtigen Plans werden.</value></data>
   <data name="Trainer_Status" xml:space="preserve"><value>Beschleunigen: {0} % von {1} %, Durchgang {2} von {3}</value></data>
   <data name="Trainer_Done" xml:space="preserve"><value>{0} %: geschafft!</value></data>
   <data name="Topic_Attack" xml:space="preserve"><value>Anschlagshand: Attack, Abschlag, Palm Mute</value></data>
@@ -578,4 +576,6 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Community_SignedOut" xml:space="preserve"><value>Du wurdest abgemeldet: Melde dich erneut an.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>Wir haben einen sechsstelligen Code an {0} gesendet. Gib ihn hier ein, um dich anzumelden. Er gilt 15 Minuten; sieh auch im Spam nach.</value></data>
   <data name="Tip_Like" xml:space="preserve"><value>Gefällt mir: Gelikte Stücke steigen in der Liste nach oben</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Bühne: nur das Griffbrett und das Video auf dunklem Bildschirm, um den Song aufzunehmen. Leertaste spielt, Esc beendet</value></data>
+  <data name="Stage_Leave" xml:space="preserve"><value>Bühne verlassen (Esc)</value></data>
 </root>

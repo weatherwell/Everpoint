@@ -352,7 +352,7 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>The neck: everywhere but Technique, and in Play unless put away.</summary>
-    public bool ShowsNeck => !_isTechnique && !(IsPlayView && _isNeckHidden);
+    public bool ShowsNeck => _isStage || !_isTechnique && !(IsPlayView && _isNeckHidden);
 
     /// <summary>How many rows of the sheet are in view at most.</summary>
     public int SheetRows => IsPlayView && _isNeckHidden ? 5 : 3;

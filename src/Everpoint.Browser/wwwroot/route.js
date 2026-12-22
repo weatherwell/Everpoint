@@ -15,3 +15,16 @@ export function path() { return location.pathname; }
 export function listen(changed) {
   addEventListener("popstate", () => changed(location.pathname));
 }
+
+// The stage fills the screen; where the browser can't (an iPhone), the page stays as it is.
+export function fullScreen(on) {
+  try {
+    if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.()?.catch?.(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen?.()?.catch?.(() => {});
+  } catch { }
+}
+
+// The browser's own Esc leaves full screen without the page hearing the key: the stage is told.
+export function listenFullScreen(changed) {
+  document.addEventListener("fullscreenchange", () => changed(!!document.fullscreenElement));
+}

@@ -68,7 +68,7 @@ public sealed class FretboardView : Control
         AvaloniaProperty.Register<FretboardView, SoundingString?>(nameof(Sounding));
 
     /// <summary>
-    /// Experimental: open strings are not dots on the nut. The open notes of the tuning are written left of the nut
+    /// Open strings are not dots on the nut. The open notes of the tuning are written left of the nut
     /// (coloured when they belong to what is shown), and a plucked open string lights up along its whole length
     /// in its degree colour.
     /// </summary>

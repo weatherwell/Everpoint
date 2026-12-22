@@ -479,14 +479,12 @@
   <data name="Publish_SendAgain" xml:space="preserve"><value>Надіслати новий код</value></data>
   <data name="Publish_SentAgain" xml:space="preserve"><value>Новий код уже в дорозі, старий більше не діє.</value></data>
   <data name="Trainer" xml:space="preserve"><value>Розгін</value></data>
-  <data name="Experimental" xml:space="preserve"><value>експеримент</value></data>
   <data name="Tip_Trainer" xml:space="preserve"><value>Петля грає знову й знову і кожні кілька кругів трохи пришвидшується</value></data>
   <data name="Trainer_On" xml:space="preserve"><value>Розганяти петлю</value></data>
   <data name="Trainer_Goal" xml:space="preserve"><value>До</value></data>
   <data name="Trainer_Step" xml:space="preserve"><value>Щоразу</value></data>
   <data name="Trainer_Every" xml:space="preserve"><value>Кожні … кругів</value></data>
   <data name="Trainer_Hint" xml:space="preserve"><value>Починає зі швидкості на повзунку й грає петлю; такти вибирайте через «Повтор». Everpoint не чує вашої гітари: якщо стало зашвидко, посуньте повзунок назад.</value></data>
-  <data name="Trainer_Experimental" xml:space="preserve"><value>Експериментальна функція: поки безкоштовна, згодом може увійти в платний план.</value></data>
   <data name="Trainer_Status" xml:space="preserve"><value>Розгін: {0} % із {1} %, круг {2} з {3}</value></data>
   <data name="Trainer_Done" xml:space="preserve"><value>{0} %: є!</value></data>
   <data name="Topic_Attack" xml:space="preserve"><value>Техніка правої руки. Атака. Даунстрок. Палм-м’ют</value></data>
@@ -579,4 +577,6 @@
   <data name="Community_SignedOut" xml:space="preserve"><value>Ви вийшли з акаунта: увійдіть знову.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>Ми надіслали шестизначний код на {0}. Введіть його тут, щоб увійти. Він діє 15 хвилин; загляньте й у спам.</value></data>
   <data name="Tip_Like" xml:space="preserve"><value>Вподобати: вподобане піднімається вище</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Сцена: лише гриф і відео на темному екрані, щоб записати пісню. Пробіл грає, Esc виходить</value></data>
+  <data name="Stage_Leave" xml:space="preserve"><value>Вийти зі сцени (Esc)</value></data>
 </root>
