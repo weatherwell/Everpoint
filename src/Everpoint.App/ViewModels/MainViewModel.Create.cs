@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
     private bool _isCreate;
     private SongStyle _createStyle = SongStyles.All[0];
     private SongMood _createMood = SongStyles.All[0].Moods[0];
-    private int _createSeed;
+    private int _createSeed = Random.Shared.Next(); // a new song every visit; Another take moves it on
 
     /// <summary>Create is open.</summary>
     public bool IsCreate => _isCreate;

@@ -116,6 +116,28 @@ public class SongBuilderTests
         var frets = Enumerable.Range(0, 6).Select(s => chord.FirstOrDefault(n => n.StringIndex == s)?.Fret.ToString() ?? "x");
         Assert.Equal(shape, string.Join(" ", frets));
     }
+
+    [Fact]
+    public void Every_pattern_fills_a_bar_with_note_values_a_tab_can_write()
+    {
+        int[] writable = [1, 2, 3, 4, 6, 8, 12, 16]; // sixteenths: plain and dotted values
+        foreach (var pattern in BarWriter.AllPatterns)
+        {
+            Assert.Equal(16, pattern.Length);
+            Assert.NotEqual('-', pattern[0]);
+            foreach (var run in System.Text.RegularExpressions.Regex.Matches(pattern, "[^-]-*").Select(m => m.Length))
+                Assert.Contains(run, writable);
+        }
+    }
+
+    [Fact]
+    public void The_banks_are_big_enough_that_the_same_plan_rarely_comes_out_the_same()
+    {
+        var plan = SongPlan.Default(SongStyles.HeavyMetal);
+        var songs = Enumerable.Range(0, 20).Select(seed => string.Join(" ", SongBuilder.Build(plan with { Seed = seed }).Phrase.Steps
+            .Select(s => $"{s.Duration}:{string.Join(",", s.Notes.Select(n => $"{n.StringIndex}/{n.Fret}"))}"))).Distinct().Count();
+        Assert.True(songs >= 18, $"{songs} different songs out of 20");
+    }
 }
 
 /// <summary>The Create page: it covers the work area like Technique, and Build opens the song in the editor.</summary>
