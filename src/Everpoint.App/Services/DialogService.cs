@@ -54,7 +54,7 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
     {
         if (pick is not null)
         {
-            if (await pick(".gp") is not var (name, contents)) return null;
+            if (await pick(string.Join(",", GuitarProFile.Extensions)) is not var (name, contents)) return null;
             // the browser gives the file's contents, not a path: put them where the importer can open them
             var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "everpoint-import")).FullName;
             var path = Path.Combine(folder, Path.GetFileName(name));
@@ -66,7 +66,7 @@ public sealed class DialogService(IDialogHost host, IElementRepository repositor
         {
             Title = Localization.Strings.Import_Title,
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType(Localization.Strings.Import_FileType) { Patterns = ["*.gp"] }],
+            FileTypeFilter = [new FilePickerFileType(Localization.Strings.Import_FileType) { Patterns = [.. GuitarProFile.Extensions.Select(e => "*" + e)] }],
         });
         if (files.Count == 0) return null;
         return files[0].TryGetLocalPath();

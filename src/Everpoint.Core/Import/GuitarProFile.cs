@@ -17,7 +17,9 @@ public sealed record GpTrack(int Index, string Name, string InstrumentType, IRea
 }
 
 /// <summary>
-/// Reads Guitar Pro 7/8 files (.gp): a ZIP archive whose Content/score.gpif is XML.
+/// Reads Guitar Pro files. Guitar Pro 7/8 (.gp) is a ZIP archive whose Content/score.gpif is XML; Guitar Pro 6 (.gpx,
+/// see <see cref="GpxContainer"/>) keeps the same XML in its own container, and Guitar Pro 3–5 are turned into it
+/// (<see cref="LegacyGuitarPro"/>).
 /// The XML is a set of tables that point at each other by id:
 /// MasterBars (time signature, one bar id per track) → Bars → Voices → Beats (rhythm + notes) → Notes (string, fret, effects).
 /// We take the first voice of one track and turn it into a <see cref="Phrase"/>.
@@ -61,11 +63,30 @@ public sealed class GuitarProFile
 
     public int BarCount => _root.Element("MasterBars")?.Elements("MasterBar").Count() ?? 0;
 
-    /// <summary>Opens a .gp file. Throws <see cref="StorageException"/> if it isn't one we can read.</summary>
+    /// <summary>The file types the importer reads, by extension.</summary>
+    public static readonly IReadOnlyList<string> Extensions = [".gp", ".gpx", ".gp5", ".gp4", ".gp3"];
+
+    /// <summary>
+    /// Opens a Guitar Pro file: 7/8 (.gp), 6 (.gpx) or 3–5 (.gp3/.gp4/.gp5), told apart by their contents, not the name.
+    /// Throws <see cref="StorageException"/> if it isn't one we can read.
+    /// </summary>
     public static GuitarProFile Open(string path)
     {
         try
         {
+            var start = new byte[64];
+            int read;
+            using (var file = File.OpenRead(path)) read = file.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+            var head = start.AsSpan(0, read);
+            if (GpxContainer.Matches(head))
+            {
+                var files = GpxContainer.Read(File.ReadAllBytes(path));
+                if (!files.Remove("score.gpif", out var gpif)) throw new InvalidDataException("No score.gpif inside");
+                using var gpifStream = new MemoryStream(gpif);
+                return new GuitarProFile(GpxContainer.Normalize(XDocument.Load(gpifStream).Root!));
+            }
+            if (LegacyGuitarPro.Matches(head)) return new GuitarProFile(LegacyGuitarPro.Read(File.ReadAllBytes(path)));
+
             using var zip = ZipFile.OpenRead(path);
             var entry = zip.GetEntry("Content/score.gpif")
                         ?? throw new InvalidDataException("No Content/score.gpif inside — not a Guitar Pro 7/8 file");
@@ -327,7 +348,7 @@ public sealed class GuitarProFile
         }
         if ((slideFlags & 3) != 0) pendingSlides[stringIndex] = (midi, (slideFlags & 2) != 0);
 
-        var harmonic = !props.ContainsKey("Harmonic") ? HarmonicKind.None
+        var harmonic = !props.ContainsKey("Harmonic") && !props.ContainsKey("HarmonicType") ? HarmonicKind.None // Guitar Pro 6 writes only the type
             : Enum.TryParse<HarmonicKind>(Prop(props, "HarmonicType", "HType"), ignoreCase: true, out var kind) ? kind
             : HarmonicKind.Natural;
 
@@ -362,16 +383,18 @@ public sealed class GuitarProFile
         if (props.ContainsKey("Bended"))
         {
             curve = [];
-            void Add(string offsetName, string valueName)
+            // Guitar Pro 6 may leave the offsets out: the start, the middle and the end of the note then
+            void Add(string offsetName, string valueName, double usual)
             {
-                if (double.TryParse(Prop(props, offsetName, "Float"), NumberStyles.Float, CultureInfo.InvariantCulture, out var offset) &&
-                    double.TryParse(Prop(props, valueName, "Float"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+                if (!double.TryParse(Prop(props, offsetName, "Float"), NumberStyles.Float, CultureInfo.InvariantCulture, out var offset))
+                    offset = usual;
+                if (double.TryParse(Prop(props, valueName, "Float"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
                     curve.Add(new BendPoint(offset / 100.0, value / 50.0));
             }
-            Add("BendOriginOffset", "BendOriginValue");
-            Add("BendMiddleOffset1", "BendMiddleValue");
-            Add("BendMiddleOffset2", "BendMiddleValue");
-            Add("BendDestinationOffset", "BendDestinationValue");
+            Add("BendOriginOffset", "BendOriginValue", 0);
+            if (props.ContainsKey("BendMiddleOffset1") || !props.ContainsKey("BendMiddleOffset2")) Add("BendMiddleOffset1", "BendMiddleValue", 50);
+            if (props.ContainsKey("BendMiddleOffset2")) Add("BendMiddleOffset2", "BendMiddleValue", 50);
+            Add("BendDestinationOffset", "BendDestinationValue", 100);
             curve = curve.OrderBy(p => p.Position).ToList();
             if (curve.Count == 0) curve = null;
         }

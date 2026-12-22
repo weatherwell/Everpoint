@@ -485,9 +485,16 @@ $RECYCLE.BIN/
 *.gp
 *.gp5
 *.gpx
+*.gp3
+*.gp4
 
 # Packaged builds (tools/publish_*.sh)
 dist/
 
 # Cloudflare command line cache
 .wrangler/
+# test files from alphaTab (MPL-2.0), see their NOTICE.md; personal tabs stay ignored
+!tests/Everpoint.Tests/TestData/GuitarPro/*.gp3
+!tests/Everpoint.Tests/TestData/GuitarPro/*.gp4
+!tests/Everpoint.Tests/TestData/GuitarPro/*.gp5
+!tests/Everpoint.Tests/TestData/GuitarPro/*.gpx
