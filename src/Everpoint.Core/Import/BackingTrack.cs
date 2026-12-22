@@ -29,6 +29,7 @@ public sealed class BackingTrack(string name, BackingKind kind, IReadOnlyList<Ba
         BackingKind.Bass => new BassGuitar(),
         BackingKind.Drums => new DrumKit(),
         BackingKind.Guitar => guitarTone,
+        BackingKind.Melody => new WideSynth(),
         _ => new SynthLead(),
     };
 

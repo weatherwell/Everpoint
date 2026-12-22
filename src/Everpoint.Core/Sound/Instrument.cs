@@ -502,6 +502,64 @@ public sealed class SynthLead : Instrument
 }
 
 /// <summary>
+/// A wide synth for the melody of a written song, where a voice would sing: seven saws detuned around the note
+/// (a "supersaw") plus one an octave down, a soft attack, a slow vibrato that comes in as the note is held, and a
+/// gentle filter. Not offered as a tone of its own.
+/// </summary>
+public sealed class WideSynth : Instrument
+{
+    public override string Name => Loc.Get("Instrument_WideSynth");
+    public override string Description => Loc.Get("InstrumentInfo_WideSynth");
+    public override double RingSeconds => 1.2;
+    public override float Volume => 0.2f;
+
+    private static readonly double[] Detune = [-0.019, -0.011, -0.004, 0, 0.004, 0.011, 0.019]; // in octaves: about ±23 cents
+
+    public override float[] Pluck(double frequency, Random random, Articulation? articulation = null, double noteSeconds = 0,
+        PluckOptions? options = null)
+    {
+        var o = options ?? PluckOptions.Normal;
+        var rate = WaveRenderer.SampleRate;
+        var total = (int)(rate * Math.Max(RingSeconds, noteSeconds + 0.35));
+        var output = new float[Heard(total, o)];
+        var ratios = Detune.Select(d => Math.Pow(2, d)).ToArray();
+        var phases = ratios.Select(_ => random.NextDouble()).ToArray();
+        var sub = random.NextDouble();
+        double low1 = 0, low2 = 0;
+        var cutoff = 900 + 2600 * Math.Clamp(o.Brightness, 0.2, 1.0);
+        var k = 1 - Math.Exp(-2 * Math.PI * Math.Min(cutoff, rate * 0.45) / rate);
+        var vibratoPhase = random.NextDouble();
+        for (var n = 0; n < output.Length; n++)
+        {
+            var t = n / (double)rate;
+            // vibrato: 5 Hz, about ±12 cents, fading in after a quarter of a second
+            var depth = Math.Clamp((t - 0.25) / 0.4, 0, 1) * 0.007;
+            var f = frequency * (1 + depth * Math.Sin(2 * Math.PI * (5 * t + vibratoPhase)));
+            var saw = 0.0;
+            for (var v = 0; v < ratios.Length; v++)
+            {
+                phases[v] += f * ratios[v] / rate; phases[v] -= Math.Floor(phases[v]);
+                saw += 2 * phases[v] - 1;
+            }
+            sub += f * 0.5 / rate; sub -= Math.Floor(sub);
+            var x = saw / 3.2 + (2 * sub - 1) * 0.35;
+            low1 += k * (x - low1);
+            low2 += k * (low1 - low2);
+            var attack = Math.Min(1, t / 0.045);
+            var swell = 0.85 + 0.15 * Math.Min(1, t / 0.3);
+            var fade = n < total - rate / 6 ? 1.0 : (total - n) / (rate / 6.0);
+            output[n] = (float)(low2 * attack * swell * fade * Volume * o.Volume);
+        }
+        return output;
+    }
+
+    public override void Process(Span<float> mix, AmpState state)
+    {
+        for (var i = 0; i < mix.Length; i++) mix[i] = MathF.Tanh(mix[i] * 1.2f) / 1.2f;
+    }
+}
+
+/// <summary>
 /// Electric bass for the backing band: a darker, longer-sustaining string with the fundamental kept strong
 /// (plucked further from the bridge), through a gentle amp. Not offered as a tone of its own.
 /// </summary>
