@@ -20,6 +20,8 @@ public sealed class Preferences
     /// <summary>A neck wider than the screen scrolls by itself to the shape and to the playing note.</summary>
     public bool? FollowNotes { get; set; }
     public bool? ShowDegrees { get; set; }
+    /// <summary>Plain dots on the neck, nothing written in them.</summary>
+    public bool? HideDotLabels { get; set; }
     public int? Bpm { get; set; }
     /// <summary>Metronome accent: 4, 3 or 0 (even clicks).</summary>
     public int? Meter { get; set; }

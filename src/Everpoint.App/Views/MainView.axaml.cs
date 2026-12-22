@@ -656,46 +656,67 @@ public partial class MainView : UserControl
         foreach (var card in SectionCards()) card.Classes.Set("dragged", false);
     }
 
-    // ---- the stage: the neck and the video alone on a dark screen, to record the song ----
-
-    /// <summary>In the browser: the page fills the screen (true) or stops (false). Null on the desktop.</summary>
-    public static Action<bool>? FullScreen { get; set; }
+    // ---- the stage: the neck and the video alone on a quiet screen, to record the song ----
 
     private bool _staged;
     private Avalonia.Threading.DispatcherTimer? _stageIdle;
 
+    // where the video and the logo stand on the stage, kept while the page is open: their middles as parts of the
+    // stage's width and height (null = the first time: placed by the layout), the video's height, the logo's size
+    private static Avalonia.Point? _videoAt, _brandAt;
+    private static double _videoHeight, _brandScale = 1;
+
+    /// <summary>What a press on the stage is dragging: the video, its size, the logo, its size; or nothing.</summary>
+    private enum StageDrag { None, Video, VideoSize, Brand, BrandSize }
+    private StageDrag _drag;
+    private Avalonia.Point _dragFrom;
+    private (Avalonia.Point At, double Size) _stageDragStart;
+
     /// <summary>
-    /// Onto the stage: the page (header, sheet, panels) is hidden, the neck and the song's video move under the glowing
-    /// logo. Back: they return to where they were and the page lays itself out again.
+    /// Onto the stage: the page (header, sheet, panels) is hidden and dimmed, the neck goes edge to edge and the song's
+    /// video floats over it. Back: they return to where they were and the page lays itself out again.
     /// </summary>
     private void ApplyStage(bool on)
     {
         if (on == _staged) return;
         _staged = on;
         ((Panel)NeckScroller.Parent!).Children.Remove(NeckScroller);
+        Board.IsBare = on;
+        Board.IsHitTestVisible = !on; // a tap anywhere plays or pauses, the neck too
+        Board.Margin = new Avalonia.Thickness(0, on ? 0 : 2);
+        // not in the picture; it still follows the notes
+        NeckScroller.HorizontalScrollBarVisibility = on ? Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden : Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+        Backdrop.Opacity = on ? 0.92 : 1; // the gradient stays, quieter
+        Board.MinFretWidth = on ? 0 : 30; // the whole neck in the width, even on a phone
         if (on)
         {
-            StageBody.Children.Add(NeckScroller);
+            StageNeck.Children.Add(NeckScroller);
             PlaceVideoOnStage();
-            Board.IsHitTestVisible = false; // a tap anywhere plays or pauses, the neck too
-            NeckScroller.HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden; // not in the picture; it still follows
             Frame.IsVisible = false;
             Stage.IsVisible = true;
             StageGlow.Classes.Add("breathing");
+            Stage.LayoutUpdated += OnStageLaidOut;
+            Stage.PointerCaptureLost += OnStageCaptureLost;
             Stage.Focus(); // Space and Esc keep working with the page hidden
-            ShowStageLeave();
+            ShowStageHandles();
             FullScreen?.Invoke(true);
+            Avalonia.Threading.Dispatcher.UIThread.Post(LayoutStage, Avalonia.Threading.DispatcherPriority.Background);
         }
         else
         {
+            Stage.LayoutUpdated -= OnStageLaidOut;
+            Stage.PointerCaptureLost -= OnStageCaptureLost;
             NeckRow.Children.Insert(0, NeckScroller);
-            StageBody.Children.Remove(VideoCard);
-            Board.IsHitTestVisible = true;
-            NeckScroller.HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+            StageCanvas.Children.Remove(VideoCard);
+            VideoCard.ClearValue(WidthProperty);
+            VideoCard.Padding = new Avalonia.Thickness(6);
+            VideoCard.Classes.Add("glass");
+            VideoPlace.Player?.Round(0);
             StageGlow.Classes.Remove("breathing");
             Stage.IsVisible = false;
             Stage.Cursor = Avalonia.Input.Cursor.Default;
             _stageIdle?.Stop();
+            _drag = StageDrag.None;
             Frame.IsVisible = true;
             PlaceVideo();
             AlignTop();
@@ -706,28 +727,89 @@ public partial class MainView : UserControl
         }
     }
 
-    /// <summary>
-    /// The video over the neck, centred: on a wide screen larger than in the page (360 high), on a phone the whole width.
-    /// </summary>
+    /// <summary>After each layout: the logo and the neck have their sizes only then (placing the same again changes nothing).</summary>
+    private void OnStageLaidOut(object? sender, EventArgs e) => LayoutStage();
+
+    private static void Put(Control control, double left, double top)
+    {
+        if (Math.Abs(Canvas.GetLeft(control) - left) > 0.5 || double.IsNaN(Canvas.GetLeft(control))) Canvas.SetLeft(control, left);
+        if (Math.Abs(Canvas.GetTop(control) - top) > 0.5 || double.IsNaN(Canvas.GetTop(control))) Canvas.SetTop(control, top);
+    }
+
+    /// <summary>The video on the stage: its picture fills the rounded window (the corners of the picture are cut off).</summary>
     private void PlaceVideoOnStage()
     {
-        if (VideoCard.Parent != StageBody)
+        if (VideoCard.Parent != StageCanvas)
         {
             ((Panel?)VideoCard.Parent)?.Children.Remove(VideoCard);
-            StageBody.Children.Insert(0, VideoCard);
+            StageCanvas.Children.Insert(0, VideoCard);
         }
-        DockPanel.SetDock(VideoCard, Dock.Top);
-        VideoCard.Height = _compact ? double.NaN : 360 + VideoCard.Padding.Top * 2;
-        VideoCard.HorizontalAlignment = _compact ? Avalonia.Layout.HorizontalAlignment.Stretch : Avalonia.Layout.HorizontalAlignment.Center;
-        VideoCard.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
-        VideoCard.Margin = new Avalonia.Thickness(0, 0, 0, _compact ? 20 : 28);
+        VideoCard.Classes.Remove("glass");
+        VideoCard.Padding = default;
+        VideoCard.Margin = default;
         VideoCard.ClearValue(Border.BackgroundProperty);
+        VideoCard.CornerRadius = new Avalonia.CornerRadius(StageCorner);
+        VideoCard.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        VideoCard.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
         VideoSide.IsVisible = false;
-        VideoPlace.FillsWidth = _compact;
+        VideoPlace.FillsWidth = false;
         VideoPlace.Window = Stage;
-        StageBody.Margin = _compact ? new Avalonia.Thickness(0, 8, 0, 40) : new Avalonia.Thickness(28, 8, 28, 56);
-        StageBrand.Margin = new Avalonia.Thickness(0, _compact ? 28 : 40, 0, 8);
+        VideoPlace.Player?.Round(StageCorner);
+        LayoutStage();
     }
+
+    private const double StageCorner = 16;
+    private const double Wide = 16.0 / 9;
+
+    /// <summary>The video no smaller than YouTube allows (the size it has on the page), no larger than the stage.</summary>
+    private double VideoHeightLimit(double height) =>
+        Math.Clamp(height, VideoView.Least, Math.Max(VideoView.Least, Math.Min(Stage.Bounds.Width * 0.96 / Wide, Stage.Bounds.Height * 0.9)));
+
+    /// <summary>
+    /// Puts the video, the logo and their handles where they were left, or, the first time: the logo at the top in
+    /// the middle, the video right above the neck.
+    /// </summary>
+    private void LayoutStage()
+    {
+        if (!_staged || Stage.Bounds.Width < 10) return;
+        var (w, h) = (Stage.Bounds.Width, Stage.Bounds.Height);
+
+        // the logo
+        StageBrand.RenderTransformOrigin = new Avalonia.RelativePoint(0, 0, Avalonia.RelativeUnit.Relative);
+        if (StageBrand.RenderTransform is not Avalonia.Media.ScaleTransform { ScaleX: var sx } || Math.Abs(sx - _brandScale) > 0.001)
+            StageBrand.RenderTransform = new Avalonia.Media.ScaleTransform(_brandScale, _brandScale);
+        var brand = StageBrand.DesiredSize * _brandScale;
+        var brandAt = _brandAt ?? new Avalonia.Point(0.5, (brand.Height / 2 + (_compact ? 14 : 24)) / h);
+        var bx = Math.Clamp(brandAt.X * w - brand.Width / 2, 0, Math.Max(0, w - brand.Width));
+        var by = Math.Clamp(brandAt.Y * h - brand.Height / 2, 0, Math.Max(0, h - brand.Height));
+        Put(StageBrand, bx, by);
+        Put(BrandSizer, bx + brand.Width - 14, by + brand.Height - 14);
+
+        // the video
+        var shows = DataContext is MainViewModel { ShowsVideo: true };
+        VideoGrip.IsVisible = VideoSizer.IsVisible = shows;
+        // with a video the neck goes a little lower, the video gets the room above it
+        var lower = new Avalonia.Thickness(0, shows ? Math.Round(h * 0.26) : 0, 0, 0);
+        if (StageNeck.Margin != lower) StageNeck.Margin = lower;
+        if (!shows) return;
+        // the first time: between the logo and the neck, as large as the room there allows (360 high at most)
+        var gap = _compact ? 16 : 28;
+        var neckTop = StageNeck.Bounds.Height > 0 ? StageNeck.Bounds.Top : h / 2;
+        var vh = VideoHeightLimit(_videoHeight > 0 ? _videoHeight : Math.Min(_compact ? w / Wide : 360, neckTop - by - brand.Height - 2 * gap));
+        var vw = Math.Round(vh * Wide);
+        var videoAt = _videoAt ?? new Avalonia.Point(0.5, Math.Max(by + brand.Height + gap + vh / 2, neckTop - gap - vh / 2) / h);
+        var vx = Math.Clamp(videoAt.X * w - vw / 2, 0, Math.Max(0, w - vw));
+        var vy = Math.Clamp(videoAt.Y * h - vh / 2, 0, Math.Max(0, h - vh));
+        if (Math.Abs(VideoCard.Width - vw) > 0.5 || double.IsNaN(VideoCard.Width)) VideoCard.Width = vw;
+        if (Math.Abs(VideoCard.Height - vh) > 0.5 || double.IsNaN(VideoCard.Height)) VideoCard.Height = vh;
+        Put(VideoCard, vx, vy);
+        // the grip above the video's middle (below it when there is no room above), the size handle off its lower right corner
+        Put(VideoGrip, vx + vw / 2 - VideoGrip.Width / 2, vy >= 26 ? vy - 24 : vy + vh + 6);
+        Put(VideoSizer, Math.Min(w - VideoSizer.Width, vx + vw + 2), Math.Min(h - VideoSizer.Height, vy + vh + 2));
+    }
+
+    /// <summary>In the browser: the page fills the screen (true) or stops (false). Null on the desktop.</summary>
+    public static Action<bool>? FullScreen { get; set; }
 
     /// <summary>The browser left full screen by itself (its own Esc): off the stage too.</summary>
     public void FullScreenChanged(bool on)
@@ -735,30 +817,106 @@ public partial class MainView : UserControl
         if (!on && DataContext is MainViewModel { IsStage: true } vm) vm.IsStage = false;
     }
 
-    /// <summary>A tap on the stage plays or pauses; on the video or the way out it is theirs.</summary>
+    private static bool Within(Visual? v, Visual of) => v is not null && (v == of || Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(of, v));
+
+    /// <summary>
+    /// A press on a handle or the logo starts dragging it; on the way out or the video it is theirs; anywhere else it
+    /// plays or pauses.
+    /// </summary>
     private void OnStagePressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
     {
-        ShowStageLeave();
-        if (e.Source is Visual v && (Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(StageLeave, v) || v == StageLeave || Avalonia.VisualTree.VisualExtensions.IsVisualAncestorOf(VideoCard, v))) return;
-        (DataContext as MainViewModel)?.PlayCommand.Execute(null);
+        ShowStageHandles();
+        if (Within(e.Source as Visual, StageLeave)) return;
+        // by where the press is, not by what took it: a faded handle is still there to be taken
+        var p = e.GetPosition(StageCanvas);
+        var size = StageBrand.DesiredSize * _brandScale;
+        var brand = new Rect(Canvas.GetLeft(StageBrand), Canvas.GetTop(StageBrand), size.Width, size.Height);
+        var video = new Rect(Canvas.GetLeft(VideoCard), Canvas.GetTop(VideoCard), VideoCard.Bounds.Width, VideoCard.Bounds.Height);
+        bool On(Control handle) => handle.IsVisible
+            && new Rect(Canvas.GetLeft(handle), Canvas.GetTop(handle), handle.Bounds.Width, handle.Bounds.Height).Inflate(8).Contains(p);
+        (_drag, _stageDragStart) = p switch
+        {
+            _ when On(VideoGrip) => (StageDrag.Video, (video.Center, 0.0)),
+            _ when On(VideoSizer) => (StageDrag.VideoSize, (video.Center, video.Height)),
+            _ when On(BrandSizer) => (StageDrag.BrandSize, (brand.Center, _brandScale)),
+            _ when brand.Contains(p) => (StageDrag.Brand, (brand.Center, 0.0)),
+            _ => (StageDrag.None, default),
+        };
+        if (_drag == StageDrag.None && VideoCard.IsVisible && video.Contains(p)) return; // YouTube's own
         e.Handled = true;
+        if (_drag == StageDrag.None)
+        {
+            (DataContext as MainViewModel)?.PlayCommand.Execute(null);
+            return;
+        }
+        _dragFrom = e.GetPosition(Stage);
+        e.Pointer.Capture(Stage);
     }
 
-    private void OnStageMoved(object? sender, Avalonia.Input.PointerEventArgs e) => ShowStageLeave();
-
-    /// <summary>The way out and the pointer show while it moves, and go after a moment of stillness: out of the picture.</summary>
-    private void ShowStageLeave()
+    private void OnStageMoved(object? sender, Avalonia.Input.PointerEventArgs e)
     {
-        StageLeave.Opacity = 1;
+        ShowStageHandles();
+        if (_drag == StageDrag.None) return;
+        var (w, h) = (Stage.Bounds.Width, Stage.Bounds.Height);
+        var d = e.GetPosition(Stage) - _dragFrom;
+        var (at, size) = _stageDragStart;
+        switch (_drag)
+        {
+            case StageDrag.Video:
+                _videoAt = new Avalonia.Point((at.X + d.X) / w, (at.Y + d.Y) / h);
+                break;
+            case StageDrag.Brand:
+                _brandAt = new Avalonia.Point((at.X + d.X) / w, (at.Y + d.Y) / h);
+                break;
+            case StageDrag.VideoSize:
+            {
+                // the upper left corner stays: the middle moves by half the growth
+                var grown = VideoHeightLimit(size + Math.Max(d.Y, d.X / Wide)) - size;
+                _videoHeight = size + grown;
+                _videoAt = new Avalonia.Point((at.X + grown * Wide / 2) / w, (at.Y + grown / 2) / h);
+                break;
+            }
+            case StageDrag.BrandSize:
+            {
+                var natural = StageBrand.DesiredSize;
+                var scale = Math.Clamp(size + d.X / Math.Max(1, natural.Width), 0.4, 1.2);
+                var grown = natural * (scale - size);
+                _brandScale = scale;
+                _brandAt = new Avalonia.Point((at.X + grown.Width / 2) / w, (at.Y + grown.Height / 2) / h);
+                break;
+            }
+        }
+        LayoutStage();
+    }
+
+    /// <summary>The page lost the pointer (it left the window, the window lost focus): the drag ends where it is.</summary>
+    private void OnStageCaptureLost(object? sender, Avalonia.Input.PointerCaptureLostEventArgs e) => _drag = StageDrag.None;
+
+    private void OnStageReleased(object? sender, Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        if (_drag == StageDrag.None) return;
+        _drag = StageDrag.None;
+        e.Pointer.Capture(null);
+    }
+
+    /// <summary>The way out, the handles and the pointer show while it moves, and go after a moment of stillness: out of the picture.</summary>
+    private void ShowStageHandles()
+    {
+        SetHandles(1);
         Stage.Cursor = Avalonia.Input.Cursor.Default;
         _stageIdle ??= new Avalonia.Threading.DispatcherTimer(TimeSpan.FromSeconds(2.5), Avalonia.Threading.DispatcherPriority.Normal, (_, _) =>
         {
             _stageIdle!.Stop();
-            if (!_staged) return;
-            StageLeave.Opacity = 0;
+            if (!_staged || _drag != StageDrag.None) return;
+            SetHandles(0);
             Stage.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.None);
         });
         _stageIdle.Stop();
         _stageIdle.Start();
+    }
+
+    private void SetHandles(double opacity)
+    {
+        foreach (var handle in new Control[] { StageLeave, VideoGrip, VideoSizer, BrandSizer }) handle.Opacity = opacity;
     }
 }

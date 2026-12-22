@@ -44,6 +44,7 @@
   <data name="Hint_Semitones" xml:space="preserve"><value>Півтонів: {0}</value></data>
   <data name="Labels_Notes" xml:space="preserve"><value>Назви нот</value></data>
   <data name="Labels_Degrees" xml:space="preserve"><value>Ступені</value></data>
+  <data name="Labels_None" xml:space="preserve"><value>Нічого</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Готово</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} · струна {1}, лад {2}</value></data>
   <data name="Tip_Play" xml:space="preserve"><value>Відтворити / зупинити (пробіл)</value></data>
@@ -617,6 +618,8 @@
   <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM: природний темп стилю</value></data>
   <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM: напористо й драйвово</value></data>
   <data name="Create_GuitarTrack" xml:space="preserve"><value>Гітара</value></data>
-  <data name="Stage_Tip" xml:space="preserve"><value>Сцена: лише гриф і відео на темному екрані, щоб записати пісню. Пробіл грає, Esc виходить</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Сцена: лише гриф і відео на спокійному тлі, щоб записати пісню. Пробіл грає, Esc виходить</value></data>
   <data name="Stage_Leave" xml:space="preserve"><value>Вийти зі сцени (Esc)</value></data>
+  <data name="Stage_Move" xml:space="preserve"><value>Перетягни, щоб посунути</value></data>
+  <data name="Stage_Resize" xml:space="preserve"><value>Тягни, щоб змінити розмір</value></data>
 </root>

@@ -19,6 +19,7 @@ internal sealed partial class YouTubePlayer : IVideoPlayer
     public void Remove() => RemoveVideo();
     public void Place(Rect player, Rect window, bool shown) =>
         Put(player.X, player.Y, player.Width, player.Height, window.X, window.Y, window.Width, window.Height, shown);
+    public void Round(double radius) => RoundVideo(radius);
     public void Play() => PlayVideo();
     public void Pause() => PauseVideo();
     public void Seek(double seconds) => SeekVideo(seconds);
@@ -29,6 +30,7 @@ internal sealed partial class YouTubePlayer : IVideoPlayer
     [JSImport("start", Module)] private static partial void Start([JSMarshalAs<JSType.Function<JSType.Number>>] Action<int> changed);
     [JSImport("load", Module)] private static partial void LoadVideo(string id);
     [JSImport("remove", Module)] private static partial void RemoveVideo();
+    [JSImport("round", Module)] private static partial void RoundVideo(double radius);
     [JSImport("play", Module)] private static partial void PlayVideo();
     [JSImport("pause", Module)] private static partial void PauseVideo();
     [JSImport("seek", Module)] private static partial void SeekVideo(double seconds);

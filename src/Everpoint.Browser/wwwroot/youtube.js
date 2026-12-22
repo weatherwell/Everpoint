@@ -29,7 +29,7 @@ export function load(id) {
   const mine = frame = document.createElement("div");
   frame.style.cssText = "position:fixed;overflow:hidden;visibility:hidden;z-index:5";
   const place = document.createElement("div");
-  place.style.cssText = "position:absolute";
+  place.style.cssText = "position:absolute;overflow:hidden;border-radius:" + corner + "px";
   place.append(document.createElement("div"));
   frame.append(place);
   document.body.append(frame);
@@ -126,6 +126,13 @@ export function time() {
 export function running() { return ready && !jump && player.getPlayerState() === 1; }
 
 let last = null;
+let corner = 0;
+
+/** Rounded corners of the player (the stage's video window): the picture is cut to them. */
+export function round(radius) {
+  corner = radius;
+  if (frame) frame.firstChild.style.borderRadius = radius + "px";
+}
 
 /** The player's rectangle and that of the page part it scrolls in. */
 export function place(x, y, width, height, left, top, windowWidth, windowHeight, visible) {

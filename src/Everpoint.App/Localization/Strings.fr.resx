@@ -44,6 +44,7 @@
   <data name="Hint_Semitones" xml:space="preserve"><value>{0} demi-tons</value></data>
   <data name="Labels_Notes" xml:space="preserve"><value>Noms des notes</value></data>
   <data name="Labels_Degrees" xml:space="preserve"><value>Degrés</value></data>
+  <data name="Labels_None" xml:space="preserve"><value>Rien</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Prêt</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} sur la corde {1}, case {2}</value></data>
   <data name="Tip_Play" xml:space="preserve"><value>Lecture / arrêt (Espace)</value></data>
@@ -616,6 +617,8 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM : le rythme naturel du style</value></data>
   <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM : pressant et entraînant</value></data>
   <data name="Create_GuitarTrack" xml:space="preserve"><value>Guitare</value></data>
-  <data name="Stage_Tip" xml:space="preserve"><value>Scène : seulement le manche et la vidéo sur un écran sombre, pour filmer le morceau. Espace lance, Échap quitte</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Scène : seulement le manche et la vidéo sur un fond apaisé, pour filmer le morceau. Espace lance, Échap quitte</value></data>
   <data name="Stage_Leave" xml:space="preserve"><value>Quitter la scène (Échap)</value></data>
+  <data name="Stage_Move" xml:space="preserve"><value>Fais glisser pour déplacer</value></data>
+  <data name="Stage_Resize" xml:space="preserve"><value>Fais glisser pour redimensionner</value></data>
 </root>

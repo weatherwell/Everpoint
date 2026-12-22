@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
     private static readonly HashSet<string> Remembered =
     [
         nameof(SelectedTone), nameof(DotColors), nameof(VisibleFrets), nameof(SelectedTuning), nameof(FlipNeck),
-        nameof(ColoredStrings), nameof(FollowNotes), nameof(ShowDegrees), nameof(Bpm), nameof(SelectedMeter), nameof(SelectedGhostMode),
+        nameof(ColoredStrings), nameof(FollowNotes), nameof(ShowDegrees), nameof(HidesDotLabels), nameof(Bpm), nameof(SelectedMeter), nameof(SelectedGhostMode),
         nameof(IsCountIn), nameof(IsBandOn), nameof(IsBackingTrack), nameof(Volume),
     ];
 
@@ -57,6 +57,7 @@ public sealed partial class MainViewModel
             if (p.ColoredStrings is { } colored) ColoredStrings = colored;
             if (p.FollowNotes is { } follow) FollowNotes = follow;
             if (p.ShowDegrees is { } degrees) ShowDegrees = degrees;
+            if (p.HideDotLabels is { } hide) HidesDotLabels = hide;
             if (p.Bpm is { } bpm) Bpm = bpm;
             if (Meters.FirstOrDefault(m => (int)m.Value == p.Meter) is { } meter) SelectedMeter = meter;
             if (GhostModes.FirstOrDefault(g => g.Value.ToString() == p.PreviewNotes) is { } ghost) SelectedGhostMode = ghost;
@@ -90,6 +91,7 @@ public sealed partial class MainViewModel
         ColoredStrings = ColoredStrings,
         FollowNotes = FollowNotes,
         ShowDegrees = ShowDegrees,
+        HideDotLabels = HidesDotLabels,
         Bpm = (int)Bpm,
         Meter = (int)SelectedMeter.Value,
         PreviewNotes = SelectedGhostMode.Value.ToString(),

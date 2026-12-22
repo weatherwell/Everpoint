@@ -79,11 +79,25 @@ public sealed class FretboardView : Control
     public static readonly StyledProperty<IReadOnlyList<string>?> OpenStringNamesProperty =
         AvaloniaProperty.Register<FretboardView, IReadOnlyList<string>?>(nameof(OpenStringNames));
 
+    /// <summary>Nothing written in the dots: plain dots.</summary>
+    public static readonly StyledProperty<bool> ShowsDotLabelsProperty =
+        AvaloniaProperty.Register<FretboardView, bool>(nameof(ShowsDotLabels), true);
+
+    /// <summary>
+    /// The neck alone, as a picture of a real one (the stage): the whole of it, edge to edge, with no fret numbers and no
+    /// names of the open strings.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsBareProperty =
+        AvaloniaProperty.Register<FretboardView, bool>(nameof(IsBare));
+
+    public bool ShowsDotLabels { get => GetValue(ShowsDotLabelsProperty); set => SetValue(ShowsDotLabelsProperty, value); }
+    public bool IsBare { get => GetValue(IsBareProperty); set => SetValue(IsBareProperty, value); }
+
     // ---- Look ----
-    private const double OpenZone = 46;   // room left of the neck for open-string dots
-    private const double PadRight = 4;
-    private const double PadTop = 6;
-    private const double PadBottom = 29;  // fret numbers
+    private double OpenZone => IsBare ? 0 : 46;   // room left of the neck for open-string dots
+    private double PadRight => IsBare ? 0 : 4;
+    private double PadTop => IsBare ? 0 : 6;
+    private double PadBottom => IsBare ? 0 : 29;  // fret numbers
     private const double RingSeconds = 1.8;
     private static readonly int[] SingleInlays = [3, 5, 7, 9, 15, 17, 19, 21];
 
@@ -119,8 +133,8 @@ public sealed class FretboardView : Control
     static FretboardView()
     {
         AffectsRender<FretboardView>(StringCountProperty, DotsProperty, NeckImageProperty, GeometryProperty, VisibleFretsProperty, DotColorsProperty, FlippedProperty,
-            ColoredStringsProperty, OpenStringNamesProperty);
-        AffectsMeasure<FretboardView>(StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty,
+            ColoredStringsProperty, OpenStringNamesProperty, ShowsDotLabelsProperty, IsBareProperty);
+        AffectsMeasure<FretboardView>(IsBareProperty, StringCountProperty, NeckImageProperty, VerticalStretchProperty, GeometryProperty, VisibleFretsProperty,
             MinFretWidthProperty, ViewportWidthProperty);
     }
 
@@ -203,7 +217,7 @@ public sealed class FretboardView : Control
     }
 
     /// <summary>Frets actually on screen.</summary>
-    private int FretCount => Math.Clamp(VisibleFrets, 1, Geometry.FretCount);
+    private int FretCount => IsBare ? Geometry.FretCount : Math.Clamp(VisibleFrets, 1, Geometry.FretCount);
 
     /// <summary>
     /// Part of the picture that is shown, as a fraction of its width: everything for all frets,
@@ -412,9 +426,10 @@ public sealed class FretboardView : Control
             ctx.DrawLine(NutPen, new Point(FretX(0), t0), new Point(FretX(0), b0));
         }
 
-        for (var f = 1; f <= FretCount; f++)
-            DrawText(ctx, f.ToString(CultureInfo.InvariantCulture),
-                new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 15), 13.5, NumberColor, FontWeight.Normal);
+        if (!IsBare)
+            for (var f = 1; f <= FretCount; f++)
+                DrawText(ctx, f.ToString(CultureInfo.InvariantCulture),
+                    new Point((FretX(f - 1) + FretX(f)) / 2, neck.Bottom + 15), 13.5, NumberColor, FontWeight.Normal);
     }
 
     private void DrawStrings(DrawingContext ctx)
@@ -511,7 +526,7 @@ public sealed class FretboardView : Control
     /// </summary>
     private void DrawOpenStringNames(DrawingContext ctx)
     {
-        if (OpenStringNames is not { } names) return;
+        if (OpenStringNames is not { } names || IsBare) return;
         var now = Now;
         var x = OpenZone / 2 - 9;
         for (var s = 0; s < StringCount && s < names.Count; s++)
@@ -579,7 +594,7 @@ public sealed class FretboardView : Control
     private static Color Blend(Color a, Color b, double t) =>
         Color.FromRgb((byte)Lerp(a.R, b.R, t), (byte)Lerp(a.G, b.G, t), (byte)Lerp(a.B, b.B, t));
 
-    private static void DrawDot(DrawingContext ctx, FretDot dot, Point c, double radius, Color color, bool ghost)
+    private void DrawDot(DrawingContext ctx, FretDot dot, Point c, double radius, Color color, bool ghost)
     {
         var fade = ghost ? DotMotion.Ghost : 1.0;
         // A piece of the same glass as the panels, tinted: a soft glow around it, see-through colour with a diagonal
@@ -616,8 +631,8 @@ public sealed class FretboardView : Control
         }, null, c, radius, radius);
 
         var size = radius * (dot.Label.Length > 2 ? 0.72 : 0.9);
-        if (!ghost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, Color.FromArgb(120, 0, 0, 0));
-        DrawDotText(ctx, dot.Label, c, size, ghost ? Color.FromArgb(115, 255, 255, 255) : Colors.White);
+        if (ShowsDotLabels && !ghost) DrawDotText(ctx, dot.Label, new Point(c.X, c.Y + 0.9), size, Color.FromArgb(120, 0, 0, 0));
+        if (ShowsDotLabels) DrawDotText(ctx, dot.Label, c, size, ghost ? Color.FromArgb(115, 255, 255, 255) : Colors.White);
 
         // the finger that holds it: a small dark badge on its upper right
         if (dot.Finger.Length == 0) return;

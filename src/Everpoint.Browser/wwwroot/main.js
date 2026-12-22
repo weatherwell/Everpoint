@@ -90,12 +90,16 @@ async function count(response) {
 }
 // The app's files, fetched here to follow them as they come. The biggest one goes without the integrity check, which
 // would hold it back until its last byte: like this the browser compiles it while it is still on its way.
+// A build can reuse a file's name for new contents, and the browser keeps the old one for a year: when it fails the
+// check, it is fetched once more past the browser's cache.
 function load(type, name, url, integrity) {
   if (!TOTAL_BYTES || !/\.(wasm|dat)$/.test(name)) return null;
-  return fetch(url, type === "dotnetwasm" || !integrity ? {} : { integrity }).then(response => {
+  const options = type === "dotnetwasm" || !integrity ? {} : { integrity };
+  const counted = response => {
     if (response.ok && response.body) count(response.clone()).catch(() => { });
     return response;
-  });
+  };
+  return fetch(url, options).catch(() => fetch(url, { ...options, cache: "reload" })).then(counted);
 }
 
 // the translations are small: always loaded, so switching the language needs nothing more than a reload

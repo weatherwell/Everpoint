@@ -44,6 +44,7 @@
   <data name="Hint_Semitones" xml:space="preserve"><value>{0} Halbtöne</value></data>
   <data name="Labels_Notes" xml:space="preserve"><value>Tonnamen</value></data>
   <data name="Labels_Degrees" xml:space="preserve"><value>Stufen</value></data>
+  <data name="Labels_None" xml:space="preserve"><value>Nichts</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Bereit</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} auf Saite {1}, Bund {2}</value></data>
   <data name="Tip_Play" xml:space="preserve"><value>Abspielen / Stopp (Leertaste)</value></data>
@@ -616,6 +617,8 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM: das natürliche Tempo des Stils</value></data>
   <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM: drängend und treibend</value></data>
   <data name="Create_GuitarTrack" xml:space="preserve"><value>Gitarre</value></data>
-  <data name="Stage_Tip" xml:space="preserve"><value>Bühne: nur das Griffbrett und das Video auf dunklem Bildschirm, um den Song aufzunehmen. Leertaste spielt, Esc beendet</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Bühne: nur das Griffbrett und das Video auf ruhigem Hintergrund, um den Song aufzunehmen. Leertaste spielt, Esc beendet</value></data>
   <data name="Stage_Leave" xml:space="preserve"><value>Bühne verlassen (Esc)</value></data>
+  <data name="Stage_Move" xml:space="preserve"><value>Ziehen zum Verschieben</value></data>
+  <data name="Stage_Resize" xml:space="preserve"><value>Ziehen für die Größe</value></data>
 </root>
