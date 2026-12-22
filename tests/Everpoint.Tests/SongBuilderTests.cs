@@ -1,0 +1,148 @@
+using Everpoint.Core.Model;
+using Everpoint.Core.Songwriting;
+
+namespace Everpoint.Tests;
+
+/// <summary>Create: a song written from a style, a mood and sections.</summary>
+public class SongBuilderTests
+{
+    public static TheoryData<string> Styles() => new(SongStyles.All.Select(s => s.Key));
+
+    private static SongStyle Style(string key) => SongStyles.All.Single(s => s.Key == key);
+
+    [Theory]
+    [InlineData("i", 0, true)]
+    [InlineData("bVI", 8, false)]
+    [InlineData("bVII", 10, false)]
+    [InlineData("iv", 5, true)]
+    [InlineData("bII", 1, false)]
+    [InlineData("vii°", 11, true)]
+    public void Roman_numerals_count_from_the_major_scale(string text, int semitones, bool minor)
+    {
+        var chord = ChordStep.Parse(text);
+        Assert.Equal(semitones, chord.Semitones);
+        Assert.Equal(minor, chord.Minor);
+    }
+
+    [Fact]
+    public void A_progression_reads_in_its_own_mode()
+    {
+        Assert.Equal("i – VI – VII – VII", SongStyles.HeavyMetal.Moods[0].VerseLabel(ScaleType.NaturalMinor));
+        Assert.Equal("I – ♭VII – IV – I", SongStyles.Rock.Moods[1].VerseLabel(ScaleType.Major));
+        Assert.Equal("i – ♭V – i – II", SongStyles.HeavierMetal.Moods[1].VerseLabel(ScaleType.Phrygian));
+    }
+
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void Every_mood_of_every_style_makes_whole_bars_that_can_be_played(string key)
+    {
+        var style = Style(key);
+        foreach (var mood in style.Moods)
+        {
+            var plan = new SongPlan(style, mood, style.DefaultSections());
+            var song = SongBuilder.Build(plan);
+            var bars = plan.Sections.Sum(s => s.Bars);
+            Assert.Equal(bars, song.Phrase.Bars!.Count);
+            Assert.Equal(bars, song.Phrase.Steps.Sum(s => s.Duration.Value), 6);
+            var board = new Fretboard(song.Tuning, 24);
+            foreach (var note in song.Phrase.Steps.SelectMany(s => s.Notes))
+            {
+                Assert.InRange(note.Fret, 0, 15);
+                Assert.Equal(board.GetMidiAt(note.StringIndex, note.Fret), note.Midi);
+            }
+            Assert.All(song.Phrase.Steps, s => Assert.True(s.Notes.Select(n => n.StringIndex).Distinct().Count() == s.Notes.Count));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void The_song_ends_on_the_tonic_left_ringing(string key)
+    {
+        var style = Style(key);
+        var last = SongBuilder.Build(SongPlan.Default(style)).Phrase.Steps[^1];
+        Assert.Equal(1.0, last.Duration.Value, 6);
+        Assert.Equal(NoteNames.Mod12(style.TonicMidi), last.Notes.MinBy(n => n.Midi)!.PitchClass);
+        Assert.All(last.Notes, n => Assert.True(n.Style?.LetRing));
+    }
+
+    [Fact]
+    public void Sections_are_named_on_their_first_bar()
+    {
+        var song = SongBuilder.Build(SongPlan.Default(SongStyles.HeavyMetal));
+        var named = song.Phrase.Bars!.Select((b, i) => (b.Section, i)).Where(x => x.Section is not null).ToList();
+        Assert.Equal([("Intro", 0), ("Verse", 4), ("Chorus", 12), ("Verse", 20), ("Chorus", 28), ("Outro", 36)], named);
+    }
+
+    [Fact]
+    public void The_same_seed_writes_the_same_song_and_another_seed_other_riffs()
+    {
+        var plan = SongPlan.Default(SongStyles.HeavyMetal) with { Sections = [new(SongSectionKind.Verse, 4, Texture.Riff), new(SongSectionKind.Outro, 1, Texture.Ring)] };
+        string Tab(int seed) => string.Join(" ", SongBuilder.Build(plan with { Seed = seed }).Phrase.Steps.Select(s => $"{s.Duration}:{string.Join(",", s.Notes.Select(n => $"{n.StringIndex}/{n.Fret}"))}"));
+        Assert.Equal(Tab(1), Tab(1));
+        Assert.Contains(Enumerable.Range(2, 10), seed => Tab(seed) != Tab(1));
+    }
+
+    [Fact]
+    public void The_metal_pedal_chugs_on_the_open_low_string_palm_muted()
+    {
+        var plan = SongPlan.Default(SongStyles.HeavierMetal) with { Sections = [new(SongSectionKind.Verse, 2, Texture.Pedal), new(SongSectionKind.Outro, 1, Texture.Ring)] };
+        var steps = SongBuilder.Build(plan).Phrase.Steps;
+        var chugs = steps.Where(s => s.Notes is [{ Style.PalmMute: true }]).ToList();
+        Assert.NotEmpty(chugs);
+        Assert.All(chugs.Take(3), s => Assert.Equal((0, 0), (s.Notes[0].StringIndex, s.Notes[0].Fret)));
+    }
+
+    [Theory]
+    [InlineData("I", "3 2 0 0 0 3")]   // G
+    [InlineData("IV", "x 3 2 0 1 0")]  // C
+    [InlineData("V", "x x 0 2 3 2")]   // D
+    [InlineData("vi", "0 2 2 0 0 0")]  // Em
+    [InlineData("ii", "x 0 2 2 1 0")]  // Am
+    public void Acoustic_chords_take_their_open_shapes(string numeral, string shape)
+    {
+        var song = SongBuilder.Build(new SongPlan(SongStyles.Acoustic, new SongMood("Hopeful", numeral, numeral),
+            [new(SongSectionKind.Chorus, 1, Texture.Strum), new(SongSectionKind.Outro, 1, Texture.Ring)]));
+        var chord = song.Phrase.Steps[0].Notes;
+        var frets = Enumerable.Range(0, 6).Select(s => chord.FirstOrDefault(n => n.StringIndex == s)?.Fret.ToString() ?? "x");
+        Assert.Equal(shape, string.Join(" ", frets));
+    }
+}
+
+/// <summary>The Create page: it covers the work area like Technique, and Build opens the song in the editor.</summary>
+public class CreatePageTests
+{
+    [Fact]
+    public void Create_covers_the_editor_and_Build_opens_the_song_in_its_tuning()
+    {
+        var vm = new Everpoint.App.ViewModels.MainViewModel();
+        vm.SelectedFeaturedMode = vm.Sections[0];
+        Assert.True(vm.IsCreate);
+        Assert.True(vm.IsCovered);
+        Assert.False(vm.IsTechnique);
+        Assert.False(vm.ShowsNeck);
+        Assert.Equal("/create", vm.Route);
+        Assert.Equal(6, vm.CreateSections.Count);
+
+        vm.SelectedCreateStyle = vm.CreateStyles.Single(c => c.Value == SongStyles.HeavierMetal);
+        vm.CreateSections[1].Bars = 2;
+        vm.BuildSongCommand.Execute(null);
+
+        Assert.False(vm.IsCreate);
+        Assert.False(vm.IsCovered);
+        Assert.Same(vm.EditorModes[0], vm.SelectedFeaturedMode);
+        Assert.Equal(SongStyles.HeavierMetal.Tuning.OpenStringsMidi, vm.Board.Tuning.OpenStringsMidi);
+        Assert.Equal(4 + 2 + 8 + 8 + 8 + 2, vm.Phrase.Bars!.Count);
+    }
+
+    [Fact]
+    public void Sections_can_be_added_before_the_outro_and_taken_out()
+    {
+        var vm = new Everpoint.App.ViewModels.MainViewModel();
+        vm.SelectedFeaturedMode = vm.Sections[0];
+        vm.AddCreateSectionCommand.Execute(vm.CreateSectionKinds.Single(c => (SongSectionKind)c.Value == SongSectionKind.Bridge));
+        Assert.Equal(SongSectionKind.Bridge, vm.CreateSections[^2].Kind);
+        vm.CreateSections[0].RemoveCommand.Execute(null);
+        Assert.Equal(SongSectionKind.Verse, vm.CreateSections[0].Kind);
+        Assert.True(vm.Navigate("/create"));
+    }
+}

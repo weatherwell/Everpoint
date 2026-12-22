@@ -289,12 +289,14 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Selection in the sidebar: Phrase, or Theory for any of its sections (back to the one used last).</summary>
     public ModeItem? SelectedFeaturedMode
     {
-        get => _isTechnique ? _technique : _mode == BuildMode.Phrase ? (_isViewing ? _play : EditorModes[0]) : _theory;
+        get => _isCreate ? _create : _isTechnique ? _technique : _mode == BuildMode.Phrase ? (_isViewing ? _play : EditorModes[0]) : _theory;
         set
         {
             if (value is null) return;
-            IsTechnique = ReferenceEquals(value, _technique);
-            if (IsTechnique) return;
+            var create = ReferenceEquals(value, _create);
+            SetCreate(create);
+            IsTechnique = create || ReferenceEquals(value, _technique); // both cover the work area
+            if (_isTechnique) { OnPropertyChanged(nameof(SelectedFeaturedMode)); return; }
             if (value.Mode == BuildMode.Phrase) IsViewing = ReferenceEquals(value, _play);
             ModeIndex = (int)(ReferenceEquals(value, _theory) ? _lastTheoryMode : value.Mode);
             OnPropertyChanged(nameof(SelectedFeaturedMode));

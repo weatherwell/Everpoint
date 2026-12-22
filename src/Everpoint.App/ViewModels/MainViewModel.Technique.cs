@@ -14,14 +14,17 @@ public sealed partial class MainViewModel
     public IReadOnlyList<ModeItem> TechniqueModes => [_technique];
 
     /// <summary>The three sections in the switch at the top: Editor, Theory, Technique.</summary>
-    public IReadOnlyList<ModeItem> Sections => [_play, EditorModes[0], _theory, _technique];
+    public IReadOnlyList<ModeItem> Sections => [_create, _play, EditorModes[0], _theory, _technique];
 
     public bool IsTechnique
     {
-        get => _isTechnique;
+        get => _isTechnique && !_isCreate;
         private set
         {
-            if (!SetField(ref _isTechnique, value)) return;
+            if (_isTechnique == value) return;
+            _isTechnique = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsCovered));
             if (value)
             {
                 StopArpeggio();
@@ -98,10 +101,10 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The address of what is open: /editor, /theory or /technique/&lt;topic&gt;.</summary>
-    public string Route => _isTechnique ? "/technique/" + SlugOf(SelectedTopic) : _mode == BuildMode.Phrase ? (_isViewing ? "/play" : "/editor") : "/theory";
+    public string Route => _isCreate ? "/create" : _isTechnique ? "/technique/" + SlugOf(SelectedTopic) : _mode == BuildMode.Phrase ? (_isViewing ? "/play" : "/editor") : "/theory";
 
     /// <summary>The page's title for that address.</summary>
-    public string RouteTitle => _isTechnique ? $"{SelectedTopic.Label} · {Strings.Tab_Technique} · Everpoint"
+    public string RouteTitle => _isCreate ? $"{Strings.Tab_Create} · Everpoint" : _isTechnique ? $"{SelectedTopic.Label} · {Strings.Tab_Technique} · Everpoint"
         : _mode == BuildMode.Phrase ? "Everpoint: guitar tabs and the fretboard, in your browser" : $"{Strings.Tab_Theory} · Everpoint";
 
     /// <summary>Opens what an address names; false for an address of nothing (it is left as it is).</summary>
@@ -112,6 +115,9 @@ public sealed partial class MainViewModel
         {
             case [] or ["play"]:
                 SelectedFeaturedMode = _play;
+                return true;
+            case ["create"]:
+                SelectedFeaturedMode = _create;
                 return true;
             case ["editor"]:
                 SelectedFeaturedMode = EditorModes[0];

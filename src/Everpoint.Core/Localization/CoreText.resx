@@ -276,4 +276,53 @@
   <data name="Featured_JazzInC_By" xml:space="preserve"><value>Jazz: ii–V–I chords and a swinging line</value></data>
   <data name="Featured_ThrashRiff" xml:space="preserve"><value>Thrash metal riff</value></data>
   <data name="Featured_ThrashRiff_By" xml:space="preserve"><value>Metal: the riff from the Technique breakdown</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Genre_Metal" xml:space="preserve"><value>Metal</value></data>
+  <data name="Genre_Rock" xml:space="preserve"><value>Rock</value></data>
+  <data name="Genre_Acoustic" xml:space="preserve"><value>Acoustic</value></data>
+  <data name="Style_HeavyMetal" xml:space="preserve"><value>Heavy &amp; melodic</value></data>
+  <data name="StyleInfo_HeavyMetal" xml:space="preserve"><value>Standard tuning, E minor, galloping riffs</value></data>
+  <data name="Style_HeavierMetal" xml:space="preserve"><value>Thrash &amp; heavier</value></data>
+  <data name="StyleInfo_HeavierMetal" xml:space="preserve"><value>Drop D, the open low string as a pedal, faster</value></data>
+  <data name="Style_Rock" xml:space="preserve"><value>Rock</value></data>
+  <data name="StyleInfo_Rock" xml:space="preserve"><value>Overdrive and power chords in E major</value></data>
+  <data name="Style_Acoustic" xml:space="preserve"><value>Acoustic</value></data>
+  <data name="StyleInfo_Acoustic" xml:space="preserve"><value>Open chords in G, picked and strummed</value></data>
+  <data name="Mood_Heroic" xml:space="preserve"><value>Heroic</value></data>
+  <data name="MoodInfo_Heroic" xml:space="preserve"><value>Uplifting, charging forward: the classic heavy metal climb</value></data>
+  <data name="Mood_Epic" xml:space="preserve"><value>Epic</value></data>
+  <data name="MoodInfo_Epic" xml:space="preserve"><value>Wide and sweeping, like a march across the mountains</value></data>
+  <data name="Mood_Sad" xml:space="preserve"><value>Sad</value></data>
+  <data name="MoodInfo_Sad" xml:space="preserve"><value>Heavy-hearted and melodic, the chorus pulls home hard</value></data>
+  <data name="Mood_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="MoodInfo_Dark" xml:space="preserve"><value>Ominous: the half step above the tonic grinds against it</value></data>
+  <data name="Mood_Aggressive" xml:space="preserve"><value>Aggressive</value></data>
+  <data name="MoodInfo_Aggressive" xml:space="preserve"><value>Relentless chugging on the low string, little room to breathe</value></data>
+  <data name="Mood_Grim" xml:space="preserve"><value>Grim</value></data>
+  <data name="MoodInfo_Grim" xml:space="preserve"><value>The tritone: the most unsettling interval there is</value></data>
+  <data name="Mood_Anthem" xml:space="preserve"><value>Anthem</value></data>
+  <data name="MoodInfo_Anthem" xml:space="preserve"><value>The stadium sing-along: bright, big and familiar</value></data>
+  <data name="Mood_Swagger" xml:space="preserve"><value>Swagger</value></data>
+  <data name="MoodInfo_Swagger" xml:space="preserve"><value>Bluesy confidence: the flat seventh gives it attitude</value></data>
+  <data name="Mood_Classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="MoodInfo_Classic" xml:space="preserve"><value>Three chords and the truth: straight, energetic rock</value></data>
+  <data name="Mood_Hopeful" xml:space="preserve"><value>Hopeful</value></data>
+  <data name="MoodInfo_Hopeful" xml:space="preserve"><value>Warm and open, the sound of a thousand campfire songs</value></data>
+  <data name="Mood_Nostalgic" xml:space="preserve"><value>Nostalgic</value></data>
+  <data name="MoodInfo_Nostalgic" xml:space="preserve"><value>Starts on the minor chord: bittersweet, looking back</value></data>
+  <data name="Mood_Sweet" xml:space="preserve"><value>Sweet</value></data>
+  <data name="MoodInfo_Sweet" xml:space="preserve"><value>The old-time doo-wop circle: gentle and tender</value></data>
+  <data name="Section_Intro" xml:space="preserve"><value>Intro</value></data>
+  <data name="Section_Verse" xml:space="preserve"><value>Verse</value></data>
+  <data name="Section_Chorus" xml:space="preserve"><value>Chorus</value></data>
+  <data name="Section_Bridge" xml:space="preserve"><value>Bridge</value></data>
+  <data name="Section_Outro" xml:space="preserve"><value>Outro</value></data>
+  <data name="Texture_Pedal" xml:space="preserve"><value>Pedal</value></data>
+  <data name="Texture_Gallop" xml:space="preserve"><value>Gallop</value></data>
+  <data name="Texture_Riff" xml:space="preserve"><value>Riff</value></data>
+  <data name="Texture_PowerChords" xml:space="preserve"><value>Power chords</value></data>
+  <data name="Texture_ChuggedChords" xml:space="preserve"><value>Chugged chords</value></data>
+  <data name="Texture_Strum" xml:space="preserve"><value>Strumming</value></data>
+  <data name="Texture_Picking" xml:space="preserve"><value>Picking</value></data>
+  <data name="Texture_Ring" xml:space="preserve"><value>Let ring</value></data>
 </root>

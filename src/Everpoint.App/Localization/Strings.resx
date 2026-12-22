@@ -579,4 +579,19 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Community_SignedOut" xml:space="preserve"><value>You’ve been signed out: sign in again.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>We have sent a six-digit code to {0}. Enter it here to sign in. It works for 15 minutes; look in Spam too.</value></data>
   <data name="Tip_Like" xml:space="preserve"><value>Like: the liked go up the list</value></data>
+  <data name="Tab_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Create_Heading" xml:space="preserve"><value>Write your own song</value></data>
+  <data name="Create_Intro" xml:space="preserve"><value>Pick a style and a mood, shape the sections, and the guitar part is written for you. It opens in the editor: play it, change any note, make it yours.</value></data>
+  <data name="Create_Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Create_Mood" xml:space="preserve"><value>Mood</value></data>
+  <data name="Create_Structure" xml:space="preserve"><value>Sections</value></data>
+  <data name="Create_Add" xml:space="preserve"><value>Add:</value></data>
+  <data name="Create_Remove" xml:space="preserve"><value>Take this section out</value></data>
+  <data name="Create_Bars" xml:space="preserve"><value>{0} bars</value></data>
+  <data name="Create_Progressions" xml:space="preserve"><value>Verse: {0}   ·   Chorus: {1}</value></data>
+  <data name="Create_Build" xml:space="preserve"><value>Build the song</value></data>
+  <data name="Create_AnotherTake" xml:space="preserve"><value>Another take</value></data>
+  <data name="Tip_BuildSong" xml:space="preserve"><value>Writes the tab and opens it in the editor, in its own tuning and tone</value></data>
+  <data name="Tip_AnotherTake" xml:space="preserve"><value>The same plan with other riffs</value></data>
+  <data name="Status_SongCreated" xml:space="preserve"><value>Written: {0}. Press Space to hear it</value></data>
 </root>

@@ -130,7 +130,7 @@ public partial class MainView : UserControl
     {
         // a wide window, Play and the editor: the tabs' panel takes all the height left, so the page itself never
         // scrolls and nothing is left empty under it; the rows scroll inside the panel
-        if (DataContext is not MainViewModel { IsPhraseMode: true, IsTechnique: false } || _compact)
+        if (DataContext is not MainViewModel { IsPhraseMode: true, IsCovered: false } || _compact)
         {
             if (!double.IsPositiveInfinity(Sheet.MaxSheetHeight)) Sheet.MaxSheetHeight = double.PositiveInfinity;
             return;
@@ -200,7 +200,7 @@ public partial class MainView : UserControl
         else
         {
             BottomBar.Child = null;
-            SectionSwitch.Width = 640;
+            SectionSwitch.Width = 780;
             SectionSwitch.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
             Header.Children.Insert(1, SectionSwitch);
         }
@@ -341,7 +341,7 @@ public partial class MainView : UserControl
     private void AlignTop()
     {
         // Play and the editor are the exception: they start right under the header, all the height left is for the tabs
-        var play = DataContext is MainViewModel { IsPhraseMode: true, IsTechnique: false };
+        var play = DataContext is MainViewModel { IsPhraseMode: true, IsCovered: false };
         var spare = play ? 0 : Page.Bounds.Height - TallestWithoutNeck - NeckScroller.Bounds.Height;
         PageBody.Margin = new Avalonia.Thickness(14, _compact ? 0 : Math.Max(0, Math.Floor(spare / 2)), 14, _compact ? 14 : 2);
     }
@@ -381,7 +381,7 @@ public partial class MainView : UserControl
         {
             if (e.PropertyName == nameof(MainViewModel.ShowsShapeSwitch)) CenterSwitchesSoon();
             if (e.PropertyName == nameof(MainViewModel.IsPlayView)) ApplyPlayLayout();
-            if (e.PropertyName is nameof(MainViewModel.ModeIndex) or nameof(MainViewModel.IsTechnique)) { AlignTop(); FitSheetSoon(); }
+            if (e.PropertyName is nameof(MainViewModel.ModeIndex) or nameof(MainViewModel.IsCovered)) { AlignTop(); FitSheetSoon(); }
             if (e.PropertyName is nameof(MainViewModel.IsPlayView) or nameof(MainViewModel.IsNeckHidden)) PlaceVideo();
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))
@@ -396,8 +396,8 @@ public partial class MainView : UserControl
                     push(_route, vm.RouteTitle);
                 });
             }
-            if (e.PropertyName == nameof(MainViewModel.IsTechnique))
-                Page.VerticalScrollBarVisibility = vm.IsTechnique ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden;
+            if (e.PropertyName == nameof(MainViewModel.IsCovered))
+                Page.VerticalScrollBarVisibility = vm.IsCovered ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden;
             if (e.PropertyName == nameof(MainViewModel.Root)) ShowRoot();
             if (e.PropertyName == nameof(MainViewModel.TopicText))
             {
@@ -540,7 +540,7 @@ public partial class MainView : UserControl
         if (SectionSwitch.Parent != Header) return; // at the bottom on a phone
         var side = Math.Max(HeaderLeft.Bounds.Width, HeaderRight.Bounds.Width) + 8;
         // between them it gives way rather than lie over the logo
-        SectionSwitch.Width = Math.Clamp(Header.Bounds.Width - HeaderLeft.Bounds.Width - HeaderRight.Bounds.Width - 24, 440, 640);
+        SectionSwitch.Width = Math.Clamp(Header.Bounds.Width - HeaderLeft.Bounds.Width - HeaderRight.Bounds.Width - 24, 440, 780);
         var symmetric = SectionSwitch.Width + 2 * side <= Header.Bounds.Width;
         Grid.SetColumn(SectionSwitch, symmetric ? 0 : 1);
         Grid.SetColumnSpan(SectionSwitch, symmetric ? 3 : 1);

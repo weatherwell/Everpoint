@@ -276,4 +276,53 @@
   <data name="Featured_JazzInC_By" xml:space="preserve"><value>Джаз: акорди ii–V–I і свінгова лінія</value></data>
   <data name="Featured_ThrashRiff" xml:space="preserve"><value>Треш-метал риф</value></data>
   <data name="Featured_ThrashRiff_By" xml:space="preserve"><value>Метал: риф із розбору в розділі «Техніка»</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Genre_Metal" xml:space="preserve"><value>Метал</value></data>
+  <data name="Genre_Rock" xml:space="preserve"><value>Рок</value></data>
+  <data name="Genre_Acoustic" xml:space="preserve"><value>Акустика</value></data>
+  <data name="Style_HeavyMetal" xml:space="preserve"><value>Хеві та мелодійний</value></data>
+  <data name="StyleInfo_HeavyMetal" xml:space="preserve"><value>Стандартний стрій, мі мінор, галопом</value></data>
+  <data name="Style_HeavierMetal" xml:space="preserve"><value>Треш і важче</value></data>
+  <data name="StyleInfo_HeavierMetal" xml:space="preserve"><value>Drop D, відкрита низька струна як педаль, швидше</value></data>
+  <data name="Style_Rock" xml:space="preserve"><value>Рок</value></data>
+  <data name="StyleInfo_Rock" xml:space="preserve"><value>Овердрайв і пауер-акорди в мі мажорі</value></data>
+  <data name="Style_Acoustic" xml:space="preserve"><value>Акустика</value></data>
+  <data name="StyleInfo_Acoustic" xml:space="preserve"><value>Відкриті акорди в соль мажорі, перебором і боєм</value></data>
+  <data name="Mood_Heroic" xml:space="preserve"><value>Героїчний</value></data>
+  <data name="MoodInfo_Heroic" xml:space="preserve"><value>Піднесений, мчить уперед: класичний підйом хеві-металу</value></data>
+  <data name="Mood_Epic" xml:space="preserve"><value>Епічний</value></data>
+  <data name="MoodInfo_Epic" xml:space="preserve"><value>Широкий і розмашистий, як марш крізь гори</value></data>
+  <data name="Mood_Sad" xml:space="preserve"><value>Сумний</value></data>
+  <data name="MoodInfo_Sad" xml:space="preserve"><value>Важкий на серці й мелодійний, приспів сильно тягне додому</value></data>
+  <data name="Mood_Dark" xml:space="preserve"><value>Темний</value></data>
+  <data name="MoodInfo_Dark" xml:space="preserve"><value>Зловісний: півтон над тонікою скрегоче об неї</value></data>
+  <data name="Mood_Aggressive" xml:space="preserve"><value>Агресивний</value></data>
+  <data name="MoodInfo_Aggressive" xml:space="preserve"><value>Безжальний чаг на низькій струні, майже без передиху</value></data>
+  <data name="Mood_Grim" xml:space="preserve"><value>Похмурий</value></data>
+  <data name="MoodInfo_Grim" xml:space="preserve"><value>Тритон: найтривожніший інтервал з усіх</value></data>
+  <data name="Mood_Anthem" xml:space="preserve"><value>Гімн</value></data>
+  <data name="MoodInfo_Anthem" xml:space="preserve"><value>Те, що співає весь стадіон: яскраво, масштабно, знайомо</value></data>
+  <data name="Mood_Swagger" xml:space="preserve"><value>Зухвалий</value></data>
+  <data name="MoodInfo_Swagger" xml:space="preserve"><value>Блюзова впевненість: мала септима додає характеру</value></data>
+  <data name="Mood_Classic" xml:space="preserve"><value>Класичний</value></data>
+  <data name="MoodInfo_Classic" xml:space="preserve"><value>Три акорди і правда: прямий енергійний рок</value></data>
+  <data name="Mood_Hopeful" xml:space="preserve"><value>Сповнений надії</value></data>
+  <data name="MoodInfo_Hopeful" xml:space="preserve"><value>Теплий і відкритий, звук тисячі пісень біля вогнища</value></data>
+  <data name="Mood_Nostalgic" xml:space="preserve"><value>Ностальгійний</value></data>
+  <data name="MoodInfo_Nostalgic" xml:space="preserve"><value>Починається з мінору: гірко-солодкий погляд назад</value></data>
+  <data name="Mood_Sweet" xml:space="preserve"><value>Ніжний</value></data>
+  <data name="MoodInfo_Sweet" xml:space="preserve"><value>Старе ду-воп коло: м'яко й лагідно</value></data>
+  <data name="Section_Intro" xml:space="preserve"><value>Вступ</value></data>
+  <data name="Section_Verse" xml:space="preserve"><value>Куплет</value></data>
+  <data name="Section_Chorus" xml:space="preserve"><value>Приспів</value></data>
+  <data name="Section_Bridge" xml:space="preserve"><value>Брідж</value></data>
+  <data name="Section_Outro" xml:space="preserve"><value>Кода</value></data>
+  <data name="Texture_Pedal" xml:space="preserve"><value>Педаль</value></data>
+  <data name="Texture_Gallop" xml:space="preserve"><value>Галоп</value></data>
+  <data name="Texture_Riff" xml:space="preserve"><value>Риф</value></data>
+  <data name="Texture_PowerChords" xml:space="preserve"><value>Пауер-акорди</value></data>
+  <data name="Texture_ChuggedChords" xml:space="preserve"><value>Глушені акорди</value></data>
+  <data name="Texture_Strum" xml:space="preserve"><value>Бій</value></data>
+  <data name="Texture_Picking" xml:space="preserve"><value>Перебір</value></data>
+  <data name="Texture_Ring" xml:space="preserve"><value>Хай звучить</value></data>
 </root>

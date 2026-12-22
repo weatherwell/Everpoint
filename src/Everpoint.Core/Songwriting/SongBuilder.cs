@@ -1,0 +1,233 @@
+using Everpoint.Core.Localization;
+using Everpoint.Core.Model;
+
+namespace Everpoint.Core.Songwriting;
+
+/// <summary>A song put together: the tab, and the tuning and tone it is meant for.</summary>
+public sealed record BuiltSong(Phrase Phrase, Tuning Tuning, string ToneId);
+
+/// <summary>
+/// Writes a song from a plan: each section takes its progression (verse or chorus chords of the mood), one bar per
+/// chord, repeated to fill its bars, and plays it with its texture. The song always ends on the tonic, left ringing,
+/// so it comes home. Riff patterns are picked by the seed: the same plan and seed give the same song.
+/// </summary>
+public static class SongBuilder
+{
+    internal const int LastFret = 15;
+
+    public static BuiltSong Build(SongPlan plan)
+    {
+        var style = plan.Style;
+        var board = new Fretboard(style.Tuning, LastFret);
+        var steps = new List<PhraseStep>();
+        var bars = new List<PhraseBar>();
+        var tonicPc = NoteNames.Mod12(style.TonicMidi);
+        var minor = style.Mode.Formula() is { Count: > 2 } f && f[2] == 3;
+
+        for (var s = 0; s < plan.Sections.Count; s++)
+        {
+            var section = plan.Sections[s];
+            var chords = section.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? plan.Mood.ChorusChords : plan.Mood.VerseChords;
+            if (section.Kind == SongSectionKind.Bridge) chords = chords.Reverse().ToList(); // the same chords from the other end
+            var random = new Random(HashCode.Combine(plan.Seed, s, section.Kind, section.Texture) & int.MaxValue);
+            var player = new BarWriter(board, style, tonicPc, section.Texture, random);
+            var count = Math.Clamp(section.Bars, 1, SectionPlan.MaxBars);
+            for (var b = 0; b < count; b++)
+            {
+                var last = s == plan.Sections.Count - 1 && b == count - 1;
+                var chord = last ? ChordStep.Tonic(minor) : chords[b % chords.Count];
+                var texture = last ? Texture.Ring : section.Texture;
+                steps.AddRange(player.Bar(chord, texture, fill: b == count - 1 && !last && count > 1));
+                bars.Add(new PhraseBar(4, 4, b == 0 ? SectionName(section.Kind) : null));
+            }
+        }
+
+        var title = Loc.Format(Loc.Get("Create_Title"), style.Name, plan.Mood.Name);
+        return new BuiltSong(new Phrase(steps, style.Tempo, 4, bars, title), style.Tuning, style.ToneId);
+    }
+
+    public static string SectionName(SongSectionKind kind) => Loc.Get("Section_" + kind);
+}
+
+/// <summary>Writes one bar at a time for a section: its riff pattern is chosen once, so the section hangs together.</summary>
+internal sealed class BarWriter
+{
+    private readonly Fretboard _board;
+    private readonly SongStyle _style;
+    private readonly int _tonicPc;
+    private readonly Random _random;
+    private readonly string _pattern;
+    private readonly string _fill;
+
+    // A bar of 16 sixteenths: a letter starts a note, '-' holds it a sixteenth longer.
+    // P power chord, c palm-muted chug, 2…5 the scale's next notes above the root, b a half step above it.
+    private static readonly string[] Riffs =
+    [
+        "P-c-c-P-c-c-P-c-",
+        "P-ccP-ccP-cc2-3-",
+        "c-c-P---c-c-2-3-",
+        "P---c-2-c-3-c-2-",
+        "c-c-c-P-c-c-b-P-",
+        "P-c-2-c-3-c-4-3-",
+    ];
+    private static readonly string[] RiffFills = ["c-c-2-3-4-5-4-3-", "P-c-c-c-2-3-4-5-", "cccc2-3-cccc4-5-"];
+    private static readonly string[] Gallops = ["P-ccc-ccc-ccc-cc"];
+    private static readonly string[] GallopFills = ["P-ccc-ccc-cc2-3-"];
+    private static readonly string[] Pedals = ["P-c-c-c-P-c-c-c-", "P-c-c-P-c-c-P-c-"];
+    private static readonly string[] Chorus = ["P-------P---P---", "P---P---P---P-P-", "P-----P-----P---"];
+    private static readonly string[] Chugs = ["P-c-c-c-c-c-c-c-", "P-c-c-P-c-c-P-c-"];
+    // D the whole chord down, U its top strings up; picking: a digit is a note of the chord from the bass (0) up.
+    private static readonly string[] Strums = ["D---D-U---U-D-U-", "D---D---D-U-D-U-", "D-D-U-D-U-D-U-D-"];
+    private static readonly string[] Pickings = ["0-2-3-4-5-4-3-2-", "0-3-2-4-0-3-2-4-", "0-2-4-3-1-2-4-3-"];
+
+    public BarWriter(Fretboard board, SongStyle style, int tonicPc, Texture texture, Random random)
+    {
+        _board = board;
+        _style = style;
+        _tonicPc = tonicPc;
+        _random = random;
+        (_pattern, _fill) = texture switch
+        {
+            Texture.Riff => (Pick(Riffs), Pick(RiffFills)),
+            Texture.Gallop => (Pick(Gallops), Pick(GallopFills)),
+            Texture.Pedal => (Pick(Pedals), Pick(RiffFills)),
+            Texture.PowerChords => (Pick(Chorus), ""),
+            Texture.ChuggedChords => (Pick(Chugs), ""),
+            Texture.Strum => (Pick(Strums), ""),
+            Texture.Picking => (Pick(Pickings), ""),
+            _ => ("R---------------", ""),
+        };
+    }
+
+    private string Pick(string[] options) => options[_random.Next(options.Length)];
+
+    /// <summary>One bar of a chord. <paramref name="fill"/>: the section's last bar, which leads on into the next.</summary>
+    public IEnumerable<PhraseStep> Bar(ChordStep chord, Texture texture, bool fill)
+    {
+        var pattern = texture == Texture.Ring ? "R---------------" : fill && _fill.Length > 0 ? _fill : _pattern;
+        var power = PowerChord(chord);
+        var open = _style.OpenChords ? OpenChord(chord) : power;
+        foreach (var (token, sixteenths) in Tokens(pattern))
+        {
+            var duration = new NoteDuration(sixteenths, 16);
+            var notes = token switch
+            {
+                'R' => Styled(_style.OpenChords ? open : FullPower(chord), Ring),
+                'P' when texture is Texture.PowerChords => Styled(FullPower(chord), Ring),
+                'P' when texture is Texture.ChuggedChords => Styled(power, Accent),
+                'P' => Styled(power, Accent),
+                'c' when texture is Texture.ChuggedChords => Styled(power, Muted),
+                'c' when texture is Texture.Pedal => Styled([Pedal()], Muted),
+                'c' => Styled([power[0]], Muted),
+                'b' => [Above(power[0], 1)],
+                >= '2' and <= '5' when texture is Texture.Riff or Texture.Gallop or Texture.Pedal => [ScaleNote(power[0], token - '1')],
+                'D' => Styled(open, Ring),
+                'U' => Styled(open.Skip(Math.Max(0, open.Count - 4)).ToList(), Ring),
+                >= '0' and <= '5' => Styled([open[Math.Min(token - '0', open.Count - 1)]], Ring),
+                _ => [],
+            };
+            yield return new PhraseStep(duration, notes).WithNotes(notes);
+        }
+    }
+
+    private static readonly NoteStyle Ring = new(LetRing: true);
+    private static readonly NoteStyle Accent = new(Accent: 1);
+    private static readonly NoteStyle Muted = new(PalmMute: true);
+
+    private static IReadOnlyList<VoicingNote> Styled(IReadOnlyList<VoicingNote> notes, NoteStyle style) =>
+        notes.Select(n => n with { Style = style }).ToList();
+
+    private static IEnumerable<(char Token, int Sixteenths)> Tokens(string pattern)
+    {
+        for (var i = 0; i < pattern.Length;)
+        {
+            var j = i + 1;
+            while (j < pattern.Length && pattern[j] == '-') j++;
+            yield return (pattern[i], j - i);
+            i = j;
+        }
+    }
+
+    // ---- Where the notes are ----
+
+    private VoicingNote Note(int stringIndex, int fret) => new(stringIndex, fret, _board.GetMidiAt(stringIndex, fret));
+
+    private int FretFor(int stringIndex, int pc) => NoteNames.Mod12(pc - _board.Tuning.OpenStringsMidi[stringIndex]);
+
+    /// <summary>The key's tonic on the lowest string: the pedal a metal verse chugs on.</summary>
+    private VoicingNote Pedal() => Note(0, FretFor(0, _tonicPc));
+
+    /// <summary>Root and fifth, low on the neck: on the lowest string up to fret 7, else on the next one.</summary>
+    private IReadOnlyList<VoicingNote> PowerChord(ChordStep chord)
+    {
+        var rootPc = chord.PitchClasses(_tonicPc)[0];
+        var stringIndex = FretFor(0, rootPc) <= 7 ? 0 : 1;
+        var root = Note(stringIndex, FretFor(stringIndex, rootPc));
+        return [root, At(stringIndex + 1, root.Midi + 7)];
+    }
+
+    /// <summary>The power chord with the octave on top: fuller, for chords that ring.</summary>
+    private IReadOnlyList<VoicingNote> FullPower(ChordStep chord)
+    {
+        var two = PowerChord(chord);
+        return [.. two, At(two[1].StringIndex + 1, two[0].Midi + 12)];
+    }
+
+    /// <summary>A pitch on a string (the fret it needs there).</summary>
+    private VoicingNote At(int stringIndex, int midi) => Note(stringIndex, midi - _board.Tuning.OpenStringsMidi[stringIndex]);
+
+    private VoicingNote Above(VoicingNote root, int semitones) => Near(root, root.Midi + semitones);
+
+    /// <summary>The scale's n-th note above the root (1 = the next one), on the root's string or the one above.</summary>
+    private VoicingNote ScaleNote(VoicingNote root, int steps)
+    {
+        var scale = _style.Mode.Formula().Select(s => NoteNames.Mod12(_tonicPc + s)).ToHashSet();
+        var midi = root.Midi;
+        for (var n = 0; n < steps;) if (scale.Contains(NoteNames.Mod12(++midi))) n++;
+        return Near(root, midi);
+    }
+
+    /// <summary>A pitch within the hand's reach of a note: on its string, or the next string up when it is too far.</summary>
+    private VoicingNote Near(VoicingNote from, int midi)
+    {
+        var fret = midi - _board.Tuning.OpenStringsMidi[from.StringIndex];
+        var next = from.StringIndex + 1;
+        var tooFar = fret - from.Fret > 4 && next < _board.StringCount && midi >= _board.Tuning.OpenStringsMidi[next];
+        return tooFar ? At(next, midi) : Note(from.StringIndex, fret);
+    }
+
+    /// <summary>
+    /// An open-position chord shape with the root in the bass: the lowest place on the neck where four frets (and the
+    /// open strings, at the nut) hold every tone of the chord, sounding as many strings as can be.
+    /// </summary>
+    internal IReadOnlyList<VoicingNote> OpenChord(ChordStep chord)
+    {
+        var tones = chord.PitchClasses(_tonicPc);
+        var open = _board.Tuning.OpenStringsMidi;
+        for (var window = 0; window <= 7; window++)
+        {
+            List<VoicingNote>? best = null;
+            for (var bass = 0; bass <= 2; bass++)
+            {
+                var bassFret = FretFor(bass, tones[0]);
+                if (!InReach(bassFret, window)) bassFret += 12;
+                if (!InReach(bassFret, window) || bassFret > SongBuilder.LastFret) continue;
+                var shape = new List<VoicingNote> { Note(bass, bassFret) };
+                for (var s = bass + 1; s < open.Count; s++)
+                {
+                    // every string above the bass: the lowest fret in reach that sounds a chord tone
+                    var fret = Enumerable.Range(0, SongBuilder.LastFret + 1).Where(f => InReach(f, window) && tones.Contains(NoteNames.Mod12(open[s] + f)))
+                        .Cast<int?>().FirstOrDefault();
+                    if (fret is null) break;
+                    shape.Add(Note(s, fret.Value));
+                }
+                if (!tones.All(t => shape.Any(n => n.PitchClass == t)) || shape.Count < 4) continue;
+                if (best is null || shape.Count > best.Count) best = shape;
+            }
+            if (best is not null) return best;
+        }
+        return FullPower(chord); // no open shape anywhere: the power chord still says it
+    }
+
+    private static bool InReach(int fret, int window) => fret == 0 && window <= 1 || fret >= Math.Max(window, 1) && fret <= window + 3;
+}

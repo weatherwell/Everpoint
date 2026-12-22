@@ -111,7 +111,7 @@
         </StackPanel>
         <!-- the three sections, a glass switch in the exact middle of the window (or the middle column when narrow) -->
         <!-- as long as the root picker (12 notes of 44): three equal parts -->
-        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="640">
+        <Border x:Name="SectionSwitch" Grid.Column="0" Grid.ColumnSpan="3" Classes="segments big" HorizontalAlignment="Center" Width="780">
           <!-- the open section lit in the song parts' gradient, a little softened: warm, not snow-white -->
           <ctl:SlidingHighlight Highlight="{StaticResource SectionGradient}">
             <ListBox x:Name="SectionList" Classes="segments big thirds" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedFeaturedMode}">
@@ -122,7 +122,7 @@
               </ListBox.Styles>
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <UniformGrid Rows="1" Columns="4" />
+                  <UniformGrid Rows="1" Columns="5" />
                 </ItemsPanelTemplate>
               </ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
@@ -405,6 +405,103 @@
                 </ScrollViewer>
             </Border>
           </Grid>
+
+          <!-- Create: a song in a few choices, over the whole work area: style, mood, the sections; Build opens the tab in the editor -->
+          <Border x:Name="CreatePanel" Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="22,16,18,16" MaxWidth="980"
+                  HorizontalAlignment="Center" IsVisible="{Binding IsCreate}" ctl:Motion.FadesIn="True">
+            <StackPanel Spacing="14">
+              <!-- the buttons up top, in view without scrolling -->
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <Button Classes="ghost" Content="{x:Static loc:Strings.Create_AnotherTake}" Command="{Binding AnotherTakeCommand}"
+                          ToolTip.Tip="{x:Static loc:Strings.Tip_AnotherTake}" />
+                  <Button Classes="openriff" Content="{x:Static loc:Strings.Create_Build}" Command="{Binding BuildSongCommand}" MinWidth="180"
+                          HorizontalContentAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Tip_BuildSong}" />
+                </StackPanel>
+                <TextBlock Text="{x:Static loc:Strings.Create_Heading}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_Intro}" TextWrapping="Wrap" Margin="0,-8,0,0" />
+
+              <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0" Classes="rowlabel" Text="{x:Static loc:Strings.Create_Style}" />
+                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateStyles}" SelectedItem="{Binding SelectedCreateStyle}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" Text="{Binding CreateStyleHint}" TextWrapping="Wrap" Margin="4,0,0,8" />
+
+                <TextBlock Grid.Row="2" Classes="rowlabel" Text="{x:Static loc:Strings.Create_Mood}" />
+                <ListBox Grid.Row="2" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateMoods}" SelectedItem="{Binding SelectedCreateMood}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Grid.Row="3" Grid.Column="1" Margin="4,0,0,8" Spacing="2">
+                  <TextBlock Classes="muted" Text="{Binding CreateMoodHint}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CreateProgressions}" FontSize="13" Foreground="#C9B8FF" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <TextBlock Grid.Row="4" Classes="rowlabel" Text="{x:Static loc:Strings.Create_Structure}" VerticalAlignment="Top" Margin="0,8,0,0" />
+                <StackPanel Grid.Row="4" Grid.Column="1" Spacing="8">
+                  <ItemsControl ItemsSource="{Binding CreateSections}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CreateSectionViewModel">
+                        <Border Classes="sectioncard" Margin="0,0,8,8" Padding="10,8" CornerRadius="14" Width="158"
+                                Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
+                          <StackPanel Spacing="6">
+                            <DockPanel>
+                              <Button DockPanel.Dock="Right" Classes="ghost" Padding="6,0" Content="×" Command="{Binding RemoveCommand}"
+                                      ToolTip.Tip="{x:Static loc:Strings.Create_Remove}" />
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <Button Classes="ghost" Padding="8,0" Content="−" Command="{Binding LessCommand}" />
+                              <TextBlock Text="{Binding BarsText}" VerticalAlignment="Center" MinWidth="60" TextAlignment="Center" />
+                              <Button Classes="ghost" Padding="8,0" Content="+" Command="{Binding MoreCommand}" />
+                            </StackPanel>
+                            <ComboBox ItemsSource="{Binding Textures}" SelectedItem="{Binding SelectedTexture}" HorizontalAlignment="Stretch">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:Choice">
+                                  <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_Add}" VerticalAlignment="Center" />
+                    <ItemsControl ItemsSource="{Binding CreateSectionKinds}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice">
+                          <Button Classes="chip" Content="{Binding Label}"
+                                  Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).AddCreateSectionCommand}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+
+            </StackPanel>
+          </Border>
 
           <!-- as tall as what the section shows; another section glides to its own height, the neck below with it -->
           <ctl:GlidingHeight Grid.Column="1" IsVisible="{Binding ShowsEditorArea}" ctl:Motion.FadesIn="True">

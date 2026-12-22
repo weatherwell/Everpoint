@@ -1,0 +1,162 @@
+using Everpoint.Core.Localization;
+using Everpoint.Core.Model;
+
+namespace Everpoint.Core.Songwriting;
+
+/// <summary>The parts of a song, in the order they usually come.</summary>
+public enum SongSectionKind { Intro, Verse, Chorus, Bridge, Outro }
+
+/// <summary>
+/// How the guitar plays the chords of a section: the "vertical" side of the harmony.
+/// Every texture fills exactly one 4/4 bar per chord.
+/// </summary>
+public enum Texture
+{
+    /// <summary>Palm-muted eighths on the key's lowest note, the chord struck on top of them (metal verse).</summary>
+    Pedal,
+    /// <summary>Eighth and two sixteenths, palm-muted, on the chord's root (heavy metal).</summary>
+    Gallop,
+    /// <summary>A riff: power chords, chugs and notes of the scale above the root, one pattern per section.</summary>
+    Riff,
+    /// <summary>Open power chords that ring (chorus).</summary>
+    PowerChords,
+    /// <summary>Palm-muted power chords in eighths (rock verse).</summary>
+    ChuggedChords,
+    /// <summary>An open chord strummed down and up (acoustic).</summary>
+    Strum,
+    /// <summary>An open chord picked string by string (acoustic).</summary>
+    Picking,
+    /// <summary>The chord struck once and left to ring for the whole bar (an ending).</summary>
+    Ring,
+}
+
+/// <summary>
+/// A mood of a style: what it sounds like (the name and a hint) and the chords of its verse and its chorus.
+/// The verse ends away from the tonic (tension), the chorus comes home to it (release).
+/// </summary>
+/// <param name="Key">Names its texts: "Mood_Heroic", "MoodInfo_Heroic".</param>
+/// <param name="Verse">Roman numerals from the major scale of the key: "i bVI bVII bVII".</param>
+public sealed record SongMood(string Key, string Verse, string Chorus)
+{
+    public string Name => Loc.Get("Mood_" + Key);
+    public string Hint => Loc.Get("MoodInfo_" + Key);
+
+    public IReadOnlyList<ChordStep> VerseChords => ChordStep.ParseAll(Verse);
+    public IReadOnlyList<ChordStep> ChorusChords => ChordStep.ParseAll(Chorus);
+
+    /// <summary>"i – VI – VII – VII", the way it is read in its own mode (no flats in a minor key).</summary>
+    public string VerseLabel(ScaleType mode) => ChordStep.Label(VerseChords, mode);
+    public string ChorusLabel(ScaleType mode) => ChordStep.Label(ChorusChords, mode);
+}
+
+/// <summary>
+/// A style of song: it chooses the tone, the tuning, the key and the tempo by itself, offers a few moods,
+/// and for every section the textures that fit it (the first one is the default).
+/// </summary>
+/// <param name="Key">Names its texts: "Style_HeavyMetal", "StyleInfo_HeavyMetal".</param>
+/// <param name="ToneId">The <see cref="Sound.Instrument.Id"/> it sounds with.</param>
+/// <param name="TonicMidi">The key's lowest tonic, at best an open string.</param>
+/// <param name="Mode">The scale of the key: riffs take their notes from it.</param>
+public sealed record SongStyle(string Key, string Genre, string ToneId, Tuning Tuning, int TonicMidi, ScaleType Mode, int Tempo,
+    IReadOnlyList<SongMood> Moods, IReadOnlyDictionary<SongSectionKind, Texture[]> Textures, bool OpenChords = false)
+{
+    public string Name => Loc.Get("Style_" + Key);
+    public string Hint => Loc.Get("StyleInfo_" + Key);
+    public string GenreName => Loc.Get("Genre_" + Genre);
+
+    public IReadOnlyList<Texture> TexturesFor(SongSectionKind kind) => Textures[kind];
+
+    /// <summary>A song to start from: intro, verse, chorus, verse, chorus, outro, each with its default texture.</summary>
+    public IReadOnlyList<SectionPlan> DefaultSections() =>
+    [
+        new(SongSectionKind.Intro, 4, Textures[SongSectionKind.Intro][0]),
+        new(SongSectionKind.Verse, 8, Textures[SongSectionKind.Verse][0]),
+        new(SongSectionKind.Chorus, 8, Textures[SongSectionKind.Chorus][0]),
+        new(SongSectionKind.Verse, 8, Textures[SongSectionKind.Verse][0]),
+        new(SongSectionKind.Chorus, 8, Textures[SongSectionKind.Chorus][0]),
+        new(SongSectionKind.Outro, 2, Textures[SongSectionKind.Outro][0]),
+    ];
+}
+
+/// <summary>One section of a planned song: what it is, how many bars, how the guitar plays it.</summary>
+public sealed record SectionPlan(SongSectionKind Kind, int Bars, Texture Texture)
+{
+    public const int MaxBars = 16;
+}
+
+/// <summary>Everything the builder needs: a style, one of its moods, the sections, and the seed of the riffs.</summary>
+public sealed record SongPlan(SongStyle Style, SongMood Mood, IReadOnlyList<SectionPlan> Sections, int Seed = 0)
+{
+    public static SongPlan Default(SongStyle style) => new(style, style.Moods[0], style.DefaultSections());
+}
+
+/// <summary>The styles offered, grouped by genre in this order.</summary>
+public static class SongStyles
+{
+    private static Dictionary<SongSectionKind, Texture[]> Textures(Texture[] intro, Texture[] verse, Texture[] chorus, Texture[] bridge, Texture[] outro) =>
+        new()
+        {
+            [SongSectionKind.Intro] = intro, [SongSectionKind.Verse] = verse, [SongSectionKind.Chorus] = chorus,
+            [SongSectionKind.Bridge] = bridge, [SongSectionKind.Outro] = outro,
+        };
+
+    /// <summary>Heavy and melodic metal: standard tuning, E minor, a galloping drive.</summary>
+    public static SongStyle HeavyMetal { get; } = new("HeavyMetal", "Metal", "DistortionElectric", Tuning.Standard, 40, ScaleType.NaturalMinor, 140,
+        [
+            new("Heroic", "i bVI bVII bVII", "bVI bVII i i"),
+            new("Epic", "i bVII bVI bVII", "bVI bIII bVII i"),
+            new("Sad", "i bVI bIII bVII", "iv i bVI V"),
+            new("Dark", "i bII i bVII", "i bII bIII i"),
+        ],
+        Textures(
+            [Texture.Riff, Texture.PowerChords, Texture.Ring],
+            [Texture.Gallop, Texture.Pedal, Texture.Riff],
+            [Texture.PowerChords, Texture.Gallop, Texture.Riff],
+            [Texture.Riff, Texture.Pedal, Texture.PowerChords],
+            [Texture.Ring, Texture.PowerChords]));
+
+    /// <summary>Thrash and heavier: drop D, the open low string as a pedal, faster.</summary>
+    public static SongStyle HeavierMetal { get; } = new("HeavierMetal", "Metal", "DistortionElectric", Tuning.Presets[1], 38, ScaleType.Phrygian, 170,
+        [
+            new("Aggressive", "i i bII i", "bVI bVII i i"),
+            new("Grim", "i bV i bII", "bVI bV bII i"),
+            new("Dark", "i bII i bVII", "i bII bIII i"),
+        ],
+        Textures(
+            [Texture.Riff, Texture.Pedal, Texture.Ring],
+            [Texture.Pedal, Texture.Riff, Texture.Gallop],
+            [Texture.PowerChords, Texture.Riff, Texture.Pedal],
+            [Texture.Riff, Texture.Gallop, Texture.PowerChords],
+            [Texture.Ring, Texture.PowerChords]));
+
+    /// <summary>Rock: overdrive, power chords in E major.</summary>
+    public static SongStyle Rock { get; } = new("Rock", "Rock", "OverdriveElectric", Tuning.Standard, 40, ScaleType.Major, 120,
+        [
+            new("Anthem", "I V vi IV", "vi IV I I"),
+            new("Swagger", "I bVII IV I", "IV bVII I I"),
+            new("Classic", "I IV V IV", "IV V I I"),
+        ],
+        Textures(
+            [Texture.Riff, Texture.PowerChords, Texture.Ring],
+            [Texture.ChuggedChords, Texture.Riff, Texture.PowerChords],
+            [Texture.PowerChords, Texture.ChuggedChords],
+            [Texture.Riff, Texture.ChuggedChords],
+            [Texture.Ring, Texture.PowerChords]));
+
+    /// <summary>Acoustic: open chords in G, picked and strummed.</summary>
+    public static SongStyle Acoustic { get; } = new("Acoustic", "Acoustic", "SteelAcoustic", Tuning.Standard, 43, ScaleType.Major, 90,
+        [
+            new("Hopeful", "I V vi IV", "IV I V V"),
+            new("Nostalgic", "vi IV I V", "IV V I I"),
+            new("Sweet", "I vi IV V", "IV V I I"),
+        ],
+        Textures(
+            [Texture.Picking, Texture.Ring],
+            [Texture.Picking, Texture.Strum],
+            [Texture.Strum, Texture.Picking],
+            [Texture.Picking, Texture.Strum],
+            [Texture.Ring, Texture.Picking]),
+        OpenChords: true);
+
+    public static IReadOnlyList<SongStyle> All { get; } = [HeavyMetal, HeavierMetal, Rock, Acoustic];
+}
