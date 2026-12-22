@@ -324,5 +324,8 @@
   <data name="Texture_ChuggedChords" xml:space="preserve"><value>Глушені акорди</value></data>
   <data name="Texture_Strum" xml:space="preserve"><value>Бій</value></data>
   <data name="Texture_Picking" xml:space="preserve"><value>Перебір</value></data>
-  <data name="Texture_Ring" xml:space="preserve"><value>Хай звучить</value></data>
+  <data name="Texture_Ring" xml:space="preserve"><value>Висяк</value></data>
+  <data name="GenreInfo_Metal" xml:space="preserve"><value>Дісторшн і вага: рифи, галоп і глушіння</value></data>
+  <data name="GenreInfo_Rock" xml:space="preserve"><value>Овердрайв і пауер-акорди: прямо, гучно і чіпко</value></data>
+  <data name="GenreInfo_Acoustic" xml:space="preserve"><value>Відкриті акорди перебором і боєм: тепло й близько</value></data>
 </root>

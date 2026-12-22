@@ -594,4 +594,20 @@
   <data name="Tip_BuildSong" xml:space="preserve"><value>Пише таб і відкриває його в редакторі, у його строї та звуку</value></data>
   <data name="Tip_AnotherTake" xml:space="preserve"><value>Той самий план з іншими рифами</value></data>
   <data name="Status_SongCreated" xml:space="preserve"><value>Готово: {0}. Натисни пробіл, щоб послухати</value></data>
+  <data name="Create_AskGenre" xml:space="preserve"><value>Що граємо?</value></data>
+  <data name="Create_AskStyle" xml:space="preserve"><value>Який саме {0}?</value></data>
+  <data name="Create_AskMood" xml:space="preserve"><value>Яким має бути настрій?</value></data>
+  <data name="Create_AskSections" xml:space="preserve"><value>Як іде пісня?</value></data>
+  <data name="Create_AskFinish" xml:space="preserve"><value>Усе готово, пишемо</value></data>
+  <data name="Create_StepGenre" xml:space="preserve"><value>Жанр</value></data>
+  <data name="Create_StepStyle" xml:space="preserve"><value>Стиль</value></data>
+  <data name="Create_StepMood" xml:space="preserve"><value>Настрій</value></data>
+  <data name="Create_StepSections" xml:space="preserve"><value>Розділи</value></data>
+  <data name="Create_StepFinish" xml:space="preserve"><value>Запис</value></data>
+  <data name="Create_Next" xml:space="preserve"><value>Далі</value></data>
+  <data name="Create_Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="Create_Facts" xml:space="preserve"><value>{0}
+{1} т., приблизно {2} на {3} BPM</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Кожен розділ грає акорди настрою по-своєму. Додавай і прибирай розділи, роби їх довшими чи коротшими, обирай, як у кожному грає гітара.</value></data>
+  <data name="Create_FinishHint" xml:space="preserve"><value>Таб відкриється в редакторі, у своєму строї та звуку. Не подобаються рифи? «Інший варіант» напише їх заново, або повернися й зміни що завгодно.</value></data>
 </root>

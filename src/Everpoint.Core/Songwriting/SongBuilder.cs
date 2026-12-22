@@ -112,8 +112,10 @@ internal sealed class BarWriter
             var duration = new NoteDuration(sixteenths, 16);
             var notes = token switch
             {
-                'R' => Styled(_style.OpenChords ? open : FullPower(chord), Ring),
-                'P' when texture is Texture.PowerChords => Styled(FullPower(chord), Ring),
+                // a power chord sounds its own length and stops (let ring would smear them together under distortion);
+                // only open chords ring on, string into string
+                'R' => _style.OpenChords ? Styled(open, Ring) : Styled(FullPower(chord), Held),
+                'P' when texture is Texture.PowerChords => Styled(FullPower(chord), Held),
                 'P' when texture is Texture.ChuggedChords => Styled(power, Accent),
                 'P' => Styled(power, Accent),
                 'c' when texture is Texture.ChuggedChords => Styled(power, Muted),
@@ -132,6 +134,7 @@ internal sealed class BarWriter
 
     private static readonly NoteStyle Ring = new(LetRing: true);
     private static readonly NoteStyle Accent = new(Accent: 1);
+    private static readonly NoteStyle Held = new();
     private static readonly NoteStyle Muted = new(PalmMute: true);
 
     private static IReadOnlyList<VoicingNote> Styled(IReadOnlyList<VoicingNote> notes, NoteStyle style) =>

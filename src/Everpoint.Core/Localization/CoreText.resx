@@ -324,5 +324,8 @@
   <data name="Texture_ChuggedChords" xml:space="preserve"><value>Chugged chords</value></data>
   <data name="Texture_Strum" xml:space="preserve"><value>Strumming</value></data>
   <data name="Texture_Picking" xml:space="preserve"><value>Picking</value></data>
-  <data name="Texture_Ring" xml:space="preserve"><value>Let ring</value></data>
+  <data name="Texture_Ring" xml:space="preserve"><value>Held chord</value></data>
+  <data name="GenreInfo_Metal" xml:space="preserve"><value>Distorted and heavy: riffs, gallops and palm mutes</value></data>
+  <data name="GenreInfo_Rock" xml:space="preserve"><value>Overdrive and power chords: straight, loud and catchy</value></data>
+  <data name="GenreInfo_Acoustic" xml:space="preserve"><value>Open chords, picked and strummed: warm and close</value></data>
 </root>

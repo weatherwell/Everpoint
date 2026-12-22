@@ -285,6 +285,41 @@
     <Style Selector=":is(Control).rowbody">
       <Setter Property="Margin" Value="0,0,0,14" />
     </Style>
+    <!-- Create: the choices as big cards, a name and a line about it -->
+    <Style Selector="ListBox.pills.cards">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="10" LineSpacing="10" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.pills.cards ListBoxItem">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Width" Value="270" />
+      <Setter Property="MinHeight" Value="92" />
+      <Setter Property="Padding" Value="18,14" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <!-- the row of steps: the current one lit, the ones passed clickable, the ones ahead faint -->
+    <Style Selector="Button.createstep">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="#6B707C" />
+    </Style>
+    <Style Selector="Button.createstep.done">
+      <Setter Property="Foreground" Value="#B8BECC" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.createstep.current">
+      <Setter Property="Background" Value="#24FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
     <!-- the places of a note (fingering): pills one under another, each with a second line -->
     <Style Selector="ListBox.pills.places">
       <Setter Property="ItemsPanel">

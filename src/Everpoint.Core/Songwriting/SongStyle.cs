@@ -26,7 +26,7 @@ public enum Texture
     Strum,
     /// <summary>An open chord picked string by string (acoustic).</summary>
     Picking,
-    /// <summary>The chord struck once and left to ring for the whole bar (an ending).</summary>
+    /// <summary>A held chord: struck once and left to sound for the whole bar, nothing else (an ending).</summary>
     Ring,
 }
 
@@ -63,6 +63,7 @@ public sealed record SongStyle(string Key, string Genre, string ToneId, Tuning T
     public string Name => Loc.Get("Style_" + Key);
     public string Hint => Loc.Get("StyleInfo_" + Key);
     public string GenreName => Loc.Get("Genre_" + Genre);
+    public string GenreHint => Loc.Get("GenreInfo_" + Genre);
 
     public IReadOnlyList<Texture> TexturesFor(SongSectionKind kind) => Textures[kind];
 

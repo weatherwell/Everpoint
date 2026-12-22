@@ -594,4 +594,20 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Tip_BuildSong" xml:space="preserve"><value>Writes the tab and opens it in the editor, in its own tuning and tone</value></data>
   <data name="Tip_AnotherTake" xml:space="preserve"><value>The same plan with other riffs</value></data>
   <data name="Status_SongCreated" xml:space="preserve"><value>Written: {0}. Press Space to hear it</value></data>
+  <data name="Create_AskGenre" xml:space="preserve"><value>What are we playing?</value></data>
+  <data name="Create_AskStyle" xml:space="preserve"><value>Which kind of {0}?</value></data>
+  <data name="Create_AskMood" xml:space="preserve"><value>What should it feel like?</value></data>
+  <data name="Create_AskSections" xml:space="preserve"><value>How does the song go?</value></data>
+  <data name="Create_AskFinish" xml:space="preserve"><value>Ready to write it</value></data>
+  <data name="Create_StepGenre" xml:space="preserve"><value>Genre</value></data>
+  <data name="Create_StepStyle" xml:space="preserve"><value>Style</value></data>
+  <data name="Create_StepMood" xml:space="preserve"><value>Mood</value></data>
+  <data name="Create_StepSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="Create_StepFinish" xml:space="preserve"><value>Write</value></data>
+  <data name="Create_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Create_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Create_Facts" xml:space="preserve"><value>{0}
+{1} bars, about {2} at {3} BPM</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Every section plays the mood's chords in its own way. Add sections, take them out, make them longer or shorter, pick how the guitar plays each one.</value></data>
+  <data name="Create_FinishHint" xml:space="preserve"><value>The tab opens in the editor, in its own tuning and tone. Don't like the riffs? Another take writes them anew, or step back and change anything.</value></data>
 </root>

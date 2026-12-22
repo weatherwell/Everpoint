@@ -406,48 +406,89 @@
             </Border>
           </Grid>
 
-          <!-- Create: a song in a few choices, over the whole work area: style, mood, the sections; Build opens the tab in the editor -->
-          <Border x:Name="CreatePanel" Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="22,16,18,16" MaxWidth="980"
-                  HorizontalAlignment="Center" IsVisible="{Binding IsCreate}" ctl:Motion.FadesIn="True">
-            <StackPanel Spacing="14">
-              <!-- the buttons up top, in view without scrolling -->
-              <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <!-- Create: a song written one question at a time (genre, its kind, mood, sections, then write it), back and forth;
+               the finished tab opens in the editor -->
+          <Border x:Name="CreatePanel" Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="24,16,20,18" MaxWidth="980" MinHeight="420"
+                  HorizontalAlignment="Stretch" IsVisible="{Binding IsCreate}" ctl:Motion.FadesIn="True">
+            <DockPanel>
+              <!-- the steps in a row: the ones passed can be clicked to go back -->
+              <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding CreateStepItems}" Margin="0,0,0,14">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CreateStepItem">
+                    <Button Classes="createstep" Classes.current="{Binding IsCurrent}" Classes.done="{Binding IsDone}" Content="{Binding Label}"
+                            IsHitTestVisible="{Binding IsDone}"
+                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CreateGoToCommand}" CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Back and Next at the bottom; the last step writes the song instead -->
+              <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
+                <Button DockPanel.Dock="Left" Classes="ghost" Content="{x:Static loc:Strings.Create_Back}" Command="{Binding CreateBackCommand}"
+                        IsVisible="{Binding CanGoBackInCreate}" />
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                  <Button Classes="openriff" Content="{x:Static loc:Strings.Create_Next}" Command="{Binding CreateNextCommand}" MinWidth="150"
+                          HorizontalContentAlignment="Center" IsVisible="{Binding IsNotFinishStep}" />
                   <Button Classes="ghost" Content="{x:Static loc:Strings.Create_AnotherTake}" Command="{Binding AnotherTakeCommand}"
-                          ToolTip.Tip="{x:Static loc:Strings.Tip_AnotherTake}" />
+                          IsVisible="{Binding IsFinishStep}" ToolTip.Tip="{x:Static loc:Strings.Tip_AnotherTake}" />
                   <Button Classes="openriff" Content="{x:Static loc:Strings.Create_Build}" Command="{Binding BuildSongCommand}" MinWidth="180"
-                          HorizontalContentAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Tip_BuildSong}" />
+                          HorizontalContentAlignment="Center" IsVisible="{Binding IsFinishStep}" ToolTip.Tip="{x:Static loc:Strings.Tip_BuildSong}" />
                 </StackPanel>
-                <TextBlock Text="{x:Static loc:Strings.Create_Heading}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
               </DockPanel>
-              <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_Intro}" TextWrapping="Wrap" Margin="0,-8,0,0" />
 
-              <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
-                <TextBlock Grid.Row="0" Classes="rowlabel" Text="{x:Static loc:Strings.Create_Style}" />
-                <ListBox Grid.Row="0" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateStyles}" SelectedItem="{Binding SelectedCreateStyle}">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{Binding CreateQuestion}" FontSize="26" FontWeight="SemiBold" />
+
+                <!-- 1. genre -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsGenreStep}">
+                  <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_Intro}" TextWrapping="Wrap" />
+                  <ListBox Classes="pills cards" ItemsSource="{Binding CreateGenres}" SelectedItem="{Binding SelectedCreateGenre}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Label}" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Hint}" FontSize="13" Opacity="0.72" TextWrapping="Wrap" />
+                      </StackPanel>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
-                </ListBox>
-                <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" Text="{Binding CreateStyleHint}" TextWrapping="Wrap" Margin="4,0,0,8" />
-
-                <TextBlock Grid.Row="2" Classes="rowlabel" Text="{x:Static loc:Strings.Create_Mood}" />
-                <ListBox Grid.Row="2" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateMoods}" SelectedItem="{Binding SelectedCreateMood}">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:Choice">
-                      <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" />
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                <StackPanel Grid.Row="3" Grid.Column="1" Margin="4,0,0,8" Spacing="2">
-                  <TextBlock Classes="muted" Text="{Binding CreateMoodHint}" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CreateProgressions}" FontSize="13" Foreground="#C9B8FF" TextWrapping="Wrap" />
+                  </ListBox>
                 </StackPanel>
 
-                <TextBlock Grid.Row="4" Classes="rowlabel" Text="{x:Static loc:Strings.Create_Structure}" VerticalAlignment="Top" Margin="0,8,0,0" />
-                <StackPanel Grid.Row="4" Grid.Column="1" Spacing="8">
+                <!-- 2. its kind (metal: heavy or heavier) -->
+                <ListBox Classes="pills cards" IsVisible="{Binding IsStyleStep}" ItemsSource="{Binding CreateGenreStyles}" SelectedItem="{Binding SelectedCreateStyle}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Label}" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Hint}" FontSize="13" Opacity="0.72" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- 3. mood, with its chords -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsMoodStep}">
+                  <ListBox Classes="pills cards" ItemsSource="{Binding CreateMoods}" SelectedItem="{Binding SelectedCreateMood}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Label}" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Hint}" FontSize="13" Opacity="0.72" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Text="{Binding CreateProgressions}" FontSize="14" Foreground="#C9B8FF" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- 4. sections -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsSectionsStep}">
+                  <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_SectionsHint}" TextWrapping="Wrap" />
                   <ItemsControl ItemsSource="{Binding CreateSections}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
@@ -456,7 +497,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CreateSectionViewModel">
-                        <Border Classes="sectioncard" Margin="0,0,8,8" Padding="10,8" CornerRadius="14" Width="158"
+                        <Border Margin="0,0,8,8" Padding="10,8" CornerRadius="14" Width="158"
                                 Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
                           <StackPanel Spacing="6">
                             <DockPanel>
@@ -498,9 +539,16 @@
                     </ItemsControl>
                   </StackPanel>
                 </StackPanel>
-              </Grid>
 
-            </StackPanel>
+                <!-- 5. what was chosen, and write it -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsFinishStep}">
+                  <TextBlock Text="{Binding CreateSummary}" FontSize="18" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding CreateProgressions}" FontSize="14" Foreground="#C9B8FF" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CreateSummaryFacts}" FontSize="14" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_FinishHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
           </Border>
 
           <!-- as tall as what the section shows; another section glides to its own height, the neck below with it -->

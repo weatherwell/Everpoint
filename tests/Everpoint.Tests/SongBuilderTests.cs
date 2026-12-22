@@ -56,13 +56,23 @@ public class SongBuilderTests
 
     [Theory]
     [MemberData(nameof(Styles))]
-    public void The_song_ends_on_the_tonic_left_ringing(string key)
+    public void The_song_ends_on_the_tonic_held_for_a_whole_bar(string key)
     {
         var style = Style(key);
         var last = SongBuilder.Build(SongPlan.Default(style)).Phrase.Steps[^1];
         Assert.Equal(1.0, last.Duration.Value, 6);
         Assert.Equal(NoteNames.Mod12(style.TonicMidi), last.Notes.MinBy(n => n.Midi)!.PitchClass);
-        Assert.All(last.Notes, n => Assert.True(n.Style?.LetRing));
+        Assert.All(last.Notes, n => Assert.Equal(style.OpenChords, n.Style?.LetRing ?? false));
+    }
+
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void Only_open_chords_ring_on_power_chords_sound_their_own_length(string key)
+    {
+        var style = Style(key);
+        var song = SongBuilder.Build(SongPlan.Default(style));
+        var ringing = song.Phrase.Steps.SelectMany(s => s.Notes).Any(n => n.Style?.LetRing == true);
+        Assert.Equal(style.OpenChords, ringing);
     }
 
     [Fact]
@@ -144,5 +154,27 @@ public class CreatePageTests
         vm.CreateSections[0].RemoveCommand.Execute(null);
         Assert.Equal(SongSectionKind.Verse, vm.CreateSections[0].Kind);
         Assert.True(vm.Navigate("/create"));
+    }
+
+    [Fact]
+    public void The_steps_go_one_by_one_and_metal_asks_its_kind_but_rock_does_not()
+    {
+        var vm = new Everpoint.App.ViewModels.MainViewModel();
+        vm.SelectedFeaturedMode = vm.Sections[0];
+        Assert.True(vm.IsGenreStep);
+        Assert.False(vm.CanGoBackInCreate);
+        vm.CreateNextCommand.Execute(null);
+        Assert.True(vm.IsStyleStep); // metal: heavy or heavier
+        vm.CreateBackCommand.Execute(null);
+        vm.SelectedCreateGenre = vm.CreateGenres.Single(g => (string)g.Value == "Rock");
+        vm.CreateNextCommand.Execute(null);
+        Assert.True(vm.IsMoodStep); // rock has one kind: no question about it
+        vm.CreateNextCommand.Execute(null);
+        vm.CreateNextCommand.Execute(null);
+        Assert.True(vm.IsFinishStep);
+        Assert.Equal(4, vm.CreateStepItems.Count);
+        Assert.Contains("38", vm.CreateSummaryFacts);
+        vm.CreateGoToCommand.Execute(vm.CreateStepItems[0]);
+        Assert.True(vm.IsGenreStep);
     }
 }

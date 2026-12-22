@@ -25,8 +25,117 @@ public sealed partial class MainViewModel
     /// <summary>A page over the work area is open (Technique or Create): no editor, no neck under it.</summary>
     public bool IsCovered => _isTechnique;
 
-    public IReadOnlyList<Choice> CreateStyles { get; } =
-        SongStyles.All.Select(s => new Choice(s, s.GenreName == s.Name ? s.Name : $"{s.GenreName} · {s.Name}", s.Hint)).ToList();
+    // ---- The steps: one question at a time, back and forth ----
+
+    private CreateStep _createStep;
+
+    /// <summary>The steps of this song: the kind of a genre is asked only where the genre has more than one.</summary>
+    private IReadOnlyList<CreateStep> StepsNow =>
+        SongStyles.All.Count(s => s.Genre == _createStyle.Genre) > 1
+            ? [CreateStep.Genre, CreateStep.Style, CreateStep.Mood, CreateStep.Sections, CreateStep.Finish]
+            : [CreateStep.Genre, CreateStep.Mood, CreateStep.Sections, CreateStep.Finish];
+
+    public CreateStep CurrentCreateStep
+    {
+        get => _createStep;
+        private set
+        {
+            if (!SetField(ref _createStep, value)) return;
+            OnStepsChanged();
+        }
+    }
+
+    private void OnStepsChanged()
+    {
+        OnPropertyChanged(nameof(CurrentCreateStep));
+        OnPropertyChanged(nameof(IsGenreStep)); OnPropertyChanged(nameof(IsStyleStep)); OnPropertyChanged(nameof(IsMoodStep));
+        OnPropertyChanged(nameof(IsSectionsStep)); OnPropertyChanged(nameof(IsFinishStep)); OnPropertyChanged(nameof(IsNotFinishStep));
+        OnPropertyChanged(nameof(CanGoBackInCreate)); OnPropertyChanged(nameof(CreateQuestion)); OnPropertyChanged(nameof(CreateStepItems));
+        OnPropertyChanged(nameof(CreateSummary)); OnPropertyChanged(nameof(CreateSummaryFacts));
+    }
+
+    public bool IsGenreStep => _createStep == CreateStep.Genre;
+    public bool IsStyleStep => _createStep == CreateStep.Style;
+    public bool IsMoodStep => _createStep == CreateStep.Mood;
+    public bool IsSectionsStep => _createStep == CreateStep.Sections;
+    public bool IsFinishStep => _createStep == CreateStep.Finish;
+    public bool IsNotFinishStep => _createStep != CreateStep.Finish;
+    public bool CanGoBackInCreate => _createStep != CreateStep.Genre;
+
+    /// <summary>The question of the step, as the page's heading.</summary>
+    public string CreateQuestion => _createStep switch
+    {
+        CreateStep.Genre => Strings.Create_AskGenre,
+        CreateStep.Style => string.Format(Strings.Create_AskStyle, _createStyle.GenreName.ToLowerInvariant()),
+        CreateStep.Mood => Strings.Create_AskMood,
+        CreateStep.Sections => Strings.Create_AskSections,
+        _ => Strings.Create_AskFinish,
+    };
+
+    /// <summary>The steps in a row above the question: done ones can be clicked to go back to them.</summary>
+    public IReadOnlyList<CreateStepItem> CreateStepItems
+    {
+        get
+        {
+            var steps = StepsNow;
+            var at = steps.ToList().IndexOf(_createStep);
+            return steps.Select((s, i) => new CreateStepItem(s, $"{i + 1}. {Strings.ResourceManager.GetString("Create_Step" + s) ?? s.ToString()}",
+                i == at, i < at)).ToList();
+        }
+    }
+
+    private ICommand? _createNextCommand, _createBackCommand, _createGoToCommand;
+
+    public ICommand CreateNextCommand => _createNextCommand ??= new RelayCommand(() => MoveCreateStep(1));
+    public ICommand CreateBackCommand => _createBackCommand ??= new RelayCommand(() => MoveCreateStep(-1));
+
+    /// <summary>Back to a step already passed (from the row of steps).</summary>
+    public ICommand CreateGoToCommand => _createGoToCommand ??= new RelayCommand(p =>
+    {
+        if (p is CreateStepItem { IsDone: true } item) CurrentCreateStep = item.Step;
+    });
+
+    private void MoveCreateStep(int by)
+    {
+        var steps = StepsNow.ToList();
+        var at = Math.Max(0, steps.IndexOf(_createStep));
+        CurrentCreateStep = steps[Math.Clamp(at + by, 0, steps.Count - 1)];
+    }
+
+    // ---- Step 1: the genre, step 2: its kind ----
+
+    public IReadOnlyList<Choice> CreateGenres { get; } =
+        SongStyles.All.DistinctBy(s => s.Genre).Select(s => new Choice(s.Genre, s.GenreName, s.GenreHint)).ToList();
+
+    public Choice SelectedCreateGenre
+    {
+        get => CreateGenres.First(c => (string)c.Value == _createStyle.Genre);
+        set
+        {
+            if (value?.Value is not string genre || genre == _createStyle.Genre) return;
+            SelectedCreateStyle = CreateStyles.First(c => ((SongStyle)c.Value).Genre == genre);
+        }
+    }
+
+    public IReadOnlyList<Choice> CreateStyles { get; } = SongStyles.All.Select(s => new Choice(s, s.Name, s.Hint)).ToList();
+
+    /// <summary>The kinds of the chosen genre (metal: heavy and melodic, or thrash and heavier).</summary>
+    public IReadOnlyList<Choice> CreateGenreStyles => CreateStyles.Where(c => ((SongStyle)c.Value).Genre == _createStyle.Genre).ToList();
+
+    /// <summary>What is chosen so far, on the last step.</summary>
+    public string CreateSummary => $"{(_createStyle.GenreName == _createStyle.Name ? _createStyle.Name : $"{_createStyle.GenreName} · {_createStyle.Name}")} · {_createMood.Name}";
+
+    /// <summary>"Intro 4 · Verse 8 · … — 38 bars, about 1:05 at 140 BPM".</summary>
+    public string CreateSummaryFacts
+    {
+        get
+        {
+            var bars = CreateSections.Sum(s => s.Bars);
+            var seconds = (int)Math.Round(bars * 4 * 60.0 / _createStyle.Tempo);
+            return string.Format(Strings.Create_Facts, string.Join(" · ", CreateSections.Select(s => $"{s.Name} {s.Bars}")),
+                bars, $"{seconds / 60}:{seconds % 60:00}", _createStyle.Tempo);
+        }
+    }
 
     public Choice SelectedCreateStyle
     {
@@ -38,6 +147,9 @@ public sealed partial class MainViewModel
             _createMood = style.Moods[0];
             ResetSections();
             OnPropertyChanged(nameof(SelectedCreateStyle));
+            OnPropertyChanged(nameof(SelectedCreateGenre));
+            OnPropertyChanged(nameof(CreateGenreStyles));
+            OnStepsChanged();
             OnPropertyChanged(nameof(CreateStyleHint));
             OnPropertyChanged(nameof(CreateMoods));
             OnPropertyChanged(nameof(SelectedCreateMood));
@@ -58,6 +170,7 @@ public sealed partial class MainViewModel
             _createMood = mood;
             OnPropertyChanged(nameof(SelectedCreateMood));
             OnMoodChanged();
+            OnPropertyChanged(nameof(CreateSummary));
         }
     }
 
@@ -93,7 +206,12 @@ public sealed partial class MainViewModel
     public ICommand BuildSongCommand => _buildSongCommand ??= new RelayCommand(() => BuildSong(_createSeed));
     public ICommand AnotherTakeCommand => _anotherTakeCommand ??= new RelayCommand(() => BuildSong(++_createSeed));
 
-    private CreateSectionViewModel Section(SectionPlan plan) => new(plan, _createStyle, s => CreateSections.Remove(s));
+    private CreateSectionViewModel Section(SectionPlan plan)
+    {
+        var section = new CreateSectionViewModel(plan, _createStyle, s => CreateSections.Remove(s));
+        section.PropertyChanged += (_, _) => OnPropertyChanged(nameof(CreateSummaryFacts));
+        return section;
+    }
 
     private void ResetSections()
     {
@@ -120,10 +238,17 @@ public sealed partial class MainViewModel
         if (_isCreate == value) return;
         _isCreate = value;
         if (value && CreateSections.Count == 0) ResetSections();
+        if (value && _createStep == CreateStep.Finish) CurrentCreateStep = CreateStep.Finish; // back from the editor: the song is still there to write again
         OnPropertyChanged(nameof(IsCreate));
         OnPropertyChanged(nameof(IsTechnique));
     }
 }
+
+/// <summary>The steps of Create, in order.</summary>
+public enum CreateStep { Genre, Style, Mood, Sections, Finish }
+
+/// <summary>A step in the row above the question.</summary>
+public sealed record CreateStepItem(CreateStep Step, string Label, bool IsCurrent, bool IsDone);
 
 /// <summary>One section on the Create page: its name, bars (− / +), texture, and a way to take it out.</summary>
 public sealed class CreateSectionViewModel : ViewModelBase
