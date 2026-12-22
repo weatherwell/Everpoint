@@ -276,4 +276,73 @@
   <data name="Featured_JazzInC_By" xml:space="preserve"><value>Jazz: II–V–I-Akkorde und eine swingende Linie</value></data>
   <data name="Featured_ThrashRiff" xml:space="preserve"><value>Thrash-Metal-Riff</value></data>
   <data name="Featured_ThrashRiff_By" xml:space="preserve"><value>Metal: das Riff aus der Technik-Analyse</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Genre_Metal" xml:space="preserve"><value>Metal</value></data>
+  <data name="Genre_Rock" xml:space="preserve"><value>Rock</value></data>
+  <data name="Genre_Acoustic" xml:space="preserve"><value>Akustik</value></data>
+  <data name="Style_HeavyMetal" xml:space="preserve"><value>Heavy &amp; melodisch</value></data>
+  <data name="StyleInfo_HeavyMetal" xml:space="preserve"><value>Standardstimmung, e-Moll, galoppierende Riffs</value></data>
+  <data name="Style_HeavierMetal" xml:space="preserve"><value>Thrash &amp; härter</value></data>
+  <data name="StyleInfo_HeavierMetal" xml:space="preserve"><value>Drop D, die leere tiefe Saite als Orgelpunkt, schneller</value></data>
+  <data name="Style_Rock" xml:space="preserve"><value>Rock</value></data>
+  <data name="StyleInfo_Rock" xml:space="preserve"><value>Overdrive und Powerchords in E-Dur</value></data>
+  <data name="Style_Acoustic" xml:space="preserve"><value>Akustik</value></data>
+  <data name="StyleInfo_Acoustic" xml:space="preserve"><value>Offene Akkorde in G, gezupft und geschlagen</value></data>
+  <data name="Mood_Heroic" xml:space="preserve"><value>Heroisch</value></data>
+  <data name="MoodInfo_Heroic" xml:space="preserve"><value>Erhebend und nach vorn stürmend: der klassische Heavy-Metal-Aufstieg</value></data>
+  <data name="Mood_Epic" xml:space="preserve"><value>Episch</value></data>
+  <data name="MoodInfo_Epic" xml:space="preserve"><value>Weit und mitreißend, wie ein Marsch über die Berge</value></data>
+  <data name="Mood_Sad" xml:space="preserve"><value>Traurig</value></data>
+  <data name="MoodInfo_Sad" xml:space="preserve"><value>Schwermütig und melodisch, der Refrain zieht kräftig nach Hause</value></data>
+  <data name="Mood_Dark" xml:space="preserve"><value>Düster</value></data>
+  <data name="MoodInfo_Dark" xml:space="preserve"><value>Bedrohlich: der Halbton über dem Grundton reibt sich an ihm</value></data>
+  <data name="Mood_Aggressive" xml:space="preserve"><value>Aggressiv</value></data>
+  <data name="MoodInfo_Aggressive" xml:space="preserve"><value>Unerbittliches Chugging auf der tiefen Saite, kaum Luft zum Atmen</value></data>
+  <data name="Mood_Grim" xml:space="preserve"><value>Finster</value></data>
+  <data name="MoodInfo_Grim" xml:space="preserve"><value>Der Tritonus: das beunruhigendste Intervall überhaupt</value></data>
+  <data name="Mood_Anthem" xml:space="preserve"><value>Hymne</value></data>
+  <data name="MoodInfo_Anthem" xml:space="preserve"><value>Zum Mitsingen im Stadion: hell, groß und vertraut</value></data>
+  <data name="Mood_Swagger" xml:space="preserve"><value>Lässig</value></data>
+  <data name="MoodInfo_Swagger" xml:space="preserve"><value>Bluesiges Selbstbewusstsein: die kleine Septime gibt Haltung</value></data>
+  <data name="Mood_Classic" xml:space="preserve"><value>Klassisch</value></data>
+  <data name="MoodInfo_Classic" xml:space="preserve"><value>Drei Akkorde und die Wahrheit: gerader, energiegeladener Rock</value></data>
+  <data name="Mood_Hopeful" xml:space="preserve"><value>Hoffnungsvoll</value></data>
+  <data name="MoodInfo_Hopeful" xml:space="preserve"><value>Warm und offen, der Klang von tausend Lagerfeuerliedern</value></data>
+  <data name="Mood_Nostalgic" xml:space="preserve"><value>Nostalgisch</value></data>
+  <data name="MoodInfo_Nostalgic" xml:space="preserve"><value>Beginnt mit dem Mollakkord: bittersüß, mit Blick zurück</value></data>
+  <data name="Mood_Sweet" xml:space="preserve"><value>Zärtlich</value></data>
+  <data name="MoodInfo_Sweet" xml:space="preserve"><value>Der alte Doo-Wop-Kreis: sanft und zärtlich</value></data>
+  <data name="Section_Intro" xml:space="preserve"><value>Intro</value></data>
+  <data name="Section_Verse" xml:space="preserve"><value>Strophe</value></data>
+  <data name="Section_Chorus" xml:space="preserve"><value>Refrain</value></data>
+  <data name="Section_Bridge" xml:space="preserve"><value>Bridge</value></data>
+  <data name="Section_Outro" xml:space="preserve"><value>Outro</value></data>
+  <data name="Texture_Pedal" xml:space="preserve"><value>Orgelpunkt</value></data>
+  <data name="Texture_Gallop" xml:space="preserve"><value>Galopp</value></data>
+  <data name="Texture_Riff" xml:space="preserve"><value>Riff</value></data>
+  <data name="Texture_PowerChords" xml:space="preserve"><value>Powerchords</value></data>
+  <data name="Texture_ChuggedChords" xml:space="preserve"><value>Gedämpfte Akkorde</value></data>
+  <data name="Texture_Strum" xml:space="preserve"><value>Schlagen</value></data>
+  <data name="Texture_Picking" xml:space="preserve"><value>Zupfen</value></data>
+  <data name="Texture_Ring" xml:space="preserve"><value>Gehaltener Akkord</value></data>
+  <data name="GenreInfo_Metal" xml:space="preserve"><value>Verzerrt und schwer: Riffs, Galopp und Palm Mutes</value></data>
+  <data name="GenreInfo_Rock" xml:space="preserve"><value>Overdrive und Powerchords: gerade, laut und eingängig</value></data>
+  <data name="GenreInfo_Acoustic" xml:space="preserve"><value>Offene Akkorde, gezupft und geschlagen: warm und nah</value></data>
+  <data name="Create_TrackDrums" xml:space="preserve"><value>Schlagzeug</value></data>
+  <data name="Create_TrackBass" xml:space="preserve"><value>Bass</value></data>
+  <data name="Create_TrackMelody" xml:space="preserve"><value>Melodie (Synth)</value></data>
+  <data name="Instrument_WideSynth" xml:space="preserve"><value>Breiter Synth</value></data>
+  <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Mehrere verstimmte Sägezähne: ein breiter, singender Lead</value></data>
+  <data name="Genre_Pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="GenreInfo_Pop" xml:space="preserve"><value>Cleane Gitarre, gerade Bassdrum und ein Refrain, der hängen bleibt</value></data>
+  <data name="Style_Pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="StyleInfo_Pop" xml:space="preserve"><value>Eine cleane E-Gitarre in G: gezupfte Strophen, geschlagene Refrains</value></data>
+  <data name="Mood_Uplifting" xml:space="preserve"><value>Beschwingt</value></data>
+  <data name="MoodInfo_Uplifting" xml:space="preserve"><value>Steigt aus der Strophe auf und öffnet sich im Refrain</value></data>
+  <data name="Mood_Bright" xml:space="preserve"><value>Hell</value></data>
+  <data name="MoodInfo_Bright" xml:space="preserve"><value>Sonnig und einfach, die vier Akkorde, die jeder kennt</value></data>
+  <data name="Mood_Bittersweet" xml:space="preserve"><value>Bittersüß</value></data>
+  <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Beginnt mit dem Mollakkord: fröhlich und ein bisschen traurig zugleich</value></data>
+  <data name="Section_PreChorus" xml:space="preserve"><value>Pre-Chorus</value></data>
+  <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
 </root>
