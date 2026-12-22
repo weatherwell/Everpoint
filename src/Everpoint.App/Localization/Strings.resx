@@ -608,6 +608,14 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Create_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Create_Facts" xml:space="preserve"><value>{0}
 {1} bars, about {2} at {3} BPM</value></data>
-  <data name="Create_SectionsHint" xml:space="preserve"><value>Every section plays the mood's chords in its own way. Add sections, take them out, make them longer or shorter, pick how the guitar plays each one.</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Every section plays the mood's chords in its own way. Add sections, take them out, make them longer or shorter, pick how the guitar plays each one. Drag a section to move it: the intro stays first, the outro last.</value></data>
   <data name="Create_FinishHint" xml:space="preserve"><value>The tab opens in the editor, in its own tuning and tone. Don't like the riffs? Another take writes them anew, or step back and change anything.</value></data>
+  <data name="Create_AskTempo" xml:space="preserve"><value>How fast?</value></data>
+  <data name="Create_StepTempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Create_FeelSlow" xml:space="preserve"><value>Slow</value></data>
+  <data name="Create_FeelBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Create_FeelFast" xml:space="preserve"><value>Fast</value></data>
+  <data name="Create_FeelInfoSlow" xml:space="preserve"><value>{0} BPM: heavier, more room to breathe</value></data>
+  <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM: the style's natural pace</value></data>
+  <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM: urgent and driving</value></data>
 </root>

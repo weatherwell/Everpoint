@@ -85,9 +85,22 @@ public sealed record SectionPlan(SongSectionKind Kind, int Bars, Texture Texture
     public const int MaxBars = 16;
 }
 
-/// <summary>Everything the builder needs: a style, one of its moods, the sections, and the seed of the riffs.</summary>
-public sealed record SongPlan(SongStyle Style, SongMood Mood, IReadOnlyList<SectionPlan> Sections, int Seed = 0)
+/// <summary>How fast the song goes, from the style's own tempo: only the tempo changes, never the note values.</summary>
+public enum TempoFeel { Slow, Balanced, Fast }
+
+/// <summary>Everything the builder needs: a style, one of its moods, the sections, the tempo and the seed of the riffs.</summary>
+public sealed record SongPlan(SongStyle Style, SongMood Mood, IReadOnlyList<SectionPlan> Sections, int Seed = 0, TempoFeel Feel = TempoFeel.Balanced)
 {
+    /// <summary>The style's tempo for a feel: a quarter slower or a fifth faster, to the nearest 5 BPM.</summary>
+    public static int TempoFor(SongStyle style, TempoFeel feel) => feel switch
+    {
+        TempoFeel.Slow => (int)Math.Round(style.Tempo * 0.75 / 5) * 5,
+        TempoFeel.Fast => (int)Math.Round(style.Tempo * 1.2 / 5) * 5,
+        _ => style.Tempo,
+    };
+
+    public int Tempo => TempoFor(Style, Feel);
+
     public static SongPlan Default(SongStyle style) => new(style, style.Moods[0], style.DefaultSections());
 }
 

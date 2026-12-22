@@ -170,11 +170,40 @@ public class CreatePageTests
         vm.CreateNextCommand.Execute(null);
         Assert.True(vm.IsMoodStep); // rock has one kind: no question about it
         vm.CreateNextCommand.Execute(null);
+        Assert.True(vm.IsTempoStep);
+        vm.CreateNextCommand.Execute(null);
         vm.CreateNextCommand.Execute(null);
         Assert.True(vm.IsFinishStep);
-        Assert.Equal(4, vm.CreateStepItems.Count);
+        Assert.Equal(5, vm.CreateStepItems.Count);
         Assert.Contains("38", vm.CreateSummaryFacts);
         vm.CreateGoToCommand.Execute(vm.CreateStepItems[0]);
         Assert.True(vm.IsGenreStep);
+    }
+
+    [Fact]
+    public void Sections_move_between_the_intro_and_the_outro_only()
+    {
+        var vm = new Everpoint.App.ViewModels.MainViewModel();
+        vm.SelectedFeaturedMode = vm.Sections[0]; // intro, verse, chorus, verse, chorus, outro
+        Assert.False(vm.MoveCreateSection(0, 2)); // the intro stays
+        Assert.False(vm.MoveCreateSection(5, 1)); // so does the outro
+        Assert.True(vm.MoveCreateSection(2, 1));  // the chorus first
+        Assert.Equal([SongSectionKind.Intro, SongSectionKind.Chorus, SongSectionKind.Verse], vm.CreateSections.Take(3).Select(s => s.Kind));
+        Assert.True(vm.MoveCreateSection(1, 9));  // as far as it can go: just before the outro
+        Assert.Equal(SongSectionKind.Chorus, vm.CreateSections[4].Kind);
+        Assert.Equal(SongSectionKind.Outro, vm.CreateSections[5].Kind);
+    }
+
+    [Fact]
+    public void The_tempo_feel_changes_the_tempo_and_never_the_notes()
+    {
+        var style = SongStyles.HeavyMetal;
+        var plan = SongPlan.Default(style);
+        var balanced = SongBuilder.Build(plan).Phrase;
+        var slow = SongBuilder.Build(plan with { Feel = TempoFeel.Slow }).Phrase;
+        var fast = SongBuilder.Build(plan with { Feel = TempoFeel.Fast }).Phrase;
+        Assert.Equal((105, 140, 170), (slow.Tempo, balanced.Tempo, fast.Tempo));
+        Assert.Equal(balanced.Steps.Select(s => s.Duration), slow.Steps.Select(s => s.Duration));
+        Assert.Equal(balanced.Steps.Select(s => s.Duration), fast.Steps.Select(s => s.Duration));
     }
 }

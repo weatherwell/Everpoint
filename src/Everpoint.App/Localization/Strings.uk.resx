@@ -608,6 +608,14 @@
   <data name="Create_Back" xml:space="preserve"><value>Назад</value></data>
   <data name="Create_Facts" xml:space="preserve"><value>{0}
 {1} т., приблизно {2} на {3} BPM</value></data>
-  <data name="Create_SectionsHint" xml:space="preserve"><value>Кожен розділ грає акорди настрою по-своєму. Додавай і прибирай розділи, роби їх довшими чи коротшими, обирай, як у кожному грає гітара.</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Кожен розділ грає акорди настрою по-своєму. Додавай і прибирай розділи, роби їх довшими чи коротшими, обирай, як у кожному грає гітара. Перетягни розділ, щоб пересунути: вступ лишається першим, кода останньою.</value></data>
   <data name="Create_FinishHint" xml:space="preserve"><value>Таб відкриється в редакторі, у своєму строї та звуку. Не подобаються рифи? «Інший варіант» напише їх заново, або повернися й зміни що завгодно.</value></data>
+  <data name="Create_AskTempo" xml:space="preserve"><value>Наскільки швидко?</value></data>
+  <data name="Create_StepTempo" xml:space="preserve"><value>Темп</value></data>
+  <data name="Create_FeelSlow" xml:space="preserve"><value>Повільно</value></data>
+  <data name="Create_FeelBalanced" xml:space="preserve"><value>Збалансовано</value></data>
+  <data name="Create_FeelFast" xml:space="preserve"><value>Швидко</value></data>
+  <data name="Create_FeelInfoSlow" xml:space="preserve"><value>{0} BPM: важче, більше простору</value></data>
+  <data name="Create_FeelInfoBalanced" xml:space="preserve"><value>{0} BPM: природний темп стилю</value></data>
+  <data name="Create_FeelInfoFast" xml:space="preserve"><value>{0} BPM: напористо й драйвово</value></data>
 </root>

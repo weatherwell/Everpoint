@@ -43,7 +43,7 @@ public static class SongBuilder
         }
 
         var title = Loc.Format(Loc.Get("Create_Title"), style.Name, plan.Mood.Name);
-        return new BuiltSong(new Phrase(steps, style.Tempo, 4, bars, title), style.Tuning, style.ToneId);
+        return new BuiltSong(new Phrase(steps, plan.Tempo, 4, bars, title), style.Tuning, style.ToneId);
     }
 
     public static string SectionName(SongSectionKind kind) => Loc.Get("Section_" + kind);

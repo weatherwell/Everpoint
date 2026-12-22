@@ -302,6 +302,14 @@
       <Setter Property="CornerRadius" Value="18" />
       <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
+    <!-- a section that can be dragged shows a hand; while dragged it is lifted and lit -->
+    <Style Selector="Border.sectioncard.movable">
+      <Setter Property="Cursor" Value="SizeAll" />
+    </Style>
+    <Style Selector="Border.sectioncard.dragged">
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="BorderBrush" Value="#C9B8FF" />
+    </Style>
     <!-- the row of steps: the current one lit, the ones passed clickable, the ones ahead faint -->
     <Style Selector="Button.createstep">
       <Setter Property="Background" Value="Transparent" />

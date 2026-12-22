@@ -486,10 +486,22 @@
                   <TextBlock Text="{Binding CreateProgressions}" FontSize="14" Foreground="#C9B8FF" TextWrapping="Wrap" />
                 </StackPanel>
 
-                <!-- 4. sections -->
+                <!-- tempo: slow, balanced, fast -->
+                <ListBox Classes="pills cards" IsVisible="{Binding IsTempoStep}" ItemsSource="{Binding CreateFeels}" SelectedItem="{Binding SelectedCreateFeel}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Choice">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Label}" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Hint}" FontSize="13" Opacity="0.72" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- sections: dragged into another order (not the intro or the outro) -->
                 <StackPanel Spacing="10" IsVisible="{Binding IsSectionsStep}">
                   <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_SectionsHint}" TextWrapping="Wrap" />
-                  <ItemsControl ItemsSource="{Binding CreateSections}">
+                  <ItemsControl x:Name="CreateSectionList" ItemsSource="{Binding CreateSections}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal" />
@@ -497,7 +509,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CreateSectionViewModel">
-                        <Border Margin="0,0,8,8" Padding="10,8" CornerRadius="14" Width="158"
+                        <Border Classes="sectioncard" Classes.movable="{Binding IsMovable}" Margin="0,0,8,8" Padding="10,8" CornerRadius="14" Width="158"
                                 Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
                           <StackPanel Spacing="6">
                             <DockPanel>

@@ -32,6 +32,7 @@ public partial class MainView : UserControl
             }
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Controls.GlowDrift.Start(Backdrop, () => DataContext is MainViewModel { IsSoundPlaying: true });
+        WireSectionDrag();
 
         // Real neck picture with measured frets; without it a dark neck is drawn with the same number of frets.
         if (AssetLoader.Exists(NeckArtwork.Image))
@@ -586,5 +587,69 @@ public partial class MainView : UserControl
             },
         };
         menu.Open(Board);
+    }
+
+    // ---- Create: the sections dragged into another order (the intro and the outro stay where they are) ----
+
+    private CreateSectionViewModel? _dragged;
+    private Point _dragStart;
+    private bool _isDragging;
+
+    private void WireSectionDrag()
+    {
+        CreateSectionList.AddHandler(PointerPressedEvent, OnSectionPressed, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        CreateSectionList.AddHandler(PointerMovedEvent, OnSectionMoved, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        CreateSectionList.AddHandler(PointerReleasedEvent, (_, _) => EndSectionDrag(), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        CreateSectionList.AddHandler(PointerCaptureLostEvent, (_, _) => EndSectionDrag(), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private IEnumerable<Border> SectionCards() =>
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(CreateSectionList).OfType<Border>().Where(b => b.Classes.Contains("sectioncard"));
+
+    private void OnSectionPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(CreateSectionList).Properties.IsLeftButtonPressed || e.Source is not Visual source) return;
+        // the card's own buttons and texture list work as usual
+        for (Visual? v = source; v is not null && v != CreateSectionList; v = Avalonia.VisualTree.VisualExtensions.GetVisualParent(v))
+        {
+            if (v is Button or ComboBox) return;
+            if (v is Border { DataContext: CreateSectionViewModel { IsMovable: true } item } b && b.Classes.Contains("sectioncard"))
+            {
+                _dragged = item;
+                _dragStart = e.GetPosition(CreateSectionList);
+                e.Pointer.Capture(CreateSectionList);
+                e.Handled = true;
+                return;
+            }
+        }
+    }
+
+    private void OnSectionMoved(object? sender, Avalonia.Input.PointerEventArgs e)
+    {
+        if (_dragged is null || DataContext is not MainViewModel vm) return;
+        var at = e.GetPosition(CreateSectionList);
+        if (!_isDragging)
+        {
+            if (Math.Abs(at.X - _dragStart.X) + Math.Abs(at.Y - _dragStart.Y) < 6) return;
+            _isDragging = true;
+        }
+        foreach (var card in SectionCards())
+        {
+            card.Classes.Set("dragged", ReferenceEquals(card.DataContext, _dragged));
+            if (card.TranslatePoint(new Point(0, 0), CreateSectionList) is not { } topLeft) continue;
+            if (!new Rect(topLeft, card.Bounds.Size).Contains(at) || card.DataContext is not CreateSectionViewModel over) continue;
+            var from = vm.CreateSections.IndexOf(_dragged);
+            var to = vm.CreateSections.IndexOf(over);
+            if (from != to) vm.MoveCreateSection(from, to);
+            break;
+        }
+    }
+
+    private void EndSectionDrag()
+    {
+        if (_dragged is null) return;
+        _dragged = null;
+        _isDragging = false;
+        foreach (var card in SectionCards()) card.Classes.Set("dragged", false);
     }
 }

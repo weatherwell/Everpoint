@@ -32,8 +32,8 @@ public sealed partial class MainViewModel
     /// <summary>The steps of this song: the kind of a genre is asked only where the genre has more than one.</summary>
     private IReadOnlyList<CreateStep> StepsNow =>
         SongStyles.All.Count(s => s.Genre == _createStyle.Genre) > 1
-            ? [CreateStep.Genre, CreateStep.Style, CreateStep.Mood, CreateStep.Sections, CreateStep.Finish]
-            : [CreateStep.Genre, CreateStep.Mood, CreateStep.Sections, CreateStep.Finish];
+            ? [CreateStep.Genre, CreateStep.Style, CreateStep.Mood, CreateStep.Tempo, CreateStep.Sections, CreateStep.Finish]
+            : [CreateStep.Genre, CreateStep.Mood, CreateStep.Tempo, CreateStep.Sections, CreateStep.Finish];
 
     public CreateStep CurrentCreateStep
     {
@@ -49,7 +49,7 @@ public sealed partial class MainViewModel
     {
         OnPropertyChanged(nameof(CurrentCreateStep));
         OnPropertyChanged(nameof(IsGenreStep)); OnPropertyChanged(nameof(IsStyleStep)); OnPropertyChanged(nameof(IsMoodStep));
-        OnPropertyChanged(nameof(IsSectionsStep)); OnPropertyChanged(nameof(IsFinishStep)); OnPropertyChanged(nameof(IsNotFinishStep));
+        OnPropertyChanged(nameof(IsSectionsStep)); OnPropertyChanged(nameof(IsTempoStep)); OnPropertyChanged(nameof(IsFinishStep)); OnPropertyChanged(nameof(IsNotFinishStep));
         OnPropertyChanged(nameof(CanGoBackInCreate)); OnPropertyChanged(nameof(CreateQuestion)); OnPropertyChanged(nameof(CreateStepItems));
         OnPropertyChanged(nameof(CreateSummary)); OnPropertyChanged(nameof(CreateSummaryFacts));
     }
@@ -58,6 +58,7 @@ public sealed partial class MainViewModel
     public bool IsStyleStep => _createStep == CreateStep.Style;
     public bool IsMoodStep => _createStep == CreateStep.Mood;
     public bool IsSectionsStep => _createStep == CreateStep.Sections;
+    public bool IsTempoStep => _createStep == CreateStep.Tempo;
     public bool IsFinishStep => _createStep == CreateStep.Finish;
     public bool IsNotFinishStep => _createStep != CreateStep.Finish;
     public bool CanGoBackInCreate => _createStep != CreateStep.Genre;
@@ -69,6 +70,7 @@ public sealed partial class MainViewModel
         CreateStep.Style => string.Format(Strings.Create_AskStyle, _createStyle.GenreName.ToLowerInvariant()),
         CreateStep.Mood => Strings.Create_AskMood,
         CreateStep.Sections => Strings.Create_AskSections,
+        CreateStep.Tempo => Strings.Create_AskTempo,
         _ => Strings.Create_AskFinish,
     };
 
@@ -131,9 +133,10 @@ public sealed partial class MainViewModel
         get
         {
             var bars = CreateSections.Sum(s => s.Bars);
-            var seconds = (int)Math.Round(bars * 4 * 60.0 / _createStyle.Tempo);
+            var tempo = SongPlan.TempoFor(_createStyle, _createFeel);
+            var seconds = (int)Math.Round(bars * 4 * 60.0 / tempo);
             return string.Format(Strings.Create_Facts, string.Join(" · ", CreateSections.Select(s => $"{s.Name} {s.Bars}")),
-                bars, $"{seconds / 60}:{seconds % 60:00}", _createStyle.Tempo);
+                bars, $"{seconds / 60}:{seconds % 60:00}", tempo);
         }
     }
 
@@ -149,6 +152,8 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(SelectedCreateStyle));
             OnPropertyChanged(nameof(SelectedCreateGenre));
             OnPropertyChanged(nameof(CreateGenreStyles));
+            OnPropertyChanged(nameof(CreateFeels));
+            OnPropertyChanged(nameof(SelectedCreateFeel));
             OnStepsChanged();
             OnPropertyChanged(nameof(CreateStyleHint));
             OnPropertyChanged(nameof(CreateMoods));
@@ -220,7 +225,42 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The plan as it is chosen on the page now.</summary>
-    public SongPlan CreatePlan(int seed) => new(_createStyle, _createMood, CreateSections.Select(s => s.Plan).ToList(), seed);
+    public SongPlan CreatePlan(int seed) => new(_createStyle, _createMood, CreateSections.Select(s => s.Plan).ToList(), seed, _createFeel);
+
+    // ---- Tempo: slow, balanced (the style's own) or fast; the note values stay ----
+
+    private TempoFeel _createFeel = TempoFeel.Balanced;
+
+    public IReadOnlyList<Choice> CreateFeels => Enum.GetValues<TempoFeel>().Select(f => new Choice(f,
+        Strings.ResourceManager.GetString("Create_Feel" + f) ?? f.ToString(),
+        string.Format(Strings.ResourceManager.GetString("Create_FeelInfo" + f) ?? "{0}", SongPlan.TempoFor(_createStyle, f)))).ToList();
+
+    public Choice SelectedCreateFeel
+    {
+        get => CreateFeels.First(c => (TempoFeel)c.Value == _createFeel);
+        set
+        {
+            if (value?.Value is not TempoFeel feel || feel == _createFeel) return;
+            _createFeel = feel;
+            OnPropertyChanged(nameof(SelectedCreateFeel));
+            OnPropertyChanged(nameof(CreateSummaryFacts));
+        }
+    }
+
+    // ---- Sections in another order: dragged; the intro stays first and the outro last ----
+
+    /// <summary>Moves a section to another place among those that can move. False when it can't go there.</summary>
+    public bool MoveCreateSection(int from, int to)
+    {
+        if (from < 0 || from >= CreateSections.Count || !CreateSections[from].IsMovable) return false;
+        var first = CreateSections.TakeWhile(s => s.Kind == SongSectionKind.Intro).Count();
+        var last = CreateSections.Count - 1 - CreateSections.Reverse().TakeWhile(s => s.Kind == SongSectionKind.Outro).Count();
+        to = Math.Clamp(to, first, last);
+        if (to == from) return false;
+        CreateSections.Move(from, to);
+        OnPropertyChanged(nameof(CreateSummaryFacts));
+        return true;
+    }
 
     /// <summary>Writes the song and opens it in the editor, with its tuning and tone (an undo takes the old tab back).</summary>
     private void BuildSong(int seed)
@@ -245,7 +285,7 @@ public sealed partial class MainViewModel
 }
 
 /// <summary>The steps of Create, in order.</summary>
-public enum CreateStep { Genre, Style, Mood, Sections, Finish }
+public enum CreateStep { Genre, Style, Mood, Tempo, Sections, Finish }
 
 /// <summary>A step in the row above the question.</summary>
 public sealed record CreateStepItem(CreateStep Step, string Label, bool IsCurrent, bool IsDone);
@@ -270,6 +310,9 @@ public sealed class CreateSectionViewModel : ViewModelBase
     }
 
     public SongSectionKind Kind { get; }
+
+    /// <summary>Can be dragged elsewhere: all but the intro and the outro.</summary>
+    public bool IsMovable => Kind is not (SongSectionKind.Intro or SongSectionKind.Outro);
     public string Name => SongBuilder.SectionName(Kind);
     public IReadOnlyList<Choice> Textures { get; }
 
