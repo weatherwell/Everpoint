@@ -4,7 +4,8 @@ using Everpoint.Core.Model;
 namespace Everpoint.Core.Songwriting;
 
 /// <summary>The parts of a song, in the order they usually come.</summary>
-public enum SongSectionKind { Intro, Verse, Chorus, Bridge, Outro }
+/// <remarks>A pre-chorus climbs from the verse into the chorus; a breakdown strips the band down before the last chorus.</remarks>
+public enum SongSectionKind { Intro, Verse, PreChorus, Chorus, Bridge, Breakdown, Outro }
 
 /// <summary>
 /// How the guitar plays the chords of a section: the "vertical" side of the harmony.
@@ -108,11 +109,13 @@ public sealed record SongPlan(SongStyle Style, SongMood Mood, IReadOnlyList<Sect
 /// <summary>The styles offered, grouped by genre in this order.</summary>
 public static class SongStyles
 {
-    private static Dictionary<SongSectionKind, Texture[]> Textures(Texture[] intro, Texture[] verse, Texture[] chorus, Texture[] bridge, Texture[] outro) =>
+    private static Dictionary<SongSectionKind, Texture[]> Textures(Texture[] intro, Texture[] verse, Texture[] chorus, Texture[] bridge, Texture[] outro,
+        Texture[] preChorus, Texture[] breakdown) =>
         new()
         {
-            [SongSectionKind.Intro] = intro, [SongSectionKind.Verse] = verse, [SongSectionKind.Chorus] = chorus,
-            [SongSectionKind.Bridge] = bridge, [SongSectionKind.Outro] = outro,
+            [SongSectionKind.Intro] = intro, [SongSectionKind.Verse] = verse, [SongSectionKind.PreChorus] = preChorus,
+            [SongSectionKind.Chorus] = chorus, [SongSectionKind.Bridge] = bridge, [SongSectionKind.Breakdown] = breakdown,
+            [SongSectionKind.Outro] = outro,
         };
 
     /// <summary>Heavy and melodic metal: standard tuning, E minor, a galloping drive.</summary>
@@ -128,7 +131,8 @@ public static class SongStyles
             [Texture.Gallop, Texture.Pedal, Texture.Riff],
             [Texture.PowerChords, Texture.Gallop, Texture.Riff],
             [Texture.Riff, Texture.Pedal, Texture.PowerChords],
-            [Texture.Ring, Texture.PowerChords]));
+            [Texture.Ring, Texture.PowerChords],
+            [Texture.PowerChords, Texture.Pedal], [Texture.Ring, Texture.Pedal]));
 
     /// <summary>Thrash and heavier: drop D, the open low string as a pedal, faster.</summary>
     public static SongStyle HeavierMetal { get; } = new("HeavierMetal", "Metal", "DistortionElectric", Tuning.Presets[1], 38, ScaleType.Phrygian, 170,
@@ -142,7 +146,8 @@ public static class SongStyles
             [Texture.Pedal, Texture.Riff, Texture.Gallop],
             [Texture.PowerChords, Texture.Riff, Texture.Pedal],
             [Texture.Riff, Texture.Gallop, Texture.PowerChords],
-            [Texture.Ring, Texture.PowerChords]));
+            [Texture.Ring, Texture.PowerChords],
+            [Texture.PowerChords, Texture.Pedal], [Texture.Ring, Texture.Pedal]));
 
     /// <summary>Rock: overdrive, power chords in E major.</summary>
     public static SongStyle Rock { get; } = new("Rock", "Rock", "OverdriveElectric", Tuning.Standard, 40, ScaleType.Major, 120,
@@ -156,7 +161,8 @@ public static class SongStyles
             [Texture.ChuggedChords, Texture.Riff, Texture.PowerChords],
             [Texture.PowerChords, Texture.ChuggedChords],
             [Texture.Riff, Texture.ChuggedChords],
-            [Texture.Ring, Texture.PowerChords]));
+            [Texture.Ring, Texture.PowerChords],
+            [Texture.ChuggedChords, Texture.PowerChords], [Texture.Ring, Texture.Riff]));
 
     /// <summary>Acoustic: open chords in G, picked and strummed.</summary>
     public static SongStyle Acoustic { get; } = new("Acoustic", "Acoustic", "SteelAcoustic", Tuning.Standard, 43, ScaleType.Major, 90,
@@ -170,7 +176,8 @@ public static class SongStyles
             [Texture.Picking, Texture.Strum],
             [Texture.Strum, Texture.Picking],
             [Texture.Picking, Texture.Strum],
-            [Texture.Ring, Texture.Picking]),
+            [Texture.Ring, Texture.Picking],
+            [Texture.Strum, Texture.Picking], [Texture.Picking, Texture.Ring]),
         OpenChords: true);
 
     /// <summary>Pop: a clean electric in G, open chords picked in the verse and strummed in the chorus, four on the floor.</summary>
@@ -185,7 +192,8 @@ public static class SongStyles
             [Texture.Picking, Texture.Strum],
             [Texture.Strum, Texture.Picking],
             [Texture.Picking, Texture.Strum],
-            [Texture.Ring, Texture.Picking]),
+            [Texture.Ring, Texture.Picking],
+            [Texture.Strum, Texture.Picking], [Texture.Picking, Texture.Ring]),
         OpenChords: true);
 
     public static IReadOnlyList<SongStyle> All { get; } = [HeavyMetal, HeavierMetal, Rock, Pop, Acoustic];

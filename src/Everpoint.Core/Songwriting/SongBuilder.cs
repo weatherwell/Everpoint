@@ -37,8 +37,8 @@ public static class SongBuilder
         for (var s = 0; s < plan.Sections.Count; s++)
         {
             var section = plan.Sections[s];
-            var chords = section.Kind is SongSectionKind.Chorus or SongSectionKind.Bridge ? plan.Mood.ChorusChords : plan.Mood.VerseChords;
-            if (section.Kind == SongSectionKind.Bridge) chords = chords.Reverse().ToList(); // the same chords from the other end
+            var chords = ChordsFor(section.Kind, plan.Mood, style);
+            var firstChorus = section.Kind == SongSectionKind.Chorus && plan.Sections.Take(s).All(p => p.Kind != SongSectionKind.Chorus);
             var random = new Random(Mix(plan.Seed, s, (int)section.Kind, (int)section.Texture));
             var player = new BarWriter(board, style, tonicPc, section.Texture, random);
             var count = Math.Clamp(section.Bars, 1, SectionPlan.MaxBars);
@@ -47,6 +47,8 @@ public static class SongBuilder
                 var last = s == plan.Sections.Count - 1 && b == count - 1;
                 var chord = last ? ChordStep.Tonic(minor) : chords[b % chords.Count];
                 var texture = last ? Texture.Ring : section.Texture;
+                // pop: the first chorus opens on held chords and the guitar comes in fully halfway, so the chorus grows too
+                if (firstChorus && style.Genre == "Pop" && count >= 4 && b < count / 2) texture = Texture.Ring;
                 steps.AddRange(player.Bar(chord, texture, fill: b == count - 1 && !last && count > 1, bar: b));
                 bars.Add(new PhraseBar(4, 4, b == 0 ? SectionName(section.Kind) : null));
                 planned.Add(new PlannedBar(chord, section.Kind, texture, s, b, count, last));
@@ -57,6 +59,18 @@ public static class SongBuilder
         var band = plan.WithBand ? BandWriter.Write(style, planned, new Random(Mix(plan.Seed, 7, 77, 777))) : [];
         return new BuiltSong(new Phrase(steps, plan.Tempo, 4, bars, title), style.Tuning, style.ToneId, band);
     }
+
+    /// <summary>
+    /// The chords of a section: the verse and the breakdown take the verse's, the chorus its own, the bridge the
+    /// chorus's from the other end, and the pre-chorus climbs (IV to V, or bVI to bVII) so the chorus lands.
+    /// </summary>
+    internal static IReadOnlyList<ChordStep> ChordsFor(SongSectionKind kind, SongMood mood, SongStyle style) => kind switch
+    {
+        SongSectionKind.Chorus => mood.ChorusChords,
+        SongSectionKind.Bridge => mood.ChorusChords.Reverse().ToList(),
+        SongSectionKind.PreChorus => ChordStep.ParseAll(IsMinor(style) ? "bVI bVI bVII bVII" : "IV IV V V"),
+        _ => mood.VerseChords,
+    };
 
     internal static bool IsMinor(SongStyle style) => style.Mode.Formula() is { Count: > 2 } f && f[2] == 3;
 

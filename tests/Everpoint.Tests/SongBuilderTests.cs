@@ -190,6 +190,40 @@ public class SongBuilderTests
         Assert.Equal(Hook(12), Hook(16)); // the chorus starts at bar 12 (intro 4, verse 8): with its chords, every four bars
         Assert.Equal(Hook(12), Hook(28)); // and so does the second chorus
     }
+
+    [Fact]
+    public void A_pre_chorus_climbs_into_the_chorus_and_a_breakdown_strips_the_band_down()
+    {
+        var plan = SongPlan.Default(SongStyles.Pop) with
+        {
+            Sections =
+            [
+                new(SongSectionKind.Verse, 4, Texture.Picking), new(SongSectionKind.PreChorus, 4, Texture.Strum),
+                new(SongSectionKind.Chorus, 4, Texture.Strum), new(SongSectionKind.Breakdown, 4, Texture.Picking),
+                new(SongSectionKind.Chorus, 4, Texture.Strum), new(SongSectionKind.Outro, 1, Texture.Ring),
+            ],
+        };
+        var song = SongBuilder.Build(plan);
+        Assert.Equal(["Verse", "Pre-chorus", "Chorus", "Breakdown", "Chorus", "Outro"],
+            song.Phrase.Bars!.Select(b => b.Section).OfType<string>());
+
+        // the pre-chorus goes IV to V: in G, C then D
+        var bass = song.Band[1].Hits;
+        Assert.Equal(0, NoteNames.Mod12(bass.First(h => h.StartWhole >= 4).Midi));     // C
+        Assert.Equal(2, NoteNames.Mod12(bass.First(h => h.StartWhole >= 6).Midi));     // D
+
+        // the breakdown (bars 12–15): no drums but the snare building in its last bar, no singing
+        var drums = song.Band[0].Hits.Where(h => h.StartWhole >= 12 && h.StartWhole < 16).ToList();
+        Assert.All(drums, h => { Assert.Equal(38, h.Midi); Assert.True(h.StartWhole >= 15); });
+        Assert.NotEmpty(drums);
+        Assert.DoesNotContain(song.Band[2].Hits, h => h.StartWhole >= 12 && h.StartWhole < 16);
+
+        // the first pop chorus opens on held chords (one step a bar), the second plays straight away
+        var starts = song.Phrase.StepStarts();
+        int Steps(int bar) => starts.Count(t => t >= bar - 1e-9 && t < bar + 1 - 1e-9);
+        Assert.Equal(1, Steps(8));
+        Assert.True(Steps(16) > 1);
+    }
 }
 
 /// <summary>The Create page: it covers the work area like Technique, and Build opens the song in the editor.</summary>

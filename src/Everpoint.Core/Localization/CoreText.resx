@@ -343,4 +343,6 @@
   <data name="MoodInfo_Bright" xml:space="preserve"><value>Sunny and simple, the four chords everyone knows</value></data>
   <data name="Mood_Bittersweet" xml:space="preserve"><value>Bittersweet</value></data>
   <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Starts on the minor chord: happy and a little sad at once</value></data>
+  <data name="Section_PreChorus" xml:space="preserve"><value>Pre-chorus</value></data>
+  <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
 </root>

@@ -205,7 +205,7 @@ public sealed partial class MainViewModel
         if (p is not Choice { Value: SongSectionKind kind }) return;
         // a new verse or chorus goes before the outro, which stays the ending
         var at = CreateSections.Count > 0 && CreateSections[^1].Kind == SongSectionKind.Outro && kind != SongSectionKind.Outro ? CreateSections.Count - 1 : CreateSections.Count;
-        CreateSections.Insert(at, Section(new SectionPlan(kind, kind is SongSectionKind.Intro or SongSectionKind.Outro ? 4 : 8, _createStyle.TexturesFor(kind)[0])));
+        CreateSections.Insert(at, Section(new SectionPlan(kind, kind is SongSectionKind.Verse or SongSectionKind.Chorus or SongSectionKind.Bridge ? 8 : 4, _createStyle.TexturesFor(kind)[0])));
     });
 
     public ICommand BuildSongCommand => _buildSongCommand ??= new RelayCommand(() => BuildSong(_createSeed));

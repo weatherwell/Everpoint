@@ -343,4 +343,6 @@
   <data name="MoodInfo_Bright" xml:space="preserve"><value>Сонячно і просто: чотири акорди, які знають усі</value></data>
   <data name="Mood_Bittersweet" xml:space="preserve"><value>Щемкий</value></data>
   <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Починається з мінорного акорду: радісно і трохи сумно водночас</value></data>
+  <data name="Section_PreChorus" xml:space="preserve"><value>Передприспів</value></data>
+  <data name="Section_Breakdown" xml:space="preserve"><value>Брейкдаун</value></data>
 </root>

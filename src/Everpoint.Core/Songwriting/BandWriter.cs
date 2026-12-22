@@ -23,7 +23,7 @@ internal static class BandWriter
 
     // ---- Drums (General MIDI numbers) ----
 
-    private const int Kick = 36, Snare = 38, SideStick = 37, Clap = 39, Hat = 42, OpenHat = 46, Ride = 51, Crash = 49, HighTom = 48, MidTom = 45, LowTom = 43;
+    private const int Kick = 36, Snare = 38, SideStick = 37, Clap = 39, Hat = 42, OpenHat = 46, China = 52, Ride = 51, Crash = 49, HighTom = 48, MidTom = 45, LowTom = 43;
 
     /// <summary>A beat: for each drum the sixteenths it is struck on ('x').</summary>
     private sealed record Groove(string Kick, string Snare, string Cymbal, int CymbalDrum = Hat, int SnareDrum = Snare);
@@ -39,6 +39,7 @@ internal static class BandWriter
     private static readonly Groove SoftChorus = new("x-------x-x-----", "----x-------x---", "x-x-x-x-x-x-x-x-", Ride);
     private static readonly Groove PopVerse = new("x---x---x---x---", "----x-------x---", "x-x-x-x-x-x-x-x-", Hat, Clap); // four on the floor, a clap
     private static readonly Groove PopChorus = new("x---x---x---x---", "----x-------x---", "--x---x---x---x-", OpenHat);
+    private static readonly Groove HalfTime = new("x-----x---x-----", "--------x-------", "x---x---x---x---", China);
     private static readonly Groove Silent = new("x---------------", "----------------", "----------------", Crash);
 
     private static Groove GrooveFor(SongStyle style, PlannedBar bar) => bar.Texture switch
@@ -66,7 +67,24 @@ internal static class BandWriter
             else if (style.Genre != "Metal" && LiftsToChorus(bars, i) && bar.Texture != Texture.Ring)
                 groove = groove with { Cymbal = "xxxxxxxxxxxxxxxx", CymbalDrum = Hat }; // sixteenths on the hat: the chorus is coming
             // the last bar of a section rolls into the next one: snare and toms down over beats 3 and 4
+            var breakdown = bar.Kind == SongSectionKind.Breakdown && bar.Texture != Texture.Ring;
+            if (breakdown && style.Genre == "Metal")
+                groove = HalfTime; // the metal breakdown: half time, heavy, the china on every beat
+            else if (breakdown)
+            {
+                // everyone drops out; the last bar the snare climbs back in: eighths, then sixteenths
+                if (bar.IsLastInSection && !bar.IsLast)
+                    for (var x = 0; x < 16; x += x < 8 ? 2 : 1) hits.Add(Hit(i, x, Snare));
+                continue;
+            }
             var fill = bar.IsLastInSection && !bar.IsLast && bar.SectionBars > 1;
+            if (fill && bar.Kind == SongSectionKind.PreChorus)
+            {
+                // a pre-chorus doesn't roll on the toms: it builds on the snare, eighths then sixteenths, under the hats
+                for (var x = 0; x < 16; x += x < 8 ? 2 : 1) hits.Add(Hit(i, x, Snare));
+                if (groove.Kick[0] == 'x') hits.Add(Hit(i, 0, Kick));
+                continue;
+            }
             var until = fill ? 8 : 16;
             for (var x = 0; x < until; x++)
             {
@@ -101,6 +119,12 @@ internal static class BandWriter
             var fifth = root + 7;
             if (bar.Texture == Texture.Ring) { hits.Add(Note(i, 0, 16, root)); continue; }
             if (style.Genre != "Metal" && StartsThin(bars, i)) continue; // the bass comes in halfway through the first verse
+            if (bar.Kind == SongSectionKind.Breakdown)
+            {
+                if (style.Genre == "Metal") foreach (var (at, length) in Runs(HalfTime.Kick)) hits.Add(Note(i, at, length, root)); // with the kick
+                else if (bar.InSection >= bar.SectionBars / 2) hits.Add(Note(i, 0, 16, root)); // a long note under the second half
+                continue;
+            }
             if (style.Genre == "Pop" && bar.Kind == SongSectionKind.Chorus)
             {
                 // the pop push: the root, then the next chord comes an eighth early, on the "and" of four
@@ -145,6 +169,7 @@ internal static class BandWriter
     {
         var bar = bars[i];
         var next = i + bar.SectionBars - bar.InSection;
+        if (bar.Kind == SongSectionKind.PreChorus) return true; // the whole pre-chorus is the climb
         return bar.Kind == SongSectionKind.Verse && bar.SectionBars >= 4 && bar.InSection >= bar.SectionBars - 2 &&
             next < bars.Count && bars[next].Kind == SongSectionKind.Chorus;
     }
@@ -224,7 +249,7 @@ internal static class BandWriter
             var bar = bars[i];
             // a phrase starts on every second bar of a section and needs both its bars
             if (bar.InSection % 2 != 0 || bar.InSection + 1 >= bar.SectionBars) continue;
-            if (bar.Kind is SongSectionKind.Intro or SongSectionKind.Outro || bars[i + 1].IsLast) continue;
+            if (bar.Kind is SongSectionKind.Intro or SongSectionKind.Outro or SongSectionKind.Breakdown || bars[i + 1].IsLast) continue;
             var (rhythm, steps) = bar.Kind switch
             {
                 SongSectionKind.Chorus => hook,
@@ -235,6 +260,12 @@ internal static class BandWriter
             var answer = phrase % 2 == 1;   // question, answer, question, answer
             var lift = phrase % 4 == 2 && bar.Kind != SongSectionKind.Chorus ? 1 : 0; // the third phrase a step higher: the line goes somewhere
             if (LiftsToChorus(bars, i) && bar.SectionBars >= 6) { lift = 2; answer = false; } // the verse's last phrase climbs and stays open
+            if (bar.Kind == SongSectionKind.PreChorus)
+            {
+                // the verse's line, higher and higher, and it never comes home: the chorus does that
+                lift = Math.Min(2 + phrase, 3);
+                answer = false;
+            }
             for (var k = 0; k < rhythm.Count; k++)
             {
                 var (x, length) = rhythm[k];
