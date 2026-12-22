@@ -44,6 +44,7 @@
   <data name="Hint_Semitones" xml:space="preserve"><value>{0} semitones</value></data>
   <data name="Labels_Notes" xml:space="preserve"><value>Note names</value></data>
   <data name="Labels_Degrees" xml:space="preserve"><value>Degrees</value></data>
+  <data name="Labels_None" xml:space="preserve"><value>Nothing</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Status_FretClicked" xml:space="preserve"><value>{0} on string {1}, fret {2}</value></data>
   <data name="Tip_Play" xml:space="preserve"><value>Play / stop (Space)</value></data>
@@ -577,6 +578,8 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Community_SignedOut" xml:space="preserve"><value>You’ve been signed out: sign in again.</value></data>
   <data name="Account_CodeSent" xml:space="preserve"><value>We have sent a six-digit code to {0}. Enter it here to sign in. It works for 15 minutes; look in Spam too.</value></data>
   <data name="Tip_Like" xml:space="preserve"><value>Like: the liked go up the list</value></data>
-  <data name="Stage_Tip" xml:space="preserve"><value>Stage: only the neck and the video on a dark screen, to record the song. Space plays, Esc leaves</value></data>
+  <data name="Stage_Tip" xml:space="preserve"><value>Stage: only the neck and the video on a quiet screen, to record the song. Space plays, Esc leaves</value></data>
   <data name="Stage_Leave" xml:space="preserve"><value>Leave the stage (Esc)</value></data>
+  <data name="Stage_Move" xml:space="preserve"><value>Drag to move</value></data>
+  <data name="Stage_Resize" xml:space="preserve"><value>Drag to resize</value></data>
 </root>

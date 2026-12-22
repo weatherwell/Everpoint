@@ -34,12 +34,18 @@ sed -i '' "s|\./main\.js|./main.js?v=$BUILD|" "$SITE/index.html"
 sed -i '' "s|_framework/dotnet\.js|_framework/dotnet.js?v=$BUILD|" "$SITE/main.js"
 grep -q "main.js?v=$BUILD" "$SITE/index.html" && grep -q "dotnet.js?v=$BUILD" "$SITE/main.js"
 
-# The .wasm files carry a hash in their names: kept by the browser for good, a new build has new names.
+# The .wasm files carry a hash in their names: kept by the browser for good, a new build has new names. The two scripts
+# that name them are asked again each time (an unchanged one costs a short answer): fetched while a new build was
+# still spreading over Cloudflare, one could otherwise stay hours with the old names under the new number.
 # The test site stays out of search engines; the main one is open to them (since 19 Dec 2026).
 if [ "$PROJECT" != "everpoint" ]; then printf '/*\n  X-Robots-Tag: noindex\n' > "$SITE/_headers"; else : > "$SITE/_headers"; fi
 cat >> "$SITE/_headers" <<'HEADERS'
 /licenses.txt
   Content-Type: text/plain; charset=utf-8
+/_framework/dotnet.js
+  Cache-Control: no-cache
+/main.js
+  Cache-Control: no-cache
 /_framework/*.wasm
   Cache-Control: public, max-age=31536000, immutable
   Content-Encoding: br

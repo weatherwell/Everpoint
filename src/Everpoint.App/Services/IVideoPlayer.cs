@@ -24,6 +24,9 @@ public interface IVideoPlayer
     /// <summary>Where on the page the player is, and the part of the page it may show in (it scrolls along with the rest).</summary>
     void Place(Rect player, Rect window, bool shown);
 
+    /// <summary>The player's corners rounded off (0 = square): on the stage the video fills its rounded window.</summary>
+    void Round(double radius) { }
+
     void Play();
     void Pause();
     void Seek(double seconds);

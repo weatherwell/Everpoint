@@ -1877,17 +1877,32 @@ public sealed partial class MainViewModel : ViewModelBase
         set { if (SetField(ref _showDegrees, value)) { OnPropertyChanged(nameof(SelectedLabelMode)); Refresh(); } }
     }
 
-    /// <summary>What the dots on the neck show (a setting): note names or degrees.</summary>
+    private bool _hidesDotLabels;
+
+    /// <summary>Plain dots: nothing written in them (a setting).</summary>
+    public bool HidesDotLabels
+    {
+        get => _hidesDotLabels;
+        set { if (SetField(ref _hidesDotLabels, value)) OnPropertyChanged(nameof(SelectedLabelMode)); }
+    }
+
+    /// <summary>What the dots on the neck show (a setting): note names, degrees or nothing.</summary>
     public IReadOnlyList<Choice> LabelModes { get; } =
     [
-        new(false, Strings.Labels_Notes, ""),
-        new(true, Strings.Labels_Degrees, ""),
+        new(0, Strings.Labels_Notes, ""),
+        new(1, Strings.Labels_Degrees, ""),
+        new(2, Strings.Labels_None, ""),
     ];
 
     public Choice SelectedLabelMode
     {
-        get => LabelModes[ShowDegrees ? 1 : 0];
-        set { if (value is not null) ShowDegrees = (bool)value.Value; }
+        get => LabelModes[HidesDotLabels ? 2 : ShowDegrees ? 1 : 0];
+        set
+        {
+            if (value is null) return;
+            HidesDotLabels = (int)value.Value == 2;
+            if ((int)value.Value < 2) ShowDegrees = (int)value.Value == 1;
+        }
     }
 
     /// <summary>The current construction, stored as the base type: the view model never checks what it is.</summary>

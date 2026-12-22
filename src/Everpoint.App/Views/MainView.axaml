@@ -1151,6 +1151,7 @@
                            Flipped="{Binding FlipNeck}"
                            ColoredStrings="{Binding ColoredStrings}"
                            OpenStringNames="{Binding OpenStringNames}"
+                           ShowsDotLabels="{Binding !HidesDotLabels}"
                            FretClickedCommand="{Binding FretClickedCommand}" />
         </ScrollViewer>
         </Grid>
@@ -1330,50 +1331,79 @@
       </Panel>
       </DockPanel>
     </Grid>
-    <!-- the stage: for recording the song. The page goes dark and everything on it is put away but the neck and the
-         song's video, which the code-behind moves here; only the logo glows. A tap plays or pauses; the way out (×)
-         fades away with the pointer, so it isn't in the picture -->
-    <Grid x:Name="Stage" IsVisible="False" Focusable="True" Background="#F2040309" RowDefinitions="Auto,*"
-          PointerPressed="OnStagePressed" PointerMoved="OnStageMoved">
-      <Border Grid.RowSpan="2" IsHitTestVisible="False">
+    <!-- the stage: for recording the song. The page fades back to its dimmed gradient and everything on it is put away
+         but the neck, whole and edge to edge, and the song's video, which the code-behind moves here. The video and the
+         logo can be moved and resized (by the handles that show with the pointer). A tap plays or pauses; the way out
+         (×) and the handles fade away with the pointer, so they aren't in the picture -->
+    <Panel x:Name="Stage" IsVisible="False" Focusable="True" Background="Transparent"
+           PointerPressed="OnStagePressed" PointerMoved="OnStageMoved" PointerReleased="OnStageReleased">
+      <!-- a soft haze over the gradient and a darker rim: the light stays, it just stops asking for attention -->
+      <Border IsHitTestVisible="False" Background="#2008070F" />
+      <Border IsHitTestVisible="False">
         <Border.Background>
-          <RadialGradientBrush Center="50%,100%" GradientOrigin="50%,100%" RadiusX="75%" RadiusY="65%">
-            <GradientStop Color="#3A4B2E9A" Offset="0" />
-            <GradientStop Color="#00000000" Offset="1" />
+          <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="80%" RadiusY="80%">
+            <GradientStop Color="#00000000" Offset="0.35" />
+            <GradientStop Color="#50030208" Offset="1" />
           </RadialGradientBrush>
         </Border.Background>
       </Border>
-      <StackPanel x:Name="StageBrand" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14" Margin="0,40,0,8" IsHitTestVisible="False">
-        <Panel Width="64" Height="64">
-          <!-- the glow: a blurred copy of the mark, breathing slowly -->
-          <Image x:Name="StageGlow" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64">
-            <Image.Effect><BlurEffect Radius="22" /></Image.Effect>
-            <Image.Styles>
-              <Style Selector="Image.breathing">
-                <Style.Animations>
-                  <Animation Duration="0:0:2.6" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
-                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
-                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
-                  </Animation>
-                </Style.Animations>
-              </Style>
-            </Image.Styles>
-          </Image>
-          <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64" />
+      <Panel x:Name="StageNeck" VerticalAlignment="Center" />
+      <Canvas x:Name="StageCanvas">
+        <!-- the logo: dragged by itself, its size by the corner handle -->
+        <Panel x:Name="StageBrand" Cursor="SizeAll">
+          <StackPanel x:Name="StageBrandBody" Orientation="Horizontal" Spacing="14" Margin="10">
+            <Panel Width="64" Height="64">
+              <!-- the glow: a blurred copy of the mark, breathing slowly -->
+              <Image x:Name="StageGlow" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64">
+                <Image.Effect><BlurEffect Radius="22" /></Image.Effect>
+                <Image.Styles>
+                  <Style Selector="Image.breathing">
+                    <Style.Animations>
+                      <Animation Duration="0:0:2.6" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+                        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                      </Animation>
+                    </Style.Animations>
+                  </Style>
+                </Image.Styles>
+              </Image>
+              <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64" />
+            </Panel>
+            <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="White">
+              <TextBlock.Effect><DropShadowEffect Color="#C98BFF" BlurRadius="22" OffsetX="0" OffsetY="0" Opacity="0.9" /></TextBlock.Effect>
+            </TextBlock>
+          </StackPanel>
         </Panel>
-        <TextBlock x:Name="StageName" Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="White">
-          <TextBlock.Effect><DropShadowEffect Color="#C98BFF" BlurRadius="22" OffsetX="0" OffsetY="0" Opacity="0.9" /></TextBlock.Effect>
-        </TextBlock>
-      </StackPanel>
-      <DockPanel x:Name="StageBody" Grid.Row="1" VerticalAlignment="Center" Margin="28,8,28,56" />
-      <Button x:Name="StageLeave" Grid.RowSpan="2" Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18"
+        <!-- the video's handles: outside it, since the video itself takes the pointer (YouTube's own player) -->
+        <Border x:Name="VideoGrip" Classes="stagehandle" Width="56" Height="18" CornerRadius="9" Cursor="SizeAll" ToolTip.Tip="{x:Static loc:Strings.Stage_Move}">
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Ellipse Width="4" Height="4" Fill="#CCFFFFFF" /><Ellipse Width="4" Height="4" Fill="#CCFFFFFF" /><Ellipse Width="4" Height="4" Fill="#CCFFFFFF" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="VideoSizer" Classes="stagehandle" Width="22" Height="22" CornerRadius="11" Cursor="BottomRightCorner" ToolTip.Tip="{x:Static loc:Strings.Stage_Resize}">
+          <Path Width="9" Height="9" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M9,0 L0,9 M9,5 L5,9" />
+        </Border>
+        <Border x:Name="BrandSizer" Classes="stagehandle" Width="22" Height="22" CornerRadius="11" Cursor="BottomRightCorner" ToolTip.Tip="{x:Static loc:Strings.Stage_Resize}">
+          <Path Width="9" Height="9" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M9,0 L0,9 M9,5 L5,9" />
+        </Border>
+      </Canvas>
+      <Button x:Name="StageLeave" Classes="icon stagehandle" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18"
               Command="{Binding LeaveStageCommand}" ToolTip.Tip="{x:Static loc:Strings.Stage_Leave}">
-        <Button.Transitions>
-          <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.4" /></Transitions>
-        </Button.Transitions>
         <Path Width="12" Height="12" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" Stroke="{Binding $parent[Button].Foreground}" Data="M0,0 L12,12 M12,0 L0,12" />
       </Button>
-    </Grid>
+      <Panel.Styles>
+        <Style Selector="Border.stagehandle">
+          <Setter Property="Background" Value="#66201C30" />
+          <Setter Property="BorderBrush" Value="#40FFFFFF" />
+          <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector=":is(Control).stagehandle">
+          <Setter Property="Transitions">
+            <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.4" /></Transitions>
+          </Setter>
+        </Style>
+      </Panel.Styles>
+    </Panel>
     <!-- browser: dialogs appear here, over the page (the desktop opens windows instead) -->
     <Panel x:Name="DialogLayer" IsVisible="False" Focusable="False" />
   </Panel>
