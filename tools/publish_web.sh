@@ -3,6 +3,7 @@
 #   tools/publish_web.sh            only build
 #   tools/publish_web.sh --release  build and upload to the main site, everpoint.me
 #   tools/publish_web.sh --deploy   build and upload to the test site (needs `npx wrangler@4 login --scopes account:read user:read pages:write` once)
+#   PAGES_BRANCH=release-preview tools/publish_web.sh --deploy   a preview beside the test site, which stays as it is
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$HOME/Library/Caches/Everpoint"
@@ -76,7 +77,7 @@ if [ -n "$PROJECT" ]; then
   if [ "$PROJECT" = "everpoint" ]; then cp "$ROOT/server/wrangler.release.toml" "$STAGE/wrangler.toml"; fi
   cd "$STAGE"
   for try in 1 2 3 4 5 6; do
-    npx --yes wrangler@4 pages deploy "$UP" --project-name "$PROJECT" --branch main --commit-dirty=true && exit 0
+    npx --yes wrangler@4 pages deploy "$UP" --project-name "$PROJECT" --branch "${PAGES_BRANCH:-main}" --commit-dirty=true && exit 0
     echo "Upload failed (attempt $try)" >&2
     sleep 15
   done

@@ -224,7 +224,7 @@
   <data name="Settings_Language" xml:space="preserve"><value>Мова</value></data>
   <data name="Language_Restart" xml:space="preserve"><value>Нова мова запрацює після перезапуску</value></data>
   <data name="Button_RestartNow" xml:space="preserve"><value>Перезапустити</value></data>
-  <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro 7/8</value></data>
+  <data name="Import_FileType" xml:space="preserve"><value>Guitar Pro</value></data>
   <data name="CountIn" xml:space="preserve"><value>Відлік</value></data>
   <data name="Tip_CountIn" xml:space="preserve"><value>Один такт метронома перед початком фрази</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Скасувати (⌘Z / Ctrl+Z)</value></data>

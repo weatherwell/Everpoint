@@ -2010,6 +2010,8 @@ public sealed partial class MainViewModel : ViewModelBase
     [
         new("en", "English", "English"),
         new("uk", "Українська", "Українська"),
+        new("de", "Deutsch", "Deutsch"),
+        new("fr", "Français", "Français"),
     ];
 
     private Choice? _selectedLanguage;

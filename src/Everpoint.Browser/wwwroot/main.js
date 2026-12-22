@@ -70,9 +70,14 @@ addEventListener("hashchange", () => { if (performance.now() - popped > 300 && /
 const TOTAL_BYTES = 0; // tools/publish_web.sh writes the size of this build here; 0 = no bar
 const bar = document.getElementById("progress");
 let received = 0;
-if (language === "uk") {
-  document.getElementById("loading").textContent = "Завантаження Everpoint…";
-  document.getElementById("patience").textContent = "Так довго лише першого разу";
+const loadingTexts = {
+  uk: ["Завантаження Everpoint…", "Так довго лише першого разу"],
+  de: ["Everpoint wird geladen…", "So lange dauert es nur beim ersten Mal"],
+  fr: ["Chargement d’Everpoint…", "C’est aussi long seulement la première fois"],
+};
+if (loadingTexts[language]) {
+  document.getElementById("loading").textContent = loadingTexts[language][0];
+  document.getElementById("patience").textContent = loadingTexts[language][1];
 }
 async function count(response) {
   const reader = response.body.getReader();
@@ -93,7 +98,7 @@ function load(type, name, url, integrity) {
   });
 }
 
-// the Ukrainian texts are small: always loaded, so switching the language needs nothing more than a reload
+// the translations are small: always loaded, so switching the language needs nothing more than a reload
 let builder = dotnet.withDiagnosticTracing(false).withApplicationArgumentsFromQuery()
   .withConfig({ loadAllSatelliteResources: true }).withResourceLoader(load);
 if (language) builder = builder.withApplicationCulture(language);
