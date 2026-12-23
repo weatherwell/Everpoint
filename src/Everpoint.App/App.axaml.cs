@@ -16,6 +16,10 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        // the menus' and dialogs' dark glass takes the colour theme's tint (sea blue, a touch of pink in the corner)
+        if (Resources["DialogBrush"] is Avalonia.Media.LinearGradientBrush dialog)
+            Controls.ColorTheme.Track(dialog, "#1E3644", "#132029", "#12171F", "#2A1A2C");
+        Controls.Popovers.Animate();
         Controls.ColorTheme.Prepare(this); // the styles' brushes ready to follow a colour theme, before anything uses them
     }
 

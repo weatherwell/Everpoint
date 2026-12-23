@@ -969,7 +969,7 @@
                         <!-- every track of the song: its level, solo (only the soloed are heard) and mute -->
                         <StackPanel Spacing="4" IsVisible="{Binding ShowsMixTracks}" Margin="0,6,0,0" x:Name="MixList" Width="400">
                           <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Mix_Tracks}" Margin="2,0,0,2" />
-                          <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled">
+                          <ScrollViewer MaxHeight="500" HorizontalScrollBarVisibility="Disabled">
                           <ItemsControl ItemsSource="{Binding MixTracks}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:MixTrackViewModel">
