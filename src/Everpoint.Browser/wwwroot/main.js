@@ -99,6 +99,14 @@ function load(type, name, url, integrity) {
   return loadChecked(type, url, integrity);
 }
 
+// once in a while at most: the page while a new version is spreading can be the old one for a minute
+function reloadSoon() {
+  const last = Number(sessionStorage.getItem("reloadedForFiles") || 0);
+  if (Date.now() - last < 60000) return;
+  sessionStorage.setItem("reloadedForFiles", String(Date.now()));
+  setTimeout(() => location.reload(), 3000);
+}
+
 async function loadChecked(type, url, integrity) {
   const options = type === "dotnetwasm" || !integrity ? {} : { integrity };
   const fresh = () => fetch(url + (url.includes("?") ? "&" : "?") + "fresh=" + Date.now(), { ...options, cache: "reload" });
@@ -106,6 +114,7 @@ async function loadChecked(type, url, integrity) {
   let response;
   try { response = await fetch(url, options); } catch { response = null; }
   if (!response || wrong(response)) response = await fresh();
+  if (wrong(response)) reloadSoon(); // not there at all: this page is older than the site, a new one names new files
   if (response.ok && response.body) count(response.clone()).catch(() => { });
   return response;
 }

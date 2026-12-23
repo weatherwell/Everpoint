@@ -73,6 +73,21 @@ public static class ColorTheme
     // ---- what has been recoloured, with its classic colour to go back to ----
 
     private static readonly ConditionalWeakTable<object, StrongBox<Color>> Originals = new();
+    private static readonly ConditionalWeakTable<object, StrongBox<Color>> NeonOverrides = new();
+
+    /// <summary>
+    /// A gradient whose neon look is given stop by stop, not by the hue table: text that must stay readable (the tab's
+    /// marks and part names go white to sea blue rather than red to turquoise).
+    /// </summary>
+    public static T Track<T>(T brush, params string[] neonStops) where T : GradientBrush
+    {
+        for (var i = 0; i < Math.Min(neonStops.Length, brush.GradientStops.Count); i++)
+            NeonOverrides.AddOrUpdate(brush.GradientStops[i], new StrongBox<Color>(Color.Parse(neonStops[i])));
+        return Track(brush);
+    }
+
+    private static Color MapStop(GradientStop stop, Color original) =>
+        Current == Neon && NeonOverrides.TryGetValue(stop, out var neon) ? Color.FromArgb(original.A, neon.Value.R, neon.Value.G, neon.Value.B) : Map(original);
     private static readonly List<WeakReference<object>> Tracked = [];
 
     /// <summary>A brush (or a gradient's stops) recoloured with the theme from now on; the same brush back.</summary>
@@ -82,7 +97,7 @@ public static class ColorTheme
         {
             case SolidColorBrush solid: Remember(solid, solid.Color); solid.Color = Map(Original(solid)); break;
             case GradientBrush gradient:
-                foreach (var stop in gradient.GradientStops) { Remember(stop, stop.Color); stop.Color = Map(Original(stop)); }
+                foreach (var stop in gradient.GradientStops) { Remember(stop, stop.Color); stop.Color = MapStop(stop, Original(stop)); }
                 break;
         }
         return brush;
@@ -208,7 +223,7 @@ public static class ColorTheme
             if (!weak.TryGetTarget(out var o)) continue;
             var original = Original(o);
             if (o is SolidColorBrush solid) solid.Color = Map(original);
-            else if (o is GradientStop stop) stop.Color = Map(original);
+            else if (o is GradientStop stop) stop.Color = MapStop(stop, original);
         }
         if (Application.Current is { } current && Originals.TryGetValue(current, out var accentBox))
             current.Resources["SystemAccentColor"] = Map(accentBox.Value);
