@@ -32,12 +32,12 @@ public sealed class SongProgressView : Control
 
     private static readonly IBrush TrackBrush = new SolidColorBrush(Color.Parse("#26FFFFFF"));
     private static readonly IBrush MarkBrush = new SolidColorBrush(Color.Parse("#66FFFFFF"));
-    private static readonly IBrush FillBrush = new LinearGradientBrush
+    private static readonly IBrush FillBrush = ColorTheme.Track(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
         EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
         GradientStops = { new GradientStop(Color.Parse("#FFB37A"), 0), new GradientStop(Color.Parse("#FF8FB8"), 0.55), new GradientStop(Color.Parse("#BE9BFF"), 1) },
-    };
+    });
     private static readonly IBrush KnobBrush = Brushes.White;
 
     private const double Pad = 7;

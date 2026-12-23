@@ -91,4 +91,17 @@ public class MixTracksTests
         Assert.Equal(0.4, vm.MixTracks[1].Volume, 3);
         Assert.Equal(2, vm.MixTracks[0].Volume);
     }
+
+    [Theory]
+    [InlineData(1.0, "0.0 dB")]
+    [InlineData(2.0, "+6.0 dB")]
+    [InlineData(0.5, "−6.0 dB")]
+    [InlineData(0.0, "−∞ dB")]
+    public void TheLevelReadsInDecibels(double gain, string text)
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+        try { Assert.Equal(text, MixTrackViewModel.Decibels(gain)); }
+        finally { System.Globalization.CultureInfo.CurrentCulture = culture; }
+    }
 }

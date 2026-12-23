@@ -7,7 +7,7 @@
         x:DataType="v:AboutPanel"
         DialogWidth="460">
   <StackPanel Margin="28,24" Spacing="10">
-    <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="72" Height="72" HorizontalAlignment="Center" />
+    <Image Classes="logo" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="72" Height="72" HorizontalAlignment="Center" />
     <TextBlock Text="Everpoint" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
     <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center" />
     <TextBlock Text="{x:Static loc:Strings.About_Tagline}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,8" />

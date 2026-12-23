@@ -115,13 +115,13 @@ public sealed class PhraseLaneView : Control
     private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#30FFFFFF"));
     private static readonly IPen BarPen = new Pen(new SolidColorBrush(Color.Parse("#55FFFFFF")), 1.2);
     private static readonly IBrush BlockBrush = new SolidColorBrush(Color.Parse("#14FFFFFF"));
-    private static readonly IBrush SelectedBrush = new SolidColorBrush(Color.Parse("#405B7CFF"));
-    private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.Parse("#AA5B7CFF")), 1.2);
-    private static readonly IBrush RangeBrush = new SolidColorBrush(Color.Parse("#268B6BFF"));
-    private static readonly IPen RangePen = new Pen(new SolidColorBrush(Color.Parse("#B08B6BFF")), 1.2);
-    private static readonly IBrush RangeTextBrush = new SolidColorBrush(Color.Parse("#B6A8FF"));
-    private static readonly IBrush PlayingBrush = new SolidColorBrush(Color.Parse("#14FFB37A"));
-    private static readonly IPen PlayingPen = new Pen(new LinearGradientBrush
+    private static readonly IBrush SelectedBrush = ColorTheme.Track(new SolidColorBrush(Color.Parse("#405B7CFF")));
+    private static readonly IPen SelectedPen = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#AA5B7CFF"))), 1.2);
+    private static readonly IBrush RangeBrush = ColorTheme.Track(new SolidColorBrush(Color.Parse("#268B6BFF")));
+    private static readonly IPen RangePen = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#B08B6BFF"))), 1.2);
+    private static readonly IBrush RangeTextBrush = ColorTheme.Track(new SolidColorBrush(Color.Parse("#B6A8FF")));
+    private static readonly IBrush PlayingBrush = ColorTheme.Track(new SolidColorBrush(Color.Parse("#14FFB37A")));
+    private static readonly IPen PlayingPen = new Pen(ColorTheme.Track(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
         EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
@@ -131,7 +131,7 @@ public sealed class PhraseLaneView : Control
             new GradientStop(Color.Parse("#FF8FB8"), 0.5),
             new GradientStop(Color.Parse("#BE9BFF"), 1),
         },
-    }, 1.8);
+    }), 1.8);
     private static readonly IBrush FretBg = new SolidColorBrush(Color.Parse("#E6101116"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#ECEEF3"));
     private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#8C919D"));
@@ -197,7 +197,7 @@ public sealed class PhraseLaneView : Control
         var bottom = Math.Max(Y(0), Y(StringCount - 1));
         var rect = new Rect(x + 2 - _rows[r], r * RowHeight + top - 8, Math.Min(EndX(i) - _startX[i] - 4, 26), bottom - top + 16);
         ctx.DrawRectangle(PlayingBrush, PlayingPen, new RoundedRect(rect, 6),
-            new BoxShadows(new BoxShadow { Blur = 10, Spread = 0, Color = Color.Parse("#90FF8FB8") }));
+            new BoxShadows(new BoxShadow { Blur = 10, Spread = 0, Color = ColorTheme.Map(Color.Parse("#90FF8FB8")) }));
     }
     public int StringCount { get => GetValue(StringCountProperty); set => SetValue(StringCountProperty, value); }
     public IReadOnlyList<double>? BarStarts { get => GetValue(BarStartsProperty); set => SetValue(BarStartsProperty, value); }
@@ -995,11 +995,11 @@ public sealed class PhraseLaneView : Control
         ctx.DrawGeometry(null, TechniquePen, line);
     }
 
-    private static readonly IPen TechniquePen = new Pen(new SolidColorBrush(Color.Parse("#FFB37A")), 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+    private static readonly IPen TechniquePen = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#FFB37A"))), 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
     private static readonly IBrush ChosenBg = new SolidColorBrush(Color.Parse("#ECEEF3"));
     private static readonly IBrush ChosenText = new SolidColorBrush(Color.Parse("#101116"));
 
-    private static readonly IPen SlidePen = new Pen(new SolidColorBrush(Color.Parse("#FF8FB8")), 1.8, lineCap: PenLineCap.Round);
+    private static readonly IPen SlidePen = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#FF8FB8"))), 1.8, lineCap: PenLineCap.Round);
 
     /// <summary>"P.M. -------|": the label on the first note of a run, a dashed line to its last note, a tick at the end.</summary>
     private void DrawSpanMarks(DrawingContext ctx, double from, double to)
@@ -1026,10 +1026,10 @@ public sealed class PhraseLaneView : Control
         }
     }
 
-    private static readonly IPen SpanPen = new Pen(new SolidColorBrush(Color.Parse("#B0FFB37A")), 1, new DashStyle([3, 3], 0));
-    private static readonly IPen SpanEndPen = new Pen(new SolidColorBrush(Color.Parse("#B0FFB37A")), 1.2);
+    private static readonly IPen SpanPen = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#B0FFB37A"))), 1, new DashStyle([3, 3], 0));
+    private static readonly IPen SpanEndPen = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#B0FFB37A"))), 1.2);
     /// <summary>Marks and part names: a soft blend of the logo's colours, orange → pink → violet across each label.</summary>
-    private static readonly IBrush AccentBrush = new LinearGradientBrush
+    private static readonly IBrush AccentBrush = ColorTheme.Track(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
         EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
@@ -1039,7 +1039,7 @@ public sealed class PhraseLaneView : Control
             new GradientStop(Color.Parse("#FF8FB8"), 0.55),
             new GradientStop(Color.Parse("#BE9BFF"), 1),
         },
-    };
+    });
 
     private static Avalonia.Media.TextFormatting.TextLayout Label(string text, double size, IBrush brush) =>
         Labels.Get(text, size, FontWeight.SemiBold, brush);

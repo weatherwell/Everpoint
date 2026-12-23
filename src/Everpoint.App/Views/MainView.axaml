@@ -107,7 +107,13 @@
       <Grid x:Name="Header" ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,10">
         <StackPanel x:Name="HeaderLeft" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="4,0,8,0"
                     Background="Transparent" Cursor="Hand" Tapped="OnLogoTapped" ToolTip.Tip="{x:Static loc:Strings.Tip_Home}">
-          <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="44" Height="44" Margin="-4,-6" />
+          <Panel Width="44" Height="44" Margin="-4,-6">
+            <!-- the glow: a blurred copy of the mark, breathing slower than on the stage -->
+            <Image Classes="logo glow" Source="avares://Everpoint.App/Assets/logo-mark.png" IsVisible="{Binding GlowsLogo}" IsHitTestVisible="False">
+              <Image.Effect><BlurEffect Radius="14" /></Image.Effect>
+            </Image>
+            <Image Classes="logo" Source="avares://Everpoint.App/Assets/logo-mark.png" />
+          </Panel>
           <TextBlock x:Name="HeaderTitle" Text="{x:Static loc:Strings.AppTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <!-- the three sections, a glass switch in the exact middle of the window (or the middle column when narrow) -->
@@ -344,6 +350,17 @@
                   <!-- Neck orientation -->
                   <ToggleSwitch IsChecked="{Binding FlipNeck}" OnContent="{x:Static loc:Strings.Settings_Flip}"
                                 OffContent="{x:Static loc:Strings.Settings_Flip}" Margin="0,8,0,0" />
+                  <!-- Colour theme: the lights, the accents and the logo -->
+                  <TextBlock Text="{x:Static loc:Strings.Theme_Title}" Margin="0,8,0,0" />
+                  <ListBox Classes="pills" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <ToggleSwitch IsChecked="{Binding GlowsLogo}" OnContent="{x:Static loc:Strings.Settings_LogoGlow}"
+                                OffContent="{x:Static loc:Strings.Settings_LogoGlow}" ToolTip.Tip="{x:Static loc:Strings.Tip_LogoGlow}" />
                   <!-- Interface language: used from the next start -->
                   <TextBlock Text="{x:Static loc:Strings.Settings_Language}" Margin="0,8,0,0" />
                   <ListBox Classes="pills" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
@@ -965,8 +982,10 @@
                                     </StackPanel>
                                     <ToggleButton Grid.Column="1" Classes="mix solo" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{x:Static loc:Strings.Mix_Solo}" />
                                     <ToggleButton Grid.Column="2" Classes="mix mute" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{x:Static loc:Strings.Mix_Mute}" />
-                                    <Slider Grid.Row="1" Grid.ColumnSpan="3" Minimum="0" Maximum="2" SmallChange="0.05" LargeChange="0.25" Value="{Binding Volume}"
+                                    <Slider Grid.Row="1" Minimum="0" Maximum="2" SmallChange="0.05" LargeChange="0.25" Value="{Binding Volume}"
                                             Margin="0,-4,0,0" ToolTip.Tip="{x:Static loc:Strings.Mix_Volume}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding VolumeText}" FontSize="12" Classes="muted"
+                                               VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,-4,2,0" FontFeatures="+tnum" />
                                   </Grid>
                                 </Border>
                               </DataTemplate>
@@ -1361,7 +1380,7 @@
           <StackPanel x:Name="StageBrandBody" Orientation="Horizontal" Spacing="14" Margin="10">
             <Panel Width="64" Height="64">
               <!-- the glow: a blurred copy of the mark, breathing slowly -->
-              <Image x:Name="StageGlow" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64">
+              <Image x:Name="StageGlow" Classes="logo" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64">
                 <Image.Effect><BlurEffect Radius="22" /></Image.Effect>
                 <Image.Styles>
                   <Style Selector="Image.breathing">
@@ -1374,7 +1393,7 @@
                   </Style>
                 </Image.Styles>
               </Image>
-              <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64" />
+              <Image Classes="logo" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64" />
             </Panel>
             <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="White">
               <TextBlock.Effect><DropShadowEffect Color="#C98BFF" BlurRadius="22" OffsetX="0" OffsetY="0" Opacity="0.9" /></TextBlock.Effect>

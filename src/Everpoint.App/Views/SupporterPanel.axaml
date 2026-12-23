@@ -6,7 +6,7 @@
         DialogWidth="420">
   <!-- the third day: one of the first hundred -->
   <StackPanel Margin="24" Spacing="14">
-    <Image Source="avares://Everpoint.App/Assets/logo-mark.png" Width="84" Height="84" HorizontalAlignment="Center" />
+    <Image Classes="logo" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="84" Height="84" HorizontalAlignment="Center" />
     <TextBlock Text="{x:Static loc:Strings.Supporter_Heading}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center"
                Foreground="{StaticResource PartsGradient}" TextWrapping="Wrap" />
     <TextBlock x:Name="Message" TextWrapping="Wrap" TextAlignment="Center" LineHeight="22" />

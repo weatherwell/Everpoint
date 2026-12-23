@@ -584,4 +584,9 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Stage_Leave" xml:space="preserve"><value>Quitter la scène (Échap)</value></data>
   <data name="Stage_Move" xml:space="preserve"><value>Fais glisser pour déplacer</value></data>
   <data name="Stage_Resize" xml:space="preserve"><value>Fais glisser pour redimensionner</value></data>
+  <data name="Theme_Title" xml:space="preserve"><value>Thème</value></data>
+  <data name="Theme_Classic" xml:space="preserve"><value>Original</value></data>
+  <data name="Theme_Neon" xml:space="preserve"><value>Néon</value></data>
+  <data name="Settings_LogoGlow" xml:space="preserve"><value>Logo lumineux</value></data>
+  <data name="Tip_LogoGlow" xml:space="preserve"><value>Le logo dans le coin brille et respire lentement</value></data>
 </root>

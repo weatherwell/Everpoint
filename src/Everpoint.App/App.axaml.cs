@@ -13,7 +13,11 @@ public partial class App : Application
     /// </summary>
     public static Action<App>? Start { get; set; }
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        Controls.ColorTheme.Prepare(this); // the styles' brushes ready to follow a colour theme, before anything uses them
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

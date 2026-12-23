@@ -42,7 +42,24 @@ public sealed class MixTrackViewModel : ViewModelBase
     public double Volume
     {
         get => _owner.TrackVolume(this);
-        set { if (Math.Abs(value - Volume) > 1e-3) _owner.SetTrackVolume(this, value); }
+        set
+        {
+            if (Math.Abs(value - Volume) < 1e-3) return;
+            _owner.SetTrackVolume(this, value);
+            OnPropertyChanged(nameof(VolumeText));
+        }
+    }
+
+    /// <summary>The level in decibels against the song's own balance: "+1.5 dB", "0.0 dB", "−6.0 dB", "−∞ dB".</summary>
+    public string VolumeText => Decibels(Volume);
+
+    public static string Decibels(double gain)
+    {
+        if (gain <= 0.001) return "−∞ dB";
+        var db = Math.Round(20 * Math.Log10(gain), 1);
+        if (Math.Abs(db) < 0.05) db = 0;
+        var number = Math.Abs(db).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
+        return db > 0 ? $"+{number} dB" : db < 0 ? $"−{number} dB" : $"{number} dB";
     }
 
     /// <summary>Silent by someone else's solo: drawn dimmed.</summary>
@@ -55,5 +72,6 @@ public sealed class MixTrackViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsMuted));
         OnPropertyChanged(nameof(IsSilenced));
         OnPropertyChanged(nameof(Volume));
+        OnPropertyChanged(nameof(VolumeText));
     }
 }
