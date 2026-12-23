@@ -951,7 +951,6 @@
                                       IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}">
                           <StackPanel Orientation="Horizontal" Spacing="5">
                             <TextBlock Text="{x:Static loc:Strings.Original}" VerticalAlignment="Center" />
-                            <TextBlock Classes="soon" Text="{x:Static loc:Strings.Beta}" />
                           </StackPanel>
                         </ToggleButton>
                         <!-- the video's own settings: when it starts against the tabs, another link, none -->
@@ -1151,7 +1150,6 @@
               <ToggleButton Classes="chip even" IsVisible="{Binding CanUseVideo}" IsChecked="{Binding IsVideoOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Original}">
                   <StackPanel Orientation="Horizontal" Spacing="5">
                     <TextBlock Text="{x:Static loc:Strings.Original}" VerticalAlignment="Center" />
-                    <TextBlock Classes="soon" Text="{x:Static loc:Strings.Beta}" />
                   </StackPanel>
                 </ToggleButton>
               </StackPanel>
