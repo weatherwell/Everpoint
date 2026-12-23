@@ -2,7 +2,7 @@
 
   <!-- The desktop app (macOS, Windows): the window, OpenAL sound, the tray icon; the app itself is Everpoint.App -->
   <PropertyGroup>
-    <Version>1.3.0</Version>
+    <Version>1.3.1</Version>
     <OutputType>WinExe</OutputType>
     <AssemblyName>Everpoint</AssemblyName>
     <RootNamespace>Everpoint.App</RootNamespace>
