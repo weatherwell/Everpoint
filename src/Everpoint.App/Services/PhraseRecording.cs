@@ -25,7 +25,8 @@ public sealed class PhraseRecording(Phrase phrase, WaveRenderer main, IReadOnlyL
     public static PhraseRecording Make(Phrase phrase, Instrument tone, bool? clicks, BackingPart? backing)
     {
         var main = MakeMain(phrase, tone, clicks, backing);
-        return new PhraseRecording(phrase, main, backing is null ? [] : [.. backing.Tracks.Select((_, i) => MakePart(phrase, tone, backing, i))]);
+        return new PhraseRecording(phrase, main,
+            [.. MainApart(phrase, tone, backing), .. backing is null ? [] : backing.Tracks.Select((_, i) => MakePart(phrase, tone, backing, i))]);
     }
 
     /// <summary>
@@ -36,7 +37,7 @@ public sealed class PhraseRecording(Phrase phrase, WaveRenderer main, IReadOnlyL
         Func<bool> isWanted)
     {
         var main = MakeMain(phrase, tone, clicks, backing);
-        var parts = new List<(WaveRenderer, float)>();
+        var parts = new List<(WaveRenderer, float)>(MainApart(phrase, tone, backing));
         for (var i = 0; i < (backing?.Tracks.Count ?? 0); i++)
         {
             await Task.Delay(1);
@@ -49,16 +50,27 @@ public sealed class PhraseRecording(Phrase phrase, WaveRenderer main, IReadOnlyL
     private static WaveRenderer MakeMain(Phrase phrase, Instrument tone, bool? clicks, BackingPart? backing)
     {
         var renderer = new WaveRenderer(Environment.TickCount, tone);
-        if (backing is { MainMuted: true }) renderer.ExtendTo(phrase.SecondsAt(phrase.Length)); // silent, same length
+        if (backing is { MainMuted: true } || IsMainApart(backing)) renderer.ExtendTo(phrase.SecondsAt(phrase.Length)); // silent, same length
         else phrase.Play(renderer);
         if (clicks is { } accents) ClickTrackRenderer.AddPhraseClicks(renderer, phrase, accents);
         return renderer;
+    }
+
+    /// <summary>Your part at its own level is played as one more part, so the metronome keeps its own.</summary>
+    private static bool IsMainApart(BackingPart? backing) => backing is { MainMuted: false } && Math.Abs(backing.MainVolume - 1) > 1e-3;
+
+    private static IEnumerable<(WaveRenderer, float)> MainApart(Phrase phrase, Instrument tone, BackingPart? backing)
+    {
+        if (!IsMainApart(backing)) yield break;
+        var renderer = new WaveRenderer(Environment.TickCount, tone);
+        phrase.Play(renderer);
+        yield return (renderer, backing!.MainVolume);
     }
 
     private static (WaveRenderer, float) MakePart(Phrase phrase, Instrument tone, BackingPart backing, int index)
     {
         var track = backing.Tracks[index];
         return (track.Record(phrase, backing.FromWhole, tone, Environment.TickCount + index),
-            BandBalance.Gain(track, backing.Main ?? phrase, tone) * backing.Volume);
+            BandBalance.Gain(track, backing.Main ?? phrase, tone) * backing.Volume * (backing.Gains?.GetValueOrDefault(track.Index, 1) ?? 1));
     }
 }

@@ -243,7 +243,10 @@
   <data name="About_Licenses" xml:space="preserve"><value>Ліцензії сторонніх компонентів</value></data>
   <data name="Mix_Tracks" xml:space="preserve"><value>Доріжки</value></data>
   <data name="Mix_Yours" xml:space="preserve"><value>твоя, на грифі</value></data>
-  <data name="Mix_Hint" xml:space="preserve"><value>Вимкни доріжку, щоб її не було чути; вимкни свою й зіграй її сам</value></data>
+  <data name="Mix_Solo" xml:space="preserve"><value>Соло: чути лише цю доріжку (й інші із соло)</value></data>
+  <data name="Mix_Mute" xml:space="preserve"><value>Вимкнути звук цієї доріжки</value></data>
+  <data name="Mix_Volume" xml:space="preserve"><value>Гучність</value></data>
+  <data name="Mix_Hint" xml:space="preserve"><value>S лишає чутними тільки доріжки із соло, M глушить одну. Заглуши свою й зіграй її сам</value></data>
   <data name="Band" xml:space="preserve"><value>Гурт</value></data>
   <data name="BackingTrack" xml:space="preserve"><value>Мінус</value></data>
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Мінусовка: усі інші доріжки пісні на повну гучність, а твоя мовчить, щоб ти зіграв її сам; гриф і табулатура й далі йдуть за твоєю партією</value></data>

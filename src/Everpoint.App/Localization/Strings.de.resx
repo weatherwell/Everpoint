@@ -243,7 +243,10 @@ Das Gefühl für die Achse kommt nach und nach und braucht Zeit.
   <data name="About_Licenses" xml:space="preserve"><value>Lizenzen von Drittanbietern</value></data>
   <data name="Mix_Tracks" xml:space="preserve"><value>Spuren</value></data>
   <data name="Mix_Yours" xml:space="preserve"><value>deine, auf dem Hals</value></data>
-  <data name="Mix_Hint" xml:space="preserve"><value>Schalte eine Spur aus, um sie wegzulassen; schalte deine aus und spiele sie selbst</value></data>
+  <data name="Mix_Solo" xml:space="preserve"><value>Solo: nur diese Spur hören (und die anderen auf Solo)</value></data>
+  <data name="Mix_Mute" xml:space="preserve"><value>Diese Spur stummschalten</value></data>
+  <data name="Mix_Volume" xml:space="preserve"><value>Lautstärke</value></data>
+  <data name="Mix_Hint" xml:space="preserve"><value>S spielt nur die Spuren auf Solo, M schaltet eine stumm. Schalte deine stumm und spiel sie selbst</value></data>
   <data name="Band" xml:space="preserve"><value>Band</value></data>
   <data name="BackingTrack" xml:space="preserve"><value>Begleitung</value></data>
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Backing-Track: alle anderen Spuren des Songs in voller Lautstärke und deine stumm, damit du sie selbst spielst; Hals und Tab folgen weiter deiner Stimme</value></data>

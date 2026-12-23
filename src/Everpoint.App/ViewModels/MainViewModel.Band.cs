@@ -17,6 +17,7 @@ public sealed partial class MainViewModel
         {
             if (!SetField(ref _isBandOn, value)) return;
             if (value) _mutedTracks.Clear(); // the band as a whole: everyone again
+            ResetSoloAndMute();
             RefreshMix();
             if (!HasSong) return;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase); // the band joins in or stops
@@ -35,6 +36,7 @@ public sealed partial class MainViewModel
         set
         {
             if (!SetField(ref _isBackingTrack, value)) return;
+            ResetSoloAndMute();
             RefreshMix();
             if (!HasSong) return;
             if (PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase);
@@ -63,8 +65,9 @@ public sealed partial class MainViewModel
         var starts = _phrase.StepStarts();
         var from = _playOffset > 0 && _playOffset < starts.Count ? starts[_playOffset] : 0;
         _sound.SetBacking(parts.Count > 0 || backing // yours silent even with every other track off
-            ? new BackingPart(parts, from, backing ? BackingTrackVolume : 1, MainMuted: backing, Main: _phrase)
-            : null);
+            ? new BackingPart(parts, from, backing ? BackingTrackVolume : 1, MainMuted: backing, Main: _phrase,
+                Gains: TrackGains(), MainVolume: MineVolume)
+            : MineVolume is var mine && Math.Abs(mine - 1) > 1e-3 ? new BackingPart([], from, MainVolume: mine) : null);
     }
 
     /// <summary>
@@ -90,7 +93,7 @@ public sealed partial class MainViewModel
     /// <summary>A new song or track: the list again (a new song starts with everyone heard).</summary>
     private void RefreshMix()
     {
-        if (!ReferenceEquals(_mixSong, _song)) { _mixSong = _song; _mutedTracks.Clear(); }
+        if (!ReferenceEquals(_mixSong, _song)) { _mixSong = _song; _mutedTracks.Clear(); ResetSoloAndMute(); _volumes.Clear(); }
         var mine = SelectedTrack?.Value as int?;
         if (_song is null || mine is null)
         {
@@ -110,20 +113,90 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ShowsBandChips));
     }
 
+    // ---- Solo, mute and volume per track ----
+
+    private readonly HashSet<int> _soloed = [];
+    private readonly HashSet<int> _muted = [];
+    private readonly Dictionary<int, double> _volumes = [];
+
+    private int? MineIndex => SelectedTrack?.Value as int?;
+
+    private bool Heard(int index) => _soloed.Count > 0 ? _soloed.Contains(index) : !_muted.Contains(index);
+
     internal bool IsTrackHeard(MixTrackViewModel track) =>
         track.IsMine ? !IsBackingTrack : (IsBandOn || IsBackingTrack) && !_mutedTracks.Contains(track.Index);
 
+    internal bool IsTrackSolo(MixTrackViewModel track) => _soloed.Contains(track.Index);
+
+    internal bool IsTrackMuted(MixTrackViewModel track) => _muted.Contains(track.Index);
+
+    /// <summary>The old on/off switch: on clears its mute and solo, off mutes it.</summary>
     internal void SetTrackHeard(MixTrackViewModel track, bool heard)
     {
-        if (track.IsMine) { IsBackingTrack = !heard; return; }
-        if (heard) _mutedTracks.Remove(track.Index);
-        else _mutedTracks.Add(track.Index);
-        var anyone = BandParts().Any(p => !_mutedTracks.Contains(p.Index));
-        if (anyone && !IsBandOn) { SetField(ref _isBandOn, true, nameof(IsBandOn)); }
-        else if (!anyone && IsBandOn) { SetField(ref _isBandOn, false, nameof(IsBandOn)); }
+        if (heard)
+        {
+            _muted.Remove(track.Index);
+            if (_soloed.Count > 0) _soloed.Add(track.Index);
+        }
+        else
+        {
+            _muted.Add(track.Index);
+            _soloed.Remove(track.Index);
+        }
+        ApplySoloAndMute();
+    }
+
+    internal void SetTrackSolo(MixTrackViewModel track, bool solo)
+    {
+        if (solo) { _soloed.Add(track.Index); _muted.Remove(track.Index); }
+        else _soloed.Remove(track.Index);
+        ApplySoloAndMute();
+    }
+
+    internal void SetTrackMuted(MixTrackViewModel track, bool muted)
+    {
+        if (muted) { _muted.Add(track.Index); _soloed.Remove(track.Index); }
+        else _muted.Remove(track.Index);
+        ApplySoloAndMute();
+    }
+
+    /// <summary>What solo and mute say, told to the band and to the backing track switches, then heard.</summary>
+    private void ApplySoloAndMute()
+    {
+        if (MineIndex is not int mine) return;
+        _mutedTracks.Clear();
+        foreach (var part in BandParts()) if (!Heard(part.Index)) _mutedTracks.Add(part.Index);
+        // straight to the fields: the switches' own setters would undo solo and mute
+        SetField(ref _isBackingTrack, !Heard(mine), nameof(IsBackingTrack));
+        SetField(ref _isBandOn, BandParts().Any(p => Heard(p.Index)), nameof(IsBandOn));
         RefreshMix();
         if (HasSong && PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase);
     }
+
+    private void ResetSoloAndMute()
+    {
+        _soloed.Clear();
+        _muted.Clear();
+    }
+
+    internal double TrackVolume(MixTrackViewModel track) => _volumes.GetValueOrDefault(track.Index, 1);
+
+    private int _volumeChange;
+
+    /// <summary>A new level, heard once the slider rests a moment (every step would record the song again).</summary>
+    internal async void SetTrackVolume(MixTrackViewModel track, double volume)
+    {
+        _volumes[track.Index] = Math.Clamp(volume, 0, 2);
+        var change = ++_volumeChange;
+        await Task.Delay(250);
+        if (change != _volumeChange) return;
+        if (HasSong && PhraseState != PlayState.Stopped) _ = RestartPhraseAsync(_playingPhrase);
+    }
+
+    private float MineVolume => MineIndex is int mine ? (float)_volumes.GetValueOrDefault(mine, 1) : 1;
+
+    private IReadOnlyDictionary<int, float>? TrackGains() =>
+        _volumes.Count == 0 ? null : _volumes.ToDictionary(v => v.Key, v => (float)v.Value);
 
     /// <summary>The band on its own is no longer "under" a guitar: about as loud as the guitar part would be.</summary>
     private const float BackingTrackVolume = 2.2f;

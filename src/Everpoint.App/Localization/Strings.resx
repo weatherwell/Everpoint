@@ -243,7 +243,10 @@ The feel of the axis comes gradually and takes time.
   <data name="About_Licenses" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="Mix_Tracks" xml:space="preserve"><value>Tracks</value></data>
   <data name="Mix_Yours" xml:space="preserve"><value>yours, on the neck</value></data>
-  <data name="Mix_Hint" xml:space="preserve"><value>Switch a track off to leave it out; switch yours off and play it yourself</value></data>
+  <data name="Mix_Solo" xml:space="preserve"><value>Solo: hear only this track (and the other soloed ones)</value></data>
+  <data name="Mix_Mute" xml:space="preserve"><value>Mute this track</value></data>
+  <data name="Mix_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Mix_Hint" xml:space="preserve"><value>S plays only the soloed tracks, M mutes one. Mute yours and play it yourself</value></data>
   <data name="Band" xml:space="preserve"><value>Band</value></data>
   <data name="BackingTrack" xml:space="preserve"><value>Backing</value></data>
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Backing track: every other track of the song at full level and yours silent, so you play it yourself; the neck and the tab still follow your part</value></data>

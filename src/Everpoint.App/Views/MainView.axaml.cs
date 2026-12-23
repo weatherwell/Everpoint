@@ -188,6 +188,7 @@ public partial class MainView : UserControl
         _compact = compact;
         AccountPlace.IsVisible = !compact; // on a phone the account is in the ••• menu
         VolumeButton.IsVisible = !compact; // and the phone's own buttons set the volume: room for the switch in the middle
+        MixList.Width = compact ? 300 : 400; // the tracks' menu fits a phone's width
 
         // sections: header (middle) ⇄ bottom bar (full width)
         if (compact)

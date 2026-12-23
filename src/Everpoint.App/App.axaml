@@ -689,6 +689,40 @@
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
 
+    <!-- a track in the play-along menu: its card, solo and mute -->
+    <Style Selector="Border.mixtrack">
+      <Setter Property="Background" Value="#0AFFFFFF" />
+      <Setter Property="Transitions">
+        <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.mixtrack.silenced">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="ToggleButton.mix">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.mix.solo:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="#55E0B000" />
+      <Setter Property="BorderBrush" Value="#E0B000" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.mix.mute:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="#55E0405A" />
+      <Setter Property="BorderBrush" Value="#E0405A" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
     <!-- the same look for a button that opens a menu; lit while something in it is on -->
     <Style Selector="Button.chip">
       <Setter Property="Margin" Value="0,0,6,0" />

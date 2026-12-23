@@ -66,10 +66,11 @@ public sealed partial class MainViewModel
                 return System.Text.Encoding.UTF8.GetBytes(TextTab.Write(heard, OpenStringNames, name));
             default:
                 if (_sound is null) return [];
-                var playing = IsBandOn || IsBackingTrack ? band : [];
+                var playing = IsBandOn || IsBackingTrack ? band.Where(p => !_mutedTracks.Contains(p.Index)).ToList() : [];
                 return await _sound.RenderWavAsync(heard, playing.Count > 0
-                    ? new BackingPart(playing, 0, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack, Main: _phrase)
-                    : null); // as you hear it: with the band, or the backing track alone
+                    ? new BackingPart(playing, 0, IsBackingTrack ? BackingTrackVolume : 1, MainMuted: IsBackingTrack, Main: _phrase,
+                        Gains: TrackGains(), MainVolume: MineVolume)
+                    : MineVolume is var mine && Math.Abs(mine - 1) > 1e-3 ? new BackingPart([], 0, MainVolume: mine) : null); // as you hear it: with the band, or the backing track alone
         }
     }
 

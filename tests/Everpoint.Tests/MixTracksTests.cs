@@ -45,4 +45,50 @@ public class MixTracksTests
         Assert.True(vm.IsBackingTrack);
         Assert.True(vm.MixTracks[1].IsHeard);
     }
+
+    [Fact]
+    public void SoloLeavesOnlyTheSoloedHeardAndMuteSilencesOne()
+    {
+        var vm = new MainViewModel();
+        vm.OpenSong(GuitarProFile.FromXml(GuitarProTests.Gpif.Replace("<Bars>0 1</Bars>", "<Bars>0 2</Bars>")), 0);
+        var (mine, bass) = (vm.MixTracks[0], vm.MixTracks[1]);
+
+        bass.IsSolo = true; // only the bass: yours is left out, as a backing track
+        Assert.True(bass.IsHeard);
+        Assert.False(mine.IsHeard);
+        Assert.True(vm.IsBackingTrack);
+        Assert.True(vm.IsBandOn);
+        Assert.True(bass.IsSolo); // the switches' own setters did not undo the solo
+
+        mine.IsSolo = true; // both soloed: both heard
+        Assert.True(mine.IsHeard);
+        Assert.False(vm.IsBackingTrack);
+
+        mine.IsSolo = bass.IsSolo = false;
+        bass.IsMuted = true;
+        Assert.False(bass.IsHeard);
+        Assert.False(vm.IsBandOn);
+        Assert.True(mine.IsHeard);
+
+        bass.IsSolo = true; // a solo lifts the mute
+        Assert.False(bass.IsMuted);
+        Assert.True(bass.IsHeard);
+
+        Assert.True(vm.IsBackingTrack); // the bass alone
+        vm.IsBackingTrack = false; // an outside switch starts over: everyone, no solo
+        Assert.False(bass.IsSolo);
+        Assert.All(vm.MixTracks, t => Assert.True(t.IsHeard));
+    }
+
+    [Fact]
+    public void EachTrackHasItsOwnLevel()
+    {
+        var vm = new MainViewModel();
+        vm.OpenSong(GuitarProFile.FromXml(GuitarProTests.Gpif.Replace("<Bars>0 1</Bars>", "<Bars>0 2</Bars>")), 0);
+        Assert.All(vm.MixTracks, t => Assert.Equal(1, t.Volume));
+        vm.MixTracks[1].Volume = 0.4;
+        vm.MixTracks[0].Volume = 5; // kept within 0 to 2
+        Assert.Equal(0.4, vm.MixTracks[1].Volume, 3);
+        Assert.Equal(2, vm.MixTracks[0].Volume);
+    }
 }

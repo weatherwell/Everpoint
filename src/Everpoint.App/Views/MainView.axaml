@@ -950,22 +950,29 @@
                                       IsChecked="{Binding IsBandOn}" ToolTip.Tip="{x:Static loc:Strings.Tip_Band}" />
                         <ToggleButton Classes="chip row" HorizontalAlignment="Left" Content="{x:Static loc:Strings.BackingTrack}" IsVisible="{Binding ShowsBandChips}"
                                       IsChecked="{Binding IsBackingTrack}" ToolTip.Tip="{x:Static loc:Strings.Tip_BackingTrack}" />
-                        <!-- every track of the song, each on or off -->
-                        <StackPanel Spacing="2" IsVisible="{Binding ShowsMixTracks}" Margin="0,6,0,0" MaxWidth="300">
+                        <!-- every track of the song: its level, solo (only the soloed are heard) and mute -->
+                        <StackPanel Spacing="4" IsVisible="{Binding ShowsMixTracks}" Margin="0,6,0,0" x:Name="MixList" Width="400">
                           <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Mix_Tracks}" Margin="2,0,0,2" />
+                          <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled">
                           <ItemsControl ItemsSource="{Binding MixTracks}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:MixTrackViewModel">
-                                <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,0">
-                                  <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Classes="muted" FontSize="11" Text="{x:Static loc:Strings.Mix_Yours}" IsVisible="{Binding IsMine}" />
-                                  </StackPanel>
-                                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsHeard}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
-                                </Grid>
+                                <Border Classes="mixtrack" Classes.silenced="{Binding IsSilenced}" Padding="10,8,8,4" Margin="0,0,0,4" CornerRadius="10">
+                                  <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6">
+                                    <StackPanel VerticalAlignment="Center">
+                                      <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                      <TextBlock Classes="muted" FontSize="11" Text="{x:Static loc:Strings.Mix_Yours}" IsVisible="{Binding IsMine}" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="mix solo" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{x:Static loc:Strings.Mix_Solo}" />
+                                    <ToggleButton Grid.Column="2" Classes="mix mute" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{x:Static loc:Strings.Mix_Mute}" />
+                                    <Slider Grid.Row="1" Grid.ColumnSpan="3" Minimum="0" Maximum="2" SmallChange="0.05" LargeChange="0.25" Value="{Binding Volume}"
+                                            Margin="0,-4,0,0" ToolTip.Tip="{x:Static loc:Strings.Mix_Volume}" />
+                                  </Grid>
+                                </Border>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
+                          </ScrollViewer>
                           <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="2,4,0,0" Text="{x:Static loc:Strings.Mix_Hint}" />
                         </StackPanel>
                       </StackPanel>
