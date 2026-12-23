@@ -1039,7 +1039,7 @@ public sealed class PhraseLaneView : Control
             new GradientStop(Color.Parse("#FF8FB8"), 0.55),
             new GradientStop(Color.Parse("#BE9BFF"), 1),
         },
-    });
+    }, "#FFFFFF", "#D8F1FF", "#7FD4FF");
 
     private static Avalonia.Media.TextFormatting.TextLayout Label(string text, double size, IBrush brush) =>
         Labels.Get(text, size, FontWeight.SemiBold, brush);
