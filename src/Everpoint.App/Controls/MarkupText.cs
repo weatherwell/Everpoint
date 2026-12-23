@@ -79,11 +79,11 @@ public sealed class MarkupText : Panel
         GradientStops = { new GradientStop(Color.Parse("#FFFFFF"), 0), new GradientStop(Color.Parse("#F2C4F0"), 0.45), new GradientStop(Color.Parse("#B9B4FF"), 1) },
     };
 
-    private static readonly IBrush Bar = new LinearGradientBrush
+    private static readonly IBrush Bar = ColorTheme.Track(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
         GradientStops = { new GradientStop(Color.Parse("#D07AD8"), 0), new GradientStop(Color.Parse("#6C7BFF"), 1) },
-    };
+    });
 
     private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#D6E0FF"));
 

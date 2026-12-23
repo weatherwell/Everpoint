@@ -243,7 +243,10 @@ La sensation de l’axe vient peu à peu et prend du temps.
   <data name="About_Licenses" xml:space="preserve"><value>Licences tierces</value></data>
   <data name="Mix_Tracks" xml:space="preserve"><value>Pistes</value></data>
   <data name="Mix_Yours" xml:space="preserve"><value>la tienne, sur le manche</value></data>
-  <data name="Mix_Hint" xml:space="preserve"><value>Désactive une piste pour la retirer ; désactive la tienne et joue-la toi-même</value></data>
+  <data name="Mix_Solo" xml:space="preserve"><value>Solo : n’entendre que cette piste (et les autres en solo)</value></data>
+  <data name="Mix_Mute" xml:space="preserve"><value>Couper cette piste</value></data>
+  <data name="Mix_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Mix_Hint" xml:space="preserve"><value>S ne joue que les pistes en solo, M en coupe une. Coupe la tienne et joue-la toi-même</value></data>
   <data name="Band" xml:space="preserve"><value>Groupe</value></data>
   <data name="BackingTrack" xml:space="preserve"><value>Accompagnement</value></data>
   <data name="Tip_BackingTrack" xml:space="preserve"><value>Backing track : toutes les autres pistes du morceau à plein volume et la tienne muette, pour que tu la joues toi-même ; le manche et la tablature suivent toujours ta partie</value></data>
@@ -621,4 +624,9 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Stage_Leave" xml:space="preserve"><value>Quitter la scène (Échap)</value></data>
   <data name="Stage_Move" xml:space="preserve"><value>Fais glisser pour déplacer</value></data>
   <data name="Stage_Resize" xml:space="preserve"><value>Fais glisser pour redimensionner</value></data>
+  <data name="Theme_Title" xml:space="preserve"><value>Thème</value></data>
+  <data name="Theme_Classic" xml:space="preserve"><value>Original</value></data>
+  <data name="Theme_Neon" xml:space="preserve"><value>Néon</value></data>
+  <data name="Settings_LogoGlow" xml:space="preserve"><value>Logo lumineux</value></data>
+  <data name="Tip_LogoGlow" xml:space="preserve"><value>Le logo dans le coin brille et respire lentement</value></data>
 </root>

@@ -10,8 +10,10 @@ namespace Everpoint.App.Services;
 /// </summary>
 /// <param name="MainMuted">Backing track: the part on the neck is not heard (you play it), only the others.</param>
 /// <param name="Main">The whole part on the neck (not just the piece being played): the others are balanced against it.</param>
+/// <param name="Gains">Each track's own level set in the menu, by track number (1 when missing).</param>
+/// <param name="MainVolume">The level of the part on the neck (the metronome stays as it is).</param>
 public sealed record BackingPart(IReadOnlyList<Everpoint.Core.Import.BackingTrack> Tracks, double FromWhole, float Volume = 1,
-    bool MainMuted = false, Phrase? Main = null);
+    bool MainMuted = false, Phrase? Main = null, IReadOnlyDictionary<int, float>? Gains = null, float MainVolume = 1);
 
 /// <summary>What the view model needs from sound — so tests can check playback logic with a fake.</summary>
 public interface ISoundService

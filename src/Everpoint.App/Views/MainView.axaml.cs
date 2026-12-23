@@ -20,6 +20,8 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
+        Controls.ColorTheme.Prepare(this);
+        LayoutUpdated += (_, _) => SweepThemeSoon();
         PageBody.LayoutUpdated += (_, _) => AlignPinnedRail();
         // a click anywhere else lets go of the typed tempo (and takes it)
         AddHandler(PointerPressedEvent, (_, e) =>
@@ -189,6 +191,7 @@ public partial class MainView : UserControl
         _compact = compact;
         AccountPlace.IsVisible = !compact; // on a phone the account is in the ••• menu
         VolumeButton.IsVisible = !compact; // and the phone's own buttons set the volume: room for the switch in the middle
+        MixList.Width = compact ? 300 : 400; // the tracks' menu fits a phone's width
 
         // sections: header (middle) ⇄ bottom bar (full width)
         if (compact)
@@ -379,6 +382,7 @@ public partial class MainView : UserControl
         _ = vm.StartAccountAsync();
         Avalonia.Threading.DispatcherTimer.RunOnce(WarmSettings, TimeSpan.FromSeconds(2.5));
         ApplyPlayLayout();
+        if (vm.SelectedTheme.Value is not Controls.ColorTheme.Classic) Avalonia.Threading.Dispatcher.UIThread.Post(ApplyTheme);
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.ShowsShapeSwitch)) CenterSwitchesSoon();
@@ -387,6 +391,7 @@ public partial class MainView : UserControl
             if (e.PropertyName is nameof(MainViewModel.IsPlayView) or nameof(MainViewModel.IsNeckHidden)) PlaceVideo();
             if (e.PropertyName == nameof(MainViewModel.IsPlayView) && !vm.IsPlayView) vm.IsStage = false; // the stage is Play's
             if (e.PropertyName == nameof(MainViewModel.IsStage)) ApplyStage(vm.IsStage);
+            if (e.PropertyName == nameof(MainViewModel.SelectedTheme)) ApplyTheme();
             if (e.PropertyName is nameof(MainViewModel.SelectedFeaturedMode) or nameof(MainViewModel.TopicText) or nameof(MainViewModel.ModeIndex)
                 && !_navigating && !_routePending && Route is var (_, push, _))
             {
@@ -918,5 +923,30 @@ public partial class MainView : UserControl
     private void SetHandles(double opacity)
     {
         foreach (var handle in new Control[] { StageLeave, VideoGrip, VideoSizer, BrandSizer }) handle.Opacity = opacity;
+    }
+
+    // ---- the colour theme ----
+
+    private void ApplyTheme()
+    {
+        if (DataContext is not MainViewModel vm) return;
+        Controls.ColorTheme.Apply((string)vm.SelectedTheme.Value, [(Visual?)TopLevel.GetTopLevel(this) ?? this]);
+    }
+
+    private bool _sweepPending;
+
+    /// <summary>
+    /// What appeared since (a menu opened, a list filled in) recoloured too, at most a few times a second: their
+    /// fixed colours come from templates made after the theme was applied.
+    /// </summary>
+    private void SweepThemeSoon()
+    {
+        if (_sweepPending || Controls.ColorTheme.Current == Controls.ColorTheme.Classic) return;
+        _sweepPending = true;
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            _sweepPending = false;
+            Controls.ColorTheme.Sweep((Visual?)TopLevel.GetTopLevel(this) ?? this);
+        }, TimeSpan.FromMilliseconds(250));
     }
 }

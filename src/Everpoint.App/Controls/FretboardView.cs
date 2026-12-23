@@ -103,7 +103,7 @@ public sealed class FretboardView : Control
 
     private static readonly Color[] DefaultDotColors =
         new[] { "#D9463F", "#E07A35", "#D6B23A", "#3E9E5F", "#2E9FC4", "#4C63E8", "#8A55D9" }.Select(Color.Parse).ToArray();
-    private static readonly Color GlowColor = Color.Parse("#9DB4FF");
+    private static Color GlowColor => ColorTheme.Map(Color.Parse("#9DB4FF"));
 
     private static readonly IBrush NeckBrush = new LinearGradientBrush
     {
@@ -181,7 +181,7 @@ public sealed class FretboardView : Control
     /// <summary>How opaque the neck picture is: slightly see-through so the background glows show on it.</summary>
     private const double NeckOpacity = 0.85;
 
-    private static readonly IBrush NeckTint = new LinearGradientBrush
+    private static readonly IBrush NeckTint = ColorTheme.Track(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
         GradientStops =
@@ -189,9 +189,9 @@ public sealed class FretboardView : Control
             new GradientStop(Color.Parse("#1CD07AD8"), 0), new GradientStop(Color.Parse("#14304AC0"), 0.45),
             new GradientStop(Color.Parse("#1C7A4BD8"), 1),
         },
-    };
+    });
 
-    private static readonly IBrush NeckShade = new LinearGradientBrush
+    private static readonly IBrush NeckShade = ColorTheme.Track(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
         GradientStops =
@@ -199,9 +199,9 @@ public sealed class FretboardView : Control
             new GradientStop(Color.Parse("#149DB4FF"), 0), new GradientStop(Color.Parse("#00050507"), 0.25),
             new GradientStop(Color.Parse("#00050507"), 0.7), new GradientStop(Color.Parse("#40050507"), 1),
         },
-    };
+    });
 
-    private static readonly IPen NeckRim = new Pen(new SolidColorBrush(Color.Parse("#309DB4FF")), 1);
+    private static readonly IPen NeckRim = new Pen(ColorTheme.Track(new SolidColorBrush(Color.Parse("#309DB4FF"))), 1);
 
     public bool ColoredStrings { get => GetValue(ColoredStringsProperty); set => SetValue(ColoredStringsProperty, value); }
     public IReadOnlyList<string>? OpenStringNames { get => GetValue(OpenStringNamesProperty); set => SetValue(OpenStringNamesProperty, value); }

@@ -90,16 +90,24 @@ async function count(response) {
 }
 // The app's files, fetched here to follow them as they come. The biggest one goes without the integrity check, which
 // would hold it back until its last byte: like this the browser compiles it while it is still on its way.
-// A build can reuse a file's name for new contents, and the browser keeps the old one for a year: when it fails the
-// check, it is fetched once more past the browser's cache.
+// A build can reuse a file's name for new contents, and the browser keeps the old one for a year. And a file asked
+// for while a new version is still spreading over the servers can come back as the page itself (the site answers
+// unknown addresses with it), kept for a year too, by the browser and by the server nearby. Either way (a failed
+// check, an error, a page instead of the file) it is fetched once more, past both caches.
 function load(type, name, url, integrity) {
-  if (!TOTAL_BYTES || !/\.(wasm|dat)$/.test(name)) return null;
+  if (!TOTAL_BYTES || !/\.(wasm|dat)$/.test(name)) return null; // null right away, not a promise: the default
+  return loadChecked(type, url, integrity);
+}
+
+async function loadChecked(type, url, integrity) {
   const options = type === "dotnetwasm" || !integrity ? {} : { integrity };
-  const counted = response => {
-    if (response.ok && response.body) count(response.clone()).catch(() => { });
-    return response;
-  };
-  return fetch(url, options).catch(() => fetch(url, { ...options, cache: "reload" })).then(counted);
+  const fresh = () => fetch(url + (url.includes("?") ? "&" : "?") + "fresh=" + Date.now(), { ...options, cache: "reload" });
+  const wrong = response => !response.ok || (response.headers.get("content-type") || "").includes("text/html");
+  let response;
+  try { response = await fetch(url, options); } catch { response = null; }
+  if (!response || wrong(response)) response = await fresh();
+  if (response.ok && response.body) count(response.clone()).catch(() => { });
+  return response;
 }
 
 // the translations are small: always loaded, so switching the language needs nothing more than a reload
