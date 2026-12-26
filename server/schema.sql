@@ -69,3 +69,11 @@ CREATE TABLE IF NOT EXISTS likes (
   PRIMARY KEY (item, person)
 );
 CREATE INDEX IF NOT EXISTS likes_person ON likes (person);
+
+-- How many people open the app, per day: counts only (see hello in functions/api)
+CREATE TABLE IF NOT EXISTS visits (
+  day  TEXT NOT NULL,                -- YYYY-MM-DD, UTC
+  kind TEXT NOT NULL,                -- devices, new, phones
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, kind)
+);

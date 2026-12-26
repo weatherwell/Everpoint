@@ -245,8 +245,23 @@ async function me(db, request, now, out) {
   return answer(accountOf(account, celebrate));
 }
 
+// How many people open the app: one call a day from each browser, counted per day and nothing else kept (no
+// address, no cookie, no id). "devices": browsers that opened it that day; "new": of them, the first time ever;
+// "phones": of them, on a phone.
+async function hello(db, request) {
+  const body = await request.json().catch(() => ({}));
+  const day = new Date().toISOString().slice(0, 10);
+  const kinds = ["devices", ...(body.first === true ? ["new"] : []), ...(body.phone === true ? ["phones"] : [])];
+  await db.batch(kinds.map(kind => db.prepare("INSERT INTO visits (day, kind, n) VALUES (?, ?, 1) ON CONFLICT (day, kind) DO UPDATE SET n = n + 1").bind(day, kind)));
+  return new Response(null, { status: 204 });
+}
+
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = params.path ?? [], get = request.method === "GET", post = request.method === "POST";
+  if (post && path.length === 1 && path[0] === "hello") {
+    if (!env.DB) return new Response(null, { status: 204 });
+    try { return await hello(env.DB, request); } catch (error) { console.error(error); return new Response(null, { status: 204 }); }
+  }
   const codes = path.length === 1 && path[0] === "codes" && post;
   const sessions = path.length === 1 && path[0] === "sessions" && post;
   const mine = post && path[0] === "me" && (path.length === 1 || (path.length === 2 && path[1] === "out"));
