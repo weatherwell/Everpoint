@@ -4,8 +4,10 @@ using Everpoint.Core.Model;
 namespace Everpoint.Core.Songwriting;
 
 /// <summary>The parts of a song, in the order they usually come.</summary>
-/// <remarks>A pre-chorus climbs from the verse into the chorus; a breakdown strips the band down before the last chorus.</remarks>
-public enum SongSectionKind { Intro, Verse, PreChorus, Chorus, Bridge, Breakdown, Outro }
+/// <remarks>A pre-chorus climbs from the verse into the chorus; a breakdown strips the band down before the last chorus;
+/// an interlude is a short instrumental break between sections, played like the intro. (The interlude came last: the
+/// numbers of the others seed the riffs, so they stay.)</remarks>
+public enum SongSectionKind { Intro, Verse, PreChorus, Chorus, Bridge, Breakdown, Outro, Interlude }
 
 /// <summary>
 /// How the guitar plays the chords of a section: the "vertical" side of the harmony.
@@ -115,7 +117,7 @@ public static class SongStyles
         {
             [SongSectionKind.Intro] = intro, [SongSectionKind.Verse] = verse, [SongSectionKind.PreChorus] = preChorus,
             [SongSectionKind.Chorus] = chorus, [SongSectionKind.Bridge] = bridge, [SongSectionKind.Breakdown] = breakdown,
-            [SongSectionKind.Outro] = outro,
+            [SongSectionKind.Outro] = outro, [SongSectionKind.Interlude] = intro,
         };
 
     /// <summary>Heavy and melodic metal: standard tuning, E minor, a galloping drive.</summary>

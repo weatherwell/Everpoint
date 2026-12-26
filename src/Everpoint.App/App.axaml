@@ -316,23 +316,32 @@
       <Setter Property="Opacity" Value="0.75" />
       <Setter Property="BorderBrush" Value="#C9B8FF" />
     </Style>
-    <!-- the row of steps: the current one lit, the ones passed clickable, the ones ahead faint -->
-    <Style Selector="Button.createstep">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="12,5" />
-      <Setter Property="CornerRadius" Value="14" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#6B707C" />
+    <!-- Create: how far along, a thin bar that fills (and glides there), in the parts' colours -->
+    <Style Selector="ProgressBar.createprogress">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="MinHeight" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Foreground" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Transitions">
+        <Transitions><DoubleTransition Property="Value" Duration="0:0:0.35" Easing="CubicEaseOut" /></Transitions>
+      </Setter>
     </Style>
-    <Style Selector="Button.createstep.done">
-      <Setter Property="Foreground" Value="#B8BECC" />
-      <Setter Property="Cursor" Value="Hand" />
+    <Style Selector="ProgressBar.createprogress /template/ Border#ProgressBarTrack">
+      <Setter Property="CornerRadius" Value="2" />
     </Style>
-    <Style Selector="Button.createstep.current">
-      <Setter Property="Background" Value="#24FFFFFF" />
-      <Setter Property="Foreground" Value="#FFFFFF" />
-      <Setter Property="FontWeight" Value="SemiBold" />
+    <!-- Create: an extra part to pick, a card that lights up like a chosen pill -->
+    <Style Selector="ToggleButton.extracard">
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="MinHeight" Value="92" />
+    </Style>
+    <Style Selector="ToggleButton.extracard:checked /template/ ContentPresenter, ToggleButton.extracard:checked:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#E8ECF5" />
+      <Setter Property="Foreground" Value="#0B0C10" />
     </Style>
     <!-- the places of a note (fingering): pills one under another, each with a second line -->
     <Style Selector="ListBox.pills.places">

@@ -345,4 +345,5 @@
   <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Починається з мінорного акорду: радісно і трохи сумно водночас</value></data>
   <data name="Section_PreChorus" xml:space="preserve"><value>Передприспів</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Брейкдаун</value></data>
+<data name="Section_Interlude" xml:space="preserve"><value>Інтерлюдія</value></data>
 </root>

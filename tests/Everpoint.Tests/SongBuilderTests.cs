@@ -229,34 +229,95 @@ public class SongBuilderTests
 /// <summary>The Create page: it covers the work area like Technique, and Build opens the song in the editor.</summary>
 public class CreatePageTests
 {
-    [Fact]
-    public void Create_covers_the_editor_and_Build_opens_the_song_in_its_tuning()
+    private static Everpoint.App.ViewModels.MainViewModel OnCreate()
     {
         var vm = new Everpoint.App.ViewModels.MainViewModel();
         vm.SelectedFeaturedMode = vm.Sections[0];
+        return vm;
+    }
+
+    private static void Next(Everpoint.App.ViewModels.MainViewModel vm, int times = 1)
+    {
+        for (var i = 0; i < times; i++) vm.CreateNextCommand.Execute(null);
+    }
+
+    [Fact]
+    public void Create_covers_the_editor_and_Build_opens_the_song_in_Play_in_its_tuning()
+    {
+        var vm = OnCreate();
         Assert.True(vm.IsCreate);
         Assert.True(vm.IsCovered);
         Assert.False(vm.IsTechnique);
         Assert.False(vm.ShowsNeck);
         Assert.Equal("/create", vm.Route);
-        Assert.Equal(6, vm.CreateSections.Count);
+        // every part balanced: intro, verse, chorus, verse, chorus, bridge, chorus, outro
+        Assert.Equal(8, vm.CreateSections.Count);
 
         vm.SelectedCreateStyle = vm.CreateStyles.Single(c => c.Value == SongStyles.HeavierMetal);
-        vm.CreateSections[1].Bars = 2;
         vm.BuildSongCommand.Execute(null);
 
         Assert.False(vm.IsCreate);
         Assert.False(vm.IsCovered);
-        Assert.Same(vm.EditorModes[0], vm.SelectedFeaturedMode);
+        Assert.True(vm.IsPlayView);
         Assert.Equal(SongStyles.HeavierMetal.Tuning.OpenStringsMidi, vm.Board.Tuning.OpenStringsMidi);
-        Assert.Equal(4 + 2 + 8 + 8 + 8 + 2, vm.Phrase.Bars!.Count);
+        Assert.Equal(8 * 7 + 4, vm.Phrase.Bars!.Count);
+    }
+
+    [Fact]
+    public void Every_part_is_short_balanced_or_long_and_some_can_be_left_out()
+    {
+        var vm = OnCreate();
+        vm.SelectedCreateGenre = vm.CreateGenres.Single(g => (string)g.Value == "Rock");
+        Next(vm, 3);
+        Assert.Equal(SongSectionKind.Intro, vm.CreatePart!.Kind);
+        Assert.Equal(["None", "Short", "Balanced", "Long"], vm.CreatePart.Lengths.Select(l => l.Label));
+        Assert.Equal("Balanced", vm.CreatePart.SelectedLength!.Label);
+        vm.CreatePart.SelectedLength = vm.CreatePart.Lengths[0];
+        Assert.False(vm.CreatePart.HasBars);
+        Next(vm);
+        Assert.Equal(SongSectionKind.Verse, vm.CreatePart!.Kind);
+        Assert.Equal(["Short", "Balanced", "Long"], vm.CreatePart.Lengths.Select(l => l.Label)); // a song needs its verse
+        vm.CreatePart.SelectedLength = vm.CreatePart.Lengths[0];
+        vm.CreatePart.MoreCommand.Execute(null); // advanced: one bar more, none of the three
+        Assert.Equal(5, vm.CreatePart.Bars);
+        Assert.Null(vm.CreatePart.SelectedLength);
+        Next(vm, 2);
+        vm.CreatePart!.SelectedLength = vm.CreatePart.Lengths[0]; // no bridge
+        Next(vm, 3);
+        Assert.True(vm.IsArrangementStep);
+        Assert.Equal([SongSectionKind.Verse, SongSectionKind.Chorus, SongSectionKind.Verse, SongSectionKind.Chorus, SongSectionKind.Outro],
+            vm.CreateSections.Select(s => s.Kind));
+        Assert.Equal([5, 8, 5, 8, 4], vm.CreatePlan(1).Sections.Select(s => s.Bars));
+    }
+
+    [Fact]
+    public void Extra_parts_picked_get_steps_of_their_own_and_a_place_in_the_song()
+    {
+        var vm = OnCreate();
+        vm.SelectedCreateGenre = vm.CreateGenres.Single(g => (string)g.Value == "Rock");
+        Next(vm, 8);
+        Assert.True(vm.IsExtrasStep);
+        vm.CreateExtras.Single(p => p.Kind == SongSectionKind.PreChorus).IsChosen = true;
+        vm.CreateExtras.Single(p => p.Kind == SongSectionKind.Interlude).IsChosen = true;
+        Next(vm);
+        Assert.Equal(SongSectionKind.PreChorus, vm.CreatePart!.Kind);
+        Assert.DoesNotContain(vm.CreatePart.Lengths, l => (int)l.Value == 0);
+        Next(vm);
+        Assert.Equal(SongSectionKind.Interlude, vm.CreatePart!.Kind);
+        Next(vm);
+        Assert.True(vm.IsArrangementStep);
+        Assert.Equal([SongSectionKind.Intro, SongSectionKind.Verse, SongSectionKind.PreChorus, SongSectionKind.Chorus, SongSectionKind.Interlude,
+            SongSectionKind.Verse, SongSectionKind.PreChorus, SongSectionKind.Chorus, SongSectionKind.Bridge, SongSectionKind.Chorus, SongSectionKind.Outro],
+            vm.CreateSections.Select(s => s.Kind));
+        Assert.Contains(vm.CreateSectionKinds, c => (SongSectionKind)c.Value == SongSectionKind.Interlude);
+        var song = SongBuilder.Build(vm.CreatePlan(3));
+        Assert.Contains(song.Phrase.Bars!, b => b.Section == "Interlude");
     }
 
     [Fact]
     public void Sections_can_be_added_before_the_outro_and_taken_out()
     {
-        var vm = new Everpoint.App.ViewModels.MainViewModel();
-        vm.SelectedFeaturedMode = vm.Sections[0];
+        var vm = OnCreate();
         vm.AddCreateSectionCommand.Execute(vm.CreateSectionKinds.Single(c => (SongSectionKind)c.Value == SongSectionKind.Bridge));
         Assert.Equal(SongSectionKind.Bridge, vm.CreateSections[^2].Kind);
         vm.CreateSections[0].RemoveCommand.Execute(null);
@@ -265,41 +326,53 @@ public class CreatePageTests
     }
 
     [Fact]
-    public void The_steps_go_one_by_one_and_metal_asks_its_kind_but_rock_does_not()
+    public void The_steps_go_one_by_one_on_a_quiet_bar_and_metal_asks_its_kind_but_rock_does_not()
     {
-        var vm = new Everpoint.App.ViewModels.MainViewModel();
-        vm.SelectedFeaturedMode = vm.Sections[0];
+        var vm = OnCreate();
         Assert.True(vm.IsGenreStep);
+        Assert.Equal(0, vm.CreateProgress);
         Assert.False(vm.CanGoBackInCreate);
-        vm.CreateNextCommand.Execute(null);
+        Next(vm);
         Assert.True(vm.IsStyleStep); // metal: heavy or heavier
         vm.CreateBackCommand.Execute(null);
         vm.SelectedCreateGenre = vm.CreateGenres.Single(g => (string)g.Value == "Rock");
-        vm.CreateNextCommand.Execute(null);
+        Next(vm);
         Assert.True(vm.IsMoodStep); // rock has one kind: no question about it
-        vm.CreateNextCommand.Execute(null);
+        Next(vm);
         Assert.True(vm.IsTempoStep);
-        vm.CreateNextCommand.Execute(null);
-        vm.CreateNextCommand.Execute(null);
+        Next(vm, 7);
+        Assert.True(vm.IsArrangementStep);
+        Next(vm);
         Assert.True(vm.IsFinishStep);
-        Assert.Equal(5, vm.CreateStepItems.Count);
-        Assert.Contains("38", vm.CreateSummaryFacts);
-        vm.CreateGoToCommand.Execute(vm.CreateStepItems[0]);
-        Assert.True(vm.IsGenreStep);
+        Assert.Equal(100, vm.CreateProgress);
+        Assert.Contains("60", vm.CreateSummaryFacts);
+    }
+
+    [Fact]
+    public void Advanced_borrows_the_chords_of_verse_and_chorus_from_the_style_s_other_moods()
+    {
+        var vm = OnCreate();
+        Assert.False(vm.IsCreateAdvanced);
+        var mood = SongStyles.HeavyMetal.Moods[0];
+        Assert.Equal(mood.Verse, (string)vm.CreateVerseProgressions[0].Value); // the mood's own first
+        vm.SelectedCreateVerse = vm.CreateVerseProgressions[2];
+        Assert.Equal(SongStyles.HeavyMetal.Moods[2].Verse, vm.CreatePlan(1).Mood.Verse);
+        Assert.Equal(mood.Chorus, vm.CreatePlan(1).Mood.Chorus);
+        vm.SelectedCreateMood = vm.CreateMoods[1]; // another mood brings its own back
+        Assert.Equal(SongStyles.HeavyMetal.Moods[1].Verse, vm.CreatePlan(1).Mood.Verse);
     }
 
     [Fact]
     public void Sections_move_between_the_intro_and_the_outro_only()
     {
-        var vm = new Everpoint.App.ViewModels.MainViewModel();
-        vm.SelectedFeaturedMode = vm.Sections[0]; // intro, verse, chorus, verse, chorus, outro
+        var vm = OnCreate(); // intro, verse, chorus, verse, chorus, bridge, chorus, outro
         Assert.False(vm.MoveCreateSection(0, 2)); // the intro stays
-        Assert.False(vm.MoveCreateSection(5, 1)); // so does the outro
+        Assert.False(vm.MoveCreateSection(7, 1)); // so does the outro
         Assert.True(vm.MoveCreateSection(2, 1));  // the chorus first
         Assert.Equal([SongSectionKind.Intro, SongSectionKind.Chorus, SongSectionKind.Verse], vm.CreateSections.Take(3).Select(s => s.Kind));
         Assert.True(vm.MoveCreateSection(1, 9));  // as far as it can go: just before the outro
-        Assert.Equal(SongSectionKind.Chorus, vm.CreateSections[4].Kind);
-        Assert.Equal(SongSectionKind.Outro, vm.CreateSections[5].Kind);
+        Assert.Equal(SongSectionKind.Chorus, vm.CreateSections[6].Kind);
+        Assert.Equal(SongSectionKind.Outro, vm.CreateSections[7].Kind);
     }
 
     [Fact]
@@ -323,6 +396,7 @@ public class CreatePageTests
         vm.BuildSongCommand.Execute(null);
         Assert.True(vm.ShowsBand);
         Assert.Equal(4, vm.MixTracks.Count); // guitar, drums, bass, melody
+        vm.SelectedFeaturedMode = vm.EditorModes[0]; // the song opened in Play; it is cleared in the editor
         vm.ClearPhraseCommand.Execute(null);
         Assert.False(vm.ShowsBand);
     }

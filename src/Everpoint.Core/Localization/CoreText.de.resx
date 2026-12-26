@@ -345,4 +345,5 @@
   <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Beginnt mit dem Mollakkord: fröhlich und ein bisschen traurig zugleich</value></data>
   <data name="Section_PreChorus" xml:space="preserve"><value>Pre-Chorus</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
+<data name="Section_Interlude" xml:space="preserve"><value>Zwischenspiel</value></data>
 </root>

@@ -345,4 +345,5 @@
   <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Commence sur l’accord mineur : joyeux et un peu triste à la fois</value></data>
   <data name="Section_PreChorus" xml:space="preserve"><value>Pré-refrain</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
+<data name="Section_Interlude" xml:space="preserve"><value>Interlude</value></data>
 </root>

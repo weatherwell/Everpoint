@@ -582,7 +582,7 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Tip_Like" xml:space="preserve"><value>J’aime : les morceaux aimés montent dans la liste</value></data>
   <data name="Tab_Create" xml:space="preserve"><value>Créer</value></data>
   <data name="Create_Heading" xml:space="preserve"><value>Écris ta propre chanson</value></data>
-  <data name="Create_Intro" xml:space="preserve"><value>Choisis un style et une ambiance, organise les parties, et la partie de guitare s’écrit pour toi. Elle s’ouvre dans l’éditeur : écoute-la, change n’importe quelle note, fais-la tienne.</value></data>
+  <data name="Create_Intro" xml:space="preserve"><value>Choisis un style et une ambiance, façonne chaque partie, et la partie de guitare s’écrit pour toi, avec un groupe. Elle s’ouvre dans Jouer : écoute, joue avec, puis change n’importe quelle note dans l’éditeur.</value></data>
   <data name="Create_Style" xml:space="preserve"><value>Style</value></data>
   <data name="Create_Mood" xml:space="preserve"><value>Ambiance</value></data>
   <data name="Create_Structure" xml:space="preserve"><value>Parties</value></data>
@@ -609,8 +609,8 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Create_Back" xml:space="preserve"><value>Retour</value></data>
   <data name="Create_Facts" xml:space="preserve"><value>{0}
 {1} mesures, environ {2} à {3} BPM</value></data>
-  <data name="Create_SectionsHint" xml:space="preserve"><value>Chaque partie joue les accords de l’ambiance à sa façon. Ajoute des parties, retire-les, allonge-les ou raccourcis-les, choisis comment la guitare joue dans chacune. Fais glisser une partie pour la déplacer : l’intro reste au début, l’outro à la fin.</value></data>
-  <data name="Create_FinishHint" xml:space="preserve"><value>La tablature s’ouvre dans l’éditeur, avec son accordage et son son. Les riffs ne te plaisent pas ? « Autre version » les réécrit, ou reviens en arrière et change ce que tu veux.</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Chaque partie sonne comme tu l'as réglée à son étape. Ajoute un couplet ou un refrain, retire-en, fais-les glisser dans un autre ordre : l'intro reste au début, l'outro à la fin.</value></data>
+  <data name="Create_FinishHint" xml:space="preserve"><value>Le morceau s'ouvre dans Jouer, dans son accordage et son son, avec le groupe. Les riffs ne te plaisent pas ? « Autre version » les réécrit, ou reviens en arrière et change ce que tu veux.</value></data>
   <data name="Create_AskTempo" xml:space="preserve"><value>À quelle vitesse ?</value></data>
   <data name="Create_StepTempo" xml:space="preserve"><value>Tempo</value></data>
   <data name="Create_FeelSlow" xml:space="preserve"><value>Lent</value></data>
@@ -629,4 +629,27 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Theme_Neon" xml:space="preserve"><value>Néon</value></data>
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Logo lumineux</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Le logo dans le coin brille et respire lentement</value></data>
+  <data name="Create_AskIntro" xml:space="preserve"><value>Comment ça commence ?</value></data>
+  <data name="Create_AskVerse" xml:space="preserve"><value>Le couplet</value></data>
+  <data name="Create_AskChorus" xml:space="preserve"><value>Le refrain</value></data>
+  <data name="Create_AskBridge" xml:space="preserve"><value>Un pont ?</value></data>
+  <data name="Create_AskOutro" xml:space="preserve"><value>Comment ça finit ?</value></data>
+  <data name="Create_AskExtras" xml:space="preserve"><value>Autre chose ?</value></data>
+  <data name="Create_AskPreChorus" xml:space="preserve"><value>Le pré-refrain</value></data>
+  <data name="Create_AskInterlude" xml:space="preserve"><value>L'interlude</value></data>
+  <data name="Create_AskBreakdown" xml:space="preserve"><value>Le breakdown</value></data>
+  <data name="Create_LengthNone" xml:space="preserve"><value>Sans</value></data>
+  <data name="Create_LengthShort" xml:space="preserve"><value>Court</value></data>
+  <data name="Create_LengthBalanced" xml:space="preserve"><value>Équilibré</value></data>
+  <data name="Create_LengthLong" xml:space="preserve"><value>Long</value></data>
+  <data name="Create_Advanced" xml:space="preserve"><value>Avancé</value></data>
+  <data name="Create_Length" xml:space="preserve"><value>Longueur</value></data>
+  <data name="Create_Texture" xml:space="preserve"><value>Comment joue la guitare</value></data>
+  <data name="Create_VerseChords" xml:space="preserve"><value>Accords du couplet</value></data>
+  <data name="Create_ChorusChords" xml:space="preserve"><value>Accords du refrain</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>D'abord ceux de l'ambiance ; les autres viennent d'autres ambiances de ce style, dans la même tonalité.</value></data>
+  <data name="Create_ExtrasHint" xml:space="preserve"><value>Choisis ceux que tu veux : chacun aura sa propre étape. Ou aucun, et continue.</value></data>
+  <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Monte du couplet vers le refrain</value></data>
+  <data name="Create_ExtraInterlude" xml:space="preserve"><value>Une courte pause instrumentale entre les parties</value></data>
+  <data name="Create_ExtraBreakdown" xml:space="preserve"><value>Le groupe se dépouille avant le dernier refrain</value></data>
 </root>

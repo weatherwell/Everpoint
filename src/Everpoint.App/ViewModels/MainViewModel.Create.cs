@@ -7,9 +7,11 @@ using Everpoint.Core.Storage;
 namespace Everpoint.App.ViewModels;
 
 /// <summary>
-/// Create: a song written in a few choices. A style (it sets the tone, tuning, key and tempo), a mood (the chords of
-/// verse and chorus), the sections with their textures; Build writes the tab and opens it in the editor, Another take
-/// writes it again with other riffs. Like Technique it covers the work area; the editor keeps its state underneath.
+/// Create: a song written one question at a time. A style (it sets the tone, tuning, key and tempo), a mood (the
+/// chords of verse and chorus), how fast, then every part on its own (intro, verse, chorus, bridge, outro and any extra
+/// ones: how long, how the guitar plays it), the order of them all, and Build writes the tab and opens it in Play.
+/// Another take writes it again with other riffs. Like Technique it covers the work area; the editor keeps its state
+/// underneath. Advanced shows the finer choices: the chords of verse and chorus, and the bars one by one.
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -17,6 +19,7 @@ public sealed partial class MainViewModel
     private bool _isCreate;
     private SongStyle _createStyle = SongStyles.All[0];
     private SongMood _createMood = SongStyles.All[0].Moods[0];
+    private string _createVerse = SongStyles.All[0].Moods[0].Verse, _createChorus = SongStyles.All[0].Moods[0].Chorus;
     private int _createSeed = Random.Shared.Next(); // a new song every visit; Another take moves it on
 
     /// <summary>Create is open.</summary>
@@ -29,18 +32,32 @@ public sealed partial class MainViewModel
 
     private CreateStep _createStep;
 
-    /// <summary>The steps of this song: the kind of a genre is asked only where the genre has more than one.</summary>
-    private IReadOnlyList<CreateStep> StepsNow =>
-        SongStyles.All.Count(s => s.Genre == _createStyle.Genre) > 1
-            ? [CreateStep.Genre, CreateStep.Style, CreateStep.Mood, CreateStep.Tempo, CreateStep.Sections, CreateStep.Finish]
-            : [CreateStep.Genre, CreateStep.Mood, CreateStep.Tempo, CreateStep.Sections, CreateStep.Finish];
+    /// <summary>
+    /// The steps of this song: the kind of a genre is asked only where the genre has more than one, and every extra
+    /// part chosen gets a step of its own.
+    /// </summary>
+    private IReadOnlyList<CreateStep> StepsNow
+    {
+        get
+        {
+            List<CreateStep> steps = [CreateStep.Genre];
+            if (SongStyles.All.Count(s => s.Genre == _createStyle.Genre) > 1) steps.Add(CreateStep.Style);
+            steps.AddRange([CreateStep.Mood, CreateStep.Tempo, CreateStep.Intro, CreateStep.Verse, CreateStep.Chorus, CreateStep.Bridge,
+                CreateStep.Outro, CreateStep.Extras]);
+            steps.AddRange(ExtraKinds.Where(k => Part(k).IsChosen).Select(StepOf));
+            steps.AddRange([CreateStep.Arrangement, CreateStep.Finish]);
+            return steps;
+        }
+    }
 
     public CreateStep CurrentCreateStep
     {
         get => _createStep;
         private set
         {
-            if (!SetField(ref _createStep, value)) return;
+            if (_createStep == value) return;
+            if (value == CreateStep.Arrangement) ArrangeIfChanged();
+            _createStep = value;
             OnStepsChanged();
         }
     }
@@ -49,19 +66,33 @@ public sealed partial class MainViewModel
     {
         OnPropertyChanged(nameof(CurrentCreateStep));
         OnPropertyChanged(nameof(IsGenreStep)); OnPropertyChanged(nameof(IsStyleStep)); OnPropertyChanged(nameof(IsMoodStep));
-        OnPropertyChanged(nameof(IsSectionsStep)); OnPropertyChanged(nameof(IsTempoStep)); OnPropertyChanged(nameof(IsFinishStep)); OnPropertyChanged(nameof(IsNotFinishStep));
-        OnPropertyChanged(nameof(CanGoBackInCreate)); OnPropertyChanged(nameof(CreateQuestion)); OnPropertyChanged(nameof(CreateStepItems));
+        OnPropertyChanged(nameof(IsPartStep)); OnPropertyChanged(nameof(IsExtrasStep)); OnPropertyChanged(nameof(IsArrangementStep));
+        OnPropertyChanged(nameof(IsTempoStep)); OnPropertyChanged(nameof(IsFinishStep)); OnPropertyChanged(nameof(IsNotFinishStep));
+        OnPropertyChanged(nameof(CanGoBackInCreate)); OnPropertyChanged(nameof(CreateQuestion)); OnPropertyChanged(nameof(CreateProgress));
+        OnPropertyChanged(nameof(CreatePart)); OnPropertyChanged(nameof(ShowsCreateAdvanced));
         OnPropertyChanged(nameof(CreateSummary)); OnPropertyChanged(nameof(CreateSummaryFacts));
     }
 
     public bool IsGenreStep => _createStep == CreateStep.Genre;
     public bool IsStyleStep => _createStep == CreateStep.Style;
     public bool IsMoodStep => _createStep == CreateStep.Mood;
-    public bool IsSectionsStep => _createStep == CreateStep.Sections;
     public bool IsTempoStep => _createStep == CreateStep.Tempo;
+    public bool IsPartStep => KindOf(_createStep) is not null;
+    public bool IsExtrasStep => _createStep == CreateStep.Extras;
+    public bool IsArrangementStep => _createStep == CreateStep.Arrangement;
     public bool IsFinishStep => _createStep == CreateStep.Finish;
     public bool IsNotFinishStep => _createStep != CreateStep.Finish;
     public bool CanGoBackInCreate => _createStep != CreateStep.Genre;
+
+    /// <summary>How far along, 0 to 100: a quiet bar instead of a row of steps.</summary>
+    public double CreateProgress
+    {
+        get
+        {
+            var steps = StepsNow.ToList();
+            return steps.Count < 2 ? 0 : 100.0 * Math.Max(0, steps.IndexOf(_createStep)) / (steps.Count - 1);
+        }
+    }
 
     /// <summary>The question of the step, as the page's heading.</summary>
     public string CreateQuestion => _createStep switch
@@ -69,33 +100,17 @@ public sealed partial class MainViewModel
         CreateStep.Genre => Strings.Create_AskGenre,
         CreateStep.Style => string.Format(Strings.Create_AskStyle, _createStyle.GenreName.ToLowerInvariant()),
         CreateStep.Mood => Strings.Create_AskMood,
-        CreateStep.Sections => Strings.Create_AskSections,
         CreateStep.Tempo => Strings.Create_AskTempo,
-        _ => Strings.Create_AskFinish,
+        CreateStep.Extras => Strings.Create_AskExtras,
+        CreateStep.Arrangement => Strings.Create_AskSections,
+        CreateStep.Finish => Strings.Create_AskFinish,
+        var step => Strings.ResourceManager.GetString("Create_Ask" + step) ?? step.ToString(),
     };
 
-    /// <summary>The steps in a row above the question: done ones can be clicked to go back to them.</summary>
-    public IReadOnlyList<CreateStepItem> CreateStepItems
-    {
-        get
-        {
-            var steps = StepsNow;
-            var at = steps.ToList().IndexOf(_createStep);
-            return steps.Select((s, i) => new CreateStepItem(s, $"{i + 1}. {Strings.ResourceManager.GetString("Create_Step" + s) ?? s.ToString()}",
-                i == at, i < at)).ToList();
-        }
-    }
-
-    private ICommand? _createNextCommand, _createBackCommand, _createGoToCommand;
+    private ICommand? _createNextCommand, _createBackCommand;
 
     public ICommand CreateNextCommand => _createNextCommand ??= new RelayCommand(() => MoveCreateStep(1));
     public ICommand CreateBackCommand => _createBackCommand ??= new RelayCommand(() => MoveCreateStep(-1));
-
-    /// <summary>Back to a step already passed (from the row of steps).</summary>
-    public ICommand CreateGoToCommand => _createGoToCommand ??= new RelayCommand(p =>
-    {
-        if (p is CreateStepItem { IsDone: true } item) CurrentCreateStep = item.Step;
-    });
 
     private void MoveCreateStep(int by)
     {
@@ -104,7 +119,27 @@ public sealed partial class MainViewModel
         CurrentCreateStep = steps[Math.Clamp(at + by, 0, steps.Count - 1)];
     }
 
-    // ---- Step 1: the genre, step 2: its kind ----
+    // ---- Advanced: the finer choices, on every step that has them ----
+
+    private bool _isCreateAdvanced;
+
+    /// <summary>The finer choices are shown: the chords of verse and chorus, and the bars of a part one by one.</summary>
+    public bool IsCreateAdvanced
+    {
+        get => _isCreateAdvanced;
+        set
+        {
+            if (!SetField(ref _isCreateAdvanced, value)) return;
+            OnPropertyChanged(nameof(ShowsCreateProgressions));
+        }
+    }
+
+    /// <summary>This step has finer choices (the mood, and every part).</summary>
+    public bool ShowsCreateAdvanced => IsMoodStep || IsPartStep;
+
+    public bool ShowsCreateProgressions => _isCreateAdvanced;
+
+    // ---- Genre, its kind ----
 
     public IReadOnlyList<Choice> CreateGenres { get; } =
         SongStyles.All.DistinctBy(s => s.Genre).Select(s => new Choice(s.Genre, s.GenreName, s.GenreHint)).ToList();
@@ -124,22 +159,6 @@ public sealed partial class MainViewModel
     /// <summary>The kinds of the chosen genre (metal: heavy and melodic, or thrash and heavier).</summary>
     public IReadOnlyList<Choice> CreateGenreStyles => CreateStyles.Where(c => ((SongStyle)c.Value).Genre == _createStyle.Genre).ToList();
 
-    /// <summary>What is chosen so far, on the last step.</summary>
-    public string CreateSummary => $"{(_createStyle.GenreName == _createStyle.Name ? _createStyle.Name : $"{_createStyle.GenreName} · {_createStyle.Name}")} · {_createMood.Name}";
-
-    /// <summary>"Intro 4 · Verse 8 · … — 38 bars, about 1:05 at 140 BPM".</summary>
-    public string CreateSummaryFacts
-    {
-        get
-        {
-            var bars = CreateSections.Sum(s => s.Bars);
-            var tempo = SongPlan.TempoFor(_createStyle, _createFeel);
-            var seconds = (int)Math.Round(bars * 4 * 60.0 / tempo);
-            return string.Format(Strings.Create_Facts, string.Join(" · ", CreateSections.Select(s => $"{s.Name} {s.Bars}")),
-                bars, $"{seconds / 60}:{seconds % 60:00}", tempo);
-        }
-    }
-
     public Choice SelectedCreateStyle
     {
         get => CreateStyles.First(c => ReferenceEquals(c.Value, _createStyle));
@@ -148,21 +167,23 @@ public sealed partial class MainViewModel
             if (value?.Value is not SongStyle style || ReferenceEquals(style, _createStyle)) return;
             _createStyle = style;
             _createMood = style.Moods[0];
-            ResetSections();
+            ResetParts();
             OnPropertyChanged(nameof(SelectedCreateStyle));
             OnPropertyChanged(nameof(SelectedCreateGenre));
             OnPropertyChanged(nameof(CreateGenreStyles));
             OnPropertyChanged(nameof(CreateFeels));
             OnPropertyChanged(nameof(SelectedCreateFeel));
-            OnStepsChanged();
             OnPropertyChanged(nameof(CreateStyleHint));
             OnPropertyChanged(nameof(CreateMoods));
             OnPropertyChanged(nameof(SelectedCreateMood));
             OnMoodChanged();
+            OnStepsChanged();
         }
     }
 
     public string CreateStyleHint => _createStyle.Hint;
+
+    // ---- Mood, and (advanced) the chords of verse and chorus ----
 
     public IReadOnlyList<Choice> CreateMoods => _createStyle.Moods.Select(m => new Choice(m, m.Name, m.Hint)).ToList();
 
@@ -179,53 +200,60 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>A new mood (or style) brings its own chords back.</summary>
     private void OnMoodChanged()
     {
+        _createVerse = _createMood.Verse;
+        _createChorus = _createMood.Chorus;
         OnPropertyChanged(nameof(CreateMoodHint));
         OnPropertyChanged(nameof(CreateProgressions));
+        OnPropertyChanged(nameof(CreateVerseProgressions)); OnPropertyChanged(nameof(SelectedCreateVerse));
+        OnPropertyChanged(nameof(CreateChorusProgressions)); OnPropertyChanged(nameof(SelectedCreateChorus));
     }
 
     public string CreateMoodHint => _createMood.Hint;
 
+    /// <summary>
+    /// The verses that fit: the mood's own first, then the other moods' of this style (same key, same scale), so a
+    /// verse can be borrowed. The hint names the mood it comes from.
+    /// </summary>
+    public IReadOnlyList<Choice> CreateVerseProgressions => Progressions(m => m.Verse);
+    public IReadOnlyList<Choice> CreateChorusProgressions => Progressions(m => m.Chorus);
+
+    private List<Choice> Progressions(Func<SongMood, string> of) =>
+        _createStyle.Moods.OrderBy(m => ReferenceEquals(m, _createMood) ? 0 : 1).DistinctBy(of)
+            .Select(m => new Choice(of(m), ChordStep.Label(ChordStep.ParseAll(of(m)), _createStyle.Mode), m.Name)).ToList();
+
+    public Choice? SelectedCreateVerse
+    {
+        get => CreateVerseProgressions.FirstOrDefault(c => (string)c.Value == _createVerse);
+        set
+        {
+            if (value?.Value is not string verse || verse == _createVerse) return;
+            _createVerse = verse;
+            OnPropertyChanged(nameof(SelectedCreateVerse));
+            OnPropertyChanged(nameof(CreateProgressions));
+        }
+    }
+
+    public Choice? SelectedCreateChorus
+    {
+        get => CreateChorusProgressions.FirstOrDefault(c => (string)c.Value == _createChorus);
+        set
+        {
+            if (value?.Value is not string chorus || chorus == _createChorus) return;
+            _createChorus = chorus;
+            OnPropertyChanged(nameof(SelectedCreateChorus));
+            OnPropertyChanged(nameof(CreateProgressions));
+        }
+    }
+
+    /// <summary>The mood with the chords chosen for it.</summary>
+    private SongMood MoodNow => _createMood with { Verse = _createVerse, Chorus = _createChorus };
+
     /// <summary>"Verse: i – VI – VII – VII · Chorus: VI – VII – i – i".</summary>
     public string CreateProgressions => string.Format(Strings.Create_Progressions,
-        _createMood.VerseLabel(_createStyle.Mode), _createMood.ChorusLabel(_createStyle.Mode));
-
-    /// <summary>The song's sections in order, each with its bars and texture.</summary>
-    public ObservableCollection<CreateSectionViewModel> CreateSections { get; } = [];
-
-    /// <summary>The kinds of section that can be added.</summary>
-    public IReadOnlyList<Choice> CreateSectionKinds { get; } =
-        Enum.GetValues<SongSectionKind>().Select(k => new Choice(k, SongBuilder.SectionName(k), "")).ToList();
-
-    private ICommand? _addCreateSectionCommand, _buildSongCommand, _anotherTakeCommand;
-
-    public ICommand AddCreateSectionCommand => _addCreateSectionCommand ??= new RelayCommand(p =>
-    {
-        if (p is not Choice { Value: SongSectionKind kind }) return;
-        // a new verse or chorus goes before the outro, which stays the ending
-        var at = CreateSections.Count > 0 && CreateSections[^1].Kind == SongSectionKind.Outro && kind != SongSectionKind.Outro ? CreateSections.Count - 1 : CreateSections.Count;
-        CreateSections.Insert(at, Section(new SectionPlan(kind, kind is SongSectionKind.Verse or SongSectionKind.Chorus or SongSectionKind.Bridge ? 8 : 4, _createStyle.TexturesFor(kind)[0])));
-    });
-
-    public ICommand BuildSongCommand => _buildSongCommand ??= new RelayCommand(() => BuildSong(_createSeed));
-    public ICommand AnotherTakeCommand => _anotherTakeCommand ??= new RelayCommand(() => BuildSong(++_createSeed));
-
-    private CreateSectionViewModel Section(SectionPlan plan)
-    {
-        var section = new CreateSectionViewModel(plan, _createStyle, s => CreateSections.Remove(s));
-        section.PropertyChanged += (_, _) => OnPropertyChanged(nameof(CreateSummaryFacts));
-        return section;
-    }
-
-    private void ResetSections()
-    {
-        CreateSections.Clear();
-        foreach (var plan in _createStyle.DefaultSections()) CreateSections.Add(Section(plan));
-    }
-
-    /// <summary>The plan as it is chosen on the page now.</summary>
-    public SongPlan CreatePlan(int seed) => new(_createStyle, _createMood, CreateSections.Select(s => s.Plan).ToList(), seed, _createFeel);
+        MoodNow.VerseLabel(_createStyle.Mode), MoodNow.ChorusLabel(_createStyle.Mode));
 
     // ---- Tempo: slow, balanced (the style's own) or fast; the note values stay ----
 
@@ -247,7 +275,125 @@ public sealed partial class MainViewModel
         }
     }
 
-    // ---- Sections in another order: dragged; the intro stays first and the outro last ----
+    // ---- The parts: each kind of section once, with its length and how the guitar plays it ----
+
+    /// <summary>The parts asked one by one, every song: they can be left out where a song does without them.</summary>
+    private static readonly SongSectionKind[] MainKinds =
+        [SongSectionKind.Intro, SongSectionKind.Verse, SongSectionKind.Chorus, SongSectionKind.Bridge, SongSectionKind.Outro];
+
+    /// <summary>The parts picked on the extras step, each then asked like the others.</summary>
+    private static readonly SongSectionKind[] ExtraKinds = [SongSectionKind.PreChorus, SongSectionKind.Interlude, SongSectionKind.Breakdown];
+
+    private readonly Dictionary<SongSectionKind, CreatePartViewModel> _createParts = [];
+
+    private CreatePartViewModel Part(SongSectionKind kind)
+    {
+        if (_createParts.TryGetValue(kind, out var part)) return part;
+        part = new CreatePartViewModel(kind, _createStyle, isExtra: ExtraKinds.Contains(kind));
+        part.PropertyChanged += (_, e) =>
+        {
+            OnPropertyChanged(nameof(CreateSummaryFacts));
+            if (e.PropertyName == nameof(CreatePartViewModel.IsChosen)) OnPropertyChanged(nameof(CreateProgress));
+        };
+        _createParts[kind] = part;
+        return part;
+    }
+
+    /// <summary>The part of this step (intro, verse, …), or none.</summary>
+    public CreatePartViewModel? CreatePart => KindOf(_createStep) is { } kind ? Part(kind) : null;
+
+    /// <summary>The extra parts to pick from (pre-chorus, interlude, breakdown).</summary>
+    public IReadOnlyList<CreatePartViewModel> CreateExtras => ExtraKinds.Select(Part).ToList();
+
+    private static SongSectionKind? KindOf(CreateStep step) => step switch
+    {
+        CreateStep.Intro => SongSectionKind.Intro,
+        CreateStep.Verse => SongSectionKind.Verse,
+        CreateStep.Chorus => SongSectionKind.Chorus,
+        CreateStep.Bridge => SongSectionKind.Bridge,
+        CreateStep.Outro => SongSectionKind.Outro,
+        CreateStep.PreChorus => SongSectionKind.PreChorus,
+        CreateStep.Interlude => SongSectionKind.Interlude,
+        CreateStep.Breakdown => SongSectionKind.Breakdown,
+        _ => null,
+    };
+
+    private static CreateStep StepOf(SongSectionKind kind) => kind switch
+    {
+        SongSectionKind.PreChorus => CreateStep.PreChorus,
+        SongSectionKind.Interlude => CreateStep.Interlude,
+        _ => CreateStep.Breakdown,
+    };
+
+    /// <summary>A new style: every part as it starts, nothing extra, and the order made anew.</summary>
+    private void ResetParts()
+    {
+        _createParts.Clear();
+        _arrangedFrom = null;
+        ArrangeIfChanged();
+        OnPropertyChanged(nameof(CreateExtras));
+        OnPropertyChanged(nameof(CreatePart));
+    }
+
+    private IReadOnlyList<SongSectionKind> PartsIn => MainKinds.Concat(ExtraKinds).Where(k => Part(k).IsIn).ToList();
+
+    // ---- The order: how many of each and what comes after what ----
+
+    /// <summary>The song's sections in order; how long each is and how it's played come from its part.</summary>
+    public ObservableCollection<CreateSectionViewModel> CreateSections { get; } = [];
+
+    private string? _arrangedFrom;
+
+    /// <summary>
+    /// The order as a song usually goes, made anew only when the parts in it have changed since: an order of one's own
+    /// stays as long as it can.
+    /// </summary>
+    private void ArrangeIfChanged()
+    {
+        var parts = PartsIn;
+        var key = string.Join(",", parts);
+        if (key == _arrangedFrom) return;
+        _arrangedFrom = key;
+        bool Has(SongSectionKind k) => parts.Contains(k);
+        List<SongSectionKind> order = [];
+        void Add(SongSectionKind k) { if (Has(k)) order.Add(k); }
+        Add(SongSectionKind.Intro);
+        Add(SongSectionKind.Verse); Add(SongSectionKind.PreChorus); Add(SongSectionKind.Chorus);
+        Add(SongSectionKind.Interlude);
+        Add(SongSectionKind.Verse); Add(SongSectionKind.PreChorus); Add(SongSectionKind.Chorus);
+        if (Has(SongSectionKind.Bridge) || Has(SongSectionKind.Breakdown))
+        {
+            Add(SongSectionKind.Bridge); Add(SongSectionKind.Breakdown); Add(SongSectionKind.Chorus);
+        }
+        Add(SongSectionKind.Outro);
+        CreateSections.Clear();
+        foreach (var kind in order) CreateSections.Add(Section(kind));
+        OnPropertyChanged(nameof(CreateSectionKinds));
+    }
+
+    /// <summary>The parts that can be added once more: those in the song, but the intro and the outro.</summary>
+    public IReadOnlyList<Choice> CreateSectionKinds =>
+        PartsIn.Where(k => k is not (SongSectionKind.Intro or SongSectionKind.Outro)).Select(k => new Choice(k, SongBuilder.SectionName(k), "")).ToList();
+
+    private ICommand? _addCreateSectionCommand, _buildSongCommand, _anotherTakeCommand;
+
+    public ICommand AddCreateSectionCommand => _addCreateSectionCommand ??= new RelayCommand(p =>
+    {
+        if (p is not Choice { Value: SongSectionKind kind }) return;
+        // a new verse or chorus goes before the outro, which stays the ending
+        var at = CreateSections.Count > 0 && CreateSections[^1].Kind == SongSectionKind.Outro ? CreateSections.Count - 1 : CreateSections.Count;
+        CreateSections.Insert(at, Section(kind));
+        OnPropertyChanged(nameof(CreateSummaryFacts));
+    });
+
+    public ICommand BuildSongCommand => _buildSongCommand ??= new RelayCommand(() => BuildSong(_createSeed));
+    public ICommand AnotherTakeCommand => _anotherTakeCommand ??= new RelayCommand(() => BuildSong(++_createSeed));
+
+    private CreateSectionViewModel Section(SongSectionKind kind) => new(Part(kind), s =>
+    {
+        CreateSections.Remove(s);
+        OnPropertyChanged(nameof(CreateSummaryFacts));
+    });
 
     /// <summary>Moves a section to another place among those that can move. False when it can't go there.</summary>
     public bool MoveCreateSection(int from, int to)
@@ -262,16 +408,49 @@ public sealed partial class MainViewModel
         return true;
     }
 
-    /// <summary>Writes the song and opens it in the editor, with its tuning and tone (an undo takes the old tab back).</summary>
+    // ---- The end: what was chosen, and write it ----
+
+    /// <summary>The sections as they will be written: in order, those whose part is still in the song.</summary>
+    private List<SectionPlan> SectionsNow
+    {
+        get
+        {
+            ArrangeIfChanged();
+            return CreateSections.Where(s => s.Part.IsIn).Select(s => s.Plan).ToList();
+        }
+    }
+
+    /// <summary>The plan as it is chosen on the page now.</summary>
+    public SongPlan CreatePlan(int seed) => new(_createStyle, MoodNow, SectionsNow, seed, _createFeel);
+
+    /// <summary>What is chosen so far, on the last step.</summary>
+    public string CreateSummary => $"{(_createStyle.GenreName == _createStyle.Name ? _createStyle.Name : $"{_createStyle.GenreName} · {_createStyle.Name}")} · {_createMood.Name}";
+
+    /// <summary>"Intro 4 · Verse 8 · … — 38 bars, about 1:05 at 140 BPM".</summary>
+    public string CreateSummaryFacts
+    {
+        get
+        {
+            var sections = SectionsNow;
+            var bars = sections.Sum(s => s.Bars);
+            var tempo = SongPlan.TempoFor(_createStyle, _createFeel);
+            var seconds = (int)Math.Round(bars * 4 * 60.0 / tempo);
+            return string.Format(Strings.Create_Facts, string.Join(" · ", sections.Select(s => $"{SongBuilder.SectionName(s.Kind)} {s.Bars}")),
+                bars, $"{seconds / 60}:{seconds % 60:00}", tempo);
+        }
+    }
+
+    /// <summary>Writes the song and opens it in Play, with its tuning and tone (an undo takes the old tab back).</summary>
     private void BuildSong(int seed)
     {
-        if (CreateSections.Count == 0) ResetSections();
-        var song = SongBuilder.Build(CreatePlan(seed));
+        var plan = CreatePlan(seed);
+        if (plan.Sections.Count == 0) return;
+        var song = SongBuilder.Build(plan);
         OpenLent(new SavedConstruction(song.Phrase.Title ?? "", song.Phrase) { Tuning = song.Tuning.OpenStringsMidi, Tone = song.ToneId });
         Bpm = song.Phrase.Tempo;
         _createdBand = song.Band; // after the phrase is in: opening it let go of any band before
         OnSongChanged();
-        SelectedFeaturedMode = EditorModes[0];
+        SelectedFeaturedMode = _play;
         Status = string.Format(Strings.Status_SongCreated, song.Phrase.Title);
     }
 
@@ -279,43 +458,85 @@ public sealed partial class MainViewModel
     {
         if (_isCreate == value) return;
         _isCreate = value;
-        if (value && CreateSections.Count == 0) ResetSections();
-        if (value && _createStep == CreateStep.Finish) CurrentCreateStep = CreateStep.Finish; // back from the editor: the song is still there to write again
+        if (value) ArrangeIfChanged();
         OnPropertyChanged(nameof(IsCreate));
         OnPropertyChanged(nameof(IsTechnique));
     }
 }
 
-/// <summary>The steps of Create, in order.</summary>
-public enum CreateStep { Genre, Style, Mood, Tempo, Sections, Finish }
+/// <summary>The steps of Create, in order (the extra parts' come only when chosen).</summary>
+public enum CreateStep { Genre, Style, Mood, Tempo, Intro, Verse, Chorus, Bridge, Outro, Extras, PreChorus, Interlude, Breakdown, Arrangement, Finish }
 
-/// <summary>A step in the row above the question.</summary>
-public sealed record CreateStepItem(CreateStep Step, string Label, bool IsCurrent, bool IsDone);
-
-/// <summary>One section on the Create page: its name, bars (− / +), texture, and a way to take it out.</summary>
-public sealed class CreateSectionViewModel : ViewModelBase
+/// <summary>
+/// One kind of part of the song (the intro, the verse, …): how long it is and how the guitar plays it, the same every
+/// time it comes. Short, balanced or long, or none where a song can do without it; Advanced sets the bars one by one.
+/// </summary>
+public sealed class CreatePartViewModel : ViewModelBase
 {
-    private readonly Action<CreateSectionViewModel> _remove;
     private int _bars;
+    private bool _isChosen;
     private Choice _texture;
 
-    public CreateSectionViewModel(SectionPlan plan, SongStyle style, Action<CreateSectionViewModel> remove)
+    public CreatePartViewModel(SongSectionKind kind, SongStyle style, bool isExtra)
     {
-        _remove = remove;
-        Kind = plan.Kind;
-        _bars = plan.Bars;
-        Textures = style.TexturesFor(plan.Kind).Select(t => new Choice(t, Everpoint.Core.Localization.Loc.Get("Texture_" + t), "")).ToList();
-        _texture = Textures.FirstOrDefault(t => (Texture)t.Value == plan.Texture) ?? Textures[0];
+        Kind = kind;
+        IsExtra = isExtra;
+        var (shortBars, balanced, longBars) = kind == SongSectionKind.Outro ? (2, 4, 8) : (4, 8, 12);
+        // a song can go without an intro, a bridge or an outro; verse and chorus it needs
+        var lengths = new List<Choice>();
+        if (kind is not (SongSectionKind.Verse or SongSectionKind.Chorus) && !isExtra) lengths.Add(new Choice(0, Strings.Create_LengthNone, ""));
+        lengths.Add(new Choice(shortBars, Strings.Create_LengthShort, string.Format(Strings.Create_Bars, shortBars)));
+        lengths.Add(new Choice(balanced, Strings.Create_LengthBalanced, string.Format(Strings.Create_Bars, balanced)));
+        lengths.Add(new Choice(longBars, Strings.Create_LengthLong, string.Format(Strings.Create_Bars, longBars)));
+        Lengths = lengths;
+        _bars = balanced;
+        Textures = style.TexturesFor(kind).Select(t => new Choice(t, Everpoint.Core.Localization.Loc.Get("Texture_" + t), "")).ToList();
+        _texture = Textures[0];
         LessCommand = new RelayCommand(() => Bars--);
         MoreCommand = new RelayCommand(() => Bars++);
-        RemoveCommand = new RelayCommand(() => _remove(this));
     }
 
     public SongSectionKind Kind { get; }
-
-    /// <summary>Can be dragged elsewhere: all but the intro and the outro.</summary>
-    public bool IsMovable => Kind is not (SongSectionKind.Intro or SongSectionKind.Outro);
+    public bool IsExtra { get; }
     public string Name => SongBuilder.SectionName(Kind);
+    public string Hint => Strings.ResourceManager.GetString("Create_Extra" + Kind) ?? "";
+
+    /// <summary>An extra part was picked on the extras step.</summary>
+    public bool IsChosen
+    {
+        get => _isChosen;
+        set { if (SetField(ref _isChosen, value)) OnPropertyChanged(nameof(IsIn)); }
+    }
+
+    /// <summary>It's in the song: it has bars, and an extra one was picked.</summary>
+    public bool IsIn => _bars > 0 && (!IsExtra || _isChosen);
+
+    public IReadOnlyList<Choice> Lengths { get; }
+
+    /// <summary>Short, balanced, long or none; nothing when the bars were set one by one to something else.</summary>
+    public Choice? SelectedLength
+    {
+        get => Lengths.FirstOrDefault(c => (int)c.Value == _bars);
+        set { if (value is not null) Bars = (int)value.Value; }
+    }
+
+    public int Bars
+    {
+        get => _bars;
+        set
+        {
+            var least = Lengths.Any(c => (int)c.Value == 0) ? 0 : 1;
+            if (!SetField(ref _bars, Math.Clamp(value, least, SectionPlan.MaxBars))) return;
+            OnPropertyChanged(nameof(BarsText));
+            OnPropertyChanged(nameof(SelectedLength));
+            OnPropertyChanged(nameof(IsIn));
+            OnPropertyChanged(nameof(HasBars));
+        }
+    }
+
+    public bool HasBars => _bars > 0;
+    public string BarsText => string.Format(Strings.Create_Bars, _bars);
+
     public IReadOnlyList<Choice> Textures { get; }
 
     public Choice SelectedTexture
@@ -324,20 +545,29 @@ public sealed class CreateSectionViewModel : ViewModelBase
         set { if (value is not null) SetField(ref _texture, value); }
     }
 
-    public int Bars
-    {
-        get => _bars;
-        set
-        {
-            if (SetField(ref _bars, Math.Clamp(value, 1, SectionPlan.MaxBars))) OnPropertyChanged(nameof(BarsText));
-        }
-    }
-
-    public string BarsText => string.Format(Strings.Create_Bars, _bars);
-
     public ICommand LessCommand { get; }
     public ICommand MoreCommand { get; }
-    public ICommand RemoveCommand { get; }
 
     public SectionPlan Plan => new(Kind, _bars, (Texture)_texture.Value);
+}
+
+/// <summary>One section in the song's order: its part (how long, how it's played), and a way to take it out.</summary>
+public sealed class CreateSectionViewModel : ViewModelBase
+{
+    public CreateSectionViewModel(CreatePartViewModel part, Action<CreateSectionViewModel> remove)
+    {
+        Part = part;
+        RemoveCommand = new RelayCommand(() => remove(this));
+        part.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CreatePartViewModel.Bars)) OnPropertyChanged(nameof(BarsText)); };
+    }
+
+    public CreatePartViewModel Part { get; }
+    public SongSectionKind Kind => Part.Kind;
+
+    /// <summary>Can be dragged elsewhere: all but the intro and the outro.</summary>
+    public bool IsMovable => Kind is not (SongSectionKind.Intro or SongSectionKind.Outro);
+    public string Name => Part.Name;
+    public string BarsText => Part.BarsText;
+    public ICommand RemoveCommand { get; }
+    public SectionPlan Plan => Part.Plan;
 }
