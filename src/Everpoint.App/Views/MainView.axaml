@@ -1456,7 +1456,7 @@
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedRight">
                   <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
-                  <StackPanel Spacing="10" Width="460">
+                  <StackPanel Spacing="10" Width="420">
                     <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_TweakHint}" TextWrapping="Wrap" />
                     <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
                       <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Mood}" VerticalAlignment="Center" />
