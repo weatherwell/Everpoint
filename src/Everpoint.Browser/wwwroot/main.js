@@ -119,10 +119,23 @@ async function loadChecked(type, url, integrity) {
   return response;
 }
 
+// The app has started: said once a day, so the site can count how many people use it. Only the day's first start
+// is sent, with whether this browser was here before and whether it is a phone; nothing that tells anyone apart.
+function hello() {
+  try {
+    const day = new Date().toISOString().slice(0, 10), last = localStorage.getItem("everpoint.seen");
+    if (last === day) return;
+    localStorage.setItem("everpoint.seen", day);
+    const phone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
+    fetch("/api/hello", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ first: last === null, phone }), keepalive: true }).catch(() => { });
+  } catch { }
+}
+
 // the translations are small: always loaded, so switching the language needs nothing more than a reload
 let builder = dotnet.withDiagnosticTracing(false).withApplicationArgumentsFromQuery()
   .withConfig({ loadAllSatelliteResources: true }).withResourceLoader(load);
 if (language) builder = builder.withApplicationCulture(language);
 const runtime = await builder.create();
+hello();
 const config = runtime.getConfig();
 await runtime.runMain(config.mainAssemblyName, [globalThis.location.href]);

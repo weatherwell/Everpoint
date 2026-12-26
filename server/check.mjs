@@ -25,7 +25,7 @@ globalThis.fetch = async (url, { body, headers }) => {
   if (mailWorks) letters.push(JSON.parse(body));
   return new Response("{}", { status: mailWorks ? 200 : 500 });
 };
-const env = { COMMUNITY: "open", MAIL_KEY: "k", DB: { prepare: sql => statement(sql) } };
+const env = { COMMUNITY: "open", MAIL_KEY: "k", DB: { prepare: sql => statement(sql), batch: async list => { for (const s of list) await s.run(); } } };
 
 async function ask(method, path, body, { ip = "1.1.1.1", origin = "https://x.test", using = env } = {}) {
   const url = new URL("https://x.test/api/" + path);
@@ -184,4 +184,13 @@ const seen = await ask("POST", "likes", { token: signed.token });
 assert.deepEqual(seen.counts, { "f:FunkInE": 1 });
 assert.deepEqual(seen.mine.sort(), [older, "f:FunkInE"].sort());
 assert.deepEqual((await ask("POST", "likes", {})).mine, []);
+// the daily count of people: per day, nothing else kept; it counts even where the catalogue is closed
+const hello = async (body, using = env) => (await onRequest({ request: new Request("https://x.test/api/hello", { method: "POST", body: JSON.stringify(body) }), env: using, params: { path: ["hello"] } })).status;
+assert.equal(await hello({ first: true, phone: true }), 204);
+assert.equal(await hello({ first: false }), 204);
+assert.equal(await hello({}, { DB: env.DB }), 204);
+assert.equal(await hello({}, {}), 204);
+const counted = Object.fromEntries(sqlite.prepare("SELECT kind, n FROM visits").all().map(r => [r.kind, r.n]));
+assert.deepEqual(counted, { devices: 3, new: 1, phones: 1 });
+assert.deepEqual(Object.keys(sqlite.prepare("SELECT * FROM visits LIMIT 1").get()).sort(), ["day", "kind", "n"]);
 console.log("Community: all checks passed");
