@@ -492,13 +492,13 @@
                   </ListBox>
                   <!-- advanced: the chords of verse and chorus, the mood's own first -->
                   <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" IsVisible="{Binding IsCreateAdvanced}" ctl:Motion.FadesIn="True">
-                    <TextBlock Classes="rowlabel" Text="{x:Static loc:Strings.Create_VerseChords}" VerticalAlignment="Center" />
+                    <TextBlock Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_VerseChords}" VerticalAlignment="Center" Margin="0,0,0,6" />
                     <ListBox Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateVerseProgressions}" SelectedItem="{Binding SelectedCreateVerse}">
                       <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" /></DataTemplate>
                       </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock Grid.Row="1" Classes="rowlabel" Text="{x:Static loc:Strings.Create_ChorusChords}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_ChorusChords}" VerticalAlignment="Center" Margin="0,0,0,6" />
                     <ListBox Grid.Row="1" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateChorusProgressions}" SelectedItem="{Binding SelectedCreateChorus}">
                       <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" /></DataTemplate>
@@ -527,7 +527,7 @@
                 <StackPanel Spacing="12">
                   <TextBlock Classes="muted" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding IsExtra}" />
                   <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Length}" />
-                  <ListBox Classes="pills cards" ItemsSource="{Binding Lengths}" SelectedItem="{Binding SelectedLength}">
+                  <ListBox Classes="pills cards lengths" ItemsSource="{Binding Lengths}" SelectedItem="{Binding SelectedLength}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:Choice">
                         <StackPanel Spacing="4">
