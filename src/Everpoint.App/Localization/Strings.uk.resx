@@ -648,7 +648,7 @@
   <data name="Create_Texture" xml:space="preserve"><value>Як грає гітара</value></data>
   <data name="Create_VerseChords" xml:space="preserve"><value>Акорди куплету</value></data>
   <data name="Create_ChorusChords" xml:space="preserve"><value>Акорди приспіву</value></data>
-  <data name="Create_ChordsHint" xml:space="preserve"><value>Спершу власні акорди настрою; інші запозичені з інших настроїв цього стилю, у тій самій тональності.</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Кожен настрій приносить свої акорди; можна позичити акорди будь-якого іншого настрою цього стилю, у тій самій тональності.</value></data>
   <data name="Create_ExtrasHint" xml:space="preserve"><value>Обери будь-які: кожна отримає власний крок. Або жодної, і далі.</value></data>
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Підіймається від куплету до приспіву</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>Коротка інструментальна пауза між частинами</value></data>

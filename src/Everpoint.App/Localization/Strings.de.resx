@@ -647,7 +647,7 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Create_Texture" xml:space="preserve"><value>Wie die Gitarre spielt</value></data>
   <data name="Create_VerseChords" xml:space="preserve"><value>Akkorde der Strophe</value></data>
   <data name="Create_ChorusChords" xml:space="preserve"><value>Akkorde des Refrains</value></data>
-  <data name="Create_ChordsHint" xml:space="preserve"><value>Zuerst die der Stimmung selbst; die anderen stammen aus anderen Stimmungen dieses Stils, in derselben Tonart.</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Jede Stimmung bringt ihre eigenen Akkorde mit; die jeder anderen Stimmung dieses Stils, in derselben Tonart, lassen sich leihen.</value></data>
   <data name="Create_ExtrasHint" xml:space="preserve"><value>Wähle beliebige: jeder bekommt einen eigenen Schritt. Oder keinen, und weiter.</value></data>
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Steigt von der Strophe zum Refrain auf</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>Eine kurze instrumentale Pause zwischen den Teilen</value></data>

@@ -648,7 +648,7 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Create_Texture" xml:space="preserve"><value>How the guitar plays it</value></data>
   <data name="Create_VerseChords" xml:space="preserve"><value>Verse chords</value></data>
   <data name="Create_ChorusChords" xml:space="preserve"><value>Chorus chords</value></data>
-  <data name="Create_ChordsHint" xml:space="preserve"><value>The mood's own come first; the others are borrowed from other moods of this style, in the same key.</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Each mood brings its own chords; any other mood's of this style, in the same key, can be borrowed.</value></data>
   <data name="Create_ExtrasHint" xml:space="preserve"><value>Pick any you like: each gets a step of its own. Or none, and go on.</value></data>
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Climbs from the verse into the chorus</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>A short instrumental break between sections</value></data>

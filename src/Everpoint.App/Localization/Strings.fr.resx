@@ -647,7 +647,7 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Create_Texture" xml:space="preserve"><value>Comment joue la guitare</value></data>
   <data name="Create_VerseChords" xml:space="preserve"><value>Accords du couplet</value></data>
   <data name="Create_ChorusChords" xml:space="preserve"><value>Accords du refrain</value></data>
-  <data name="Create_ChordsHint" xml:space="preserve"><value>D'abord ceux de l'ambiance ; les autres viennent d'autres ambiances de ce style, dans la même tonalité.</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Chaque ambiance apporte ses accords ; ceux de toute autre ambiance de ce style, dans la même tonalité, peuvent être empruntés.</value></data>
   <data name="Create_ExtrasHint" xml:space="preserve"><value>Choisis ceux que tu veux : chacun aura sa propre étape. Ou aucun, et continue.</value></data>
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Monte du couplet vers le refrain</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>Une courte pause instrumentale entre les parties</value></data>

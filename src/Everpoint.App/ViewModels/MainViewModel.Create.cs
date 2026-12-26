@@ -175,6 +175,8 @@ public sealed partial class MainViewModel
             ResetParts();
             OnPropertyChanged(nameof(CreateKeys));
             OnPropertyChanged(nameof(SelectedCreateKey));
+            OnPropertyChanged(nameof(CreateVerseProgressions));
+            OnPropertyChanged(nameof(CreateChorusProgressions));
             OnPropertyChanged(nameof(SelectedCreateStyle));
             OnPropertyChanged(nameof(SelectedCreateGenre));
             OnPropertyChanged(nameof(CreateGenreStyles));
@@ -215,22 +217,34 @@ public sealed partial class MainViewModel
         _createChorus = _createMood.Chorus;
         OnPropertyChanged(nameof(CreateMoodHint));
         OnPropertyChanged(nameof(CreateProgressions));
-        OnPropertyChanged(nameof(CreateVerseProgressions)); OnPropertyChanged(nameof(SelectedCreateVerse));
-        OnPropertyChanged(nameof(CreateChorusProgressions)); OnPropertyChanged(nameof(SelectedCreateChorus));
+        // the lists stay (they are the style's): a list made anew would keep its old pick and hand it back
+        OnPropertyChanged(nameof(SelectedCreateVerse));
+        OnPropertyChanged(nameof(SelectedCreateChorus));
     }
 
     public string CreateMoodHint => _createMood.Hint;
 
     /// <summary>
-    /// The verses that fit: the mood's own first, then the other moods' of this style (same key, same scale), so a
-    /// verse can be borrowed. The hint names the mood it comes from.
+    /// The verses that fit: those of every mood of this style (same key, same scale), so a verse can be borrowed; the
+    /// mood brings its own. The hint names the mood it comes from.
     /// </summary>
-    public IReadOnlyList<Choice> CreateVerseProgressions => Progressions(m => m.Verse);
-    public IReadOnlyList<Choice> CreateChorusProgressions => Progressions(m => m.Chorus);
+    public IReadOnlyList<Choice> CreateVerseProgressions => (_progressions ??= Progressions()).Verses;
+    public IReadOnlyList<Choice> CreateChorusProgressions => (_progressions ??= Progressions()).Choruses;
 
-    private List<Choice> Progressions(Func<SongMood, string> of) =>
-        _createStyle.Moods.OrderBy(m => ReferenceEquals(m, _createMood) ? 0 : 1).DistinctBy(of)
+    private (List<Choice> Verses, List<Choice> Choruses)? _progressionsCache;
+    private (List<Choice> Verses, List<Choice> Choruses)? _progressions
+    {
+        get => _progressionsCache is { } c && ReferenceEquals(_progressionsStyle, _createStyle) ? c : null;
+        set { _progressionsCache = value; _progressionsStyle = _createStyle; }
+    }
+    private SongStyle? _progressionsStyle;
+
+    private (List<Choice>, List<Choice>) Progressions()
+    {
+        List<Choice> Of(Func<SongMood, string> of) => _createStyle.Moods.DistinctBy(of)
             .Select(m => new Choice(of(m), ChordStep.Label(ChordStep.ParseAll(of(m)), _createStyle.Mode), m.Name)).ToList();
+        return (Of(m => m.Verse), Of(m => m.Chorus));
+    }
 
     public Choice? SelectedCreateVerse
     {
