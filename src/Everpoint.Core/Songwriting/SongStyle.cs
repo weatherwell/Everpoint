@@ -70,6 +70,22 @@ public sealed record SongStyle(string Key, string Genre, string ToneId, Tuning T
 
     public IReadOnlyList<Texture> TexturesFor(SongSectionKind kind) => Textures[kind];
 
+    /// <summary>
+    /// The keys it can be written in, as their lowest tonic: the style's own first. Never below the lowest open string,
+    /// and for open chords only the keys whose chords lie well at the nut.
+    /// </summary>
+    public IReadOnlyList<int> Keys => Key switch
+    {
+        "HeavyMetal" => [40, 42, 43, 45, 47],
+        "HeavierMetal" => [38, 40, 41, 43],
+        "Rock" => [40, 42, 43, 45, 47, 48],
+        _ => OpenChords ? [43, 48, 50, 45, 40] : [TonicMidi],
+    };
+
+    /// <summary>"E", "F♯m": the name of a key (minor where the scale's third is minor).</summary>
+    public string KeyName(int tonicMidi) =>
+        NoteNames.ToName(tonicMidi) + (Mode.Formula() is { Count: > 2 } f && f[2] == 3 ? "m" : "");
+
     /// <summary>A song to start from: intro, verse, chorus, verse, chorus, outro, each with its default texture.</summary>
     public IReadOnlyList<SectionPlan> DefaultSections() =>
     [
@@ -93,8 +109,11 @@ public enum TempoFeel { Slow, Balanced, Fast }
 
 /// <summary>Everything the builder needs: a style, one of its moods, the sections, the tempo and the seed of the riffs.</summary>
 public sealed record SongPlan(SongStyle Style, SongMood Mood, IReadOnlyList<SectionPlan> Sections, int Seed = 0, TempoFeel Feel = TempoFeel.Balanced,
-    bool WithBand = true)
+    bool WithBand = true, int? Key = null)
 {
+    /// <summary>The style in the chosen key (its lowest tonic); the style's own when none is chosen.</summary>
+    public SongStyle KeyedStyle => Key is { } key && key != Style.TonicMidi ? Style with { TonicMidi = key } : Style;
+
     /// <summary>The style's tempo for a feel: a quarter slower or a fifth faster, to the nearest 5 BPM.</summary>
     public static int TempoFor(SongStyle style, TempoFeel feel) => feel switch
     {
@@ -127,6 +146,8 @@ public static class SongStyles
             new("Epic", "i bVII bVI bVII", "bVI bIII bVII i"),
             new("Sad", "i bVI bIII bVII", "iv i bVI V"),
             new("Dark", "i bII i bVII", "i bII bIII i"),
+            new("Defiant", "i iv bVI bVII", "bIII bVII iv i"),
+            new("Driving", "i i bVII bVI", "bVI bVII bIII i"),
         ],
         Textures(
             [Texture.Riff, Texture.PowerChords, Texture.Ring],
@@ -142,6 +163,7 @@ public static class SongStyles
             new("Aggressive", "i i bII i", "bVI bVII i i"),
             new("Grim", "i bV i bII", "bVI bV bII i"),
             new("Dark", "i bII i bVII", "i bII bIII i"),
+            new("Menacing", "i bII bVII i", "bVI bII i i"),
         ],
         Textures(
             [Texture.Riff, Texture.Pedal, Texture.Ring],
@@ -157,6 +179,9 @@ public static class SongStyles
             new("Anthem", "I V vi IV", "vi IV I I"),
             new("Swagger", "I bVII IV I", "IV bVII I I"),
             new("Classic", "I IV V IV", "IV V I I"),
+            new("Highway", "I II IV I", "vi V IV IV"),
+            new("Bold", "I III IV IV", "IV V vi V"),
+            new("Gritty", "I bVII bVI bVII", "bVI bVII I I"),
         ],
         Textures(
             [Texture.Riff, Texture.PowerChords, Texture.Ring],
@@ -172,6 +197,8 @@ public static class SongStyles
             new("Hopeful", "I V vi IV", "IV I V V"),
             new("Nostalgic", "vi IV I V", "IV V I I"),
             new("Sweet", "I vi IV V", "IV V I I"),
+            new("Calm", "I IV I V", "vi IV I V"),
+            new("Wistful", "vi V IV V", "IV I V vi"),
         ],
         Textures(
             [Texture.Picking, Texture.Ring],
@@ -188,6 +215,8 @@ public static class SongStyles
             new("Uplifting", "IV V vi vi", "IV V vi I"),
             new("Bright", "I V vi IV", "IV I V V"),
             new("Bittersweet", "vi IV I V", "IV V iii vi"),
+            new("Warm", "I iii IV V", "IV V I vi"),
+            new("Dreamy", "I IV vi V", "vi V IV I"),
         ],
         Textures(
             [Texture.Picking, Texture.Ring],

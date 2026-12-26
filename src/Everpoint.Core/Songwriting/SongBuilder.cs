@@ -26,7 +26,7 @@ public static class SongBuilder
 
     public static BuiltSong Build(SongPlan plan)
     {
-        var style = plan.Style;
+        var style = plan.KeyedStyle;
         var board = new Fretboard(style.Tuning, LastFret);
         var steps = new List<PhraseStep>();
         var bars = new List<PhraseBar>();
@@ -42,10 +42,12 @@ public static class SongBuilder
             var random = new Random(Mix(plan.Seed, s, (int)section.Kind, (int)section.Texture));
             var player = new BarWriter(board, style, tonicPc, section.Texture, random);
             var count = Math.Clamp(section.Bars, 1, SectionPlan.MaxBars);
+            // how fast the chords change: every bar, or (in a longer section, now and then) every two bars, room to breathe
+            var barsPerChord = count >= 8 && chords.Count <= count / 2 && new Random(Mix(plan.Seed, s, 99)).NextDouble() < 0.35 ? 2 : 1;
             for (var b = 0; b < count; b++)
             {
                 var last = s == plan.Sections.Count - 1 && b == count - 1;
-                var chord = last ? ChordStep.Tonic(minor) : chords[b % chords.Count];
+                var chord = last ? ChordStep.Tonic(minor) : chords[b / barsPerChord % chords.Count];
                 var texture = last ? Texture.Ring : section.Texture;
                 // pop: the first chorus opens on held chords and the guitar comes in fully halfway, so the chorus grows too
                 if (firstChorus && style.Genre == "Pop" && count >= 4 && b < count / 2) texture = Texture.Ring;
@@ -105,15 +107,19 @@ internal sealed class BarWriter
         "P-c-c-P-c-c-P-c-", "P-ccP-ccP-cc2-3-", "c-c-P---c-c-2-3-", "P---c-2-c-3-c-2-", "c-c-c-P-c-c-b-P-",
         "P-c-2-c-3-c-4-3-", "cccP-cccP-cccP-c", "P--cP--cP-c-2-3-", "c-cc2-ccc-cc3-cc", "P-------c-c-2-b-",
         "ccccP-ccccP-cc2-", "P-c-c-c-3-2-c-c-", "c-P-c-P-c-P-2-3-", "P---ccccP---cccc",
+        "P-c-c-P-c-P-c-c-", "c-c-P-c-P-c-c-c-", "P-c-c-P-c-c-2-3-", // the stab on 1, the "and" of 2 and 3: 3+3+2
     ];
     internal static readonly string[] RiffFills =
         ["c-c-2-3-4-5-4-3-", "P-c-c-c-2-3-4-5-", "cccc2-3-cccc4-5-", "c-2-3-4-5-4-3-2-", "ccccccccP-P-P-P-", "c-c-c-c-P---P---"];
     internal static readonly string[] Gallops = ["P-ccc-ccc-ccc-cc", "c-ccP-ccc-ccP-cc", "P-ccc-ccP-ccc-cc", "Pcc-ccc-ccc-ccc-"];
     internal static readonly string[] GallopFills = ["P-ccc-ccc-cc2-3-", "P-ccc-cc2-3-4-5-", "P-ccc-ccc-ccP-P-"];
-    internal static readonly string[] Pedals = ["P-c-c-c-P-c-c-c-", "P-c-c-P-c-c-P-c-", "P-cccP-cccP-cccc", "c-c-P-c-c-c-P-c-", "P---c-c-P---c-c-"];
+    internal static readonly string[] Pedals = ["P-c-c-c-P-c-c-c-", "P-c-c-P-c-c-P-c-", "P-cccP-cccP-cccc", "c-c-P-c-c-c-P-c-", "P---c-c-P---c-c-",
+        "P-c-c-P-c-P-c-c-", "c-c-P-c-P-c-c-c-", "P-c-c-c-P-c-P-c-"];
     internal static readonly string[] Chorus =
-        ["P-------P---P---", "P---P---P---P-P-", "P-----P-----P---", "P-P-P-P-P-P-P-P-", "P-----P-P-------", "P-------P-------"];
-    internal static readonly string[] Chugs = ["P-c-c-c-c-c-c-c-", "P-c-c-P-c-c-P-c-", "Pcccccccc-c-c-c-", "P-c-P-c-P-c-P-c-"];
+        ["P-------P---P---", "P---P---P---P-P-", "P-----P-----P---", "P-P-P-P-P-P-P-P-", "P-----P-P-------", "P-------P-------",
+         "P---------------", "P-----P-------P-", "P-------P-P-P-P-", "P-----P-----P-P-"];
+    internal static readonly string[] Chugs = ["P-c-c-c-c-c-c-c-", "P-c-c-P-c-c-P-c-", "Pcccccccc-c-c-c-", "P-c-P-c-P-c-P-c-",
+        "P-c-c-P-c-P-c-c-", "c-c-P-c-P-c-c-c-", "P-c-c-P-c-c-P-P-"];
     // D the whole chord down, U its top strings up; picking: a digit is a note of the chord from the bass (0) up.
     internal static readonly string[] Strums =
         ["D---D-U---U-D-U-", "D---D---D-U-D-U-", "D-D-U-D-U-D-U-D-", "D---D---D---D-U-", "D-----U---U-D-U-", "D---D-U-D---D-U-",
@@ -127,6 +133,15 @@ internal sealed class BarWriter
         .Concat(Chorus).Concat(Chugs).Concat(Strums).Concat(Pickings);
 
     private readonly string _answer;
+    private readonly string _third;
+    private readonly string _form;
+
+    /// <summary>
+    /// How the bars of a section follow each other, four at a time: A the section's pattern, B its answer, C a third
+    /// one, a the first with a little change (an accent moved, another note). Repetition makes it stick, the change keeps
+    /// it alive.
+    /// </summary>
+    internal static readonly string[] Forms = ["ABAB", "AAAB", "ABAC", "AABA", "AaAB", "ABaC", "AaBa"];
 
     public BarWriter(Fretboard board, SongStyle style, int tonicPc, Texture texture, Random random)
     {
@@ -146,17 +161,53 @@ internal sealed class BarWriter
             _ => (["R---------------"], Array.Empty<string>()),
         };
         _pattern = Pick(bank);
-        // the answer: another pattern from the same bank on every second bar (question and answer), or the same again
-        _answer = bank.Length > 1 && random.NextDouble() < 0.6 ? Pick(bank.Where(p => p != _pattern).ToArray()) : _pattern;
+        // the answer and a third: other patterns of the same bank, as many as it has
+        _answer = bank.Length > 1 ? Pick(bank.Where(p => p != _pattern).ToArray()) : _pattern;
+        _third = bank.Length > 2 ? Pick(bank.Where(p => p != _pattern && p != _answer).ToArray()) : _answer;
+        _form = Pick(Forms);
+        _varied = Vary(_pattern);
         _fill = fills.Length > 0 ? Pick(fills) : "";
     }
 
     private string Pick(string[] options) => options[_random.Next(options.Length)];
 
+    private readonly string _varied;
+
+    /// <summary>
+    /// The pattern with one thing changed in its second half: a chug becomes a stab or a stab a chug, a strum turns
+    /// round, a picked note goes to another string. The rhythm stays, so it is still heard as the same pattern.
+    /// </summary>
+    internal string Vary(string pattern)
+    {
+        var starts = Enumerable.Range(pattern.Length / 2, pattern.Length - pattern.Length / 2).Where(i => pattern[i] != '-').ToList();
+        if (starts.Count == 0) return pattern;
+        var at = starts[_random.Next(starts.Count)];
+        var changed = pattern[at] switch
+        {
+            'c' => 'P',
+            'P' => 'c',
+            'D' => 'U',
+            'U' => 'D',
+            >= '1' and <= '5' and var d => (char)('1' + (d - '1' + 1 + _random.Next(3)) % 4),
+            '0' => '2',
+            var other => other,
+        };
+        return pattern[..at] + changed + pattern[(at + 1)..];
+    }
+
+    /// <summary>The pattern of a bar of the section, by the section's form.</summary>
+    private string PatternFor(int bar) => _form[bar % _form.Length] switch
+    {
+        'B' => _answer,
+        'C' => _third,
+        'a' => _varied,
+        _ => _pattern,
+    };
+
     /// <summary>One bar of a chord. <paramref name="fill"/>: the section's last bar, which leads on into the next.</summary>
     public IEnumerable<PhraseStep> Bar(ChordStep chord, Texture texture, bool fill, int bar = 0)
     {
-        var pattern = texture == Texture.Ring ? "R---------------" : fill && _fill.Length > 0 ? _fill : bar % 2 == 1 ? _answer : _pattern;
+        var pattern = texture == Texture.Ring ? "R---------------" : fill && _fill.Length > 0 ? _fill : PatternFor(bar);
         var power = PowerChord(chord);
         var open = _style.OpenChords ? OpenChord(chord) : power;
         foreach (var (token, sixteenths) in Tokens(pattern))

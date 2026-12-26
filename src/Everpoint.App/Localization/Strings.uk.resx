@@ -653,4 +653,9 @@
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Підіймається від куплету до приспіву</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>Коротка інструментальна пауза між частинами</value></data>
   <data name="Create_ExtraBreakdown" xml:space="preserve"><value>Гурт затихає перед останнім приспівом</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Тональність</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Кожна нова пісня отримує тональність навмання; тут можна обрати свою.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Змінити пісню</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Кожна зміна записується одразу, з тими самими рифами.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Темп</value></data>
 </root>

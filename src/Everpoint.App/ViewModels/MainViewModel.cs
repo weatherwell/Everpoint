@@ -316,7 +316,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             if (!SetField(ref _isViewing, value)) return;
             if (value) IsExploring = false; // its dimmed tab would be of no use here
-            OnPropertyChanged(nameof(IsPlayView));
+            OnPropertyChanged(nameof(IsPlayView)); OnPropertyChanged(nameof(ShowsSongTweaks));
             SelectFirstInPlay();
             OnPropertyChanged(nameof(ShowsEditTools));
             OnPropertyChanged(nameof(ShowsNeck));
@@ -596,7 +596,7 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsNotPhraseMode));
             OnPropertyChanged(nameof(UsesRoot));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
-            OnPropertyChanged(nameof(IsPlayView));
+            OnPropertyChanged(nameof(IsPlayView)); OnPropertyChanged(nameof(ShowsSongTweaks));
             OnPropertyChanged(nameof(ShowsEditTools));
             OnPropertyChanged(nameof(ShowsNeck));
             OnPropertyChanged(nameof(SheetRows));

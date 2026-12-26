@@ -491,7 +491,15 @@
                   </ListBox.ItemTemplate>
                   </ListBox>
                   <!-- advanced: the chords of verse and chorus, the mood's own first -->
-                  <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" IsVisible="{Binding IsCreateAdvanced}" ctl:Motion.FadesIn="True">
+                  <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" IsVisible="{Binding IsCreateAdvanced}" ctl:Motion.FadesIn="True">
+                    <TextBlock Grid.Row="3" Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_Key}" VerticalAlignment="Center" Margin="0,0,0,6"
+                               ToolTip.Tip="{x:Static loc:Strings.Create_KeyHint}" />
+                    <ListBox Grid.Row="3" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateKeys}" SelectedItem="{Binding SelectedCreateKey}"
+                             ToolTip.Tip="{x:Static loc:Strings.Create_KeyHint}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
                     <TextBlock Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_VerseChords}" VerticalAlignment="Center" Margin="0,0,0,6" />
                     <ListBox Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateVerseProgressions}" SelectedItem="{Binding SelectedCreateVerse}">
                       <ListBox.ItemTemplate>
@@ -1442,6 +1450,62 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
+            <!-- a song written in Create: its parts changed right here, written in again at once -->
+            <Button DockPanel.Dock="Right" Classes="ghost" Content="{x:Static loc:Strings.Create_Tweak}" IsVisible="{Binding ShowsSongTweaks}"
+                    VerticalAlignment="Center" Margin="10,0,0,0">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Spacing="10" Width="460">
+                    <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_TweakHint}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Mood}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding CreateMoods}" SelectedItem="{Binding SelectedCreateMood}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="1" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_VerseChords}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding CreateVerseProgressions}" SelectedItem="{Binding SelectedCreateVerse}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="2" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_ChorusChords}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding CreateChorusProgressions}" SelectedItem="{Binding SelectedCreateChorus}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="3" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Key}" VerticalAlignment="Center" />
+                      <ListBox Grid.Row="3" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateKeys}" SelectedItem="{Binding SelectedCreateKey}">
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" FontSize="12" /></DataTemplate></ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Grid.Row="4" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Tempo}" VerticalAlignment="Center" />
+                      <ListBox Grid.Row="4" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateFeels}" SelectedItem="{Binding SelectedCreateFeel}">
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" FontSize="12" ToolTip.Tip="{Binding Hint}" /></DataTemplate></ListBox.ItemTemplate>
+                      </ListBox>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding CreateSongParts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CreatePartViewModel">
+                          <Border Classes="mixtrack" Padding="10,8" Margin="0,0,0,6" CornerRadius="10">
+                            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                <Button Classes="ghost" Padding="8,0" Content="−" Command="{Binding LessCommand}" />
+                                <TextBlock Text="{Binding BarsText}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" FontFeatures="+tnum" />
+                                <Button Classes="ghost" Padding="8,0" Content="+" Command="{Binding MoreCommand}" />
+                              </StackPanel>
+                              <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Textures}" SelectedItem="{Binding SelectedTexture}" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="ghost" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Create_AnotherTake}" Command="{Binding AnotherTakeCommand}"
+                            ToolTip.Tip="{x:Static loc:Strings.Tip_AnotherTake}" />
+                  </StackPanel>
+                  </ScrollViewer>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
             <DockPanel x:Name="PlayTitle">
               <TextBlock Text="{Binding SongTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
             </DockPanel>

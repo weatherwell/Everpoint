@@ -653,4 +653,9 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Climbs from the verse into the chorus</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>A short instrumental break between sections</value></data>
   <data name="Create_ExtraBreakdown" xml:space="preserve"><value>The band strips down before the last chorus</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Every new song gets a key by chance; pick one here.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Change the song</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Every change is written in at once, with the same riffs.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Tempo</value></data>
 </root>

@@ -21,6 +21,10 @@ public sealed partial class MainViewModel
     private SongMood _createMood = SongStyles.All[0].Moods[0];
     private string _createVerse = SongStyles.All[0].Moods[0].Verse, _createChorus = SongStyles.All[0].Moods[0].Chorus;
     private int _createSeed = Random.Shared.Next(); // a new song every visit; Another take moves it on
+    private int _createKey = RandomKey(SongStyles.All[0]);
+
+    /// <summary>A key of the style, by chance: songs don't all come out in E.</summary>
+    private static int RandomKey(SongStyle style) => style.Keys[Random.Shared.Next(style.Keys.Count)];
 
     /// <summary>Create is open.</summary>
     public bool IsCreate => _isCreate;
@@ -167,7 +171,10 @@ public sealed partial class MainViewModel
             if (value?.Value is not SongStyle style || ReferenceEquals(style, _createStyle)) return;
             _createStyle = style;
             _createMood = style.Moods[0];
+            _createKey = RandomKey(style);
             ResetParts();
+            OnPropertyChanged(nameof(CreateKeys));
+            OnPropertyChanged(nameof(SelectedCreateKey));
             OnPropertyChanged(nameof(SelectedCreateStyle));
             OnPropertyChanged(nameof(SelectedCreateGenre));
             OnPropertyChanged(nameof(CreateGenreStyles));
@@ -197,6 +204,7 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(SelectedCreateMood));
             OnMoodChanged();
             OnPropertyChanged(nameof(CreateSummary));
+            TweakCreated();
         }
     }
 
@@ -233,6 +241,7 @@ public sealed partial class MainViewModel
             _createVerse = verse;
             OnPropertyChanged(nameof(SelectedCreateVerse));
             OnPropertyChanged(nameof(CreateProgressions));
+            TweakCreated();
         }
     }
 
@@ -245,6 +254,23 @@ public sealed partial class MainViewModel
             _createChorus = chorus;
             OnPropertyChanged(nameof(SelectedCreateChorus));
             OnPropertyChanged(nameof(CreateProgressions));
+            TweakCreated();
+        }
+    }
+
+    /// <summary>The keys the style can be written in; one of them is chosen by chance for every new song.</summary>
+    public IReadOnlyList<Choice> CreateKeys => _createStyle.Keys.Select(k => new Choice(k, _createStyle.KeyName(k), "")).ToList();
+
+    public Choice? SelectedCreateKey
+    {
+        get => CreateKeys.FirstOrDefault(c => (int)c.Value == _createKey);
+        set
+        {
+            if (value?.Value is not int key || key == _createKey) return;
+            _createKey = key;
+            OnPropertyChanged(nameof(SelectedCreateKey));
+            OnPropertyChanged(nameof(CreateSummary));
+            TweakCreated();
         }
     }
 
@@ -272,6 +298,7 @@ public sealed partial class MainViewModel
             _createFeel = feel;
             OnPropertyChanged(nameof(SelectedCreateFeel));
             OnPropertyChanged(nameof(CreateSummaryFacts));
+            TweakCreated();
         }
     }
 
@@ -294,6 +321,8 @@ public sealed partial class MainViewModel
         {
             OnPropertyChanged(nameof(CreateSummaryFacts));
             if (e.PropertyName == nameof(CreatePartViewModel.IsChosen)) OnPropertyChanged(nameof(CreateProgress));
+            if (e.PropertyName is nameof(CreatePartViewModel.Bars) or nameof(CreatePartViewModel.SelectedTexture)) TweakCreated();
+            if (e.PropertyName is nameof(CreatePartViewModel.IsIn)) OnPropertyChanged(nameof(CreateSongParts));
         };
         _createParts[kind] = part;
         return part;
@@ -421,10 +450,10 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The plan as it is chosen on the page now.</summary>
-    public SongPlan CreatePlan(int seed) => new(_createStyle, MoodNow, SectionsNow, seed, _createFeel);
+    public SongPlan CreatePlan(int seed) => new(_createStyle, MoodNow, SectionsNow, seed, _createFeel, Key: _createKey);
 
     /// <summary>What is chosen so far, on the last step.</summary>
-    public string CreateSummary => $"{(_createStyle.GenreName == _createStyle.Name ? _createStyle.Name : $"{_createStyle.GenreName} · {_createStyle.Name}")} · {_createMood.Name}";
+    public string CreateSummary => $"{(_createStyle.GenreName == _createStyle.Name ? _createStyle.Name : $"{_createStyle.GenreName} · {_createStyle.Name}")} · {_createMood.Name} · {_createStyle.KeyName(_createKey)}";
 
     /// <summary>"Intro 4 · Verse 8 · … — 38 bars, about 1:05 at 140 BPM".</summary>
     public string CreateSummaryFacts
@@ -451,7 +480,29 @@ public sealed partial class MainViewModel
         _createdBand = song.Band; // after the phrase is in: opening it let go of any band before
         OnSongChanged();
         SelectedFeaturedMode = _play;
+        OnPropertyChanged(nameof(ShowsSongTweaks));
+        OnPropertyChanged(nameof(CreateSongParts));
         Status = string.Format(Strings.Status_SongCreated, song.Phrase.Title);
+    }
+
+    // ---- Changes on the go: the written song in Play, written again at once with the same riffs ----
+
+    /// <summary>The song on screen was written in Create: its parts can be changed right there in Play.</summary>
+    public bool ShowsSongTweaks => _createdBand is { Count: > 0 } && IsPlayView;
+
+    /// <summary>The parts of the written song, to change in Play.</summary>
+    public IReadOnlyList<CreatePartViewModel> CreateSongParts => MainKinds.Concat(ExtraKinds).Select(Part).Where(p => p.IsIn).ToList();
+
+    private int _tweak;
+
+    /// <summary>Something of the written song changed in Play: once the choices rest a moment, it is written again (same seed, same riffs).</summary>
+    private async void TweakCreated()
+    {
+        if (_isCreate || _createdBand is not { Count: > 0 }) return;
+        var tweak = ++_tweak;
+        await Task.Delay(300);
+        if (tweak != _tweak || _isCreate || _createdBand is not { Count: > 0 }) return;
+        BuildSong(_createSeed);
     }
 
     private void SetCreate(bool value)
@@ -489,7 +540,7 @@ public sealed class CreatePartViewModel : ViewModelBase
         lengths.Add(new Choice(balanced, Strings.Create_LengthBalanced, string.Format(Strings.Create_Bars, balanced)));
         lengths.Add(new Choice(longBars, Strings.Create_LengthLong, string.Format(Strings.Create_Bars, longBars)));
         Lengths = lengths;
-        _bars = balanced;
+        _bars = kind == SongSectionKind.Bridge ? shortBars : balanced; // a bridge passes by: short unless asked
         Textures = style.TexturesFor(kind).Select(t => new Choice(t, Everpoint.Core.Localization.Loc.Get("Texture_" + t), "")).ToList();
         _texture = Textures[0];
         LessCommand = new RelayCommand(() => Bars--);

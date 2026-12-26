@@ -652,4 +652,9 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Steigt von der Strophe zum Refrain auf</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>Eine kurze instrumentale Pause zwischen den Teilen</value></data>
   <data name="Create_ExtraBreakdown" xml:space="preserve"><value>Die Band nimmt sich vor dem letzten Refrain zurück</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Tonart</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Jeder neue Song bekommt zufällig eine Tonart; hier kannst du eine wählen.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Song ändern</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Jede Änderung wird sofort eingeschrieben, mit denselben Riffs.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Tempo</value></data>
 </root>

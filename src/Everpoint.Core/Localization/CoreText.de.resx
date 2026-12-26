@@ -346,4 +346,24 @@
   <data name="Section_PreChorus" xml:space="preserve"><value>Pre-Chorus</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
 <data name="Section_Interlude" xml:space="preserve"><value>Zwischenspiel</value></data>
+<data name="Mood_Defiant" xml:space="preserve"><value>Trotzig</value></data>
+<data name="MoodInfo_Defiant" xml:space="preserve"><value>Hält stand: die Vierte stemmt sich, bevor es nach Hause geht</value></data>
+<data name="Mood_Driving" xml:space="preserve"><value>Treibend</value></data>
+<data name="MoodInfo_Driving" xml:space="preserve"><value>Unerbittlich: zweimal der Grundton, dann die Stufen hinab</value></data>
+<data name="Mood_Menacing" xml:space="preserve"><value>Bedrohlich</value></data>
+<data name="MoodInfo_Menacing" xml:space="preserve"><value>Lauernd und drohend, der Halbton nie weit</value></data>
+<data name="Mood_Highway" xml:space="preserve"><value>Highway</value></data>
+<data name="MoodInfo_Highway" xml:space="preserve"><value>Hard Rock auf offener Straße: einen Ton hoch, zur Vierten, nach Hause</value></data>
+<data name="Mood_Bold" xml:space="preserve"><value>Kühn</value></data>
+<data name="MoodInfo_Bold" xml:space="preserve"><value>Eine helle Dur-Terz, die aufhorchen lässt, dann der große Refrain</value></data>
+<data name="Mood_Gritty" xml:space="preserve"><value>Rau</value></data>
+<data name="MoodInfo_Gritty" xml:space="preserve"><value>Aus Moll geliehen: staubig, lässig, und dann in Dur zu Hause</value></data>
+<data name="Mood_Warm" xml:space="preserve"><value>Warm</value></data>
+<data name="MoodInfo_Warm" xml:space="preserve"><value>Sanfte Schritte die Tonleiter hinauf, ein Refrain wie Zuhause</value></data>
+<data name="Mood_Dreamy" xml:space="preserve"><value>Verträumt</value></data>
+<data name="MoodInfo_Dreamy" xml:space="preserve"><value>Schwebend zwischen hell und wehmütig, landet nie ganz</value></data>
+<data name="Mood_Calm" xml:space="preserve"><value>Ruhig</value></data>
+<data name="MoodInfo_Calm" xml:space="preserve"><value>Schlicht und gleichmäßig, wie ein Lied am Feuer</value></data>
+<data name="Mood_Wistful" xml:space="preserve"><value>Wehmütig</value></data>
+<data name="MoodInfo_Wistful" xml:space="preserve"><value>Beginnt in Moll, blickt zurück und lächelt trotzdem</value></data>
 </root>

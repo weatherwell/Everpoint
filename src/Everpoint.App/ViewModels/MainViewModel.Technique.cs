@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
             }
             OnPropertyChanged(nameof(IsNotTechnique));
             OnPropertyChanged(nameof(SelectedFeaturedMode));
-            OnPropertyChanged(nameof(IsPlayView));
+            OnPropertyChanged(nameof(IsPlayView)); OnPropertyChanged(nameof(ShowsSongTweaks));
             OnPropertyChanged(nameof(ShowsEditTools));
             OnPropertyChanged(nameof(ShowsNeck));
             OnPropertyChanged(nameof(SheetRows));

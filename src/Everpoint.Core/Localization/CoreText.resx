@@ -346,4 +346,24 @@
   <data name="Section_PreChorus" xml:space="preserve"><value>Pre-chorus</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
 <data name="Section_Interlude" xml:space="preserve"><value>Interlude</value></data>
+<data name="Mood_Defiant" xml:space="preserve"><value>Defiant</value></data>
+<data name="MoodInfo_Defiant" xml:space="preserve"><value>Standing its ground: the fourth digs in before the climb home</value></data>
+<data name="Mood_Driving" xml:space="preserve"><value>Driving</value></data>
+<data name="MoodInfo_Driving" xml:space="preserve"><value>Relentless: the tonic hammered twice, then down the steps</value></data>
+<data name="Mood_Menacing" xml:space="preserve"><value>Menacing</value></data>
+<data name="MoodInfo_Menacing" xml:space="preserve"><value>Coiled and threatening, the half step never far away</value></data>
+<data name="Mood_Highway" xml:space="preserve"><value>Highway</value></data>
+<data name="MoodInfo_Highway" xml:space="preserve"><value>Hard rock on the open road: up a step, over to the fourth, home</value></data>
+<data name="Mood_Bold" xml:space="preserve"><value>Bold</value></data>
+<data name="MoodInfo_Bold" xml:space="preserve"><value>A bright major third that turns heads, then the big chorus</value></data>
+<data name="Mood_Gritty" xml:space="preserve"><value>Gritty</value></data>
+<data name="MoodInfo_Gritty" xml:space="preserve"><value>Borrowed from the minor: dusty, swaggering, landing on a big major home</value></data>
+<data name="Mood_Warm" xml:space="preserve"><value>Warm</value></data>
+<data name="MoodInfo_Warm" xml:space="preserve"><value>Gentle steps up the scale, a chorus that feels like home</value></data>
+<data name="Mood_Dreamy" xml:space="preserve"><value>Dreamy</value></data>
+<data name="MoodInfo_Dreamy" xml:space="preserve"><value>Floating between bright and wistful, never quite landing</value></data>
+<data name="Mood_Calm" xml:space="preserve"><value>Calm</value></data>
+<data name="MoodInfo_Calm" xml:space="preserve"><value>Simple and steady, like a song by the fire</value></data>
+<data name="Mood_Wistful" xml:space="preserve"><value>Wistful</value></data>
+<data name="MoodInfo_Wistful" xml:space="preserve"><value>Starts on the minor, looks back, and still smiles</value></data>
 </root>

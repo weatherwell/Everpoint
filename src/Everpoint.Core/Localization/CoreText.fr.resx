@@ -346,4 +346,24 @@
   <data name="Section_PreChorus" xml:space="preserve"><value>Pré-refrain</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
 <data name="Section_Interlude" xml:space="preserve"><value>Interlude</value></data>
+<data name="Mood_Defiant" xml:space="preserve"><value>Rebelle</value></data>
+<data name="MoodInfo_Defiant" xml:space="preserve"><value>Tient bon : le quatrième degré s’arc-boute avant le retour</value></data>
+<data name="Mood_Driving" xml:space="preserve"><value>Implacable</value></data>
+<data name="MoodInfo_Driving" xml:space="preserve"><value>Sans répit : la tonique martelée deux fois, puis la descente</value></data>
+<data name="Mood_Menacing" xml:space="preserve"><value>Menaçant</value></data>
+<data name="MoodInfo_Menacing" xml:space="preserve"><value>Tendu et menaçant, le demi-ton jamais loin</value></data>
+<data name="Mood_Highway" xml:space="preserve"><value>Autoroute</value></data>
+<data name="MoodInfo_Highway" xml:space="preserve"><value>Du hard rock sur la route : un ton plus haut, vers la quarte, retour</value></data>
+<data name="Mood_Bold" xml:space="preserve"><value>Audacieux</value></data>
+<data name="MoodInfo_Bold" xml:space="preserve"><value>Une tierce majeure éclatante qui fait tourner les têtes, puis le grand refrain</value></data>
+<data name="Mood_Gritty" xml:space="preserve"><value>Rugueux</value></data>
+<data name="MoodInfo_Gritty" xml:space="preserve"><value>Emprunté au mineur : poussiéreux, crâneur, retombant sur un grand majeur</value></data>
+<data name="Mood_Warm" xml:space="preserve"><value>Chaleureux</value></data>
+<data name="MoodInfo_Warm" xml:space="preserve"><value>De douces marches vers le haut, un refrain comme à la maison</value></data>
+<data name="Mood_Dreamy" xml:space="preserve"><value>Rêveur</value></data>
+<data name="MoodInfo_Dreamy" xml:space="preserve"><value>Flottant entre lumière et nostalgie, sans jamais vraiment se poser</value></data>
+<data name="Mood_Calm" xml:space="preserve"><value>Calme</value></data>
+<data name="MoodInfo_Calm" xml:space="preserve"><value>Simple et posé, comme une chanson au coin du feu</value></data>
+<data name="Mood_Wistful" xml:space="preserve"><value>Nostalgique</value></data>
+<data name="MoodInfo_Wistful" xml:space="preserve"><value>Commence en mineur, regarde en arrière, et sourit quand même</value></data>
 </root>

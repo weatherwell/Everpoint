@@ -652,4 +652,9 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Monte du couplet vers le refrain</value></data>
   <data name="Create_ExtraInterlude" xml:space="preserve"><value>Une courte pause instrumentale entre les parties</value></data>
   <data name="Create_ExtraBreakdown" xml:space="preserve"><value>Le groupe se dépouille avant le dernier refrain</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Tonalité</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Chaque nouveau morceau reçoit une tonalité au hasard ; choisis-en une ici.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Modifier le morceau</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Chaque changement est écrit aussitôt, avec les mêmes riffs.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Tempo</value></data>
 </root>

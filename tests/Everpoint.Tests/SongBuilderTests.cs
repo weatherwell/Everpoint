@@ -260,7 +260,7 @@ public class CreatePageTests
         Assert.False(vm.IsCovered);
         Assert.True(vm.IsPlayView);
         Assert.Equal(SongStyles.HeavierMetal.Tuning.OpenStringsMidi, vm.Board.Tuning.OpenStringsMidi);
-        Assert.Equal(8 * 7 + 4, vm.Phrase.Bars!.Count);
+        Assert.Equal(8 * 6 + 4 + 4, vm.Phrase.Bars!.Count); // the bridge short
     }
 
     [Fact]
@@ -345,7 +345,7 @@ public class CreatePageTests
         Next(vm);
         Assert.True(vm.IsFinishStep);
         Assert.Equal(100, vm.CreateProgress);
-        Assert.Contains("60", vm.CreateSummaryFacts);
+        Assert.Contains("56", vm.CreateSummaryFacts);
     }
 
     [Fact]
@@ -360,6 +360,48 @@ public class CreatePageTests
         Assert.Equal(mood.Chorus, vm.CreatePlan(1).Mood.Chorus);
         vm.SelectedCreateMood = vm.CreateMoods[1]; // another mood brings its own back
         Assert.Equal(SongStyles.HeavyMetal.Moods[1].Verse, vm.CreatePlan(1).Mood.Verse);
+    }
+
+    [Fact]
+    public void A_song_comes_in_a_key_by_chance_and_one_can_be_chosen()
+    {
+        var vm = OnCreate();
+        Assert.Contains((int)vm.SelectedCreateKey!.Value, SongStyles.HeavyMetal.Keys);
+        vm.SelectedCreateKey = vm.CreateKeys.Single(k => k.Label == "Am");
+        var song = SongBuilder.Build(vm.CreatePlan(5));
+        var last = song.Phrase.Steps[^1];
+        Assert.Equal(9, last.Notes.MinBy(n => n.Midi)!.PitchClass); // home on A
+        Assert.EndsWith("Am", vm.CreateSummary);
+    }
+
+    [Fact]
+    public void A_written_song_can_be_changed_in_Play_and_is_written_again_with_the_same_riffs()
+    {
+        var vm = OnCreate();
+        vm.BuildSongCommand.Execute(null);
+        Assert.True(vm.ShowsSongTweaks);
+        var bars = vm.Phrase.Bars!.Count;
+        var verse = vm.CreateSongParts.Single(p => p.Kind == SongSectionKind.Verse);
+        verse.LessCommand.Execute(null);
+        // written again once the change rests a moment
+        var waited = DateTime.UtcNow;
+        while (vm.Phrase.Bars!.Count == bars && DateTime.UtcNow - waited < TimeSpan.FromSeconds(3)) Thread.Sleep(20);
+        Assert.Equal(bars - 2, vm.Phrase.Bars!.Count); // two verses, a bar shorter each
+        Assert.True(vm.IsPlayView);
+    }
+
+    [Fact]
+    public void Sections_vary_inside_by_a_form_not_one_pattern_over_and_over()
+    {
+        var plan = SongPlan.Default(SongStyles.Rock) with { Sections = [new SectionPlan(SongSectionKind.Verse, 8, Texture.ChuggedChords)] };
+        var distinct = Enumerable.Range(0, 20).Select(seed =>
+        {
+            var phrase = SongBuilder.Build(plan with { Seed = seed }).Phrase;
+            var starts = phrase.StepStarts();
+            return Enumerable.Range(0, 7).Select(b => string.Join(",", phrase.Steps.Where((_, i) => starts[i] >= b * phrase.BarLength - 1e-9 && starts[i] < (b + 1) * phrase.BarLength - 1e-9)
+                .Select(st => $"{st.Duration}{st.Notes.Count}{st.Notes.Any(n => n.Style?.PalmMute == true)}"))).Distinct().Count();
+        }).ToList();
+        Assert.Contains(distinct, d => d >= 3); // some sections have three or more different bars
     }
 
     [Fact]
