@@ -1550,9 +1550,15 @@
               </Image>
               <Image Classes="logo" Source="avares://Everpoint.App/Assets/logo-mark.png" Width="64" Height="64" />
             </Panel>
-            <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="White">
-              <TextBlock.Effect><DropShadowEffect Color="#C98BFF" BlurRadius="22" OffsetX="0" OffsetY="0" Opacity="0.9" /></TextBlock.Effect>
-            </TextBlock>
+            <!-- the name and, under it, what it is and where: in a video the logo alone could be anything -->
+            <StackPanel VerticalAlignment="Center" Spacing="0">
+              <TextBlock Text="{x:Static loc:Strings.AppTitle}" FontSize="32" FontWeight="SemiBold" Foreground="White">
+                <TextBlock.Effect><DropShadowEffect Color="#C98BFF" BlurRadius="22" OffsetX="0" OffsetY="0" Opacity="0.9" /></TextBlock.Effect>
+              </TextBlock>
+              <TextBlock Text="{x:Static loc:Strings.Stage_Tagline}" FontSize="15" FontWeight="Medium" Foreground="#E6FFFFFF" Margin="1,0,0,0">
+                <TextBlock.Effect><DropShadowEffect Color="#000000" BlurRadius="6" OffsetX="0" OffsetY="1" Opacity="0.8" /></TextBlock.Effect>
+              </TextBlock>
+            </StackPanel>
           </StackPanel>
         </Panel>
         <!-- the video's handles: outside it, since the video itself takes the pointer (YouTube's own player) -->

@@ -629,4 +629,5 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Theme_Neon" xml:space="preserve"><value>Neon</value></data>
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Leuchtendes Logo</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Das Logo in der Ecke leuchtet und atmet langsam</value></data>
+  <data name="Stage_Tagline" xml:space="preserve"><value>Kostenloser Tab-Editor &amp; Griffbrett-Visualisierung: everpoint.me</value></data>
 </root>

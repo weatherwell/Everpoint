@@ -630,4 +630,5 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Theme_Neon" xml:space="preserve"><value>Neon</value></data>
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Glowing logo</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>The logo in the corner glows and slowly breathes</value></data>
+  <data name="Stage_Tagline" xml:space="preserve"><value>Free Tabs Editor &amp; Fretboard Visualization: everpoint.me</value></data>
 </root>

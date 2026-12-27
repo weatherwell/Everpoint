@@ -629,4 +629,5 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Theme_Neon" xml:space="preserve"><value>Néon</value></data>
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Logo lumineux</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Le logo dans le coin brille et respire lentement</value></data>
+  <data name="Stage_Tagline" xml:space="preserve"><value>Éditeur de tablatures gratuit &amp; visualisation du manche : everpoint.me</value></data>
 </root>
