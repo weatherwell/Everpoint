@@ -631,4 +631,5 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Glowing logo</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>The logo in the corner glows and slowly breathes</value></data>
   <data name="Stage_Tagline" xml:space="preserve"><value>Free Tabs Editor &amp; Fretboard Visualization: everpoint.me</value></data>
+  <data name="Tip_VideoShiftType" xml:space="preserve"><value>Type the shift in seconds, e.g. 12.5 or −3, then Enter. It can't go past the video's length.</value></data>
 </root>

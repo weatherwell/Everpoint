@@ -589,6 +589,12 @@
       <Setter Property="Background" Value="#1EFFFFFF" />
       <Setter Property="BorderBrush" Value="#BE9BFF" />
     </Style>
+    <!-- the video's shift typed in: seconds, with a sign and hundredths -->
+    <Style Selector="TextBox.tempo.shiftfield">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Width" Value="58" />
+      <Setter Property="MaxLength" Value="9" />
+    </Style>
     <Style Selector="Button.tempostep">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />

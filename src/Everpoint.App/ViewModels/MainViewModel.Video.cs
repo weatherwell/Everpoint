@@ -60,11 +60,36 @@ public partial class MainViewModel
     public ICommand ShiftVideoCommand => _shiftVideoCommand ??= new RelayCommand(p =>
     {
         if (_videoId is null || !double.TryParse(p as string, NumberStyles.Float, CultureInfo.InvariantCulture, out var by)) return;
-        _videoShift = Math.Clamp(Math.Round(_videoShift + by, 2), -MaxVideoShift, MaxVideoShift);
+        ShiftVideoTo(_videoShift + by);
+    });
+
+    /// <summary>
+    /// The shift typed in, in seconds (a comma or a long minus will do): any value, as long as it stays within the
+    /// video. Something that isn't a number gives way to the shift as it is.
+    /// </summary>
+    public string VideoShiftField
+    {
+        get => VideoShiftText;
+        set
+        {
+            var text = (value ?? "").Trim().Replace('−', '-').Replace(',', '.').Replace("s", "").Replace("с", "");
+            if (_videoId is not null && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var shift) && double.IsFinite(shift))
+                ShiftVideoTo(shift);
+            else OnPropertyChanged(nameof(VideoShiftField));
+        }
+    }
+
+    /// <summary>How far the shift may go: the video's own length once the player knows it.</summary>
+    private double VideoShiftLimit => _video?.Duration is > 0 and var length ? length : MaxVideoShift;
+
+    private void ShiftVideoTo(double shift)
+    {
+        _videoShift = Math.Clamp(Math.Round(shift, 2), -VideoShiftLimit, VideoShiftLimit);
         OnPropertyChanged(nameof(VideoShiftText));
+        OnPropertyChanged(nameof(VideoShiftField));
         SyncVideo(); // heard at once: the video runs on, the tabs move against it
         _ = StoreVideoSoonAsync();
-    });
+    }
 
     public ICommand ChangeVideoCommand => _changeVideoCommand ??= new RelayCommand(() => _ = AskVideoAsync());
 
@@ -127,7 +152,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(IsVideoOn));
         OnPropertyChanged(nameof(ShowsVideo));
         OnPropertyChanged(nameof(IsSynthesised));
-        OnPropertyChanged(nameof(VideoShiftText));
+        OnPropertyChanged(nameof(VideoShiftText)); OnPropertyChanged(nameof(VideoShiftField));
     }
 
     /// <summary>Tells the sound which recording the next start is heard from and how it lies over the song.</summary>

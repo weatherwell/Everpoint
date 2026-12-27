@@ -1114,7 +1114,8 @@
                         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsVideo}" Margin="2,2,0,4">
                           <TextBlock Text="{x:Static loc:Strings.Video_Shift}" Classes="muted" FontSize="12" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShift}" />
                           <RepeatButton Classes="shift" Content="−" Width="30" Command="{Binding ShiftVideoCommand}" CommandParameter="-0.05" />
-                          <TextBlock Text="{Binding VideoShiftText}" FontSize="13" MinWidth="40" TextAlignment="Center" VerticalAlignment="Center" />
+                          <TextBox Classes="tempo shiftfield" Text="{Binding VideoShiftField, UpdateSourceTrigger=LostFocus}" KeyDown="OnShiftKey" GotFocus="OnTempoFocus"
+                                   LostFocus="OnShiftLeft" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShiftType}" />
                           <RepeatButton Classes="shift" Content="+" Width="30" Command="{Binding ShiftVideoCommand}" CommandParameter="0.05" />
                           <Button Classes="foot" Padding="8,4" Content="{x:Static loc:Strings.Video_Change}" Command="{Binding ChangeVideoCommand}" />
                           <Button Classes="foot" Padding="8,4" Content="{x:Static loc:Strings.Video_Remove}" Command="{Binding RemoveVideoCommand}" />
@@ -1446,7 +1447,8 @@
               <StackPanel Spacing="4" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShift}">
                 <TextBlock Text="{x:Static loc:Strings.Video_Shift}" Classes="muted" FontSize="11" TextAlignment="Center" />
                 <RepeatButton Classes="shift" Content="+" Command="{Binding ShiftVideoCommand}" CommandParameter="0.05" />
-                <TextBlock Text="{Binding VideoShiftText}" FontSize="13" TextAlignment="Center" />
+                <TextBox Classes="tempo shiftfield" HorizontalAlignment="Center" Text="{Binding VideoShiftField, UpdateSourceTrigger=LostFocus}" KeyDown="OnShiftKey"
+                         GotFocus="OnTempoFocus" LostFocus="OnShiftLeft" ToolTip.Tip="{x:Static loc:Strings.Tip_VideoShiftType}" />
                 <RepeatButton Classes="shift" Content="−" Command="{Binding ShiftVideoCommand}" CommandParameter="-0.05" />
               </StackPanel>
               <StackPanel Grid.Row="2" Spacing="4">

@@ -79,6 +79,7 @@ public class VideoTests : IDisposable
         public double Rate = 1;
         public int Seeks;
         public double Time { get; set; }
+        public double Duration { get; set; }
         public bool IsRunning { get; set; }
         public event Action<VideoEvent>? Changed;
         public void Load(string id) => Id = id;
@@ -187,6 +188,23 @@ public class VideoTests : IDisposable
         Assert.Equal(0, sound.PictureWhole);
         Assert.Equal(2, video.Time, 6);
         Assert.True(sound.IsPhrasePlaying);
+    }
+
+    [Fact]
+    public void The_shift_can_be_typed_in_but_not_past_the_video()
+    {
+        var (vm, video, _) = App();
+        vm.ImportCommand.Execute(null);
+        vm.IsVideoOn = true;
+        video.Duration = 200;
+        vm.VideoShiftField = "12,5";
+        Assert.Equal("+12.50", vm.VideoShiftText);
+        vm.VideoShiftField = "−3";
+        Assert.Equal("−3.00", vm.VideoShiftText);
+        vm.VideoShiftField = "nonsense";
+        Assert.Equal("−3.00", vm.VideoShiftField);
+        vm.VideoShiftField = "900";
+        Assert.Equal("+200.00", vm.VideoShiftText);
     }
 
     [Fact]

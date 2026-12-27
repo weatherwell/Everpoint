@@ -509,6 +509,23 @@ public partial class MainView : UserControl
         e.Handled = true;
     }
 
+    /// <summary>The shift field let go: whatever it took or refused, it shows the shift as it is now.</summary>
+    private void OnShiftLeft(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is TextBox box && DataContext is MainViewModel vm)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => box.Text = vm.VideoShiftField);
+    }
+
+    /// <summary>Enter takes the typed shift, Escape puts the shown one back.</summary>
+    private void OnShiftKey(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (sender is not TextBox box || e.Key is not (Avalonia.Input.Key.Enter or Avalonia.Input.Key.Escape)) return;
+        if (e.Key == Avalonia.Input.Key.Escape && DataContext is MainViewModel vm) box.Text = vm.VideoShiftField;
+        Focusable = true;
+        Focus();
+        e.Handled = true;
+    }
+
     /// <summary>
     /// The settings menu is built once, unseen, soon after the start: its first opening then costs no more than any other.
     /// </summary>

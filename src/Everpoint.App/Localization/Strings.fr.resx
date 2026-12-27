@@ -630,4 +630,5 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Logo lumineux</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Le logo dans le coin brille et respire lentement</value></data>
   <data name="Stage_Tagline" xml:space="preserve"><value>Éditeur de tablatures gratuit &amp; visualisation du manche : everpoint.me</value></data>
+  <data name="Tip_VideoShiftType" xml:space="preserve"><value>Saisis le décalage en secondes, p. ex. 12.5 ou −3, puis Entrée. Pas plus que la durée de la vidéo.</value></data>
 </root>

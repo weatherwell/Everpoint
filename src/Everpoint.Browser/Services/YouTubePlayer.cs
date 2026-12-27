@@ -25,6 +25,7 @@ internal sealed partial class YouTubePlayer : IVideoPlayer
     public void Seek(double seconds) => SeekVideo(seconds);
     public void SetRate(double rate) => Rate(rate);
     public double Time => TimeNow();
+    public double Duration => DurationNow();
     public bool IsRunning => Running();
 
     [JSImport("start", Module)] private static partial void Start([JSMarshalAs<JSType.Function<JSType.Number>>] Action<int> changed);
@@ -36,6 +37,7 @@ internal sealed partial class YouTubePlayer : IVideoPlayer
     [JSImport("seek", Module)] private static partial void SeekVideo(double seconds);
     [JSImport("rate", Module)] private static partial void Rate(double rate);
     [JSImport("time", Module)] private static partial double TimeNow();
+    [JSImport("duration", Module)] private static partial double DurationNow();
     [JSImport("running", Module)] private static partial bool Running();
     [JSImport("place", Module)]
     private static partial void Put(double x, double y, double width, double height, double left, double top, double windowWidth, double windowHeight, bool shown);

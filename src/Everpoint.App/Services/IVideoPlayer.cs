@@ -34,6 +34,8 @@ public interface IVideoPlayer
 
     /// <summary>The moment of the video being heard now, in its own seconds. Stands still while the video loads.</summary>
     double Time { get; }
+    /// <summary>The video's length in seconds; 0 while it isn't known yet.</summary>
+    double Duration => 0;
     /// <summary>Really running: not paused, not waiting for data.</summary>
     bool IsRunning { get; }
 

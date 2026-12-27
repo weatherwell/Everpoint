@@ -123,6 +123,9 @@ export function time() {
   return jump.to; // until the player gets there it still tells the old time
 }
 
+/** The video's length in seconds, 0 until the player knows it. */
+export function duration() { return ready ? player.getDuration() || 0 : 0; }
+
 export function running() { return ready && !jump && player.getPlayerState() === 1; }
 
 let last = null;
