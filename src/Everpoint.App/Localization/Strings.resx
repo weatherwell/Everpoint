@@ -634,4 +634,5 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Type the shift in seconds, e.g. 12.5 or −3, then Enter. It can't go past the video's length.</value></data>
   <data name="Stage_Vertical" xml:space="preserve"><value>Vertical frame (9:16) for phones: the same picture in the middle, the gradient above and below. Crop the recording along the dashed lines</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Turn the neck; its ends stay past the edges</value></data>
+  <data name="Stage_NeckEnd" xml:space="preserve"><value>Drag inwards to push this end of the neck out of the picture: only the frets in use stay, larger</value></data>
 </root>

@@ -634,4 +634,5 @@
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Введіть зсув у секундах, напр. 12.5 або −3, і натисніть Enter. Не більше за довжину відео.</value></data>
   <data name="Stage_Vertical" xml:space="preserve"><value>Вертикальний кадр (9:16) для телефонів: та сама картинка посередині, градієнт зверху і знизу. Обріжте запис по пунктиру</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Повернути гриф; його кінці лишаються за краями</value></data>
+  <data name="Stage_NeckEnd" xml:space="preserve"><value>Тягніть усередину, щоб винести цей кінець грифа за кадр: лишаться тільки потрібні лади, більші</value></data>
 </root>

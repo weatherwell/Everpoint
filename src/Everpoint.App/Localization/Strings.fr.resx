@@ -633,4 +633,5 @@ L’index ne doit **jamais toucher la corde au-dessus de celle jouée** (par exe
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Saisis le décalage en secondes, p. ex. 12.5 ou −3, puis Entrée. Pas plus que la durée de la vidéo.</value></data>
   <data name="Stage_Vertical" xml:space="preserve"><value>Cadre vertical (9:16) pour téléphone : la même image au milieu, le dégradé au-dessus et en dessous. Recadre l'enregistrement le long des pointillés</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Tourner le manche ; ses bouts restent hors du cadre</value></data>
+  <data name="Stage_NeckEnd" xml:space="preserve"><value>Tire vers l'intérieur pour sortir ce bout du manche du cadre : seules les cases jouées restent, plus grandes</value></data>
 </root>

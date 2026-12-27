@@ -1535,7 +1535,7 @@
                  Stroke="#80FFFFFF" StrokeThickness="1" StrokeDashArray="4,4" />
       <!-- the picture: the page's size; in the vertical frame shrunk into its middle, the gradient going on above and below -->
       <Panel x:Name="StageFrame" ClipToBounds="True">
-      <Panel x:Name="StageNeck" VerticalAlignment="Center" />
+      <Panel x:Name="StageNeck" VerticalAlignment="Top" />
       <Canvas x:Name="StageCanvas">
         <!-- the logo: dragged by itself, its size by the corner handle -->
         <Panel x:Name="StageBrand" Cursor="SizeAll">
@@ -1576,6 +1576,13 @@
         </Border>
         <Border x:Name="VideoSizer" Classes="stagehandle" Width="22" Height="22" CornerRadius="11" Cursor="BottomRightCorner" ToolTip.Tip="{x:Static loc:Strings.Stage_Resize}">
           <Path Width="9" Height="9" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M9,0 L0,9 M9,5 L5,9" />
+        </Border>
+        <!-- the neck's ends: dragged inwards they push that end out of the picture, so only the frets in use show, larger -->
+        <Border x:Name="NeckStart" Classes="stagehandle" Width="26" Height="26" CornerRadius="13" Cursor="SizeWestEast" ToolTip.Tip="{x:Static loc:Strings.Stage_NeckEnd}">
+          <Path Width="10" Height="10" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M0,5 L10,5 M3,2 L0,5 L3,8 M7,2 L10,5 L7,8" />
+        </Border>
+        <Border x:Name="NeckEnd" Classes="stagehandle" Width="26" Height="26" CornerRadius="13" Cursor="SizeWestEast" ToolTip.Tip="{x:Static loc:Strings.Stage_NeckEnd}">
+          <Path Width="10" Height="10" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M0,5 L10,5 M3,2 L0,5 L3,8 M7,2 L10,5 L7,8" />
         </Border>
         <Border x:Name="BrandSizer" Classes="stagehandle" Width="22" Height="22" CornerRadius="11" Cursor="BottomRightCorner" ToolTip.Tip="{x:Static loc:Strings.Stage_Resize}">
           <Path Width="9" Height="9" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M9,0 L0,9 M9,5 L5,9" />

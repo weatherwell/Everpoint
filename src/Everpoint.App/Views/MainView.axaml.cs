@@ -692,7 +692,7 @@ public partial class MainView : UserControl
     private static double _neckAngle;
 
     /// <summary>What a press on the stage is dragging: the video, its size, the logo, its size; or nothing.</summary>
-    private enum StageDrag { None, Video, VideoSize, Brand, BrandSize }
+    private enum StageDrag { None, Video, VideoSize, Brand, BrandSize, NeckStart, NeckEnd }
     private StageDrag _drag;
     private Avalonia.Point _dragFrom;
     private (Avalonia.Point At, double Size) _stageDragStart;
@@ -801,10 +801,14 @@ public partial class MainView : UserControl
     private void LayoutStage()
     {
         if (!_staged || Stage.Bounds.Width < 10) return;
-        var (w, h) = (Stage.Bounds.Width, Stage.Bounds.Height);
+        var (w, h, oy, hv) = StageBox();
 
-        // the frame: the whole picture, or in the vertical frame the same picture shrunk to its width, in the middle
+        // the frame: the whole picture, or in the vertical frame the same picture shrunk to its width, the frame then
+        // as tall as the screen: what was the picture sits in its middle, the video and the logo can go anywhere in it
         var scale = StageScale;
+        var spare = -(hv - h) / 2;
+        var frameMargin = new Avalonia.Thickness(0, spare, 0, spare);
+        if (StageFrame.Margin != frameMargin) StageFrame.Margin = frameMargin;
         if (StageFrame.RenderTransform is not Avalonia.Media.ScaleTransform { ScaleX: var fs } || Math.Abs(fs - scale) > 0.0001)
         {
             StageFrame.RenderTransformOrigin = new Avalonia.RelativePoint(0.5, 0.5, Avalonia.RelativeUnit.Relative);
@@ -816,13 +820,14 @@ public partial class MainView : UserControl
             (StageCrop.Width, StageCrop.Height) = (Math.Round(h * 9 / 16), h);
 
         // the logo
+        var brandScale = Math.Min(_brandScale, BrandScaleMost(w));
         StageBrand.RenderTransformOrigin = new Avalonia.RelativePoint(0, 0, Avalonia.RelativeUnit.Relative);
-        if (StageBrand.RenderTransform is not Avalonia.Media.ScaleTransform { ScaleX: var sx } || Math.Abs(sx - _brandScale) > 0.001)
-            StageBrand.RenderTransform = new Avalonia.Media.ScaleTransform(_brandScale, _brandScale);
-        var brand = StageBrand.DesiredSize * _brandScale;
+        if (StageBrand.RenderTransform is not Avalonia.Media.ScaleTransform { ScaleX: var sx } || Math.Abs(sx - brandScale) > 0.001)
+            StageBrand.RenderTransform = new Avalonia.Media.ScaleTransform(brandScale, brandScale);
+        var brand = StageBrand.DesiredSize * brandScale;
         var brandAt = _brandAt ?? new Avalonia.Point(0.5, (brand.Height / 2 + (_compact ? 14 : 24)) / h);
         var bx = Math.Clamp(brandAt.X * w - brand.Width / 2, 0, Math.Max(0, w - brand.Width));
-        var by = Math.Clamp(brandAt.Y * h - brand.Height / 2, 0, Math.Max(0, h - brand.Height));
+        var by = Math.Clamp(oy + brandAt.Y * h - brand.Height / 2, 0, Math.Max(0, hv - brand.Height));
         Put(StageBrand, bx, by);
         Put(BrandSizer, bx + brand.Width - 14, by + brand.Height - 14);
 
@@ -831,61 +836,98 @@ public partial class MainView : UserControl
         VideoGrip.IsVisible = VideoSizer.IsVisible = shows;
         // with a video the neck goes a little lower, the video gets the room above it
         var top = shows ? Math.Round(h * 0.26) : 0;
-        PlaceNeck(w, h, top);
+        var neckTop = PlaceNeck(w, hv, oy + top + (h - top) / 2);
         if (!shows) return;
         // the first time: between the logo and the neck, as large as the room there allows (360 high at most)
         var gap = _compact ? 16 : 28;
-        var neckTop = StageNeck.Bounds.Height > 0 ? StageNeck.Bounds.Top : h / 2;
         var vh = VideoHeightLimit(_videoHeight > 0 ? _videoHeight : Math.Min(_compact ? w / Wide : 360, neckTop - by - brand.Height - 2 * gap));
         var vw = Math.Round(vh * Wide);
-        var videoAt = _videoAt ?? new Avalonia.Point(0.5, Math.Max(by + brand.Height + gap + vh / 2, neckTop - gap - vh / 2) / h);
+        var videoAt = _videoAt ?? new Avalonia.Point(0.5, (Math.Max(by + brand.Height + gap + vh / 2, neckTop - gap - vh / 2) - oy) / h);
         var vx = Math.Clamp(videoAt.X * w - vw / 2, 0, Math.Max(0, w - vw));
-        var vy = Math.Clamp(videoAt.Y * h - vh / 2, 0, Math.Max(0, h - vh));
+        var vy = Math.Clamp(oy + videoAt.Y * h - vh / 2, 0, Math.Max(0, hv - vh));
         if (Math.Abs(VideoCard.Width - vw) > 0.5 || double.IsNaN(VideoCard.Width)) VideoCard.Width = vw;
         if (Math.Abs(VideoCard.Height - vh) > 0.5 || double.IsNaN(VideoCard.Height)) VideoCard.Height = vh;
         Put(VideoCard, vx, vy);
         // the grip above the video's middle (below it when there is no room above), the size handle off its lower right corner
         Put(VideoGrip, vx + vw / 2 - VideoGrip.Width / 2, vy >= 26 ? vy - 24 : vy + vh + 6);
-        Put(VideoSizer, Math.Min(w - VideoSizer.Width, vx + vw + 2), Math.Min(h - VideoSizer.Height, vy + vh + 2));
+        Put(VideoSizer, Math.Min(w - VideoSizer.Width, vx + vw + 2), Math.Min(hv - VideoSizer.Height, vy + vh + 2));
     }
+
+    /// <summary>
+    /// The picture in its own units: its width and the height of what fills the screen when wide (w, h), where that
+    /// sits in the frame (oy) and the frame's whole height (hv): taller in the vertical frame, the same otherwise.
+    /// </summary>
+    private (double W, double H, double Oy, double Hv) StageBox()
+    {
+        var (w, h) = (Stage.Bounds.Width, Stage.Bounds.Height);
+        var hv = h / StageScale;
+        return (w, h, (hv - h) / 2, hv);
+    }
+
+    /// <summary>The logo as large as the width allows in the vertical frame (it is shrunk there); otherwise a little over its own size.</summary>
+    private double BrandScaleMost(double w) =>
+        _stageVertical && StageBrand.DesiredSize.Width > 0 ? Math.Max(1.2, w * 0.96 / StageBrand.DesiredSize.Width) : 1.2;
 
     /// <summary>How much the picture is shrunk: in the vertical frame, to fit 9:16 of the screen's height.</summary>
     private double StageScale => _stageVertical && Stage.Bounds.Width > 0 ? Math.Min(1, Stage.Bounds.Height * 9 / 16 / Stage.Bounds.Width) : 1;
 
+    // how far each end of the neck was pushed out of the picture by hand (along the neck), to show only the frets in use, larger
+    private static double _neckOutStart, _neckOutEnd;
+
     /// <summary>
-    /// The neck across the picture at its angle: turned about its middle, and as long as it takes for its ends to stay
-    /// past the picture's edges (the first and the last fret a little cut off), so it never ends inside it.
+    /// The neck across the picture at its angle, turned about the point (w/2, cy): as long as it takes for its ends to
+    /// stay past the picture's edges (the first and the last fret a little cut off when turned), and longer by what
+    /// its ends were pushed out by hand. Its handles go where it leaves the picture. Returns the neck's top.
     /// </summary>
-    private void PlaceNeck(double w, double h, double top)
+    private double PlaceNeck(double w, double h, double cy)
     {
         var thick = StageNeck.Bounds.Height;
         var angle = _neckAngle % 360;
-        var length = w;
+        var cx = w / 2;
+        var rad = angle * Math.PI / 180;
+        var (ux, uy) = (Math.Cos(rad), Math.Sin(rad));
+        var (nx, ny) = (-uy, ux);
+        double Exit(double px, double py, double dx, double dy)
+        {
+            var t = double.MaxValue;
+            if (dx > 1e-9) t = Math.Min(t, (w - px) / dx); else if (dx < -1e-9) t = Math.Min(t, -px / dx);
+            if (dy > 1e-9) t = Math.Min(t, (h - py) / dy); else if (dy < -1e-9) t = Math.Min(t, -py / dy);
+            return Math.Max(0, t);
+        }
+        var half = w / 2;
         if (angle % 180 != 0 && thick > 0)
         {
-            var (cx, cy) = (w / 2, top + (h - top) / 2);
-            var rad = angle * Math.PI / 180;
-            var (ux, uy) = (Math.Cos(rad), Math.Sin(rad));
-            var (nx, ny) = (-uy, ux);
-            double Exit(double px, double py, double dx, double dy)
-            {
-                var t = double.MaxValue;
-                if (dx > 1e-9) t = Math.Min(t, (w - px) / dx); else if (dx < -1e-9) t = Math.Min(t, -px / dx);
-                if (dy > 1e-9) t = Math.Min(t, (h - py) / dy); else if (dy < -1e-9) t = Math.Min(t, -py / dy);
-                return Math.Max(0, t);
-            }
-            var half = 0.0;
+            half = 0;
             foreach (var o in new[] { -thick / 2, thick / 2 })
             foreach (var s in new[] { -1, 1 })
                 half = Math.Max(half, Exit(cx + o * nx, cy + o * ny, s * ux, s * uy));
-            length = Math.Round(half * 2 * 1.03); // a little past: the end frets are eaten, the ends never show
+            half = Math.Round(half * 1.03); // a little past: the end frets are eaten, the ends never show
         }
-        var side = -(length - w) / 2;
-        var margin = new Avalonia.Thickness(side, top, side, 0);
+        var (start, end) = (_neckOutStart, _neckOutEnd);
+        var length = 2 * half + start + end;
+        var neckTop = cy - thick / 2;
+        var margin = new Avalonia.Thickness(cx - half - start, neckTop, w - (cx + half + end), 0);
         if (StageNeck.Margin != margin) StageNeck.Margin = margin;
-        StageNeck.RenderTransformOrigin = new Avalonia.RelativePoint(0.5, 0.5, Avalonia.RelativeUnit.Relative);
-        if (StageNeck.RenderTransform is not Avalonia.Media.RotateTransform { Angle: var a } || Math.Abs(a - angle) > 0.01)
+        // turned about the picture's point, not the neck's own middle: pushing one end out keeps the rest in place
+        var origin = new Avalonia.RelativePoint(length > 0 ? (half + start) / length : 0.5, 0.5, Avalonia.RelativeUnit.Relative);
+        if (StageNeck.RenderTransformOrigin != origin) StageNeck.RenderTransformOrigin = origin;
+        if (StageNeck.RenderTransform is Avalonia.Media.RotateTransform { Angle: var a } ? Math.Abs(a - angle) > 0.01 : angle != 0)
             StageNeck.RenderTransform = angle == 0 ? null : new Avalonia.Media.RotateTransform(angle);
+        // the handles: where the neck's middle line leaves the picture, a little inside
+        var (back, ahead) = (Exit(cx, cy, -ux, -uy), Exit(cx, cy, ux, uy));
+        PutRound(NeckStart, cx - ux * back, cy - uy * back, w, h);
+        PutRound(NeckEnd, cx + ux * ahead, cy + uy * ahead, w, h);
+        _neckAxis = (ux, uy);
+        return neckTop;
+    }
+
+    private (double X, double Y) _neckAxis = (1, 0);
+
+    /// <summary>A round handle with its middle at a point, kept inside the picture.</summary>
+    private static void PutRound(Control handle, double x, double y, double w, double h)
+    {
+        var r = handle.Width / 2;
+        Put(handle, Math.Clamp(x, r + 4, w - r - 4) - r, Math.Clamp(y, r + 4, h - r - 4) - r);
     }
 
     private void OnStageVertical(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -923,7 +965,8 @@ public partial class MainView : UserControl
         if (Within(e.Source as Visual, StageLeave) || Within(e.Source as Visual, StageTools)) return;
         // by where the press is, not by what took it: a faded handle is still there to be taken
         var p = e.GetPosition(StageCanvas);
-        var size = StageBrand.DesiredSize * _brandScale;
+        var brandScale = Math.Min(_brandScale, BrandScaleMost(StageBox().W));
+        var size = StageBrand.DesiredSize * brandScale;
         var brand = new Rect(Canvas.GetLeft(StageBrand), Canvas.GetTop(StageBrand), size.Width, size.Height);
         var video = new Rect(Canvas.GetLeft(VideoCard), Canvas.GetTop(VideoCard), VideoCard.Bounds.Width, VideoCard.Bounds.Height);
         bool On(Control handle) => handle.IsVisible
@@ -932,7 +975,9 @@ public partial class MainView : UserControl
         {
             _ when On(VideoGrip) => (StageDrag.Video, (video.Center, 0.0)),
             _ when On(VideoSizer) => (StageDrag.VideoSize, (video.Center, video.Height)),
-            _ when On(BrandSizer) => (StageDrag.BrandSize, (brand.Center, _brandScale)),
+            _ when On(BrandSizer) => (StageDrag.BrandSize, (brand.Center, brandScale)),
+            _ when On(NeckStart) => (StageDrag.NeckStart, (default(Avalonia.Point), _neckOutStart)),
+            _ when On(NeckEnd) => (StageDrag.NeckEnd, (default(Avalonia.Point), _neckOutEnd)),
             _ when brand.Contains(p) => (StageDrag.Brand, (brand.Center, 0.0)),
             _ => (StageDrag.None, default),
         };
@@ -951,32 +996,40 @@ public partial class MainView : UserControl
     {
         ShowStageHandles();
         if (_drag == StageDrag.None) return;
-        var (w, h) = (Stage.Bounds.Width, Stage.Bounds.Height);
+        var (w, h, oy, _) = StageBox();
         var d = e.GetPosition(StageFrame) - _dragFrom;
+        var along = d.X * _neckAxis.X + d.Y * _neckAxis.Y;
         var (at, size) = _stageDragStart;
         switch (_drag)
         {
             case StageDrag.Video:
-                _videoAt = new Avalonia.Point((at.X + d.X) / w, (at.Y + d.Y) / h);
+                _videoAt = new Avalonia.Point((at.X + d.X) / w, (at.Y + d.Y - oy) / h);
                 break;
             case StageDrag.Brand:
-                _brandAt = new Avalonia.Point((at.X + d.X) / w, (at.Y + d.Y) / h);
+                _brandAt = new Avalonia.Point((at.X + d.X) / w, (at.Y + d.Y - oy) / h);
+                break;
+            // an end dragged inwards pushes that end further out: the frets left in the picture grow
+            case StageDrag.NeckStart:
+                _neckOutStart = Math.Clamp(size + along * 2, 0, w * 3);
+                break;
+            case StageDrag.NeckEnd:
+                _neckOutEnd = Math.Clamp(size - along * 2, 0, w * 3);
                 break;
             case StageDrag.VideoSize:
             {
                 // the upper left corner stays: the middle moves by half the growth
                 var grown = VideoHeightLimit(size + Math.Max(d.Y, d.X / Wide)) - size;
                 _videoHeight = size + grown;
-                _videoAt = new Avalonia.Point((at.X + grown * Wide / 2) / w, (at.Y + grown / 2) / h);
+                _videoAt = new Avalonia.Point((at.X + grown * Wide / 2) / w, (at.Y + grown / 2 - oy) / h);
                 break;
             }
             case StageDrag.BrandSize:
             {
                 var natural = StageBrand.DesiredSize;
-                var scale = Math.Clamp(size + d.X / Math.Max(1, natural.Width), 0.4, 1.2);
+                var scale = Math.Clamp(size + d.X / Math.Max(1, natural.Width), 0.4, BrandScaleMost(w));
                 var grown = natural * (scale - size);
                 _brandScale = scale;
-                _brandAt = new Avalonia.Point((at.X + grown.Width / 2) / w, (at.Y + grown.Height / 2) / h);
+                _brandAt = new Avalonia.Point((at.X + grown.Width / 2) / w, (at.Y + grown.Height / 2 - oy) / h);
                 break;
             }
         }
@@ -1011,7 +1064,7 @@ public partial class MainView : UserControl
 
     private void SetHandles(double opacity)
     {
-        foreach (var handle in new Control[] { StageLeave, StageTools, StageCrop, VideoGrip, VideoSizer, BrandSizer }) handle.Opacity = opacity;
+        foreach (var handle in new Control[] { StageLeave, StageTools, StageCrop, VideoGrip, VideoSizer, BrandSizer, NeckStart, NeckEnd }) handle.Opacity = opacity;
     }
 
     // ---- the colour theme ----

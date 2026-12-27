@@ -633,4 +633,5 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Verschiebung in Sekunden eingeben, z. B. 12.5 oder −3, dann Enter. Nicht länger als das Video.</value></data>
   <data name="Stage_Vertical" xml:space="preserve"><value>Hochformat (9:16) für Handys: dasselbe Bild in der Mitte, der Verlauf oben und unten. Schneide die Aufnahme an den gestrichelten Linien zu</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Griffbrett drehen; seine Enden bleiben außerhalb des Bildes</value></data>
+  <data name="Stage_NeckEnd" xml:space="preserve"><value>Nach innen ziehen, um dieses Ende des Griffbretts aus dem Bild zu schieben: nur die gespielten Bünde bleiben, größer</value></data>
 </root>
