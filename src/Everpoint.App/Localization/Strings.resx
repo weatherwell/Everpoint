@@ -632,4 +632,6 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Tip_LogoGlow" xml:space="preserve"><value>The logo in the corner glows and slowly breathes</value></data>
   <data name="Stage_Tagline" xml:space="preserve"><value>Free Tabs Editor &amp; Fretboard Visualization: everpoint.me</value></data>
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Type the shift in seconds, e.g. 12.5 or −3, then Enter. It can't go past the video's length.</value></data>
+  <data name="Stage_Vertical" xml:space="preserve"><value>Vertical frame (9:16) for phones: the same picture in the middle, the gradient above and below. Crop the recording along the dashed lines</value></data>
+  <data name="Stage_Rotate" xml:space="preserve"><value>Turn the neck; its ends stay past the edges</value></data>
 </root>

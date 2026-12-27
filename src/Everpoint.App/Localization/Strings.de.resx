@@ -631,4 +631,6 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Das Logo in der Ecke leuchtet und atmet langsam</value></data>
   <data name="Stage_Tagline" xml:space="preserve"><value>Kostenloser Tab-Editor &amp; Griffbrett-Visualisierung: everpoint.me</value></data>
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Verschiebung in Sekunden eingeben, z. B. 12.5 oder −3, dann Enter. Nicht länger als das Video.</value></data>
+  <data name="Stage_Vertical" xml:space="preserve"><value>Hochformat (9:16) für Handys: dasselbe Bild in der Mitte, der Verlauf oben und unten. Schneide die Aufnahme an den gestrichelten Linien zu</value></data>
+  <data name="Stage_Rotate" xml:space="preserve"><value>Griffbrett drehen; seine Enden bleiben außerhalb des Bildes</value></data>
 </root>

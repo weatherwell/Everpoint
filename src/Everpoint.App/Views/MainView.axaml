@@ -1530,6 +1530,11 @@
           </RadialGradientBrush>
         </Border.Background>
       </Border>
+      <!-- in the vertical frame: where to crop the recording (9:16), shown with the handles -->
+      <Rectangle x:Name="StageCrop" Classes="stagehandle" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Center"
+                 Stroke="#80FFFFFF" StrokeThickness="1" StrokeDashArray="4,4" />
+      <!-- the picture: the page's size; in the vertical frame shrunk into its middle, the gradient going on above and below -->
+      <Panel x:Name="StageFrame" ClipToBounds="True">
       <Panel x:Name="StageNeck" VerticalAlignment="Center" />
       <Canvas x:Name="StageCanvas">
         <!-- the logo: dragged by itself, its size by the corner handle -->
@@ -1576,6 +1581,19 @@
           <Path Width="9" Height="9" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round" Stroke="#CCFFFFFF" Data="M9,0 L0,9 M9,5 L5,9" />
         </Border>
       </Canvas>
+      </Panel>
+      <!-- the frame (wide or 9:16) and the neck's angle; out of the picture with the other handles -->
+      <StackPanel x:Name="StageTools" Classes="stagehandle" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,66,0">
+        <ToggleButton x:Name="StageVertical" Classes="chip" Focusable="False" Content="9:16" Click="OnStageVertical" ToolTip.Tip="{x:Static loc:Strings.Stage_Vertical}" />
+        <Border Classes="stagehandle" CornerRadius="16" Padding="10,0" ToolTip.Tip="{x:Static loc:Strings.Stage_Rotate}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="↻" FontSize="15" VerticalAlignment="Center" Foreground="#CCFFFFFF" />
+            <Slider x:Name="StageAngle" Focusable="False" Width="150" Minimum="0" Maximum="360" TickFrequency="5" IsSnapToTickEnabled="True"
+                    VerticalAlignment="Center" ValueChanged="OnStageAngle" />
+            <TextBlock x:Name="StageAngleText" Text="0°" FontSize="12" MinWidth="30" VerticalAlignment="Center" Foreground="#CCFFFFFF" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
       <Button x:Name="StageLeave" Classes="icon stagehandle" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18"
               Command="{Binding LeaveStageCommand}" ToolTip.Tip="{x:Static loc:Strings.Stage_Leave}">
         <Path Width="12" Height="12" Stretch="Uniform" StrokeThickness="1.6" StrokeLineCap="Round" Stroke="{Binding $parent[Button].Foreground}" Data="M0,0 L12,12 M12,0 L0,12" />

@@ -632,4 +632,6 @@
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Логотип у кутку світиться й повільно дихає</value></data>
   <data name="Stage_Tagline" xml:space="preserve"><value>Безкоштовний редактор табів і візуалізація грифа: everpoint.me</value></data>
   <data name="Tip_VideoShiftType" xml:space="preserve"><value>Введіть зсув у секундах, напр. 12.5 або −3, і натисніть Enter. Не більше за довжину відео.</value></data>
+  <data name="Stage_Vertical" xml:space="preserve"><value>Вертикальний кадр (9:16) для телефонів: та сама картинка посередині, градієнт зверху і знизу. Обріжте запис по пунктиру</value></data>
+  <data name="Stage_Rotate" xml:space="preserve"><value>Повернути гриф; його кінці лишаються за краями</value></data>
 </root>
