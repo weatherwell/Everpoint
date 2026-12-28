@@ -625,8 +625,8 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Stage_Move" xml:space="preserve"><value>Ziehen zum Verschieben</value></data>
   <data name="Stage_Resize" xml:space="preserve"><value>Ziehen für die Größe</value></data>
   <data name="Theme_Title" xml:space="preserve"><value>Design</value></data>
-  <data name="Theme_Classic" xml:space="preserve"><value>Original</value></data>
-  <data name="Theme_Neon" xml:space="preserve"><value>Neon</value></data>
+  <data name="Theme_Classic" xml:space="preserve"><value>Los Angeles</value></data>
+  <data name="Theme_Neon" xml:space="preserve"><value>Miami</value></data>
   <data name="Settings_LogoGlow" xml:space="preserve"><value>Leuchtendes Logo</value></data>
   <data name="Tip_LogoGlow" xml:space="preserve"><value>Das Logo in der Ecke leuchtet und atmet langsam</value></data>
   <data name="Stage_Tagline" xml:space="preserve"><value>Kostenloser Tab-Editor &amp; Griffbrett-Visualisierung: everpoint.me</value></data>

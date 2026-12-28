@@ -5,11 +5,14 @@ namespace Everpoint.App.ViewModels;
 /// <summary>How the app looks: its colour theme and the glowing logo.</summary>
 public sealed partial class MainViewModel
 {
-    /// <summary>The colour themes: the original one and the neon of the pink-blue logo.</summary>
+    /// <summary>
+    /// The colour themes, the first one by default: Miami (the turquoise and pinkish red of the pink-blue logo) and
+    /// Los Angeles (the original violet and amber).
+    /// </summary>
     public IReadOnlyList<Choice> Themes { get; } =
     [
-        new(Controls.ColorTheme.Classic, Strings.Theme_Classic, ""),
         new(Controls.ColorTheme.Neon, Strings.Theme_Neon, ""),
+        new(Controls.ColorTheme.Classic, Strings.Theme_Classic, ""),
     ];
 
     private Choice? _selectedTheme;
