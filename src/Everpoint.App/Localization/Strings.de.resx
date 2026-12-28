@@ -582,7 +582,7 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Tip_Like" xml:space="preserve"><value>Gefällt mir: Gelikte Stücke steigen in der Liste nach oben</value></data>
   <data name="Tab_Create" xml:space="preserve"><value>Erstellen</value></data>
   <data name="Create_Heading" xml:space="preserve"><value>Schreib deinen eigenen Song</value></data>
-  <data name="Create_Intro" xml:space="preserve"><value>Wähle einen Stil und eine Stimmung, ordne die Teile, und die Gitarrenstimme wird für dich geschrieben. Sie öffnet sich im Editor: spiel sie ab, ändere jede Note, mach sie zu deiner.</value></data>
+  <data name="Create_Intro" xml:space="preserve"><value>Wähle einen Stil und eine Stimmung, gestalte jeden Teil, und die Gitarrenstimme wird für dich geschrieben, mit Band. Sie öffnet sich in Spielen: hör zu, spiel mit, dann ändere jede Note im Editor.</value></data>
   <data name="Create_Style" xml:space="preserve"><value>Stil</value></data>
   <data name="Create_Mood" xml:space="preserve"><value>Stimmung</value></data>
   <data name="Create_Structure" xml:space="preserve"><value>Teile</value></data>
@@ -609,8 +609,8 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Create_Back" xml:space="preserve"><value>Zurück</value></data>
   <data name="Create_Facts" xml:space="preserve"><value>{0}
 {1} Takte, etwa {2} bei {3} BPM</value></data>
-  <data name="Create_SectionsHint" xml:space="preserve"><value>Jeder Teil spielt die Akkorde der Stimmung auf seine Art. Füg Teile hinzu, nimm sie raus, mach sie länger oder kürzer, wähl, wie die Gitarre in jedem spielt. Zieh einen Teil, um ihn zu verschieben: Das Intro bleibt vorn, das Outro am Ende.</value></data>
-  <data name="Create_FinishHint" xml:space="preserve"><value>Die Tabulatur öffnet sich im Editor, in eigener Stimmung und eigenem Sound. Die Riffs gefallen dir nicht? „Andere Version“ schreibt sie neu, oder geh zurück und ändere, was du willst.</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Jeder Teil klingt so, wie du ihn in seinem Schritt eingestellt hast. Füge eine weitere Strophe oder einen Refrain hinzu, nimm Teile heraus, zieh sie in eine andere Reihenfolge: das Intro bleibt vorn, das Outro hinten.</value></data>
+  <data name="Create_FinishHint" xml:space="preserve"><value>Der Song öffnet sich in Spielen, in seiner eigenen Stimmung und seinem Klang, mit der Band. Gefallen dir die Riffs nicht? „Andere Version“ schreibt sie neu, oder geh zurück und ändere etwas.</value></data>
   <data name="Create_AskTempo" xml:space="preserve"><value>Wie schnell?</value></data>
   <data name="Create_StepTempo" xml:space="preserve"><value>Tempo</value></data>
   <data name="Create_FeelSlow" xml:space="preserve"><value>Langsam</value></data>
@@ -634,4 +634,32 @@ Der Zeigefinger darf **nie die Saite über der gegriffenen berühren** (zum Beis
   <data name="Stage_Vertical" xml:space="preserve"><value>Hochformat (9:16) für Handys: dasselbe Bild in der Mitte, der Verlauf oben und unten. Schneide die Aufnahme an den gestrichelten Linien zu</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Griffbrett drehen; seine Enden bleiben außerhalb des Bildes</value></data>
   <data name="Stage_NeckEnd" xml:space="preserve"><value>Nach innen ziehen, um dieses Ende des Griffbretts aus dem Bild zu schieben: nur die gespielten Bünde bleiben, größer</value></data>
+  <data name="Create_AskIntro" xml:space="preserve"><value>Wie fängt er an?</value></data>
+  <data name="Create_AskVerse" xml:space="preserve"><value>Die Strophe</value></data>
+  <data name="Create_AskChorus" xml:space="preserve"><value>Der Refrain</value></data>
+  <data name="Create_AskBridge" xml:space="preserve"><value>Eine Bridge?</value></data>
+  <data name="Create_AskOutro" xml:space="preserve"><value>Wie hört er auf?</value></data>
+  <data name="Create_AskExtras" xml:space="preserve"><value>Noch etwas?</value></data>
+  <data name="Create_AskPreChorus" xml:space="preserve"><value>Der Pre-Chorus</value></data>
+  <data name="Create_AskInterlude" xml:space="preserve"><value>Das Zwischenspiel</value></data>
+  <data name="Create_AskBreakdown" xml:space="preserve"><value>Der Breakdown</value></data>
+  <data name="Create_LengthNone" xml:space="preserve"><value>Ohne</value></data>
+  <data name="Create_LengthShort" xml:space="preserve"><value>Kurz</value></data>
+  <data name="Create_LengthBalanced" xml:space="preserve"><value>Ausgewogen</value></data>
+  <data name="Create_LengthLong" xml:space="preserve"><value>Lang</value></data>
+  <data name="Create_Advanced" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="Create_Length" xml:space="preserve"><value>Länge</value></data>
+  <data name="Create_Texture" xml:space="preserve"><value>Wie die Gitarre spielt</value></data>
+  <data name="Create_VerseChords" xml:space="preserve"><value>Akkorde der Strophe</value></data>
+  <data name="Create_ChorusChords" xml:space="preserve"><value>Akkorde des Refrains</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Jede Stimmung bringt ihre eigenen Akkorde mit; die jeder anderen Stimmung dieses Stils, in derselben Tonart, lassen sich leihen.</value></data>
+  <data name="Create_ExtrasHint" xml:space="preserve"><value>Wähle beliebige: jeder bekommt einen eigenen Schritt. Oder keinen, und weiter.</value></data>
+  <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Steigt von der Strophe zum Refrain auf</value></data>
+  <data name="Create_ExtraInterlude" xml:space="preserve"><value>Eine kurze instrumentale Pause zwischen den Teilen</value></data>
+  <data name="Create_ExtraBreakdown" xml:space="preserve"><value>Die Band nimmt sich vor dem letzten Refrain zurück</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Tonart</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Jeder neue Song bekommt zufällig eine Tonart; hier kannst du eine wählen.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Song ändern</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Jede Änderung wird sofort eingeschrieben, mit denselben Riffs.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Tempo</value></data>
 </root>

@@ -345,4 +345,25 @@
   <data name="MoodInfo_Bittersweet" xml:space="preserve"><value>Починається з мінорного акорду: радісно і трохи сумно водночас</value></data>
   <data name="Section_PreChorus" xml:space="preserve"><value>Передприспів</value></data>
   <data name="Section_Breakdown" xml:space="preserve"><value>Брейкдаун</value></data>
+<data name="Section_Interlude" xml:space="preserve"><value>Інтерлюдія</value></data>
+<data name="Mood_Defiant" xml:space="preserve"><value>Зухвалий</value></data>
+<data name="MoodInfo_Defiant" xml:space="preserve"><value>Стоїть на своєму: четвертий ступінь упирається перед поверненням додому</value></data>
+<data name="Mood_Driving" xml:space="preserve"><value>Напористий</value></data>
+<data name="MoodInfo_Driving" xml:space="preserve"><value>Невпинний: тоніка двічі, потім униз сходинками</value></data>
+<data name="Mood_Menacing" xml:space="preserve"><value>Загрозливий</value></data>
+<data name="MoodInfo_Menacing" xml:space="preserve"><value>Стиснутий і грізний, півтон завжди поруч</value></data>
+<data name="Mood_Highway" xml:space="preserve"><value>Траса</value></data>
+<data name="MoodInfo_Highway" xml:space="preserve"><value>Хард-рок у дорозі: на тон вище, на четвертий ступінь і додому</value></data>
+<data name="Mood_Bold" xml:space="preserve"><value>Сміливий</value></data>
+<data name="MoodInfo_Bold" xml:space="preserve"><value>Яскрава мажорна терція привертає увагу, потім великий приспів</value></data>
+<data name="Mood_Gritty" xml:space="preserve"><value>Шорсткий</value></data>
+<data name="MoodInfo_Gritty" xml:space="preserve"><value>Позичено з мінору: пильно, розв’язно, з приземленням на великий мажор</value></data>
+<data name="Mood_Warm" xml:space="preserve"><value>Теплий</value></data>
+<data name="MoodInfo_Warm" xml:space="preserve"><value>Лагідні кроки вгору гамою, приспів як дім</value></data>
+<data name="Mood_Dreamy" xml:space="preserve"><value>Мрійливий</value></data>
+<data name="MoodInfo_Dreamy" xml:space="preserve"><value>Пливе між світлом і сумом, не зовсім приземляючись</value></data>
+<data name="Mood_Calm" xml:space="preserve"><value>Спокійний</value></data>
+<data name="MoodInfo_Calm" xml:space="preserve"><value>Просто і рівно, як пісня біля вогнища</value></data>
+<data name="Mood_Wistful" xml:space="preserve"><value>Задумливий</value></data>
+<data name="MoodInfo_Wistful" xml:space="preserve"><value>Починається з мінору, озирається назад і все одно усміхається</value></data>
 </root>

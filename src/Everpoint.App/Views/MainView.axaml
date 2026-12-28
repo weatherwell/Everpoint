@@ -424,31 +424,20 @@
             </Border>
           </Grid>
 
-          <!-- Create: a song written one question at a time (genre, its kind, mood, sections, then write it), back and forth;
-               the finished tab opens in the editor -->
+          <!-- Create: a song written one question at a time (genre, its kind, mood, tempo, every part, extra parts, their
+               order, then write it), back and forth; the finished song opens in Play -->
           <Border x:Name="CreatePanel" Grid.Column="0" Grid.ColumnSpan="2" Classes="glass" Padding="24,16,20,18" MaxWidth="980" MinHeight="420"
                   HorizontalAlignment="Stretch" IsVisible="{Binding IsCreate}" ctl:Motion.FadesIn="True">
             <DockPanel>
-              <!-- the steps in a row: the ones passed can be clicked to go back -->
-              <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding CreateStepItems}" Margin="0,0,0,14">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="6" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CreateStepItem">
-                    <Button Classes="createstep" Classes.current="{Binding IsCurrent}" Classes.done="{Binding IsDone}" Content="{Binding Label}"
-                            IsHitTestVisible="{Binding IsDone}"
-                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CreateGoToCommand}" CommandParameter="{Binding}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+              <!-- how far along: a quiet bar that fills, no words -->
+              <ProgressBar DockPanel.Dock="Top" Classes="createprogress" Minimum="0" Maximum="100" Value="{Binding CreateProgress}" Margin="0,0,0,16" />
 
               <!-- Back and Next at the bottom; the last step writes the song instead -->
               <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
                 <Button DockPanel.Dock="Left" Classes="ghost" Content="{x:Static loc:Strings.Create_Back}" Command="{Binding CreateBackCommand}"
-                        IsVisible="{Binding CanGoBackInCreate}" />
+                        IsVisible="{Binding CanGoBackInCreate}" Margin="0,0,8,0" />
+                <ToggleButton DockPanel.Dock="Left" Classes="chip" Content="{x:Static loc:Strings.Create_Advanced}" IsChecked="{Binding IsCreateAdvanced}"
+                              IsVisible="{Binding ShowsCreateAdvanced}" VerticalAlignment="Center" />
                 <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                   <Button Classes="openriff" Content="{x:Static loc:Strings.Create_Next}" Command="{Binding CreateNextCommand}" MinWidth="150"
                           HorizontalContentAlignment="Center" IsVisible="{Binding IsNotFinishStep}" />
@@ -501,7 +490,30 @@
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                   </ListBox>
-                  <TextBlock Text="{Binding CreateProgressions}" FontSize="14" Foreground="#C9B8FF" TextWrapping="Wrap" />
+                  <!-- advanced: the chords of verse and chorus, the mood's own first -->
+                  <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" IsVisible="{Binding IsCreateAdvanced}" ctl:Motion.FadesIn="True">
+                    <TextBlock Grid.Row="3" Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_Key}" VerticalAlignment="Center" Margin="0,0,0,6"
+                               ToolTip.Tip="{x:Static loc:Strings.Create_KeyHint}" />
+                    <ListBox Grid.Row="3" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateKeys}" SelectedItem="{Binding SelectedCreateKey}"
+                             ToolTip.Tip="{x:Static loc:Strings.Create_KeyHint}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_VerseChords}" VerticalAlignment="Center" Margin="0,0,0,6" />
+                    <ListBox Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateVerseProgressions}" SelectedItem="{Binding SelectedCreateVerse}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" /></DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Grid.Row="1" Classes="muted" FontSize="13" Text="{x:Static loc:Strings.Create_ChorusChords}" VerticalAlignment="Center" Margin="0,0,0,6" />
+                    <ListBox Grid.Row="1" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateChorusProgressions}" SelectedItem="{Binding SelectedCreateChorus}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" /></DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{x:Static loc:Strings.Create_ChordsHint}" />
+                  </Grid>
                 </StackPanel>
 
                 <!-- tempo: slow, balanced, fast -->
@@ -516,8 +528,64 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
 
-                <!-- sections: dragged into another order (not the intro or the outro) -->
-                <StackPanel Spacing="10" IsVisible="{Binding IsSectionsStep}">
+                <!-- a part (intro, verse, …): how long, how the guitar plays it; advanced: the bars one by one -->
+                <ContentControl IsVisible="{Binding IsPartStep}" Content="{Binding CreatePart}">
+                <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:CreatePartViewModel">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="muted" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding IsExtra}" />
+                  <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Length}" />
+                  <ListBox Classes="pills cards lengths" ItemsSource="{Binding Lengths}" SelectedItem="{Binding SelectedLength}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:Choice">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding Label}" FontSize="18" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Hint}" FontSize="13" Opacity="0.72" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IsCreateAdvanced}"
+                              ctl:Motion.FadesIn="True">
+                    <Button Classes="ghost" Padding="10,2" Content="−" Command="{Binding LessCommand}" />
+                    <TextBlock Text="{Binding BarsText}" VerticalAlignment="Center" MinWidth="70" TextAlignment="Center" FontFeatures="+tnum" />
+                    <Button Classes="ghost" Padding="10,2" Content="+" Command="{Binding MoreCommand}" />
+                  </StackPanel>
+                  <StackPanel Spacing="8" IsVisible="{Binding HasBars}">
+                    <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Texture}" />
+                    <ListBox Classes="pills wrap" ItemsSource="{Binding Textures}" SelectedItem="{Binding SelectedTexture}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </StackPanel>
+                </DataTemplate>
+                </ContentControl.ContentTemplate>
+                </ContentControl>
+
+                <!-- extra parts: each one picked gets a step of its own -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsExtrasStep}">
+                  <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_ExtrasHint}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding CreateExtras}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CreatePartViewModel">
+                        <ToggleButton Classes="extracard" IsChecked="{Binding IsChosen}" Width="220" HorizontalContentAlignment="Left" Padding="14,10">
+                          <StackPanel Spacing="4">
+                            <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Hint}" FontSize="13" Opacity="0.72" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </ToggleButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- the order: how many of each and what after what; dragged (not the intro or the outro) -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsArrangementStep}">
                   <TextBlock Classes="muted" Text="{x:Static loc:Strings.Create_SectionsHint}" TextWrapping="Wrap" />
                   <ItemsControl x:Name="CreateSectionList" ItemsSource="{Binding CreateSections}">
                     <ItemsControl.ItemsPanel>
@@ -527,27 +595,16 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CreateSectionViewModel">
-                        <Border Classes="sectioncard" Classes.movable="{Binding IsMovable}" Margin="0,0,8,8" Padding="10,8" CornerRadius="14" Width="158"
+                        <Border Classes="sectioncard" Classes.movable="{Binding IsMovable}" Margin="0,0,8,8" Padding="12,8,6,8" CornerRadius="14" Width="150"
                                 Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
-                          <StackPanel Spacing="6">
-                            <DockPanel>
-                              <Button DockPanel.Dock="Right" Classes="ghost" Padding="6,0" Content="×" Command="{Binding RemoveCommand}"
-                                      ToolTip.Tip="{x:Static loc:Strings.Create_Remove}" />
-                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </DockPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <Button Classes="ghost" Padding="8,0" Content="−" Command="{Binding LessCommand}" />
-                              <TextBlock Text="{Binding BarsText}" VerticalAlignment="Center" MinWidth="60" TextAlignment="Center" />
-                              <Button Classes="ghost" Padding="8,0" Content="+" Command="{Binding MoreCommand}" />
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="ghost" Padding="6,0" Content="×" Command="{Binding RemoveCommand}"
+                                    VerticalAlignment="Top" ToolTip.Tip="{x:Static loc:Strings.Create_Remove}" />
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding BarsText}" Classes="muted" FontSize="12" />
                             </StackPanel>
-                            <ComboBox ItemsSource="{Binding Textures}" SelectedItem="{Binding SelectedTexture}" HorizontalAlignment="Stretch">
-                              <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:Choice">
-                                  <TextBlock Text="{Binding Label}" />
-                                </DataTemplate>
-                              </ComboBox.ItemTemplate>
-                            </ComboBox>
-                          </StackPanel>
+                          </DockPanel>
                         </Border>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -1394,6 +1451,62 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
+            <!-- a song written in Create: its parts changed right here, written in again at once -->
+            <Button DockPanel.Dock="Right" Classes="ghost" Content="{x:Static loc:Strings.Create_Tweak}" IsVisible="{Binding ShowsSongTweaks}"
+                    VerticalAlignment="Center" Margin="10,0,0,0">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ScrollViewer MaxHeight="560" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Spacing="10" Width="420">
+                    <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_TweakHint}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Mood}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding CreateMoods}" SelectedItem="{Binding SelectedCreateMood}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="1" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_VerseChords}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding CreateVerseProgressions}" SelectedItem="{Binding SelectedCreateVerse}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="2" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_ChorusChords}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding CreateChorusProgressions}" SelectedItem="{Binding SelectedCreateChorus}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="3" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Key}" VerticalAlignment="Center" />
+                      <ListBox Grid.Row="3" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateKeys}" SelectedItem="{Binding SelectedCreateKey}">
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" FontSize="12" /></DataTemplate></ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Grid.Row="4" Classes="muted" FontSize="12" Text="{x:Static loc:Strings.Create_Tempo}" VerticalAlignment="Center" />
+                      <ListBox Grid.Row="4" Grid.Column="1" Classes="pills wrap" ItemsSource="{Binding CreateFeels}" SelectedItem="{Binding SelectedCreateFeel}">
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" FontSize="12" ToolTip.Tip="{Binding Hint}" /></DataTemplate></ListBox.ItemTemplate>
+                      </ListBox>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding CreateSongParts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CreatePartViewModel">
+                          <Border Classes="mixtrack" Padding="10,8" Margin="0,0,0,6" CornerRadius="10">
+                            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                <Button Classes="ghost" Padding="8,0" Content="−" Command="{Binding LessCommand}" />
+                                <TextBlock Text="{Binding BarsText}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" FontFeatures="+tnum" />
+                                <Button Classes="ghost" Padding="8,0" Content="+" Command="{Binding MoreCommand}" />
+                              </StackPanel>
+                              <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Textures}" SelectedItem="{Binding SelectedTexture}" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="ghost" HorizontalAlignment="Left" Content="{x:Static loc:Strings.Create_AnotherTake}" Command="{Binding AnotherTakeCommand}"
+                            ToolTip.Tip="{x:Static loc:Strings.Tip_AnotherTake}" />
+                  </StackPanel>
+                  </ScrollViewer>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
             <DockPanel x:Name="PlayTitle">
               <TextBlock Text="{Binding SongTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SongTitle}" />
             </DockPanel>

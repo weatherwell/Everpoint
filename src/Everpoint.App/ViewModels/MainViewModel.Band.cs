@@ -53,7 +53,7 @@ public sealed partial class MainViewModel
     private bool HasBand => HasSong || _createdBand is { Count: > 0 } && IsPhraseMode;
 
     /// <summary>Lets go of a written song's band (another phrase or song is opened).</summary>
-    private void DropCreatedBand() => _createdBand = null;
+    private void DropCreatedBand() { _createdBand = null; OnPropertyChanged(nameof(ShowsSongTweaks)); }
 
     /// <summary>The song's other tracks, read once per song and track.</summary>
     private IReadOnlyList<BackingTrack> BandParts()

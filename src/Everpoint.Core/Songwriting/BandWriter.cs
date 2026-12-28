@@ -249,7 +249,7 @@ internal static class BandWriter
             var bar = bars[i];
             // a phrase starts on every second bar of a section and needs both its bars
             if (bar.InSection % 2 != 0 || bar.InSection + 1 >= bar.SectionBars) continue;
-            if (bar.Kind is SongSectionKind.Intro or SongSectionKind.Outro or SongSectionKind.Breakdown || bars[i + 1].IsLast) continue;
+            if (bar.Kind is SongSectionKind.Intro or SongSectionKind.Outro or SongSectionKind.Breakdown or SongSectionKind.Interlude || bars[i + 1].IsLast) continue;
             var (rhythm, steps) = bar.Kind switch
             {
                 SongSectionKind.Chorus => hook,

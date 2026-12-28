@@ -583,7 +583,7 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Tip_Like" xml:space="preserve"><value>Like: the liked go up the list</value></data>
   <data name="Tab_Create" xml:space="preserve"><value>Create</value></data>
   <data name="Create_Heading" xml:space="preserve"><value>Write your own song</value></data>
-  <data name="Create_Intro" xml:space="preserve"><value>Pick a style and a mood, shape the sections, and the guitar part is written for you. It opens in the editor: play it, change any note, make it yours.</value></data>
+  <data name="Create_Intro" xml:space="preserve"><value>Pick a style and a mood, shape every part, and the guitar part is written for you, with a band. It opens in Play: listen, play along, then change any note in the editor.</value></data>
   <data name="Create_Style" xml:space="preserve"><value>Style</value></data>
   <data name="Create_Mood" xml:space="preserve"><value>Mood</value></data>
   <data name="Create_Structure" xml:space="preserve"><value>Sections</value></data>
@@ -610,8 +610,8 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Create_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Create_Facts" xml:space="preserve"><value>{0}
 {1} bars, about {2} at {3} BPM</value></data>
-  <data name="Create_SectionsHint" xml:space="preserve"><value>Every section plays the mood's chords in its own way. Add sections, take them out, make them longer or shorter, pick how the guitar plays each one. Drag a section to move it: the intro stays first, the outro last.</value></data>
-  <data name="Create_FinishHint" xml:space="preserve"><value>The tab opens in the editor, in its own tuning and tone. Don't like the riffs? Another take writes them anew, or step back and change anything.</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Each section plays as you set it on its step. Add another verse or chorus, take any out, drag them into another order: the intro stays first, the outro last.</value></data>
+  <data name="Create_FinishHint" xml:space="preserve"><value>The song opens in Play, in its own tuning and tone, with the band. Don't like the riffs? Another take writes them anew, or step back and change anything.</value></data>
   <data name="Create_AskTempo" xml:space="preserve"><value>How fast?</value></data>
   <data name="Create_StepTempo" xml:space="preserve"><value>Tempo</value></data>
   <data name="Create_FeelSlow" xml:space="preserve"><value>Slow</value></data>
@@ -635,4 +635,32 @@ The index finger must **never touch the string above the fretted one** (for exam
   <data name="Stage_Vertical" xml:space="preserve"><value>Vertical frame (9:16) for phones: the same picture in the middle, the gradient above and below. Crop the recording along the dashed lines</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Turn the neck; its ends stay past the edges</value></data>
   <data name="Stage_NeckEnd" xml:space="preserve"><value>Drag inwards to push this end of the neck out of the picture: only the frets in use stay, larger</value></data>
+  <data name="Create_AskIntro" xml:space="preserve"><value>How does it start?</value></data>
+  <data name="Create_AskVerse" xml:space="preserve"><value>The verse</value></data>
+  <data name="Create_AskChorus" xml:space="preserve"><value>The chorus</value></data>
+  <data name="Create_AskBridge" xml:space="preserve"><value>A bridge?</value></data>
+  <data name="Create_AskOutro" xml:space="preserve"><value>How does it end?</value></data>
+  <data name="Create_AskExtras" xml:space="preserve"><value>Anything more?</value></data>
+  <data name="Create_AskPreChorus" xml:space="preserve"><value>The pre-chorus</value></data>
+  <data name="Create_AskInterlude" xml:space="preserve"><value>The interlude</value></data>
+  <data name="Create_AskBreakdown" xml:space="preserve"><value>The breakdown</value></data>
+  <data name="Create_LengthNone" xml:space="preserve"><value>None</value></data>
+  <data name="Create_LengthShort" xml:space="preserve"><value>Short</value></data>
+  <data name="Create_LengthBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Create_LengthLong" xml:space="preserve"><value>Long</value></data>
+  <data name="Create_Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Create_Length" xml:space="preserve"><value>Length</value></data>
+  <data name="Create_Texture" xml:space="preserve"><value>How the guitar plays it</value></data>
+  <data name="Create_VerseChords" xml:space="preserve"><value>Verse chords</value></data>
+  <data name="Create_ChorusChords" xml:space="preserve"><value>Chorus chords</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Each mood brings its own chords; any other mood's of this style, in the same key, can be borrowed.</value></data>
+  <data name="Create_ExtrasHint" xml:space="preserve"><value>Pick any you like: each gets a step of its own. Or none, and go on.</value></data>
+  <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Climbs from the verse into the chorus</value></data>
+  <data name="Create_ExtraInterlude" xml:space="preserve"><value>A short instrumental break between sections</value></data>
+  <data name="Create_ExtraBreakdown" xml:space="preserve"><value>The band strips down before the last chorus</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Every new song gets a key by chance; pick one here.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Change the song</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Every change is written in at once, with the same riffs.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Tempo</value></data>
 </root>

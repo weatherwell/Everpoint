@@ -583,7 +583,7 @@
   <data name="Tip_Like" xml:space="preserve"><value>Вподобати: вподобане піднімається вище</value></data>
   <data name="Tab_Create" xml:space="preserve"><value>Створити</value></data>
   <data name="Create_Heading" xml:space="preserve"><value>Напиши свою пісню</value></data>
-  <data name="Create_Intro" xml:space="preserve"><value>Обери стиль і настрій, склади розділи, і гітарна партія напишеться сама. Вона відкриється в редакторі: слухай, міняй будь-яку ноту, роби її своєю.</value></data>
+  <data name="Create_Intro" xml:space="preserve"><value>Обери стиль і настрій, налаштуй кожну частину, і гітарна партія напишеться сама, разом із гуртом. Вона відкриється в «Грі»: слухай, грай разом, а потім зміни будь-яку ноту в редакторі.</value></data>
   <data name="Create_Style" xml:space="preserve"><value>Стиль</value></data>
   <data name="Create_Mood" xml:space="preserve"><value>Настрій</value></data>
   <data name="Create_Structure" xml:space="preserve"><value>Розділи</value></data>
@@ -610,8 +610,8 @@
   <data name="Create_Back" xml:space="preserve"><value>Назад</value></data>
   <data name="Create_Facts" xml:space="preserve"><value>{0}
 {1} т., приблизно {2} на {3} BPM</value></data>
-  <data name="Create_SectionsHint" xml:space="preserve"><value>Кожен розділ грає акорди настрою по-своєму. Додавай і прибирай розділи, роби їх довшими чи коротшими, обирай, як у кожному грає гітара. Перетягни розділ, щоб пересунути: вступ лишається першим, кода останньою.</value></data>
-  <data name="Create_FinishHint" xml:space="preserve"><value>Таб відкриється в редакторі, у своєму строї та звуку. Не подобаються рифи? «Інший варіант» напише їх заново, або повернися й зміни що завгодно.</value></data>
+  <data name="Create_SectionsHint" xml:space="preserve"><value>Кожна частина звучить так, як ти налаштував її на її кроці. Додай ще куплет чи приспів, прибери будь-яку, перетягни в інший порядок: вступ лишається першим, кода останньою.</value></data>
+  <data name="Create_FinishHint" xml:space="preserve"><value>Пісня відкриється в «Грі», у своєму строї та звуці, з гуртом. Не подобаються рифи? «Інший варіант» напише їх наново, або повернись і зміни будь-що.</value></data>
   <data name="Create_AskTempo" xml:space="preserve"><value>Наскільки швидко?</value></data>
   <data name="Create_StepTempo" xml:space="preserve"><value>Темп</value></data>
   <data name="Create_FeelSlow" xml:space="preserve"><value>Повільно</value></data>
@@ -635,4 +635,32 @@
   <data name="Stage_Vertical" xml:space="preserve"><value>Вертикальний кадр (9:16) для телефонів: та сама картинка посередині, градієнт зверху і знизу. Обріжте запис по пунктиру</value></data>
   <data name="Stage_Rotate" xml:space="preserve"><value>Повернути гриф; його кінці лишаються за краями</value></data>
   <data name="Stage_NeckEnd" xml:space="preserve"><value>Тягніть усередину, щоб винести цей кінець грифа за кадр: лишаться тільки потрібні лади, більші</value></data>
+  <data name="Create_AskIntro" xml:space="preserve"><value>Як вона починається?</value></data>
+  <data name="Create_AskVerse" xml:space="preserve"><value>Куплет</value></data>
+  <data name="Create_AskChorus" xml:space="preserve"><value>Приспів</value></data>
+  <data name="Create_AskBridge" xml:space="preserve"><value>Брідж?</value></data>
+  <data name="Create_AskOutro" xml:space="preserve"><value>Як вона закінчується?</value></data>
+  <data name="Create_AskExtras" xml:space="preserve"><value>Щось іще?</value></data>
+  <data name="Create_AskPreChorus" xml:space="preserve"><value>Передприспів</value></data>
+  <data name="Create_AskInterlude" xml:space="preserve"><value>Інтерлюдія</value></data>
+  <data name="Create_AskBreakdown" xml:space="preserve"><value>Брейкдаун</value></data>
+  <data name="Create_LengthNone" xml:space="preserve"><value>Без нього</value></data>
+  <data name="Create_LengthShort" xml:space="preserve"><value>Короткий</value></data>
+  <data name="Create_LengthBalanced" xml:space="preserve"><value>Збалансований</value></data>
+  <data name="Create_LengthLong" xml:space="preserve"><value>Довгий</value></data>
+  <data name="Create_Advanced" xml:space="preserve"><value>Детальніше</value></data>
+  <data name="Create_Length" xml:space="preserve"><value>Довжина</value></data>
+  <data name="Create_Texture" xml:space="preserve"><value>Як грає гітара</value></data>
+  <data name="Create_VerseChords" xml:space="preserve"><value>Акорди куплету</value></data>
+  <data name="Create_ChorusChords" xml:space="preserve"><value>Акорди приспіву</value></data>
+  <data name="Create_ChordsHint" xml:space="preserve"><value>Кожен настрій приносить свої акорди; можна позичити акорди будь-якого іншого настрою цього стилю, у тій самій тональності.</value></data>
+  <data name="Create_ExtrasHint" xml:space="preserve"><value>Обери будь-які: кожна отримає власний крок. Або жодної, і далі.</value></data>
+  <data name="Create_ExtraPreChorus" xml:space="preserve"><value>Підіймається від куплету до приспіву</value></data>
+  <data name="Create_ExtraInterlude" xml:space="preserve"><value>Коротка інструментальна пауза між частинами</value></data>
+  <data name="Create_ExtraBreakdown" xml:space="preserve"><value>Гурт затихає перед останнім приспівом</value></data>
+  <data name="Create_Key" xml:space="preserve"><value>Тональність</value></data>
+  <data name="Create_KeyHint" xml:space="preserve"><value>Кожна нова пісня отримує тональність навмання; тут можна обрати свою.</value></data>
+  <data name="Create_Tweak" xml:space="preserve"><value>Змінити пісню</value></data>
+  <data name="Create_TweakHint" xml:space="preserve"><value>Кожна зміна записується одразу, з тими самими рифами.</value></data>
+  <data name="Create_Tempo" xml:space="preserve"><value>Темп</value></data>
 </root>
