@@ -6,7 +6,7 @@ namespace Everpoint.Core.Songwriting;
 
 /// <summary>
 /// The band around a written guitar part: the most ordinary drum beats of the style, a bass that keeps to the
-/// chords' roots without standing out, and a simple melody on a wide synth where a voice would sing. Arranged the way
+/// chords' roots without standing out, and a simple melody on a plain synth where a voice would sing. Arranged the way
 /// songs build: the first verse starts thin (no bass, no snare), the end of a verse lifts towards the chorus (busier
 /// hats, the melody higher), the chorus is fullest.
 /// </summary>

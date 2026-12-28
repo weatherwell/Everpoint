@@ -107,7 +107,16 @@ public sealed partial class MainViewModel
     private void RefreshMix()
     {
         object? source = _song ?? (object?)_createdBand;
-        if (!ReferenceEquals(_mixSong, source)) { _mixSong = source; _mutedTracks.Clear(); ResetSoloAndMute(); _volumes.Clear(); }
+        if (!ReferenceEquals(_mixSong, source))
+        {
+            _mixSong = source; _mutedTracks.Clear(); ResetSoloAndMute(); _volumes.Clear();
+            // a new song starts with every track heard, whatever the switches were left at for the last one
+            if (source is not null)
+            {
+                SetField(ref _isBandOn, true, nameof(IsBandOn));
+                SetField(ref _isBackingTrack, false, nameof(IsBackingTrack));
+            }
+        }
         var mine = MineIndex;
         if (source is null || mine is null)
         {

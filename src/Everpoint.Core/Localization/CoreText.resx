@@ -331,8 +331,6 @@
   <data name="Create_TrackDrums" xml:space="preserve"><value>Drums</value></data>
   <data name="Create_TrackBass" xml:space="preserve"><value>Bass</value></data>
   <data name="Create_TrackMelody" xml:space="preserve"><value>Melody (synth)</value></data>
-  <data name="Instrument_WideSynth" xml:space="preserve"><value>Wide synth</value></data>
-  <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Several detuned saws: a wide, singing lead</value></data>
   <data name="Genre_Pop" xml:space="preserve"><value>Pop</value></data>
   <data name="GenreInfo_Pop" xml:space="preserve"><value>Clean guitar, four on the floor and a chorus you remember</value></data>
   <data name="Style_Pop" xml:space="preserve"><value>Pop</value></data>

@@ -331,8 +331,6 @@
   <data name="Create_TrackDrums" xml:space="preserve"><value>Барабани</value></data>
   <data name="Create_TrackBass" xml:space="preserve"><value>Бас</value></data>
   <data name="Create_TrackMelody" xml:space="preserve"><value>Мелодія (синт)</value></data>
-  <data name="Instrument_WideSynth" xml:space="preserve"><value>Широкий синт</value></data>
-  <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Кілька розстроєних пилок: широкий, співучий лід</value></data>
   <data name="Genre_Pop" xml:space="preserve"><value>Поп</value></data>
   <data name="GenreInfo_Pop" xml:space="preserve"><value>Чиста гітара, рівна бочка і приспів, що запам'ятовується</value></data>
   <data name="Style_Pop" xml:space="preserve"><value>Поп</value></data>

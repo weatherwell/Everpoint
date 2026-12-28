@@ -331,8 +331,6 @@
   <data name="Create_TrackDrums" xml:space="preserve"><value>Batterie</value></data>
   <data name="Create_TrackBass" xml:space="preserve"><value>Basse</value></data>
   <data name="Create_TrackMelody" xml:space="preserve"><value>Mélodie (synthé)</value></data>
-  <data name="Instrument_WideSynth" xml:space="preserve"><value>Synthé large</value></data>
-  <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Plusieurs dents de scie désaccordées : un lead large et chantant</value></data>
   <data name="Genre_Pop" xml:space="preserve"><value>Pop</value></data>
   <data name="GenreInfo_Pop" xml:space="preserve"><value>Guitare clean, grosse caisse régulière et un refrain qu’on retient</value></data>
   <data name="Style_Pop" xml:space="preserve"><value>Pop</value></data>

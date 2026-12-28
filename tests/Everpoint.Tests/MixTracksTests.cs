@@ -47,6 +47,23 @@ public class MixTracksTests
     }
 
     [Fact]
+    public void A_new_song_starts_with_every_track_heard()
+    {
+        var vm = new MainViewModel();
+        var gpif = GuitarProTests.Gpif.Replace("<Bars>0 1</Bars>", "<Bars>0 2</Bars>");
+        vm.OpenSong(GuitarProFile.FromXml(gpif), 0);
+        vm.MixTracks[1].IsHeard = false;
+        vm.MixTracks[0].IsHeard = false; // the last song left with nobody heard
+        Assert.False(vm.IsBandOn);
+        Assert.True(vm.IsBackingTrack);
+
+        vm.OpenSong(GuitarProFile.FromXml(gpif), 0);
+        Assert.True(vm.IsBandOn);
+        Assert.False(vm.IsBackingTrack);
+        Assert.All(vm.MixTracks, t => Assert.True(t.IsHeard));
+    }
+
+    [Fact]
     public void SoloLeavesOnlyTheSoloedHeardAndMuteSilencesOne()
     {
         var vm = new MainViewModel();

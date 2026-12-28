@@ -331,8 +331,6 @@
   <data name="Create_TrackDrums" xml:space="preserve"><value>Schlagzeug</value></data>
   <data name="Create_TrackBass" xml:space="preserve"><value>Bass</value></data>
   <data name="Create_TrackMelody" xml:space="preserve"><value>Melodie (Synth)</value></data>
-  <data name="Instrument_WideSynth" xml:space="preserve"><value>Breiter Synth</value></data>
-  <data name="InstrumentInfo_WideSynth" xml:space="preserve"><value>Mehrere verstimmte Sägezähne: ein breiter, singender Lead</value></data>
   <data name="Genre_Pop" xml:space="preserve"><value>Pop</value></data>
   <data name="GenreInfo_Pop" xml:space="preserve"><value>Cleane Gitarre, gerade Bassdrum und ein Refrain, der hängen bleibt</value></data>
   <data name="Style_Pop" xml:space="preserve"><value>Pop</value></data>
